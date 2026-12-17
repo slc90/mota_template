@@ -11,7 +11,10 @@ pub fn start() -> Result<(), String> {
         .find_map(|arg| arg.strip_prefix("--port=")?.parse::<u16>().ok())
         .unwrap_or(15841);
     let mut app = App::new();
-    let mut g = Game::new(Tower::load()?, remote, debug || !remote);
+    let campaign = std::env::args()
+        .find_map(|v| v.strip_prefix("--tower=").map(str::to_string))
+        .unwrap_or_else(|| "tower".into());
+    let mut g = Game::new(Tower::load(&campaign)?, remote, debug || !remote);
     if flag("--viewer") && g.author {
         g.open(crate::game::Page::View);
     }

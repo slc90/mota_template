@@ -56,6 +56,9 @@ pub struct Enemy(
 #[derive(Deserialize)]
 pub struct Book {
     pub title: String,
+    pub subtitle: String,
+    pub ending: [String; 2],
+    pub complete: [String; 2],
     pub version: String,
     pub floors: Vec<String>,
     pub chapters: Vec<String>,
@@ -93,6 +96,7 @@ impl Floor {
     }
 }
 pub struct Tower {
+    pub campaign: String,
     pub book: Book,
     pub floors: Vec<Floor>,
 }
@@ -101,13 +105,62 @@ fn read<T: serde::de::DeserializeOwned>(file: &Path) -> Result<T, String> {
     serde_json::from_slice(&data).map_err(|e| format!("{}: {e}", file.display()))
 }
 impl Tower {
-    pub fn load() -> Result<Self, String> {
-        let book: Book = read(Path::new("assets/tower.json"))?;
+    pub fn load(campaign: &str) -> Result<Self, String> {
+        if campaign.is_empty()
+            || !campaign
+                .bytes()
+                .all(|v| v.is_ascii_alphanumeric() || matches!(v, b'_' | b'-'))
+        {
+            return Err("塔包名称只允许字母、数字、横线和下划线".into());
+        }
+        let mut config: serde_json::Map<String, serde_json::Value> =
+            read(Path::new("assets/tower.json"))?;
+        if campaign != "tower" {
+            let extras: serde_json::Map<String, serde_json::Value> =
+                read(Path::new(&format!("assets/{campaign}.json")))?;
+            config.extend(extras);
+        }
+        let book: Book =
+            serde_json::from_value(config.into()).map_err(|e| format!("{campaign}: {e}"))?;
         let mut floors = Vec::new();
         if book.floors.is_empty() {
             return Err("没有楼层".into());
         }
+        if book.items.keys().any(|key| book.enemies.contains_key(key))
+            || book
+                .items
+                .keys()
+                .chain(book.enemies.keys())
+                .any(|&key| ".#/@<>WPYBRMXx^~".contains(key))
+        {
+            return Err("道具、敌人和场景符号需要互不重复".into());
+        }
+        if book.enemies.values().any(|e| {
+            e.1 >= 18
+                || e.2 <= 0
+                || e.3 < 0
+                || e.4 < 0
+                || e.5 < 0
+                || !matches!(e.6.as_str(), "普通" | "首领" | "先攻" | "魔法")
+        }) {
+            return Err("检查图鉴序号、数值和怪物特性".into());
+        }
+        if book.shop.len() > 5
+            || book
+                .items
+                .values()
+                .any(|v| v.1 >= 32 || crate::rules::label(&v.2) == "未知")
+            || book
+                .shop
+                .iter()
+                .any(|o| o.1 >= 32 || o.4 < 0 || crate::rules::label(&o.2) == "未知")
+        {
+            return Err("检查道具、商店效果和图块编号；商店最多五项".into());
+        }
         for (i, id) in book.floors.iter().enumerate() {
+            if id.is_empty() || id.contains(['/', '\\', ':']) {
+                return Err(format!("无效楼层名：{id}"));
+            }
             let floor: Floor = read(&Path::new("assets/floors").join(format!("{id}.json")))?;
             if floor.map.len() != N || floor.map.iter().any(|s| s.chars().count() != N) {
                 return Err(format!("{id}: 地图应为 {N} × {N}"));
@@ -133,6 +186,7 @@ impl Tower {
             }
             if !matches!(count('~'), 0 | 2)
                 || ((count('x') + count('X') > 0) && floor.link.is_empty())
+                || (count('W') + count('P') > 0 && floor.talk.trim().is_empty())
                 || floor.gifts.iter().any(|k| !book.items.contains_key(k))
                 || floor.gifts.len() > 2
             {
@@ -140,7 +194,25 @@ impl Tower {
             }
             floors.push(floor);
         }
-        Ok(Self { book, floors })
+        for floor in &floors {
+            for (here, elsewhere) in [('X', 'x'), ('x', 'X')] {
+                if floor.find(here).is_some()
+                    && !floors
+                        .iter()
+                        .any(|r| r.link == floor.link && r.find(elsewhere).is_some())
+                {
+                    return Err(format!(
+                        "{} · {}：找不到匹配的 {}",
+                        floor.name, floor.link, elsewhere
+                    ));
+                }
+            }
+        }
+        Ok(Self {
+            campaign: campaign.into(),
+            book,
+            floors,
+        })
     }
     pub fn bells(&self) -> i32 {
         self.floors

@@ -42,7 +42,7 @@ impl Art {
             self.label(x, 150, 130, TRIM, 2, &s);
             self.label(x, 147, 130, PAPER, 2, &s);
         }
-        self.center(296, 302, 17, 0xffc990, "一封写给明天的邀请函");
+        self.center(296, 302, 17, 0xffc990, &g.tower.book.subtitle);
         let choices = g.options();
         for (i, s) in choices.iter().enumerate() {
             let y = 384 + i as i32 * 54;

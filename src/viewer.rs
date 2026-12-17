@@ -7,8 +7,8 @@ impl Art {
         self.floor_info(g, f);
         self.panel([22, 181, 226, 580]);
         self.band(39, 201, "塔楼查看器");
-        self.button([39, 239, 87, 39], "上层", "", "prev", false);
-        self.button([142, 239, 87, 39], "下层", "", "next", false);
+        self.button([39, 239, 87, 39], "上一层", "", "prev", false);
+        self.button([142, 239, 87, 39], "下一层", "", "next", false);
         self.text(
             39,
             299,
@@ -79,7 +79,10 @@ impl Art {
                 201,
                 15,
                 GOLD,
-                "回声集齐 → 明天，也请来喝茶\n未集齐 → 晚风里的约定",
+                &format!(
+                    "回声集齐 → {}\n未集齐 → {}",
+                    g.tower.book.complete[0], g.tower.book.ending[0]
+                ),
             );
         }
         self.wrap(

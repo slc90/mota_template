@@ -15,11 +15,12 @@ struct Canvas(Handle<Image>);
 struct Screen;
 
 pub fn install(app: &mut App, hidden: bool, silent: bool) {
+    let name = app.world().resource::<Game>().tower.book.title.clone();
     let dir = std::env::current_dir().unwrap().join("assets");
     let mut plugins = DefaultPlugins
         .set(WindowPlugin {
             primary_window: Some(Window {
-                title: "暮钟塔  ·  DUSKBELL".into(),
+                title: format!("{name}  ·  DUSKBELL"),
                 resolution: WindowResolution::new(1280, 800).with_scale_factor_override(1.),
                 visible: !hidden,
                 focused: !hidden,

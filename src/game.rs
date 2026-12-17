@@ -45,7 +45,14 @@ pub struct Game {
 }
 impl Game {
     pub fn new(tower: Tower, agent: bool, author: bool) -> Self {
-        let saves = Saves(if agent { "saves/lumi" } else { "saves" }.into());
+        let mut slot = std::path::PathBuf::from("saves");
+        if tower.campaign != "tower" {
+            slot.push(format!("tower-{}", tower.campaign));
+        }
+        if agent {
+            slot.push("lumi");
+        }
+        let saves = Saves(slot);
         let run = Run::new(&tower);
         Self {
             tower,
@@ -77,18 +84,13 @@ impl Game {
             _ => &self.tower.book.themes[self.room().zone],
         }
     }
-    pub fn end_text(&self) -> (&'static str, &'static str) {
-        if self.run.hero.bell == self.tower.bells() {
-            (
-                "明天，也请来喝茶",
-                "第一声，炉火熄灭。第二声，海水落下。第三声，全城的晚餐同时冒出了热气。\n\n公主笑了：“我就说，咱们的搭档一定会带齐回声吧！”\n魔女叹了口气，把最后一块小蛋糕推到你面前。",
-            )
+    pub fn end_text(&self) -> (&str, &str) {
+        let [name, story] = if self.run.hero.bell >= self.tower.bells() {
+            &self.tower.book.complete
         } else {
-            (
-                "晚风里的约定",
-                "钟走了，却少了几个音。窗外有人轻轻哼着没唱完的歌。\n\n“不要紧，明天再一起找。”公主倒了第三杯茶。魔女悄悄把一张画着银闸的纸条塞进了你的口袋。",
-            )
-        }
+            &self.tower.book.ending
+        };
+        (name, story)
     }
     pub fn open(&mut self, p: Page) {
         if matches!(p, Guide | View) {
@@ -235,7 +237,7 @@ impl Game {
                     if self.return_to != Title {
                         return Err("请从标题页打开查看器，再重读数据".into());
                     }
-                    self.tower = Tower::load()?;
+                    self.tower = Tower::load(&self.tower.campaign)?;
                     self.view_floor = self.view_floor.min(self.tower.floors.len() - 1);
                     self.run = Run::new(&self.tower);
                     self.history.clear();
