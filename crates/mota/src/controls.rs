@@ -196,6 +196,12 @@ impl View {
         }
         let ok = cmd == "ok" || n.is_some();
         let i = self.cursor;
+        if self.page == Fly && self.options.len() > 8 && matches!(cmd, "left" | "right") {
+            let pages = self.options.len().div_ceil(8);
+            let page = i / 8;
+            self.cursor = 8 * ((page + if cmd == "left" { pages - 1 } else { 1 }) % pages);
+            return Ok(());
+        }
         if self.page != Play && matches!(cmd, "up" | "left" | "down" | "right") {
             let len = self.options.len().max(1);
             self.cursor = (i + if matches!(cmd, "up" | "left") {

@@ -77,7 +77,8 @@ pub(super) fn title(a: &mut Art, p: &Project, v: &View, tick: usize) {
 
 pub(super) fn list(a: &mut Art, p: &Project, r: &Run, v: &View) {
     let count = v.options.len() as i32;
-    let h = count * 53 + 194;
+    let start = v.cursor / 8 * 8;
+    let h = count.min(8) * 53 + 194;
     let top = (H - h) / 2;
     let title = match v.page {
         Page::Confirm => "请确认",
@@ -93,10 +94,10 @@ pub(super) fn list(a: &mut Art, p: &Project, r: &Run, v: &View) {
         _ => p.maps[r.floor].name.as_str(),
     };
     a.fit(422, top + 73, 436, 17, DIM, info);
-    for (i, s) in v.options.iter().enumerate() {
+    for (i, s) in v.options.iter().enumerate().skip(start).take(8) {
         row(
             a,
-            [422, top + 111 + i as i32 * 53, 436, 46],
+            [422, top + 111 + (i - start) as i32 * 53, 436, 46],
             i,
             v.cursor,
             s,
@@ -104,7 +105,17 @@ pub(super) fn list(a: &mut Art, p: &Project, r: &Run, v: &View) {
         );
     }
     let t = top + h - 60;
-    if v.page == Page::Pause {
+    if v.page == Page::Fly && count > 8 {
+        button(a, [422, t, 122, 38], "left", "← 上一页", false);
+        a.center(
+            640,
+            t + 10,
+            17,
+            DIM,
+            &format!("{} / {}", start / 8 + 1, v.options.len().div_ceil(8)),
+        );
+        button(a, [736, t, 122, 38], "right", "下一页 →", false);
+    } else if v.page == Page::Pause {
         button(a, [422, t, 138, 38], "record", "P   导出", false);
         button(a, [570, t, 138, 38], "help", "H   帮助", false);
         button(
