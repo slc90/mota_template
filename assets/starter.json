@@ -1,0 +1,8 @@
+{
+  "title":"拾星塔", "subtitle":"两层小样板  ·  星光落在哪里？",
+  "version":"starter-1", "floors":["start","finish"],
+  "chapters":["第一束光"], "themes":["dusk"],
+  "start":{"hp":250, "atk":12, "def":6, "gold":12, "keys":[0,0,0]},
+  "ending":["星光散落", "少了一颗星。公主指了指楼下：听，有什么东西掉在花园里了。"],
+  "complete":["星光入瓶", "你把星光放进小小的玻璃瓶里。\n\n公主把它递给你：“带着它，去画下一层地图吧。”"]
+}
