@@ -213,6 +213,8 @@ pub struct Playback {
     pub playing: bool,
     pub speed: usize,
     pub elapsed: f32,
+    pub trail: Vec<usize>,
+    pub crossed: usize,
     pub imported: bool,
     pub confirm: bool,
 }

@@ -193,7 +193,7 @@ impl Art {
             let (x, y) = board_position(g.focus);
             self.brackets(x, y, GOLD);
         } else {
-            let (x, y) = board_position(g.run.pos);
+            let (x, y) = board_position(g.visual_position());
             self.shade([x + 1, y + 1, 62, 62], 0xffaf35, 68);
             self.brackets(x, y, GOLD);
             self.shade([x + 9, y + 50, 46, 10], 0x160c15, 170);

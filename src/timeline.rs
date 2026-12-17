@@ -102,6 +102,7 @@ impl Game {
         if !self.tower.hooks.history {
             return Err("当前工程未启用时间机器".into());
         }
+        self.flush(); // A later seek inside this same batch must never be saved.
         if let Some(path) = file {
             self.time.tape = Tape::read(path, &self.tower)?;
         }
@@ -123,6 +124,8 @@ impl Game {
             playing: file.is_some(),
             speed: 2,
             elapsed: 0.,
+            trail: vec![],
+            crossed: 0,
             imported: file.is_some(),
             confirm: false,
         });
@@ -162,7 +165,36 @@ impl Game {
             }
         }
         self.time.tape.frame(id).apply(self);
+        // Reconstruct only the *visual* route. Never simulate a caption from a file.
+        let p = self.time.player.as_mut().unwrap();
+        p.crossed = 0;
+        p.trail.clear();
+        if self.page == Play
+            && let Some(&next) = p.route.get(p.pos + 1)
+        {
+            let n = &self.time.tape.nodes[next];
+            if let Some(i) = crate::run::square(&n.command)
+                && let Some(mut path) = self.run.route(i)
+            {
+                let distance = n.frame.run.steps.saturating_sub(self.run.steps) as usize;
+                let stop = matches!(n.frame.page, Shop | Talk) as usize;
+                if distance > 1 && distance + 1 + stop == path.len() {
+                    path.truncate(distance);
+                    p.trail = path;
+                }
+            }
+        }
         self.revision += 1;
+    }
+    /// During an automatic replay the actor traverses intermediate tiles without
+    /// changing the authoritative position, rewards, or the selected fork point.
+    pub fn visual_position(&self) -> usize {
+        self.time
+            .player
+            .as_ref()
+            .and_then(|p| p.trail.get(p.crossed))
+            .copied()
+            .unwrap_or(self.run.pos)
     }
     pub fn tick_movie(&mut self, delta: f32) {
         if let Some(p) = self.time.player.as_mut() {
@@ -185,6 +217,16 @@ impl Game {
                     _ => 0.66,
                 },
             };
+            let walk = 0.095;
+            let crossed = ((p.elapsed - duration).max(0.) / walk) as usize;
+            let crossed = crossed.min(p.trail.len().saturating_sub(1));
+            if p.crossed != crossed {
+                p.crossed = crossed;
+                self.revision += 1;
+                self.cue = "";
+                self.extra_cue.clear();
+            }
+            let duration = duration + p.trail.len() as f32 * walk;
             if p.elapsed < duration {
                 return;
             }
@@ -229,6 +271,7 @@ impl Game {
                 let p = self.time.player.as_mut().unwrap();
                 p.playing = play && last > 0;
                 p.elapsed = 0.;
+                p.crossed = 0;
             }
             "left" | "undo" => self.seek(pos.saturating_sub(1), false),
             "right" | "redo" => self.seek(pos + 1, false),

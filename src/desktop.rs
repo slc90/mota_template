@@ -120,6 +120,7 @@ fn controls(
     use KeyCode::*;
     let pos = pointer(&window);
     if pos != art.pointer {
+        let old_cell = crate::board::cell(art.pointer);
         let before = art.hit(art.pointer);
         let after = art.hit(pos);
         art.pointer = pos;
@@ -128,7 +129,10 @@ fn controls(
             .as_deref()
             .and_then(|s| s.parse::<usize>().ok())
             .and_then(|n| n.checked_sub(1));
-        if before != after || option.is_some_and(|n| n != g.cursor) {
+        if (g.time.player.is_some() && (crate::board::cell(pos) != old_cell))
+            || before != after
+            || option.is_some_and(|n| n != g.cursor)
+        {
             if let Some(n) = option {
                 g.cursor = n;
             }
