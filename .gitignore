@@ -10,3 +10,8 @@
 Thumbs.db
 
 /replays/
+
+/projects/*/.work/
+/projects/*/saves/
+/projects/*/replays/
+**/__pycache__/

@@ -1,11 +1,9 @@
-[package]
-name = "duskbell"
-version = "0.2.0"
-edition = "2024"
-publish = false
-default-run = "duskbell"
+[workspace]
+resolver = "3"
+members = ["crates/mota", "projects/03"]
+default-members = ["."]
 
-[dependencies]
+[workspace.dependencies]
 bevy = { version = "0.20.1", default-features = false, features = [
     "std", "default_app", "multi_threaded", "bevy_remote", "bevy_winit",
     "keyboard", "mouse", "x11", "bevy_sprite_render", "bevy_render", "bevy_core_pipeline",
@@ -15,6 +13,20 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 ab_glyph = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[package]
+name = "duskbell"
+version = "0.2.0"
+edition = "2024"
+publish = false
+default-run = "duskbell"
+
+[dependencies]
+bevy.workspace = true
+image.workspace = true
+ab_glyph.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 
 [profile.dev]
 debug = 0

@@ -3354,6 +3354,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota"
+version = "0.3.0"
+dependencies = [
+ "ab_glyph",
+ "bevy",
+ "image",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4135,6 +4146,16 @@ name = "profiling"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
+
+[[package]]
+name = "project03"
+version = "0.3.0"
+dependencies = [
+ "bevy",
+ "mota",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "pxfm"
