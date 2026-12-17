@@ -159,7 +159,9 @@ impl Art {
             self.shade([x + 1, y + 1, 62, 62], 0xffaf35, 68);
             self.brackets(x, y, GOLD);
             self.shade([x + 9, y + 50, 46, 10], 0x160c15, 170);
-            self.actor(0, x, y - 2, 64);
+            let (a, b) = self.fx.shift(x, y);
+            self.actor(0, a, b - 2, 64);
+            self.flashes(g);
             if let Some(i) = cell(self.pointer) {
                 if let Some(path) = g.run.route(i) {
                     for &k in path.iter().skip(1).take(path.len().saturating_sub(2)) {

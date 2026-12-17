@@ -4,6 +4,7 @@ mod board;
 mod boot;
 mod data;
 mod desktop;
+mod effects;
 mod events;
 mod game;
 mod hud;

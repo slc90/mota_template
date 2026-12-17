@@ -38,6 +38,7 @@ struct Letter {
 }
 #[derive(Resource)]
 pub struct Art {
+    pub fx: crate::effects::Feedback,
     pub pixels: Vec<u8>,
     pub hits: Vec<(Box4, String)>,
     pub pointer: (i32, i32),
@@ -82,6 +83,7 @@ impl Art {
             fonts.push(file);
         }
         Ok(Self {
+            fx: Default::default(),
             pixels: backdrop.clone(),
             backdrop,
             layers,

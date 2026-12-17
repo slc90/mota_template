@@ -213,7 +213,8 @@ fn present(
             tick / 3
         },
     );
-    if key == *prev {
+    let changed = key.0 != prev.0;
+    if !art.fx.advance(&g, time.elapsed_secs(), changed) && key == *prev {
         return;
     }
     *prev = key;
