@@ -297,7 +297,7 @@ pub fn resolve(t: &Tower, r: &mut Run, i: usize) -> Result<&'static str, String>
         .get(i)
         .and_then(|key| t.book.enemies.get(key))
         .ok_or("这里没有敌人")?;
-    let b = analyze(t, r, i);
+    let b = t.fight(r, i);
     let loss = b
         .loss
         .ok_or_else(|| format!("无法破防 · 还需攻击 +{}，或提升魔攻", b.need))?;

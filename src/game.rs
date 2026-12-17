@@ -439,6 +439,9 @@ impl Game {
             "right" => index(x + 1, y),
             "ok" => Some(self.run.pos),
             "eat" => {
+                if self.tower.hooks.pickup.is_none() {
+                    return Err("道具插件未启用".into());
+                }
                 if self.run.hero.bread == 0 {
                     return Err("背包里没有黄油面包".into());
                 }
@@ -453,6 +456,9 @@ impl Game {
                 return Ok(false);
             }
             "book" => {
+                if self.tower.hooks.analyze.is_none() {
+                    return Err("战斗插件未启用".into());
+                }
                 self.open(Book);
                 return Ok(false);
             }

@@ -327,7 +327,7 @@ impl Art {
             let mut run = g.run.clone();
             run.floor = f;
             run.grids[f] = grid.to_vec();
-            let report = crate::combat::analyze(t, &run, i);
+            let report = t.fight(&run, i);
             let fmt = |n: Option<i32>| n.map_or_else(|| "—".into(), |v| v.to_string());
             desc = format!(
                 "{}   生命 {}    攻 {}    防 {}    金 {}\n损血 {}   {}    援军 {}\n临界 {}    减伤 {}    防御收益 {}",
@@ -337,7 +337,9 @@ impl Art {
                 e.4,
                 e.5,
                 fmt(report.loss),
-                if report.safe {
+                if t.hooks.analyze.is_none() {
+                    "战斗插件未装载".to_string()
+                } else if report.safe {
                     "安全".to_string()
                 } else if report.loss.is_none() {
                     format!("破防需攻击 +{}", report.need)
