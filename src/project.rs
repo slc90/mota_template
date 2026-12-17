@@ -46,6 +46,8 @@ pub struct Project {
     pub towers: Table<String>,
     pub plugins: Vec<String>,
     pub db: Database,
+    #[serde(skip)]
+    pub labels: BTreeMap<String, String>,
 }
 #[derive(Serialize)]
 pub struct Database {
@@ -215,7 +217,23 @@ impl Project {
             enemies: table(root, &files.enemies)?,
         };
         db.validate(root)?;
+        #[derive(Deserialize)]
+        struct Summary {
+            title: String,
+            floors: Vec<String>,
+        }
+        let labels = m
+            .towers
+            .iter()
+            .map(|(id, name)| {
+                let text = read::<Summary>(&root.join(name))
+                    .map(|v| format!("{}  ·  {} 层", v.title, v.floors.len()))
+                    .unwrap_or_else(|_| "未能读取塔文件".into());
+                (id.clone(), text)
+            })
+            .collect();
         Ok(Self {
+            labels,
             path: path.into(),
             title: m.title,
             version: m.version,

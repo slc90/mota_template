@@ -71,16 +71,9 @@ impl Game {
                 return self
                     .tower
                     .project
-                    .towers
+                    .labels
                     .iter()
-                    .map(|(k, file)| {
-                        let name = std::fs::read(self.asset_root().join(file))
-                            .ok()
-                            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-                            .and_then(|v| v["title"].as_str().map(String::from))
-                            .unwrap_or_default();
-                        format!("{name}    /    {k}")
-                    })
+                    .map(|(id, text)| format!("{text}    /    {id}"))
                     .collect();
             }
             Replays => {

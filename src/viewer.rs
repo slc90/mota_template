@@ -242,7 +242,7 @@ impl Art {
         self.bold(x, y, size, c, &text);
     }
     fn browse_row(&mut self, b: Box4, cmd: String, selected: bool) -> u32 {
-        let [x, y, w, h] = b;
+        let [x, y, _w, h] = b;
         if selected {
             self.rect(b, 0x393143);
             self.rect([x, y, 3, h], GOLD);
@@ -387,8 +387,8 @@ impl Art {
                     format!("campaign:{id}"),
                     id == &g.tower.campaign,
                 );
-                self.line_fit(394, y + 10, 180, 16, c, id);
-                self.line_fit(590, y + 10, 299, 15, FAINT, file);
+                self.line_fit(394, y + 10, 231, 16, c, &p.labels[id]);
+                self.line_fit(633, y + 10, 251, 15, FAINT, &format!("{id}    /    {file}"));
             }
             self.pager(570, 569, "towers", page, p.towers.len().div_ceil(7), 1);
             self.button([550, 621, 180, 40], "取消", "Esc", "back", false);
