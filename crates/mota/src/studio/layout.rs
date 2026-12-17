@@ -72,9 +72,9 @@ impl Studio {
             );
         }
         let tip = match self.view.tab {
-            0 => "方向键 选层     确认 查看地图     点击节点高亮关联",
-            1 => "方向键 选格     确认 跟随首个链接     点击格子定位",
-            _ => "上下 选项     左右 翻列表     确认 打开首个链接",
+            0 => "方向键选层   确认打开地图",
+            1 => "方向键选格   确认跟随首个链接",
+            _ => "上下选项   左右翻组   确认首个链接",
         };
         a.text(26, 757, 16, FAINT, tip);
         a.text(582, 757, 16, FAINT, "Tab 切换视图     返回 回到上次跳转前");
@@ -141,7 +141,7 @@ impl Book {
                 &format!("{}    /    {}", TABS[v.tab], self.total),
             );
             match v.tab {
-                3 => a.right(478, 155, 16, FAINT, "新 → 旧  ·  最近 256 条"),
+                3 => a.right(478, 155, 16, FAINT, "新 → 旧  ·  至多 256 条"),
                 5 | 6 => button(a, [346, 146, 141, 35], "重扫音频", "rescan", false),
                 _ => (),
             }
@@ -169,9 +169,18 @@ impl Book {
             a.action(b, format!("row:{}", start + i));
         }
         if self.total == 0 {
-            a.center(261, 395, 19, FAINT, "暂无记录");
+            if v.tab == 5 {
+                a.gem(261, 361, 9, MINT);
+                a.center(261, 390, 20, MINT, "未发现引用问题");
+                a.center(261, 425, 16, FAINT, "检查范围和数据量见右栏");
+            } else {
+                a.center(261, 395, 19, FAINT, "暂无记录");
+            }
+            return;
         }
-        button(a, [36, 686, 114, 36], "上一组", "left", false);
+        if start > 0 {
+            button(a, [36, 686, 114, 36], "上一组", "left", false);
+        }
         a.center(
             261,
             695,
@@ -183,7 +192,9 @@ impl Book {
                 self.total.max(1).div_ceil(ROWS)
             ),
         );
-        button(a, [372, 686, 114, 36], "下一组", "right", false);
+        if start + ROWS < self.total {
+            button(a, [372, 686, 114, 36], "下一组", "right", false);
+        }
     }
 }
 
@@ -258,13 +269,15 @@ impl Doc {
             a.text(x + 23, y + 4, 18, *c, text);
         }
         a.rect([x + 16, 673, w - 32, 1], LINE);
-        button(
-            a,
-            [x + 14, 686, 106, 36],
-            "上一页",
-            &format!("page:{}", page.saturating_sub(1)),
-            false,
-        );
+        if page > 0 {
+            button(
+                a,
+                [x + 14, 686, 106, 36],
+                "上一页",
+                &format!("page:{}", page - 1),
+                false,
+            );
+        }
         a.center(
             x + w / 2,
             695,
@@ -272,12 +285,14 @@ impl Doc {
             FAINT,
             &format!("详情  {} / {}", page + 1, pages),
         );
-        button(
-            a,
-            [1136, 686, 106, 36],
-            "下一页",
-            &format!("page:{}", (page + 1).min(pages - 1)),
-            false,
-        );
+        if page + 1 < pages {
+            button(
+                a,
+                [1136, 686, 106, 36],
+                "下一页",
+                &format!("page:{}", page + 1),
+                false,
+            );
+        }
     }
 }

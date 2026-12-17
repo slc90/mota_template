@@ -55,7 +55,12 @@ impl Source<'_> {
                 .filter(|(_, t)| t.rule == rule.id)
             {
                 d.link(
-                    format!("{}   /   {}", self.place(t.floor, t.at), t.detail),
+                    format!(
+                        "#{:03}   {}   /   {}",
+                        self.trace.len() - i,
+                        self.place(t.floor, t.at),
+                        t.detail
+                    ),
                     format!("event:{i}"),
                 );
             }
@@ -92,14 +97,20 @@ impl Source<'_> {
                 );
                 d.line(GOLD, "触发条件");
                 d.line(PAPER, rule.when);
-                d.line(GOLD, "执行效果");
-                d.line(PAPER, rule.effect);
+                if t.detail.trim() != rule.effect.trim() {
+                    d.line(GOLD, "声明效果");
+                    d.line(PAPER, rule.effect);
+                }
             } else {
                 d.line(ROSE, "无对应规则元数据");
             }
-            d.line(GOLD, "同一坐标的其他记录");
+            let mut same_cell = false;
             for (j, other) in self.trace.iter().rev().enumerate() {
                 if i != j && (t.floor, t.at) == (other.floor, other.at) {
+                    if !same_cell {
+                        d.line(GOLD, "同一坐标的其他记录");
+                        same_cell = true;
+                    }
                     d.link(
                         format!("#{:03}   /   {}", self.trace.len() - j, other.rule),
                         format!("event:{j}"),

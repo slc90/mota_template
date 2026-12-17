@@ -311,6 +311,9 @@ impl Studio {
             "up" | "down" | "left" | "right" | "row" => {
                 let last = v.content(&s).total.saturating_sub(1);
                 let i = v.row.min(last);
+                if (op == "left" && i < ROWS) || (op == "right" && i / ROWS == last / ROWS) {
+                    return Ok(());
+                }
                 v.row = match op {
                     "up" => i.saturating_sub(1),
                     "down" => i + 1,

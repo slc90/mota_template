@@ -259,7 +259,10 @@ impl View {
                 .enumerate()
                 .filter(|(_, t)| t.floor == f && t.at == i)
             {
-                d.link(format!("本格记录  /  {}", t.rule), format!("event:{j}"));
+                d.link(
+                    format!("本格记录 #{:03}  /  {}", s.trace.len() - j, t.rule),
+                    format!("event:{j}"),
+                );
             }
         } else {
             d.line(
@@ -295,7 +298,11 @@ impl View {
             for (&from, e) in &source.exits {
                 if e.floor == f {
                     d.link(
-                        format!("入向  {}  →  {}", s.place(g, from), m.grid.name(e.at)),
+                        format!(
+                            "入向  {}  →  {}  ·  查来源",
+                            s.place(g, from),
+                            m.grid.name(e.at)
+                        ),
                         cell(g, from),
                     );
                 }

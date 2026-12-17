@@ -123,17 +123,35 @@ impl Source<'_> {
                 issue("快照引用未知段落", id.clone(), String::new());
             }
         }
-        if b.total == 0 {
-            b.doc.line(MINT, "当前检查范围内未发现异常。");
-        }
-        b.doc.line(GOLD, "检查范围");
-        b.doc.line(
-            FAINT,
-            "规则标识与楼层、轨迹引用、背景音乐文件、固定出口路径、快照敌人、出口与活动段落。",
+        let exits: usize = p.maps.iter().map(|m| m.exits.len()).sum();
+        let tracks = p.maps.iter().filter(|m| !m.bgm.is_empty()).count();
+        b.doc.line(GOLD, "检查范围   /   点击查看数据来源");
+        b.doc.link(
+            format!("固定出口路径    /    {} 层 · {exits} 个出口", p.maps.len()),
+            "view:0",
         );
-        b.doc.line(
-            FAINT,
-            "仅分析已加载的数据，不执行脚本，不验证音频解码，也不判定通关可行性。",
+        b.doc.link(
+            format!("规则标识与楼层    /    {} 条声明", self.info.len()),
+            "view:2",
         );
+        b.doc.link(
+            format!("运行坐标与规则引用    /    {} 条轨迹", self.trace.len()),
+            "view:3",
+        );
+        b.doc.link(
+            format!(
+                "背景音乐    /    {tracks} 处引用 · 目录中共 {} 个音频文件",
+                self.audio.len()
+            ),
+            "view:6",
+        );
+        b.doc.link(
+            "快照敌人、出口与活动段落    /    定位角色",
+            cell(self.r.floor, self.r.pos),
+        );
+        b.doc.line(GOLD, "检查边界");
+        b.doc
+            .line(FAINT, "仅检查已加载的数据和保留的轨迹，不执行脚本。");
+        b.doc.line(FAINT, "不验证音频解码，也不判定通关可行性。");
     }
 }
