@@ -188,6 +188,10 @@ impl Art {
                     ),
                 );
                 self.choices(g, 80, 568, 493, 65);
+                if g.tower.hooks.history && g.time.player.is_none() {
+                    self.button([80, 706, 235, 43], "回看旅程", "T", "time", false);
+                    self.button([333, 706, 240, 43], "导出回放", "P", "record", false);
+                }
                 for (i, id) in [1, 0, 2].into_iter().enumerate() {
                     self.actor(id, 756 + i as i32 * 108, 649, 96);
                 }

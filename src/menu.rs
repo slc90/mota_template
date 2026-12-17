@@ -85,12 +85,13 @@ impl Game {
                         if *p == self.timeline_path(false) {
                             "自动记录    /    上次旅程".into()
                         } else {
-                            p.file_stem()
-                                .unwrap_or_default()
-                                .to_string_lossy()
-                                .chars()
-                                .take(40)
-                                .collect()
+                            let name = p.file_stem().unwrap_or_default().to_string_lossy();
+                            match name.as_ref() {
+                                "Lumi-Dusk" => "Lumi    /    暮钟塔 · 两个结局".into(),
+                                "Lumi-Echo" => "Lumi    /    回声试场 · 桥上分岔".into(),
+                                "Lumi-Star" => "Lumi    /    拾星塔 · 星光入瓶".into(),
+                                _ => name.chars().take(40).collect(),
+                            }
                         }
                     })
                     .collect();

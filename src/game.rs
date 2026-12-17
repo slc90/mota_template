@@ -370,6 +370,10 @@ impl Game {
             return Ok(false);
         }
         if self.page == Book {
+            if a == "ok" {
+                self.back();
+                return Ok(false);
+            }
             if let Some(index) = a.strip_prefix('册').or_else(|| {
                 a.as_bytes()
                     .first()
