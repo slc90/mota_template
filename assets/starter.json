@@ -5,6 +5,7 @@
     "scene":"公主   /   玻璃瓶旁", "action":"递出玻璃瓶",
     "log":"公主接过了你的玻璃瓶。", "back":"回到交谈前"
   },
+  "shop_id":"standard",
   "version":"starter-1", "floors":["start","finish"],
   "chapters":["第一束光"], "themes":["dusk"],
   "start":{"hp":250, "atk":12, "def":6, "gold":12, "keys":[0,0,0]},

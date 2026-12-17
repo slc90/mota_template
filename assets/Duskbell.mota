@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "title": "暮钟魔塔工坊",
+  "version": "2.0",
+  "default": "tower",
+  "towers": {
+    "tower": "tower.json",
+    "starter": "starter.json",
+    "trials": "trials.json"
+  },
+  "plugins": ["combat", "story", "inventory", "music", "history"],
+  "database": {
+    "enemies": "database/enemies.json",
+    "items": "database/items.json",
+    "shops": "database/shops.json",
+    "actors": "database/actors.json",
+    "equipment": "database/equipment.json",
+    "statuses": "database/statuses.json",
+    "events": "database/events.json",
+    "assets": "database/assets.json"
+  }
+}

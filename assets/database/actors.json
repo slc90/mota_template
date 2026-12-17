@@ -1,0 +1,6 @@
+{
+  "hero": {"name":"勇者", "symbol":"@", "index":0, "desc":"远道而来的旅行者，初始属性由各塔的 start 决定。"},
+  "lumi": {"name":"魔女", "symbol":"W", "index":1, "desc":"告诉你塔中的秘密，也许还备了两份礼物。"},
+  "princess": {"name":"公主", "symbol":"P", "index":2, "desc":"根据本塔信物是否集齐，开启不同的结局。"},
+  "merchant": {"name":"猫商人", "symbol":"M", "index":3, "desc":"收取金币，出售本塔选定的货架商品。"}
+}

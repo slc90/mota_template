@@ -1,0 +1,16 @@
+{
+  "mist": {
+    "name":"雾中泉", "when":"step", "text":"石缝间涌出一掬甘泉，手背的伤口渐渐愈合。",
+    "effect":"hp", "amount":50, "cue":"pick", "once":true
+  },
+  "oath": {
+    "name":"守卫的誓言", "when":"battle", "text":"盔甲下掉出一只小钱袋。封口绣着：赠予胜者。",
+    "effect":"gold", "amount":12, "cue":"shop"
+  },
+  "dawn": {
+    "name":"晨光", "when":"arrive", "text":"窗外，第一缕晨光越过塔尖。风把远处的钟声送了过来。", "cue":"bell"
+  },
+  "letter": {
+    "name":"折起的纸条", "when":"pickup", "text":"底下压着一张小纸条：别把圣水落在路上！", "cue":"talk"
+  }
+}
