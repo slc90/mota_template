@@ -55,8 +55,11 @@ struct Source<'a> {
     audio: &'a [String],
 }
 
-fn music(id: &str) -> bool {
-    id.len() == 1 && id.as_bytes()[0].is_ascii_alphabetic()
+fn music(p: &Project, id: &str) -> bool {
+    p.title_music == id
+        || p.ending_music == id
+        || p.maps.iter().any(|m| m.bgm == id)
+        || id.len() == 1 && id.as_bytes()[0].is_ascii_alphabetic()
 }
 
 fn in_scope(rule: &RuleInfo, f: usize) -> bool {
@@ -107,7 +110,7 @@ impl Studio {
                     .map(str::to_owned)
             })
             .collect();
-        self.audio.sort_by_key(|id| (!music(id), id.clone()));
+        self.audio.sort_by_key(|id| (!music(p, id), id.clone()));
     }
 
     pub fn draw(&self, a: &mut Art, p: &Project, r: &Run, info: &[RuleInfo], trace: &[Trace]) {
@@ -189,7 +192,7 @@ impl Studio {
             }
             "play" => {
                 let id = self.audio.get(number()?).ok_or("音频目录已变化")?;
-                if music(id) {
+                if music(p, id) {
                     self.preview.clone_from(id);
                 } else {
                     self.cue.clone_from(id);

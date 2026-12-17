@@ -57,6 +57,8 @@ pub struct Project {
     pub version: u32,
     pub signature: u64,
     pub title: String,
+    pub title_music: String,
+    pub ending_music: String,
     pub subtitle: String,
     pub en: String,
     pub scenes: BTreeMap<String, Scene>,

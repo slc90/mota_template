@@ -14,6 +14,10 @@ struct Manifest {
     version: u32,
     #[serde(default)]
     start: Hero,
+    #[serde(default)]
+    title_music: Option<String>,
+    #[serde(default)]
+    ending_music: Option<String>,
     maps: Vec<String>,
     text: String,
     enemies: String,
@@ -89,6 +93,21 @@ impl Project {
         {
             return Err("请指定第三版工程与有效 ID".into());
         }
+        let music = |id: Option<String>, fallback: &str| -> Result<String, String> {
+            let id = id.unwrap_or_else(|| {
+                if root.join(format!("audio/{fallback}.wav")).is_file() {
+                    fallback.into()
+                } else {
+                    String::new()
+                }
+            });
+            if !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+                return Err("曲名无效".into());
+            }
+            Ok(id)
+        };
+        let title_music = music(m.title_music, "a")?;
+        let ending_music = music(m.ending_music, "d")?;
         let book: Book = input.read(&m.text)?;
         let enemies: Vec<Enemy> = input.read(&m.enemies)?;
         let labels = input.read(&m.labels)?;
@@ -197,6 +216,8 @@ impl Project {
             version: m.version,
             signature: input.signature,
             title: book.title,
+            title_music,
+            ending_music,
             subtitle: book.subtitle,
             en: book.en,
             scenes: book.scenes,

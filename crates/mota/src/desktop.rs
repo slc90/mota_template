@@ -255,9 +255,9 @@ fn mix<S: State>(
     } else if let Some(u) = u {
         &u.preview
     } else if matches!(v.page, Page::Title | Page::Confirm) {
-        "a"
+        &p.title_music
     } else if r.end.is_some() {
-        "d"
+        &p.ending_music
     } else {
         &p.maps[r.floor].bgm
     };
@@ -265,7 +265,7 @@ fn mix<S: State>(
         if let Some(e) = mix.voice.take() {
             commands.entity(e).try_despawn();
         }
-        if !id.is_empty() {
+        if !id.is_empty() && p.root.join(format!("audio/{id}.wav")).is_file() {
             mix.voice = Some(
                 commands
                     .spawn((
@@ -279,7 +279,11 @@ fn mix<S: State>(
     }
     if mix.last != v.revision {
         mix.last = v.revision;
-        if !v.muted && !v.cue.is_empty() && !(v.page == Page::Time && v.speed > 2.) {
+        if !v.muted
+            && !v.cue.is_empty()
+            && p.root.join(format!("audio/{}.wav", v.cue)).is_file()
+            && !(v.page == Page::Time && v.speed > 2.)
+        {
             commands.spawn((
                 AudioPlayer::new(assets.load(format!("audio/{}.wav", v.cue))),
                 PlaybackSettings::DESPAWN.with_volume(Volume::Linear(0.55)),

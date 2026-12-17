@@ -3,7 +3,7 @@ use super::*;
 impl Source<'_> {
     pub(super) fn sounds(&self, b: &mut Book) {
         for (i, id) in self.audio.iter().enumerate() {
-            let kind = if music(id) {
+            let kind = if music(self.p, id) {
                 "背景音乐   /   循环"
             } else {
                 "音效   /   单次"
@@ -16,8 +16,14 @@ impl Source<'_> {
             d.line(FAINT, kind);
             d.link("开始预听", format!("play:{i}"));
             d.link("停止循环音乐", "stop");
-            if music(id) {
-                d.line(GOLD, "地图引用");
+            if music(self.p, id) {
+                d.line(GOLD, "工程引用");
+                if self.p.title_music == *id {
+                    d.line(PAPER, "标题音乐");
+                }
+                if self.p.ending_music == *id {
+                    d.line(PAPER, "终幕音乐");
+                }
                 for (f, m) in self.p.maps.iter().enumerate().filter(|(_, m)| &m.bgm == id) {
                     d.link(format!("F{:02}   /   {}", f + 1, m.name), cell(f, m.start));
                 }
@@ -78,6 +84,11 @@ impl Source<'_> {
                 _ => (),
             }
         }
+        for (name, id) in [("标题", &p.title_music), ("终幕", &p.ending_music)] {
+            if !id.is_empty() && !self.audio.contains(id) {
+                issue("音乐文件缺失", format!("{name} / {id}.wav"), String::new());
+            }
+        }
         let mut reached = BTreeSet::new();
         let mut stack = vec![0usize];
         while let Some(f) = stack.pop() {
@@ -86,7 +97,7 @@ impl Source<'_> {
             }
         }
         for (f, m) in p.maps.iter().enumerate() {
-            if !m.bgm.is_empty() && (!music(&m.bgm) || !self.audio.contains(&m.bgm)) {
+            if !m.bgm.is_empty() && !self.audio.contains(&m.bgm) {
                 issue(
                     "背景音乐标识无效或文件缺失",
                     format!("F{:02}  /  {}.wav", f + 1, m.bgm),
@@ -140,7 +151,7 @@ impl Source<'_> {
         );
         b.doc.link(
             format!(
-                "背景音乐    /    {tracks} 处引用 · 目录中共 {} 个音频文件",
+                "地图配乐    /    {tracks} 处引用 · 目录中共 {} 个音频文件",
                 self.audio.len()
             ),
             "view:6",
