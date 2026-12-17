@@ -5,7 +5,7 @@ use crate::{
     run::coord,
 };
 
-fn atlas(g: &Game, c: char, i: usize, level: usize) -> Option<(bool, usize)> {
+pub(crate) fn atlas(g: &Game, c: char, i: usize, level: usize) -> Option<(bool, usize)> {
     if let Some(e) = g.tower.book.enemies.get(&c) {
         return Some((true, e.1));
     }
@@ -67,6 +67,40 @@ impl Art {
             }
         }
     }
+    // Reserve a dark backing for each number, even on light floor themes.
+    fn tile_badge(&mut self, x: i32, y: i32, top: bool, tint: u32, text: &str) {
+        let size = if top { 13 } else { 15 };
+        let h = size + 3;
+        let w = self.width(text, size, 1) + 8;
+        let left = x + if top { 2 } else { (64 - w) / 2 };
+        let top_y = y + if top { 2 } else { 63 - h };
+        self.rect([left, top_y, w, h], 0x0a0c1a);
+        self.bold(left + 4, top_y + 1, size, tint, text);
+    }
+
+    fn monster_marks(&mut self, g: &Game, i: usize, x: i32, y: i32) {
+        if g.tower.hooks.analyze.is_none() {
+            return;
+        }
+        let b = g.tower.fight(&g.run, i);
+        if g.show_loss {
+            let (loss, color) = match b.loss {
+                None => ("未破".to_string(), ROSE),
+                Some(v) if b.lethal => (format!("!{}", compact(v)), ROSE),
+                Some(0) => ("0".to_string(), MINT),
+                Some(v) => (compact(v), GOLD),
+            };
+            self.tile_badge(x, y, false, color, &loss);
+        }
+        if g.details {
+            if b.need > 0 {
+                self.tile_badge(x, y, true, ROSE, &format!("+{}", compact(b.need)));
+            } else if let Some(add) = b.critical {
+                self.tile_badge(x, y, true, BLUE, &format!("+{}", compact(add)));
+            }
+        }
+    }
+
     pub fn board(&mut self, g: &Game, viewer: bool) {
         let level = if viewer { g.view_floor } else { g.run.floor };
         let preview;
@@ -134,23 +168,22 @@ impl Art {
                     } else {
                         self.sample(g, level, c, i, x + pad, y + pad, 64 - 2 * pad)
                     }
-                    if let Some(e) = monster.filter(|_| label) {
-                        let (loss, color) = match e.forecast(&g.run.hero) {
-                            Some(b) if b.safe => (
-                                b.loss.to_string(),
-                                if b.loss == 0 {
-                                    MINT
-                                } else if b.loss < 100 {
-                                    GOLD
-                                } else {
-                                    ROSE
-                                },
-                            ),
-                            _ => ("×".to_string(), ROSE),
-                        };
-                        let w = self.width(&loss, 14, 1) + 12;
-                        self.rect([x + 32 - w / 2, y + 46, w, 18], 0x0a0c1a);
-                        self.center(x + 32, y + 47, 14, color, &loss);
+                    if monster.is_some() && !viewer && (g.show_loss || g.details) {
+                        self.monster_marks(g, i, x, y);
+                    }
+                }
+            }
+            // Poison applies everywhere: show it in the HUD, not 121 identical labels.
+            if !viewer && i != g.run.pos && !"#XWMP".contains(c) {
+                let harm = step_cost(g, &g.run, i);
+                if harm > g.run.hero.poison.max(0) {
+                    self.shade([x + 1, y + 1, 62, 62], 0xcc384e, 38);
+                    self.border([x + 2, y + 2, 60, 60], 0xbb5965);
+                    if g.tower.book.enemies.contains_key(&c) {
+                        self.gem(x + 55, y + 10, 6, INK);
+                        self.gem(x + 55, y + 10, 4, ROSE);
+                    } else {
+                        self.tile_badge(x, y, false, ROSE, &format!("-{}", compact(harm)));
                     }
                 }
             }
@@ -171,7 +204,16 @@ impl Art {
                 if let Some(path) = g.run.route(i) {
                     for &k in path.iter().skip(1).take(path.len().saturating_sub(2)) {
                         let (x, y) = board_position(k);
-                        self.gem(x + 32, y + 32, 4, MINT);
+                        self.gem(
+                            x + 32,
+                            y + 32,
+                            4,
+                            if step_cost(g, &g.run, k) > 0 {
+                                ROSE
+                            } else {
+                                MINT
+                            },
+                        );
                     }
                 }
             }
@@ -189,13 +231,8 @@ pub fn info(g: &Game, f: usize, c: char, viewer: bool) -> (String, String) {
         return (
             e.0.clone(),
             format!(
-                "{}  ·  生命 {}\n攻 {}    防 {}    {} G\n预计损血  {}",
-                e.6,
-                e.2,
-                e.3,
-                e.4,
-                e.5,
-                e.damage(&g.run.hero)
+                "{}  ·  生命 {}\n攻 {}    防 {}    {} G",
+                e.6, e.2, e.3, e.4, e.5
             ),
         );
     }
@@ -203,10 +240,13 @@ pub fn info(g: &Game, f: usize, c: char, viewer: bool) -> (String, String) {
         return (
             it.0.clone(),
             match c {
-                'h' => "存入背包。按 H 使用，恢复 160 点生命。".into(),
+                'h' => "存入背包。按 E 使用，恢复 160 点生命。".into(),
                 'i' => "撞上有裂痕的墙时消耗一把，打开暗道。".into(),
                 '*' => g.tower.book.finale.hint.clone(),
-                _ => format!("拾取后{} +{}", crate::rules::label(&it.2), it.3),
+                _ if it.2 == "cure" => "清除毒、衰弱和诅咒。".into(),
+                _ if it.2 == "matk" => format!("魔攻 +{}。每刀额外造成无视防御的伤害。", it.3),
+                _ if it.2 == "mdef" => format!("魔防 +{}。每场战斗抵扣一次总损血，不消耗。", it.3),
+                _ => format!("拾取后{} {:+}", crate::rules::label(&it.2), it.3),
             },
         );
     }
@@ -263,4 +303,23 @@ pub fn info(g: &Game, f: usize, c: char, viewer: bool) -> (String, String) {
         _ => ("起点", "旅程从这里开始。".into()),
     };
     (name.into(), details)
+}
+
+// Only tiny map/bag labels abbreviate. The inspector uses full numbers.
+pub(crate) fn compact(v: i32) -> String {
+    match v {
+        ..=9999 => v.to_string(),
+        10000..=999999 => format!("{}k", v / 1000),
+        1000000..=999999999 => format!("{}M", v / 1000000),
+        _ => format!("{}G", v / 1000000000),
+    }
+}
+
+pub(crate) fn step_cost(g: &Game, r: &crate::run::Run, i: usize) -> i32 {
+    let spikes = if r.grid()[i] == '^' {
+        30 * (g.tower.floors[r.floor].zone as i32 + 1)
+    } else {
+        0
+    };
+    g.tower.harm(r, i).saturating_add(spikes)
 }
