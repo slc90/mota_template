@@ -136,13 +136,47 @@ fn play(In(p): In<Option<Value>>, mut g: ResMut<Game>) -> BrpResult {
     Ok(out)
 }
 
-pub fn install(app: &mut App, port: u16, debug: bool) {
-    app.add_plugins(
-        RemotePlugin::default()
-            .with_method_main(OBS, observe)
-            .with_method_main(ACT, play)
-            .with_method_main(TOOLS, catalog),
+// Author-only: capture the same CPU frame that is uploaded to the desktop sprite.
+// Fixed output path, no desktop capture, input injection or filesystem parameters.
+fn frame(
+    In(p): In<Option<Value>>,
+    mut g: ResMut<Game>,
+    mut art: ResMut<crate::art::Art>,
+) -> BrpResult {
+    let p = p.unwrap_or(Value::Null);
+    if let Some(cmd) = p["action"].as_str() {
+        g.act(cmd);
+    }
+    let old = art.pointer;
+    if let Some(index) = p["hover"].as_str().and_then(crate::run::square) {
+        art.pointer = crate::board::board_position(index);
+    }
+    art.paint(&g, 13);
+    art.pointer = old;
+    let _ = std::fs::create_dir_all(".work");
+    let path = ".work/viewport.png";
+    let result = image::save_buffer(
+        path,
+        &art.pixels,
+        crate::art::W as u32,
+        crate::art::H as u32,
+        image::ColorType::Rgba8,
     );
+    Ok(
+        json!({"page":format!("{:?}",g.page),"file":path,"error":result.err().map(|e|e.to_string())}),
+    )
+}
+
+pub fn install(app: &mut App, port: u16, debug: bool) {
+    let plugin = RemotePlugin::default()
+        .with_method_main(OBS, observe)
+        .with_method_main(ACT, play)
+        .with_method_main(TOOLS, catalog);
+    app.add_plugins(if debug {
+        plugin.with_method_main("mota/debug_frame", frame)
+    } else {
+        plugin
+    });
     if !debug {
         let old = app.world_mut().remove_resource::<RemoteMethods>().unwrap();
         let mut player = RemoteMethods::new();
