@@ -1,0 +1,164 @@
+use crate::{
+    game::{Game, Page},
+    run::coord,
+};
+use bevy::{
+    prelude::*,
+    remote::{BrpResult, RemoteMethods, RemotePlugin, http::RemoteHttpPlugin},
+};
+use serde_json::{Value, json};
+
+const OBS: &str = "mota/observe";
+const ACT: &str = "mota/play";
+const TOOLS: &str = "brp_extras/agent_tools";
+
+fn catalog(_: In<Option<Value>>) -> BrpResult {
+    Ok(json!({"version":1,"tools":[
+        {"method":OBS,"name":"observe","description":"仅阅读当前玩家可见的地图、战损、菜单、可直达的目标和状态。列 A-K，行 1-11。"},
+        {"method":ACT,"name":"play","description":"空格分隔，依次操作。选项从1开始；坐标点击只经空地，或用 up down left right。ok back book fly eat undo save load loss guide。失败立即停下；无改值权限。",
+         "params_schema":{"type":"object","required":["actions"],"properties":{"actions":{"type":"string"}},"additionalProperties":false}}
+    ]}))
+}
+
+fn observe(_: In<Option<Value>>, g: Res<Game>) -> BrpResult {
+    Ok(state(&g))
+}
+fn state(g: &Game) -> Value {
+    let mut reply = json!({"screen":format!("{:?}",g.page),"notice":g.notice});
+    if g.page != Page::Play {
+        reply["options"] = json!(g.options());
+        reply["cursor"] = json!(g.cursor + 1);
+    }
+    if matches!(g.page, Page::Title | Page::Confirm | Page::View) {
+        reply["continue"] = json!(g.saves.exists(false));
+        return reply;
+    }
+    let r = &g.run;
+    reply["hero"] = json!(r.hero);
+    reply["floor"] = json!(r.floor + 1);
+    reply["name"] = json!(g.room().name);
+    reply["events"] = json!(r.events.iter().take(2).collect::<Vec<_>>());
+    match g.page {
+        Page::Talk => reply["story"] = json!(g.room().talk),
+        Page::End => {
+            reply["ending"] = json!(g.end_text());
+            reply["records"] = json!([r.steps, r.fights]);
+        }
+        Page::Guide => {
+            reply["help"] = json!(
+                "棋盘列 A-K 行 1-11。自动寻路仅经过空地。数字选择。F5 save / F9 load，飞楼 fly，手册 book，面包 eat。"
+            )
+        }
+        Page::Play | Page::Book => {
+            let mut grid = r.grid().to_vec();
+            grid[r.pos] = '@';
+            let prev = r.routes();
+            reply["at"] = json!(coord(r.pos));
+            reply["under"] = json!(r.grid()[r.pos]);
+            reply["map"] = json!(
+                grid.chunks(crate::data::N)
+                    .map(|s| s.iter().collect::<String>())
+                    .collect::<Vec<_>>()
+            );
+            let mut nearby = vec![];
+            let mut detail = json!({});
+            for (i, &c) in r.grid().iter().enumerate() {
+                if matches!(c, '#' | '.') {
+                    continue;
+                }
+                if prev[i] < grid.len() {
+                    nearby.push(format!("{}:{c}", coord(i)));
+                }
+                let k = c.to_string();
+                if detail.get(&k).is_some() {
+                    continue;
+                }
+                if let Some(e) = g.tower.book.enemies.get(&c) {
+                    detail[&k] = if g.page == Page::Book {
+                        json!({"name":e.0,"hp":e.2,"atk":e.3,"def":e.4,"gold":e.5,"skill":e.6,"battle":e.forecast(&r.hero)})
+                    } else {
+                        json!(format!("{} 损{} +{}G", e.0, e.damage(&r.hero), e.5))
+                    };
+                } else if let Some(item) = g.tower.book.items.get(&c) {
+                    detail[&k] = json!(format!("{} +{}", item.0, item.3));
+                } else {
+                    detail[&k] = json!(match c {
+                        'Y' => "黄门",
+                        'B' => "蓝门",
+                        'R' => "红门",
+                        'X' => "银闸",
+                        'x' => "拉杆",
+                        '/' => "裂墙",
+                        '~' => "传送",
+                        '^' => "地刺",
+                        '<' => "下楼",
+                        '>' => "上楼",
+                        'M' => "商猫",
+                        'W' => "魔女",
+                        'P' => "公主",
+                        _ => "",
+                    })
+                }
+            }
+            reply["symbols"] = detail;
+            reply["reachable"] = json!(nearby.join(" "));
+            reply["hint"] = json!(g.room().hint);
+        }
+        _ => {}
+    }
+    reply
+}
+
+fn play(In(p): In<Option<Value>>, mut g: ResMut<Game>) -> BrpResult {
+    let actions = p
+        .as_ref()
+        .and_then(|v| v.get("actions"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let mut done = 0;
+    let mut stop = None;
+    if actions.trim().is_empty() || actions.split_whitespace().count() > 64 {
+        return Ok(json!({"error":"需要 1–64 个 actions"}));
+    }
+    for cmd in actions.split_whitespace() {
+        if g.page == Page::View || cmd == "view" || !g.act(cmd) {
+            stop = Some(cmd);
+            break;
+        }
+        done += 1;
+        if g.quit {
+            break;
+        }
+    }
+    let mut out = state(&g);
+    out["performed"] = json!(done);
+    out["blocked"] = json!(stop);
+    Ok(out)
+}
+
+pub fn install(app: &mut App, port: u16, debug: bool) {
+    app.add_plugins(
+        RemotePlugin::default()
+            .with_method_main(OBS, observe)
+            .with_method_main(ACT, play)
+            .with_method_main(TOOLS, catalog),
+    );
+    if !debug {
+        let old = app.world_mut().remove_resource::<RemoteMethods>().unwrap();
+        let mut player = RemoteMethods::new();
+        for name in [OBS, ACT, TOOLS, "rpc.discover"] {
+            if let Some(id) = old.get(name) {
+                player.insert(name, *id);
+            }
+        }
+        app.insert_resource(player);
+        if let Some(render) = app.get_sub_app_mut(bevy::render::RenderApp) {
+            render.insert_resource(RemoteMethods::new());
+        }
+    }
+    app.add_plugins(
+        RemoteHttpPlugin::default()
+            .with_address(std::net::Ipv4Addr::LOCALHOST)
+            .with_port(port),
+    );
+}
