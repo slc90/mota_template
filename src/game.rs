@@ -41,7 +41,7 @@ pub struct Game {
     pub saves: Saves,
     pub author: bool,
     history: VecDeque<Run>,
-    talk_at: usize,
+    pub(crate) talk_at: usize,
 }
 impl Game {
     pub fn new(tower: Tower, agent: bool, author: bool) -> Self {
