@@ -94,7 +94,16 @@ impl Game {
             .as_millis();
         let name = format!("{}-{id}.mtr", if self.agent { "Lumi" } else { "Player" });
         let file = self.shelf().join(&name);
-        self.time.tape.write(&file)?;
+        // Export the branch on screen without changing the live undo/redo cursor.
+        let tape = &mut self.time.tape;
+        let (head, tip) = (tape.head, tape.tip);
+        if let Some(p) = &self.time.player {
+            tape.head = p.route[p.pos];
+            tape.tip = *p.route.last().unwrap();
+        }
+        let result = tape.write(&file);
+        (tape.head, tape.tip) = (head, tip);
+        result?;
         self.notice = format!("已导出 · {}", file.display());
         Ok(())
     }
