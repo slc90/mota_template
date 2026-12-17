@@ -36,16 +36,18 @@ impl Art {
         self.gem(476, 112, 3, GOLD);
         self.center(298, 102, 17, GOLD, "D U S K B E L L");
         for (j, c) in g.tower.book.title.chars().enumerate() {
-            let x = 95 + j as i32 * 139;
+            let size = (405 / g.tower.book.title.chars().count().max(1) as i32).min(130);
+            let x = 296 - (size + 6) * (g.tower.book.title.chars().count() as i32) / 2
+                + j as i32 * (size + 6);
             let s = c.to_string();
-            self.label(x + 4, 155, 130, 0x100f24, 2, &s);
-            self.label(x, 150, 130, TRIM, 2, &s);
-            self.label(x, 147, 130, PAPER, 2, &s);
+            self.label(x + 4, 155 + (130 - size) / 2, size, 0x100f24, 2, &s);
+            self.label(x, 150 + (130 - size) / 2, size, TRIM, 2, &s);
+            self.label(x, 147 + (130 - size) / 2, size, PAPER, 2, &s);
         }
         self.center(296, 302, 17, 0xffc990, &g.tower.book.subtitle);
         let choices = g.options();
         for (i, s) in choices.iter().enumerate() {
-            let y = 384 + i as i32 * 54;
+            let y = 351 + i as i32 * 49;
             let b = [130, y, 332, 46];
             let sel = i == g.cursor;
             if sel {
@@ -79,19 +81,20 @@ impl Art {
             FAINT,
             "方向键选择   /   回车确认   /   鼠标点击",
         );
-        self.right(1243, 756, 13, FAINT, "MOTA    ◆    01");
+        self.right(1243, 756, 13, FAINT, "MOTA    ◆    02");
     }
     fn overlay(&mut self, g: &Game) {
         match g.page {
             Title => self.title(g),
+            Towers | Replays => self.library_panel(g),
             Confirm => {
                 self.modal([373, 242, 534, 316], "重新启程？");
                 self.center(640, 347, 17, PAPER, "将替换自动续玩进度，手动存档保留。");
                 self.choices(g, 413, 405, 454, 61);
             }
             Pause => {
-                self.modal([412, 160, 456, 480], "旅途小憩");
-                self.choices(g, 451, 259, 378, 56);
+                self.modal([412, 100, 456, 600], "旅途小憩");
+                self.choices(g, 451, 202, 378, 56);
             }
             Guide => {
                 self.modal([257, 82, 766, 636], "执灯人的小册子");
@@ -99,11 +102,14 @@ impl Art {
                     ("走动", "WASD 或方向键。点击目标只经过空地，亮点是路线。"),
                     ("战斗", "碰撞即决胜。损血标在怪物下方，× 表示打不过。"),
                     ("配装", "宝石与剑盾自动生效，先提升防御或跨过攻击临界点。"),
-                    ("寻路", "走上楼梯换层，空格可原路返回。F 飞往已到过的楼层。"),
+                    ("寻路", "走上楼梯换层，空格可原路返回。G 飞往已到过的楼层。"),
                     ("机关", "撞击拉杆开启异层银闸。裂墙消耗一把镐，地刺会伤人。"),
-                    ("背包", "H 吃面包。B 查怪物，V 切换战损，M 静音。"),
-                    ("回退", "Z 撤回。F5 手动存档，F9 读取。每次行动自动续存。"),
-                    ("操作", "回车确认，数字选项，右键或 Esc 返回。"),
+                    ("背包", "E 面包，X 怪物手册，V 临界，L 损血，M 静音。"),
+                    (
+                        "回退",
+                        "U 撤回 / Y 重做。T 时间机器，P 导出。F5 存档，F9 读取。",
+                    ),
+                    ("操作", "回车或 C 确认，数字选项，右键或 Esc 返回。"),
                 ];
                 for (i, (k, v)) in rows.iter().enumerate() {
                     let y = 192 + i as i32 * 52;
@@ -192,7 +198,9 @@ impl Art {
     pub fn paint(&mut self, g: &Game, tick: usize) {
         self.frame = (tick / 3) % 2;
         self.hits.clear();
-        if matches!(g.page, Title | Confirm | End) || (g.page == Guide && g.return_to == Title) {
+        if matches!(g.page, Title | Confirm | End | Towers | Replays)
+            || (g.page == Guide && g.return_to == Title)
+        {
             self.twilight(tick);
         } else {
             for y in 0..H {
@@ -201,14 +209,19 @@ impl Art {
                     blend(0x1a1d33, 0x0d0e20, y as u32 * 255 / H as u32),
                 );
             }
-            self.board(g, g.page == View);
+
             if g.page == View {
                 self.viewer(g)
             } else {
+                self.board(g, false);
                 self.play_hud(g)
             }
         }
         self.overlay(g);
+        if g.time.player.is_some() {
+            self.playback(g);
+            return;
+        }
         if !g.notice.is_empty() {
             self.rect([250, 764, 780, 32], INK);
             self.center(640, 770, 17, GOLD, &g.notice);

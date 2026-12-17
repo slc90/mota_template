@@ -127,6 +127,10 @@ impl Game {
             confirm: false,
         });
         self.seek(pos, false);
+        if file.is_some() {
+            let p = self.time.player.as_mut().unwrap();
+            p.playing = p.route.len() > 1;
+        }
         Ok(())
     }
     fn seek(&mut self, pos: usize, sound: bool) {

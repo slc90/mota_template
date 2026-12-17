@@ -415,6 +415,8 @@ impl Game {
             }
             let size = self.options().len().max(1);
             match a {
+                "prev" => self.cursor = self.cursor.saturating_sub(7),
+                "next" => self.cursor = (self.cursor + 7).min(size - 1),
                 "up" | "left" => self.cursor = (self.cursor + size - 1) % size,
                 "down" | "right" => self.cursor = (self.cursor + 1) % size,
                 "ok" => return self.select(self.cursor),
