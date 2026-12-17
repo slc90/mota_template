@@ -111,7 +111,7 @@ impl Art {
         }
         self.button([39, 704, 192, 40], "吃面包  +160", "H", "eat", false);
         self.panel([1022, 38, 236, 180]);
-        self.band(1040, 57, "暮钟回声");
+        self.band(1040, 57, &g.tower.book.finale.relic);
         self.right(
             1240,
             88,

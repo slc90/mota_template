@@ -205,7 +205,7 @@ pub fn info(g: &Game, f: usize, c: char, viewer: bool) -> (String, String) {
             match c {
                 'h' => "存入背包。按 H 使用，恢复 160 点生命。".into(),
                 'i' => "撞上有裂痕的墙时消耗一把，打开暗道。".into(),
-                '*' => "一段沉睡的钟声。收集全部回声，改变结局。".into(),
+                '*' => g.tower.book.finale.hint.clone(),
                 _ => format!("拾取后{} +{}", crate::rules::label(&it.2), it.3),
             },
         );

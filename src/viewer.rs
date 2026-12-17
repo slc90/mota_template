@@ -80,7 +80,7 @@ impl Art {
                 15,
                 GOLD,
                 &format!(
-                    "回声集齐 → {}\n未集齐 → {}",
+                    "全部集齐 → {}\n未集齐 → {}",
                     g.tower.book.complete[0], g.tower.book.ending[0]
                 ),
             );

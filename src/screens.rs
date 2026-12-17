@@ -141,7 +141,7 @@ impl Art {
                 self.modal(
                     [275, 230, 730, 340],
                     if final_talk {
-                        "公主   /   钟摆之下"
+                        &g.tower.book.finale.scene
                     } else {
                         "Lumi   /   塔里的魔女"
                     },
@@ -173,7 +173,8 @@ impl Art {
                     17,
                     MINT,
                     &format!(
-                        "回声  {} / {}      ·      {} 步      ·      {} 场战斗",
+                        "{}  {} / {}      ·      {} 步      ·      {} 场战斗",
+                        g.tower.book.finale.relic,
                         g.run.hero.bell,
                         g.tower.bells(),
                         g.run.steps,
