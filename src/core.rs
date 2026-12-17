@@ -42,15 +42,22 @@ impl Tower {
     }
 }
 
-/// Owns the command boundary. Rules remain synchronous for headless multi-action turns.
+/// Install after inserting Game. The project selects the compiled rule plugins.
 pub struct CorePlugin;
 impl Plugin for CorePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, |g: Res<Game>, mut exit: MessageWriter<AppExit>| {
-            if g.quit {
-                exit.write(AppExit::Success);
-            }
-        });
+        install_rules(app);
+        app.add_systems(
+            Last,
+            |mut g: ResMut<Game>, mut exit: MessageWriter<AppExit>| {
+                if g.dirty && !g.batch {
+                    g.flush();
+                }
+                if g.quit {
+                    exit.write(AppExit::Success);
+                }
+            },
+        );
     }
 }
 pub struct CombatPlugin;
@@ -120,9 +127,7 @@ impl Plugin for BridgePlugin {
         crate::lumi::install(app, self.port, self.debug);
     }
 }
-/// Install after inserting Game, before the first frame. Custom rules may replace any hook.
-pub fn install(app: &mut App) {
-    app.add_plugins(CorePlugin);
+fn install_rules(app: &mut App) {
     let plugins = app.world().resource::<Game>().tower.project.plugins.clone();
     for p in plugins {
         match p.as_str() {

@@ -70,7 +70,7 @@ pub fn start(viewer: bool) -> Result<(), String> {
     } else {
         app.add_plugins(DesktopPlugin { hidden, silent });
     }
-    crate::core::install(&mut app);
+    app.add_plugins(CorePlugin);
     if let Some(path) = movie {
         let mut game = app.world_mut().resource_mut::<Game>();
         if !game.studio {
