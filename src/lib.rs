@@ -29,3 +29,8 @@ pub fn run(viewer: bool) {
         std::process::exit(1);
     }
 }
+
+mod history;
+mod playback_ui;
+mod timeline;
+mod workspace;

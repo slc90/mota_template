@@ -1,53 +1,85 @@
-use crate::{data::Tower, game::Game, lumi, save};
+use crate::{
+    core::*,
+    data::Tower,
+    game::{Game, Page},
+    save,
+};
 use bevy::{app::ScheduleRunnerPlugin, prelude::*};
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
-pub fn start(viewer:bool) -> Result<(), String> {
-    save::find_root()?;
-    let flag = |s: &str| std::env::args().any(|v| v == s);
+pub fn start(viewer: bool) -> Result<(), String> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let flag = |s: &str| args.iter().any(|v| v == s);
+    let option = |prefix: &str| {
+        args.iter()
+            .find_map(|v| v.strip_prefix(prefix).map(String::from))
+    };
+    let abs = |v: String| std::path::absolute(v).map_err(|e| e.to_string());
+    let project = option("--project=")
+        .or_else(|| {
+            args.iter()
+                .find(|s| !s.starts_with('-') && s.to_lowercase().ends_with(".mota"))
+                .cloned()
+        })
+        .map(abs)
+        .transpose()?;
+    let movie = option("--replay=").map(abs).transpose()?;
+    if let Err(e) = save::find_root()
+        && project.is_none()
+    {
+        return Err(e);
+    }
+    let path = project.unwrap_or_else(|| PathBuf::from("assets/Duskbell.mota"));
     let debug = flag("--debug-brp");
-    let remote = debug || flag("--lumi") || flag("--headless");
-    if flag("--hidden") && !remote {
+    let headless = flag("--headless");
+    let remote = debug || flag("--lumi") || headless;
+    let hidden = flag("--hidden");
+    if hidden && !remote {
         return Err("隐藏窗口需要 --lumi 或 --debug-brp 来操作".into());
     }
-    let port = std::env::args()
-        .find_map(|arg| arg.strip_prefix("--port=")?.parse::<u16>().ok())
+    let port = option("--port=")
+        .and_then(|v| v.parse().ok())
         .unwrap_or(15841);
-    let mut app = App::new();
-    let campaign = std::env::args()
-        .find_map(|v| v.strip_prefix("--tower=").map(str::to_string))
-        .unwrap_or_else(|| "tower".into());
-    let mut g = Game::new(Tower::load(&campaign)?, remote, debug || !remote);
+    let campaign = option("--tower=").unwrap_or_default();
+    let mut g = Game::new(Tower::open(path, &campaign)?, remote, debug || !remote);
     if debug {
         g.saves.0.push("debug");
     }
-    if (viewer || flag("--viewer")) && g.author {
-        g.open(crate::game::Page::View);
+    g.studio = (viewer || flag("--viewer")) && g.author;
+    if g.studio {
+        g.open(Page::View);
     }
-    let hidden = flag("--hidden");
-    let headless = flag("--headless");
-    let silent = hidden || headless || flag("--silent");
+    let silent = hidden
+        || headless
+        || flag("--silent")
+        || !g.tower.project.plugins.iter().any(|s| s == "music");
     g.audio_enabled = !silent;
     g.muted = silent;
+    let mut app = App::new();
     app.insert_resource(g);
     if !headless || debug {
-        app.insert_resource(crate::art::Art::load()?);
+        app.add_plugins(MaterialPlugin);
+        if let Some(e) = app.world_mut().remove_resource::<LoadError>() {
+            return Err(e.0);
+        }
     }
     if headless {
         app.add_plugins(
-            MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_millis(20))),
+            MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_millis(10))),
         );
     } else {
-        crate::desktop::install(&mut app, hidden, silent);
+        app.add_plugins(DesktopPlugin { hidden, silent });
+    }
+    crate::core::install(&mut app);
+    if let Some(path) = movie {
+        let mut game = app.world_mut().resource_mut::<Game>();
+        if !game.studio {
+            game.movie(Some(&path))?;
+        }
     }
     if remote {
-        lumi::install(&mut app, port, debug);
+        app.add_plugins(BridgePlugin { port, debug });
     }
-    app.add_systems(Update, |g: Res<Game>, mut exit: MessageWriter<AppExit>| {
-        if g.quit {
-            exit.write(AppExit::Success);
-        }
-    });
     app.run();
     Ok(())
 }
