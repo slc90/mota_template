@@ -1,4 +1,4 @@
-"""The Dusk Bell Tower | 18 hand-pixeled actors, two idle poses each.
+"""The Dusk Bell Tower | 30 hand-pixeled actors, two idle poses each.
 Run `python tools/cast.py` (stdlib only); --preview also makes enlarged contact sheets.
 Glyphs 1..5 select the local ramp, 6..9/@ a second ramp. Other glyphs
 use the global swatches below. Dots leave lower layers untouched.
@@ -562,7 +562,7 @@ def png(target,rows):
 
 def render(cast):
     global canvas
-    sheet=[[None]*576 for _ in range(64)]
+    sheet=[[None]*(32*len(cast)) for _ in range(64)]
     for t in range(2):
         for i,actor in enumerate(cast):
             canvas={}
@@ -574,11 +574,11 @@ def render(cast):
     if '--preview' in sys.argv:
         for f in range(2):
             data=[]
-            for i in range(0,18,6):
+            for i in range(0,len(cast),6):
                 for line in sheet[f*32:f*32+32]:
                     row=[c or ('474362' if (j//32+i//6)%2 else '373451') for j,c in enumerate(line[i*32:i*32+192]) for _ in range(7)]
                     data += [row]*7
-            png(ROOT/f'.work/cast/show{f}.png',data)
+            png(ROOT/f'.work/retro/show{f}.png',data)
 
 
 def mage(t):
@@ -1009,6 +1009,128 @@ def angel(t):
     shine(6,17+t,t)
     shine(25,17+t,1-t)
 
+# Midnight menagerie, slots 18..29. All silhouettes use the same 32px grid.
+def tortoise(t):
+    sym(2,20,'..DDCCBA .DEDCCBA .DCCAABC .CBBAADD ..ABCDDC ...DCDCC ..DCCBBB .oCoCoAA','jade')
+    sym(2,5+t,'''
+    ............54 .......5...544 .....45o..5nnm ....454mnoonml ....43mn444333 ...onnm2344332 ..onmmlk23332k ..nml21ml2222l .nmll32nml11lm .onmml2mnooomm .mllkllmno5433 mllklkmmn43322 llmlkllmm32211 cdeedccccceddd bcccbabaaabccb .abaaa..aaa''')
+    sym(1,12+t,'..o .on .nmm ollk',edge=None)
+    sym(9,14+t,'''
+    ....443 ...4544 ..45333 .343322 3433333 32#3333 32##233 22#e#22 .1#d#33 .233344 ..322#3 ...3222 ....111''','jade')
+    sym(10,13+t,'...onm ..onm3 .onml2 nnnmml 3l2lmn 2.12lm ....1l',edge=None)
+    sym(10,22+t,'.#e#DD .#c#DE ..BCC# ...AAA ...DCC',edge=None)
+
+def cleaver(t):
+    sym(7,21,'..rpqqrr .qqpprrq .pqaaabc ..dabbaa .carrqp. .aqqqp.. rrqpp... oeoea...')
+    sym(4,12+t,'.....4333322 ...344333322 ..3433322233 .34223333333 432212344333 432112233332 321112222221 .2111.112112 .31...2ccbcc','shell')
+    sym(6,3+t,'''
+    5...4..344 54.4534454 5444334543 .542234332 .443233433 .342233333 ..32322222 ..33##3332 ..32#d###3 .322#e#322 .32o#p#hhh 23on.gh### 2.4oiigfgg ..3mnif##f ...2233223 ....132211''','shell')
+    sym(8,2+t,'5.....3. 54...43. .5434332 .5443223 ..442233 ...2233', 'ivory',edge=None)
+    put(4,11-t,'db bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc dc',edge='#')
+    put(1,3-t,'..nnn...o. .onmm..no onmlm.nno nmlkmnmno nmlkmmlmo nmlkmnnmo onmlm.mno .onmm..no ..nnn...o ...m', 'steel')
+    put(3,6-t,'edc cbc cbc bba',edge=None)
+    sym(2,19+t,'.4433 454322 343321 323221 .2111', 'shell')
+
+def boots():
+    sym(6,23,'....VWWVVW ...VWWWVV. ...bcbaV.. ..VXYWW... .VWWVVV... XYYXWV.... WWWVVV....')
+
+def ninja(t):
+    boots()
+    put(1,10-t,'4.3 .4343...3 ..43444333 ...3323444332 ....223333322 ...3322..2221 ..32 .3','red')
+    sym(6,14+t,'....233343 ...3433322 ..34322k33 .342233nmk 2322.2kknm 32...2nnkk 21...3cdda .....21322 ....232112', 'onyx')
+    sym(7,4+t,'......444 ...454443 ..4544333 .34433333 .34333322 343332222 333222222 32hhiiiii 32hh###ii 23gh#s#hi .322##### .23333332 ..2222333 ...222222','onyx')
+    sym(9,8+t,'.mlmmmo mnonmno mmlllmn .....kl',edge=None)
+    put(14,8+t,'.nn. n##n n##n .mm.',edge=None)
+    put(8,16+t,'ssrrrqqqqrrrss rssssssrrrrrrr .qqrrrrrrrrqq ..pppqqqqppp',edge=None)
+    sym(1,8-t,'5 54 543 543 .543 .543 ..543 ..543 ...543 ...543 ....54 ..d..54 ...dc.m.d .....dcd .....bd .....VWV ....VYWVV .....VWV .......ba ........c','steel')
+
+def count(t):
+    sym(2,11-t,'4 443. .44333 .4333322 ..43333221 ...43332221 ....43222211 ....4322211111 ...43221111111 ...42211111111 ..432211111111 ..432111111111 .4321111111111 .4321111111111 43211111221111 42111122221111 4112222.....11 4222','red')
+    boots()
+    sym(6,16+t,'.....VWWno ...VWWVnno ..VXWVWWno .VXWWV.Wmn VWWVV..Vmn VVV...VWbd onm..VWWVW mno.VWWVVW ...VWWVVVV ...VWVV.kk ...VV','onyx')
+    sym(6,3+t,'.....54433 ...5444333 ..43433333 .433223333 .332222333 .332333223 .3322mmm22 .332noooom mn32noooon omn2o###oo .nm2o#r#no ..m2n#r#no ...2mnnooo ...2mn#### .....mo.on ......mnnn','onyx')
+    sym(12,16+t,'n#### .!pn. .nnn. ..mn.',edge=None)
+    put(14,20+t,'.dd. drrd csrc .cc.',edge=None)
+    sym(4,22+t,'..om. .oonn nnonm .mmm.',edge=None)
+
+    sym(11,15+t,'mnooo .mn!p ..m!n',edge=None)
+
+def briar(t):
+    sym(2,17-t,'.....D...E ..C..DB.DC .DCC.DCCD .CDDDCCB. ..BCCBBA ...ABCB.E .E.ADCCDD .DDDCCBA ..CCBAA ...BBA ..BA.BB .CB...BA D......C')
+    sym(2,4+t,'.....D....D ...E.CD..ED .D.DDCDC.DC .CC.CDCCDCC ..CCBCCBCBB ...CBBCBBAA ...ABBCCBBACCC D...ABCBCDCCCB CDCC.ABCBCCBBA .DDCCCABCBBBBB ..CBBBAABBAAAA ...ABBBBBAAAAA .....ABBBAAAAA')
+    sym(7,10+t,'......433 ....44333 ..4433322 .43222211 432222111 322211111 32##11111 22#E##111 21#ED#111 .11###111 ..1111111 ...111111 ....21111 .....2222 ......112','jade')
+    sym(10,3+t,'...344 .34554 454344 443235 .33243 .32232 ..2323 ...122','pink')
+    sym(9,19+t,'....D.. .ED.CCD ..CD.CD ..BCBBB .EDCABA ..CB.AA ...B..B ....C.. .....D.','jade',edge=None)
+    sym(1,12-t,'o. no ..n ...m',edge=None)
+    sym(5,20-t,'...o ..on .onm .m..',edge=None)
+
+def serpent(t):
+    put(2,15-t,'..4 .45 54 43 43 43 342 .432 ..332 ...333','jade')
+    put(4,20,'.....3444443333333 ...34543332223D33322 ..3433221111122223322 .332111...111122223332 .223333333344444332222 34445433334333333322221 43333332222222222211111 3222222111111111111111 .21111111111111111111','jade')
+    sym(7,4+t,'.....4444 ...454333 ..4543332 .34332222 343332222 34d332222 3de322222 3d3222222 3d3222222 23d222222 23dc22222 .23dc2222 .22332222 ..2233333 ...2233dc ....23ced ....23cdc ....23cdc ....23cdc ....23cdc .....23cc','jade')
+    sym(10,7+t,'...433 ..4543 .34332 343333 32##33 22#d## 21#e#3 132233 .33#33 .2#### ..o##p ..n### ...222', 'jade')
+    put(15,17+t,'rr rr r. r. sr r.s' if t else 'rr rr .r .r rr r.s',edge=None)
+    sym(6,23,'.D...D..D .CC..CC.C ..B...B..',edge=None)
+
+def hexer(t):
+    sym(6,15,'....3l3221 ...3l32211 ...3l32211 ..3l32211x ..3l3211xv .3l32211xv .3l32111xv .3l3211xv2 3l32211xv2 3l3221xv22 3l3211xv22 33211xv222 3wxxww3222 ww22223222 ..11111111')
+    sym(6,3+t,'.......444 ......4543 ....454333 ...4543322 ..45433222 .454332221 .443322211 4433222111 4332211### 33221##### 3321##xy## 321###xy## 321###wx## 321####### 3321###### 23322##### .2333221## ..22wxxw22 ....2222wx')
+    put(12,15+t,'..mm..mm .mnmnnmn mnonnmmm .mmnmnm ..mnmm ...mm ....m',edge=None)
+    put(4,11+t,'ml ml ml ml ml ml ml ml ml ml ml ml ml ml ml ml ml ml',edge='#')
+    put(1,4+t,'..x..x. .xy..yx xv....v xw.y..w .xxyyxw ..xwwv ..mnm ...m')
+    put(2,19+t,'.hhh hiiig hhgg .ggf')
+    put(20,18+t,'...32 ..432 .4322 43221 .hg21 .ghg')
+    put(23,11-t,'..x ...y .x.y .xyyx xyy!yx .wxxw ..vv',edge=None)
+
+def curse(t):
+    sym(3,2+t,'..4 ..43. ..432..4 ..332..43 .433224433 .4322333322 432232223233 4322223322222 3222222222222 3222222222222 3222222222222 2322222222222 2322222222222 .232222222222 .232222222222 .232222222222 ..23222222222 ...2322222222 ...2322222222 ....322222222 .....32222222 .....32322222 .....32.32222 .....3...3222 ..........322 ..........32 ..........3','violet')
+    sym(6,8+t,'....nnnooo ..nnooomnn .nnooonmnn .nooommnnn nooomnnnnn noommmnmmn no#####mmm nm#pqq##mm .m#qsrp#m# .mn#srp#m# ..nm###mm# ...mmnmmmn ....nn#nn# ....nm#nm# .....m#mm#','steel')
+    sym(1,15-t,'..x ..x.x .xy.x .xyxx xyxxw wxxw .wv',edge=None)
+    put(14,8+t,'.ww. wxxw .ww. .ww.',edge=None)
+
+def storm(t):
+    sym(4,13,'....44223333 ....33221222 ....32211222 .....3321122 .....3321122 .....33211I1 .....3321IH1 .....3321IH1 .....33211I1 ....43321111 ...544333222 ..3333222111 ..eddcccbbba .44333322222 543333332211 332221111111 222111111111')
+    sym(4,5+t,'o....4..4 no...4..4 .no..44.4 .nm..33.3 .nmm.3333 ..nmm2333 ..mnm2222 ...mn3222 .deeedccba .cbbaaaabb ..nmmmlkkk')
+    sym(9,2+t,'.....45 ...4554 ..45433 .454333 4543332 5433222 4333221 3322211 3222111 .322111 ..22111 ...11','ice')
+    put(13,3+t,'...JJ ..JJ ..J .JJJJJ ...J ..J .J J',edge=None)
+    put(14,15,'.de. dIJd bHIb .ab.',edge=None)
+    sym(1,4-t,'..I.. ..JII ....J ...J ..J ..I' if t else '..I .J JII ..J ..I',edge=None)
+    sym(3,19+t,'...J ..J .IJI ...J ...I',edge=None)
+
+def sentry(t):
+    boots()
+    sym(7,14+t,'.....4443 ...454433 ..4433322 .44333221 443322112 33221d332 22211c233 .21.1ab33 ....2cbba ...232112 ..2321a32 ..221.aba','blue')
+    sym(7,2+t,'......srr .....sstr ....srrqp .....rqp ......qp ....nmmon ..nonmmmn .nonmmmln .onmmllln onmlllkko nmllkkkkn nm######m ml##hh##m ml##ii##m ml######m .lmmkkkkl ..llmmmmk ...lklmlk ....llklk')
+    sym(1,6-t,'..o ..on ..on .non .non .nmm mnoom .dcd ..c ..b ..b ..b ..b ..b ..b ..b ..b ..b ..b ..b ..b ..b ..b')
+    sym(2,17+t,'....dc ...decdd ..de554cc .dd54433c .dc43332c .cc43332c .c433d32c .c43ddd2c .c433d32c .b432222c ..b3222c ...bccc','blue')
+
+def trumpeter(t):
+    boots()
+    sym(7,13+t,'...433332 ..4333333 .44333222 44333222c 4332222dc 332212ccb 221112bab ...222cbc ...2232b2 ...32cbab ..43222b2 .43222cb2 .32221ba1','teal')
+    sym(8,5+t,'....4333 ..454333 .4544333 .4433333 44333222 edddcccc ccbbbaaa 2ghhhhhh 2giii#ii 2gii#!ii .hii#kii .ghh#Rii ..ghiiii ...gghhh','teal')
+    put(18,2+t,'....4 ..4454 .4553 .453 343 32 2','red')
+    put(3,10+t,'..ed. .eedd .eedd .eeddc .eedddcc .eeddddddcccd .eedcccccccce .edccbbbbbbbb .edcb....bb.c .edb....bcd.c .db....cdeddc .......bbccc ........bbb')
+    put(8,17+t,'.iih hiiig ghhg .gg',edge=None)
+    put(19,16+t,'.c443 .cd433 c.hi43 ..hig3 ...gg2','teal')
+    put(1,7-t,'d...d .e.d ..e' if t else '..e. ..d. d...',edge=None)
+
+    put(19,12+t,'iiih i##i i!#i iR#i hhhg',edge=None)
+
+def obsidian(t):
+    sym(1,13,'......srrqqqqpp .....srrqqqqppp .....rqqqqppppp ....rqqqqpppppp ....rqqqqpppppp ...rqqqqppppppp ...rqqqqppppppp ..rqqqqpppppppp ..rqqqqpppppppp ..rqqqqpppppppp .rrqqqqpppppppp .rqqqqppppppppp .rqqqqppppppppp rrqqqqppppppppp rqqqqpp...ppppp rqqp........ppp rq','red')
+    boots()
+    sym(4,13+t,'.......34443 ......343322 .....4322111 ...454322211 ..4332432221 .43223444322 322123333322 2211122222ba .31..44432cd .....332221b ....32221aaa ...43221bc32 ...32211c321','onyx')
+    sym(2,12+t,'...5...4 ...54.5444 ...45443333 ..454432223 .4543321112 4543321bcdb deeedccbaaa baa.2232111 .....4321 .....3221','onyx')
+    sym(5,2+t,'5 54........4 54......454 454...45443 .4545433322 .3443333221 ..3322111ab ..2211abbbc ...1abdcdcc ...44433322 ...33###### ...32#pssrr ...32##pprr ...32432211 ....3413211 ....3313211 .....21211a ......111ab .......abcc','onyx')
+    sym(4,2+t,'o no mn .mn .mnn ..mnm ...mnn ....lmm',edge=None)
+    put(14,7+t,'.dd. dssd brrb .aa.',edge=None)
+    put(1,6-t,'..5 .454 .454 .453 45433 45323 45323 45r23 45r23 45323 45323 45323 45323 .453 .453 d.c.d .dcd ..b ..b ..b ..b ..d','onyx')
+    put(2,22+t,'..XYX .YXXWV XWWVVV .VWWV ..VV','onyx')
+    put(21,17+t,'....ed ..deXXcd .dYXXWVWc dYWWVVVVWc cXWVrssVVc cWWrsssrVc cWWrrsrUVc cWWVrrrUVc bWWVrVrUWa .bWVVUVWa ..bVVUWa ...bccb')
+    sym(11,12+t,'###pp .#ssr ..#tr ...##',edge=None)
+    shine(25,18+t,t)
+
 if __name__=='__main__':
     render([hero,lumi,princess,cat,slime,bat,bone,flame,armor,jelly,
-            mage,crab,golem,lambda t:armor(t,True),orb,dragon,siren,angel])
+            mage,crab,golem,lambda t:armor(t,True),orb,dragon,siren,angel,
+            tortoise,cleaver,ninja,count,briar,serpent,hexer,curse,storm,sentry,trumpeter,obsidian])
