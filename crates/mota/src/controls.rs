@@ -390,6 +390,7 @@ impl View {
             _ => return Err("请先关闭当前面板".into()),
         };
         let shop = self.page == Shop;
+        let before = r.log.first().cloned();
         self.cue = t.perform(p, b, action)?.into();
         self.dirty = true;
         let r = &t.now().run;
@@ -397,7 +398,11 @@ impl View {
         if shop && r.shop {
             self.cursor = i
         }
-        if let Some(msg) = r.log.first() {
+        if self.page != Talk
+            && self.page != End
+            && let Some(msg) = r.log.first()
+            && Some(msg) != before.as_ref()
+        {
             self.notice = msg.clone()
         }
         Ok(())

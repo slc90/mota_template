@@ -15,6 +15,7 @@ pub(crate) struct Input(pub Option<String>);
 pub enum Stage {
     Input,
     Resolve,
+    Animate,
     Present,
     Persist,
 }
@@ -64,8 +65,8 @@ pub(crate) fn draw<S: State>(
     if let Some(u) = u {
         u.draw(a, p, &t.now().run, &b.info, &t.trace());
         if !v.notice.is_empty() {
-            a.rect([330, 748, 620, 40], 0x101326);
-            a.fit(350, 758, 580, 17, 0xf4cc93, &v.notice)
+            a.rect([330, 748, 250, 40], 0x101326);
+            a.fit(340, 758, 230, 17, 0xf4cc93, &v.notice)
         }
     } else {
         crate::ui::draw(a, p, &t.nodes[v.node].state.run, v, tick)
@@ -128,7 +129,7 @@ fn persist<S: State>(
 pub fn timeline<S: State>(app: &mut App) {
     app.configure_sets(
         Update,
-        (Stage::Input, Stage::Resolve, Stage::Present).chain(),
+        (Stage::Input, Stage::Resolve, Stage::Animate, Stage::Present).chain(),
     )
     .add_systems(Update, step::<S>.in_set(Stage::Resolve))
     .add_systems(Last, persist::<S>.in_set(Stage::Persist));
