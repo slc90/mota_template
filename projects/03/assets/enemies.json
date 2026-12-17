@@ -1,0 +1,14 @@
+[
+  {"name":"瓷钉蟹","hp":32,"atk":15,"def":5,"gold":5},
+  {"name":"碎镜鱼","hp":36,"atk":16,"def":6,"gold":5,"skills":["first"]},
+  {"name":"量潮鹭","hp":47,"atk":17,"def":9,"gold":6,"skills":[{"chain":2}]},
+  {"name":"钟罩潜兵","hp":66,"atk":10,"def":13,"gold":6,"skills":["magic"]},
+  {"name":"汲水蛛","hp":75,"atk":24,"def":17,"gold":7,"skills":[{"chain":2},{"pierce":20}]},
+  {"name":"裁浪鳐","hp":86,"atk":28,"def":20,"gold":7,"skills":[{"reflect":7},"first"]},
+  {"name":"双盾闸卫","hp":95,"atk":31,"def":22,"gold":8,"skills":[{"pulse":{"every":3,"damage":9}}]},
+  {"name":"铜背鲸","hp":105,"atk":36,"def":25,"gold":8,"skills":[{"pierce":40},{"reflect":5}]},
+  {"name":"鸣钟使","hp":69,"atk":20,"def":9,"gold":15,"xp":2,"skills":["first",{"chain":2}]},
+  {"name":"沉盔长","hp":60,"atk":28,"def":16,"gold":18,"xp":2,"skills":[{"pierce":50}],"phases":[{"hp":55,"atk":11,"def":16,"skills":["magic","first"]}]},
+  {"name":"巡界灯","hp":13,"atk":32,"def":18,"gold":20,"xp":2,"skills":["hard",{"pulse":{"every":3,"damage":9}}],"phases":[{"hp":64,"atk":36,"def":21,"skills":["first",{"reflect":6}]}]},
+  {"name":"合城机","hp":65,"atk":35,"def":24,"gold":25,"xp":3,"skills":["first",{"chain":2}],"phases":[{"hp":72,"atk":11,"def":24,"skills":["magic",{"pulse":{"every":3,"damage":8}}]},{"hp":52,"atk":37,"def":24,"skills":[{"pierce":30},{"reflect":6}]}]}
+]
