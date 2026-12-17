@@ -2308,6 +2308,7 @@ dependencies = [
  "ab_glyph",
  "bevy",
  "image",
+ "mota",
  "serde",
  "serde_json",
 ]

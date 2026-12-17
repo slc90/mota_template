@@ -70,18 +70,12 @@ impl Run {
     // Every non-empty tile is a destination, never a hidden cost on the way.
     pub fn routes(&self) -> [usize; CELLS] {
         let mut previous = [CELLS; CELLS];
-        previous[self.pos] = self.pos;
-        let mut todo = VecDeque::from([self.pos]);
-        while let Some(i) = todo.pop_front() {
-            for k in adjacent(i) {
-                if previous[k] == CELLS && self.grid()[k] != '#' {
-                    previous[k] = i;
-                    if self.grid()[k] == '.' {
-                        todo.push_back(k);
-                    }
-                }
-            }
-        }
+        use mota::grid::{Access, Grid};
+        Grid(N, N).routes(self.pos, &mut previous, |i| match self.grid()[i] {
+            '#' => Access::Wall,
+            '.' => Access::Free,
+            _ => Access::Target,
+        });
         previous
     }
     pub fn route(&self, i: usize) -> Option<Vec<usize>> {
