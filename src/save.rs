@@ -28,12 +28,12 @@ impl Saves {
     pub fn read(&self, t: &Tower, manual: bool) -> Result<Run, String> {
         let bytes = fs::read(self.path(manual)).map_err(|_| "这个存档位还是空的")?;
         let run: Run = serde_json::from_slice(&bytes).map_err(|_| "存档文件无法读取")?;
-        let valid = run.version == t.book.version
-            && run.high < t.floors.len()
-            && run.floor <= run.high
-            && run.pos < CELLS
-            && run.hero.hp > 0
-            && run.grids.len() == t.floors.len()
+        Self::validate(&run, t)?;
+        Ok(run)
+    }
+    pub(crate) fn validate(run: &Run, t: &Tower) -> Result<(), String> {
+        Self::validate_stats(run, t)?;
+        let valid = run.grids.len() == t.floors.len()
             && run.grids.iter().zip(&t.floors).all(|(grid, room)| {
                 grid.len() == CELLS
                     && grid
@@ -42,12 +42,35 @@ impl Saves {
                         .all(|(&v, c)| v == c || v == '.')
             });
         if !valid {
-            return Err("存档与当前塔不匹配，请重新启程".into());
+            return Err("存档地图不匹配".into());
         }
-        Ok(run)
+        Ok(())
+    }
+    pub(crate) fn validate_stats(run: &Run, t: &Tower) -> Result<(), String> {
+        let h = &run.hero;
+        let valid = run.version == t.book.version
+            && run.high < t.floors.len()
+            && run.floor <= run.high
+            && run.pos < CELLS
+            && run.hero.hp > 0
+            && run.steps < u32::MAX - 200
+            && run.fights < u32::MAX - 200
+            && (0..=1_000_000).contains(&run.upgrades)
+            && [
+                h.hp, h.atk, h.def, h.mdef, h.matk, h.gold, h.bread, h.pick, h.bell, h.sword,
+                h.shield, h.poison, h.weak, h.curse,
+            ]
+            .into_iter()
+            .chain(h.keys)
+            .all(|v| (0..=100_000_000).contains(&v))
+            && run.events.len() <= 8
+            && run.events.iter().all(|s| s.len() <= 16384);
+        if !valid {
+            return Err("进度与当前塔不匹配，请重新启程".into());
+        }
+        Ok(())
     }
 }
-
 // A portable build resolves data relative to its executable, not the shell.
 pub fn find_root() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
