@@ -15,6 +15,10 @@ pub struct Run {
     pub upgrades: i32,
     pub events: VecDeque<String>,
     pub won: bool,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub seen: std::collections::BTreeSet<String>,
+    #[serde(skip)]
+    pub sound: String,
 }
 
 impl Run {
@@ -22,7 +26,7 @@ impl Run {
         let mut grids: Vec<_> = t.floors.iter().map(Floor::cells).collect();
         let pos = t.floors[0].landing();
         grids[0][pos] = '.';
-        Self {
+        let mut r = Self {
             version: t.book.version.clone(),
             hero: t.book.start.clone(),
             floor: 0,
@@ -33,8 +37,12 @@ impl Run {
             fights: 0,
             upgrades: 0,
             won: false,
+            seen: Default::default(),
+            sound: String::new(),
             events: VecDeque::from([t.floors[0].intro.clone()]),
-        }
+        };
+        t.trigger(&mut r, "enter", "arrive");
+        r
     }
     pub fn grid(&self) -> &[char] {
         &self.grids[self.floor]
@@ -57,6 +65,7 @@ impl Run {
         } else {
             self.log(format!("抵达 {:02}F · {}", f + 1, dest.name));
         }
+        t.trigger(self, "enter", "arrive");
     }
     // Every non-empty tile is a destination, never a hidden cost on the way.
     pub fn routes(&self) -> [usize; CELLS] {

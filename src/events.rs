@@ -13,37 +13,48 @@ impl Run {
         let f = self.floor;
         let level = &t.floors[f];
         let c = self.grid()[i];
-        let distance = path.len() - 1;
-        self.steps += distance as u32;
-        if distance > 0 {
-            self.pos = path[distance - 1];
+        let talking = matches!(c, 'M' | 'W' | 'P');
+        let mut loss = 0;
+        for &step in path.iter().skip(1) {
+            if talking && step == i {
+                break;
+            }
+            self.pos = step;
+            self.steps = self.steps.saturating_add(1);
+            let cost = t.harm(self, step);
+            if cost >= self.hero.hp {
+                return Err(format!(
+                    "{} 步损 {cost} 致命，已取消移动",
+                    crate::run::coord(step)
+                ));
+            }
+            self.hero.hp -= cost;
+            loss += cost;
+            t.trigger(self, &crate::run::coord(step), "step");
         }
-        if c == 'M' || c == 'W' || c == 'P' {
-            self.steps = self.steps.saturating_sub(1);
+        if loss > 0 {
+            self.log(format!("沿途步损 · 生命 −{loss}"));
+        }
+        if talking {
+            if c == 'M' && t.hooks.buy.is_none() {
+                return Err("道具插件未启用".into());
+            }
+            if c != 'M' && t.hooks.answer.is_none() {
+                return Err("剧情插件未启用".into());
+            }
             return Ok(if c == 'M' {
                 Event::Shop
             } else {
                 Event::Talk(i)
             });
         }
-        self.pos = i;
-        let sound = if let Some(e) = t.book.enemies.get(&c) {
-            let b = e
-                .forecast(&self.hero)
-                .ok_or_else(|| format!("无法破防 · 攻击需要达到 {}", e.4 + 1))?;
-            if !b.safe {
-                return Err(format!("此战需 {} 生命，先去补给", b.loss + 1));
-            }
-            self.hero.hp -= b.loss;
-            self.hero.gold += e.5;
-            self.fights += 1;
-            self.log(format!("击退{} · 生命 −{}   金币 +{}", e.0, b.loss, e.5));
-            if e.6 == "首领" && !level.after.is_empty() {
-                self.log(level.after.clone())
-            }
-            "hit"
+        let sound = if t.book.enemies.contains_key(&c) {
+            let cue = t.hooks.resolve.ok_or("战斗插件未启用")?(t, self, i)?;
+            t.trigger(self, &crate::run::coord(i), "battle");
+            cue
         } else if let Some(item) = t.book.items.get(&c) {
-            self.pickup(item);
+            t.grant(self, item)?;
+            t.trigger(self, &crate::run::coord(i), "pickup");
             match c {
                 '*' => "bell",
                 'y' | 'b' | 'r' => "key",
@@ -131,11 +142,33 @@ impl Run {
         }
         if !room.gifts.is_empty() {
             let k = room.gifts.get(n).ok_or("请选择一份礼物")?;
-            self.pickup(&t.book.items[k]);
+            t.grant(self, &t.book.items[k])?;
         } else {
             self.log("魔女在月光里打了个响指。")
         }
         self.grids[self.floor][i] = '.';
         Ok(())
     }
+}
+
+pub fn common(t: &Tower, r: &mut Run, at: &str, when: &str) {
+    let Some(id) = t.floors[r.floor].events.get(at) else {
+        return;
+    };
+    let event = &t.project.db.events[id];
+    if event.when != when {
+        return;
+    }
+    if event.once && !r.seen.insert(format!("{}:{at}:{id}", r.floor)) {
+        return;
+    }
+    let mut line = event.text.clone();
+    if !event.effect.is_empty() {
+        line.push_str(" · ");
+        line.push_str(&r.hero.give(&event.effect, event.amount));
+    }
+    if !event.cue.is_empty() {
+        r.sound.clone_from(&event.cue);
+    }
+    r.log(line);
 }
