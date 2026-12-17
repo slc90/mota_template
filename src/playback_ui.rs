@@ -82,12 +82,12 @@ impl Art {
             .position(|n| Some(n) == p.route.last())
             .unwrap_or(0)
             + 1;
-        self.rect([0, 665, W, 135], 0x101326);
-        self.rect([0, 665, W, 1], TRIM);
+        // Leave the entire 11 x 11 field visible, including the stair landings.
+        self.panel([1022, 475, 236, 286]);
         self.bold(
-            36,
-            678,
-            17,
+            1038,
+            491,
+            18,
             GOLD,
             if p.imported {
                 "旅程回放"
@@ -95,74 +95,69 @@ impl Art {
                 "时间机器"
             },
         );
+        self.right(1242, 493, 15, MINT, &format!("{} / {}", p.pos, last));
         self.text(
-            141,
-            679,
-            16,
-            MINT,
+            1039,
+            521,
+            15,
+            FAINT,
             &format!(
-                "{}  ·  {} / {}   ·   {:02}F   {}   /   {}",
-                line.author.chars().take(12).collect::<String>(),
-                p.pos,
-                last,
+                "{:02}F   {}   ·   {}",
                 g.run.floor + 1,
                 crate::run::coord(g.run.pos),
-                line.nodes[id].command.chars().take(12).collect::<String>()
+                line.nodes[id].command.chars().take(10).collect::<String>()
             ),
         );
-        self.right(
-            1242,
-            679,
-            16,
-            FAINT,
-            if g.notice.is_empty() {
-                "拖动时间轴   /   空格 播放   /   ↑↓ 变速   /   Tab 切换分支"
+        self.button([1038, 549, 55, 34], "上步", "", "left", false);
+        self.button(
+            [1098, 549, 84, 34],
+            if p.playing {
+                "暂停"
+            } else if last == p.pos {
+                "重播"
             } else {
-                &g.notice
+                "播放"
             },
+            "",
+            "toggle",
+            true,
         );
-        self.rect([42, 713, 1196, 4], 0x3c3e57);
-        let x = |n: usize| 42 + (n * 1196 / last.max(1)) as i32;
-        self.rect([42, 713, x(p.pos) - 42, 4], MINT);
+        self.button([1187, 549, 55, 34], "下步", "", "right", false);
+        self.button([1038, 590, 55, 33], "−", "", "down", false);
+        self.center(1140, 597, 17, MINT, &format!("{}×", SPEED[p.speed]));
+        self.button([1187, 590, 55, 33], "+", "", "up", false);
+        self.button(
+            [1038, 630, 204, 34],
+            &format!("分支 {branch} / {}", p.branches.len()),
+            "Tab",
+            "tab",
+            false,
+        );
+        self.button([1038, 671, 204, 34], "接着玩", "Enter", "fork", false);
+        self.button([1038, 712, 98, 34], "导出", "P", "record", false);
+        self.button([1144, 712, 98, 34], "返回", "Esc", "back", false);
+        self.rect([0, 764, W, 36], INK);
+        self.bold(
+            30,
+            773,
+            15,
+            GOLD,
+            &line.author.chars().take(8).collect::<String>(),
+        );
+        self.right(1243, 774, 14, FAINT, "空格 播放   ·   ↑↓ 变速");
+        self.rect([166, 780, 885, 4], LINE);
+        let x = |n: usize| 166 + (n * 885 / last.max(1)) as i32;
+        self.rect([166, 780, x(p.pos) - 166, 4], MINT);
         for (i, &n) in p.route.iter().enumerate().skip(1) {
             if line.nodes[n].frame.run.floor != line.nodes[p.route[i - 1]].frame.run.floor {
-                self.gem(x(i), 715, 5, GOLD);
+                self.gem(x(i), 782, 5, GOLD);
             }
         }
-        self.gem(x(p.pos), 715, 8, PAPER);
-        self.gem(x(p.pos), 715, 4, MINT);
-        for (x, w, title, key, cmd) in [
-            (32, 88, "起点", "", "home"),
-            (126, 92, "上步", "←", "left"),
-            (
-                224,
-                102,
-                if p.playing {
-                    "暂停"
-                } else if last == p.pos {
-                    "重播"
-                } else {
-                    "播放"
-                },
-                "",
-                "toggle",
-            ),
-            (332, 92, "下步", "→", "right"),
-            (430, 64, "−", "", "down"),
-            (577, 64, "+", "", "up"),
-            (
-                647,
-                166,
-                &format!("分支 {branch}/{}", p.branches.len()),
-                "",
-                "tab",
-            ),
-            (819, 101, "导出", "P", "record"),
-            (926, 171, "接着玩", "Enter", "fork"),
-            (1103, 145, "返回", "Esc", "back"),
-        ] {
-            self.button([x, 736, w, 44], title, key, cmd, cmd == "toggle");
+        self.gem(x(p.pos), 782, 8, PAPER);
+        self.gem(x(p.pos), 782, 4, MINT);
+        if !g.notice.is_empty() {
+            self.rect([252, 1, 769, 33], INK);
+            self.center(640, 9, 16, GOLD, &g.notice);
         }
-        self.center(536, 749, 17, MINT, &format!("{}×", SPEED[p.speed]));
     }
 }

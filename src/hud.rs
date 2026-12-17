@@ -380,6 +380,9 @@ impl Art {
         }
         self.wrap(1040, 129, 201, 15, PAPER, &clip_lines(&g.room().hint, 39));
         self.inspection(g);
+        if g.time.player.is_some() {
+            return;
+        }
         self.panel([1022, 475, 236, 286]);
         self.band(1040, 492, "旅途");
         for (k, (name, key, act)) in [

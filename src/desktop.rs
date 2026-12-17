@@ -140,9 +140,10 @@ fn controls(
     if let Some(p) = &g.time.player
         && !p.confirm
         && mouse.pressed(MouseButton::Left)
-        && (703..=730).contains(&pos.1)
+        && (764..800).contains(&pos.1)
+        && (150..1067).contains(&pos.0)
     {
-        let at = ((pos.0 - 42).clamp(0, 1196) as usize * (p.route.len() - 1) + 598) / 1196;
+        let at = ((pos.0 - 166).clamp(0, 885) as usize * (p.route.len() - 1) + 442) / 885;
         if at != p.pos || p.playing {
             g.act(&format!("seek:{at}"));
         }
