@@ -1,0 +1,11 @@
+{
+  "format": 3,
+  "id": "seed",
+  "version": 1,
+  "start": { "hp": 100, "atk": 12, "def": 7 },
+  "maps": ["garden.json"],
+  "text": "book.json",
+  "enemies": "enemies.json",
+  "labels": "labels.json",
+  "help": "help.json"
+}
