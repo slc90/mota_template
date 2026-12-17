@@ -8,7 +8,7 @@ publish = false
 bevy = { version = "0.20.1", default-features = false, features = [
     "std", "default_app", "multi_threaded", "bevy_remote", "bevy_winit",
     "keyboard", "mouse", "x11", "bevy_sprite_render", "bevy_render", "bevy_core_pipeline",
-    "bevy_sprite", "bevy_image", "bevy_camera", "bevy_audio", "wav", "png"
+    "bevy_sprite", "bevy_image", "bevy_camera", "bevy_text", "default_font", "bevy_audio", "wav", "png"
 ] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 ab_glyph = "0.2"
