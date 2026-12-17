@@ -104,12 +104,11 @@ pub(super) fn trade(a: &mut Art, p: &Project, r: &Run, v: &View) {
     } else {
         &[24, 0, 0, 27, 28, 29, 30, 31]
     };
-    let mut focus = v.cursor;
+    // Pointer motion already updates View::cursor. A stationary mouse must not
+    // override keyboard selection or preview a different item from Enter.
+    let focus = v.cursor;
     for (i, s) in v.options.iter().enumerate() {
         let b = [149, 147 + i as i32 * 58, 389, 51];
-        if inside(b, a.pointer) {
-            focus = i;
-        }
         row(
             a,
             b,
@@ -189,7 +188,7 @@ pub(super) fn trade(a: &mut Art, p: &Project, r: &Run, v: &View) {
         };
         a.text(604, t, 17, PAPER, name);
         a.right(839, t, 17, DIM, &x.to_string());
-        a.center(878, t, 17, EDGE, "→");
+        a.center(878, t, 17, DIM, "→");
         a.fit(927, t, 189, 18, color, &z.to_string());
     }
     a.fit(604, 494, 512, 17, PAPER, &next.status());
@@ -215,12 +214,9 @@ pub(super) fn book(a: &mut Art, p: &Project, r: &Run, v: &View) {
         &format!("模拟有效攻击  {atk}     防御  {def}"),
     );
     let ids = r.monsters();
-    let mut focus = v.cursor;
+    let focus = v.cursor;
     for (i, (&id, name)) in ids.iter().zip(&v.options).enumerate() {
         let b = [149, 143 + i as i32 * 44, 390, 39];
-        if inside(b, a.pointer) {
-            focus = i;
-        }
         if let Some(e) = p.enemy(id) {
             let f = forecast(&sim, e);
             let count = r.room().objects.iter().filter(|&&x| x == id).count();

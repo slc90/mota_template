@@ -33,13 +33,10 @@ pub(super) fn title(a: &mut Art, p: &Project, v: &View, tick: usize) {
         let t = 377 + i as i32 * 58;
         let b = [45, t, 252, 46];
         let active = i == v.cursor;
-        let hot = inside(b, a.pointer);
-        a.shade(b, if active || hot { SLATE } else { DEEP }, 189);
-        if active || hot {
+        a.shade(b, if active { SLATE } else { DEEP }, 189);
+        if active {
             a.rect([45, t + 45, 252, 1], BRASS);
             a.rect([45, t, 3, 46], SUN);
-        }
-        if active {
             let pulse = ((tick % 24) as i32 - 12).unsigned_abs() * 20;
             a.gem(24, t + 23, 7, blend(BRASS, WHITE, pulse));
             a.gem(24, t + 23, 3, SLATE);
@@ -52,14 +49,7 @@ pub(super) fn title(a: &mut Art, p: &Project, v: &View, tick: usize) {
             if active { LIGHT } else { DIM },
             &format!("{:02}", i + 1),
         );
-        a.fit(
-            101,
-            t + 10,
-            160,
-            22,
-            if active || hot { SUN } else { WHITE },
-            text,
-        );
+        a.fit(101, t + 10, 160, 22, if active { SUN } else { WHITE }, text);
         a.action(b, (i + 1).to_string());
     }
     a.fit(
@@ -82,7 +72,7 @@ pub(super) fn title(a: &mut Art, p: &Project, v: &View, tick: usize) {
             if v.muted { "开启声音" } else { "静音" }
         ),
     );
-    a.action([96, 734, 186, 36], "mute");
+    a.action([79, 734, 118, 36], "mute");
 }
 
 pub(super) fn list(a: &mut Art, p: &Project, r: &Run, v: &View) {
@@ -97,10 +87,10 @@ pub(super) fn list(a: &mut Art, p: &Project, r: &Run, v: &View) {
     frame(a, [392, top, 496, h]);
     heading(a, 422, top + 29, 320, title);
     button(a, [765, top + 22, 94, 36], "back", "Esc 返回", false);
-    let info = if v.page == Page::Confirm {
-        &p.title
-    } else {
-        &p.maps[r.floor].name
+    let info = match v.page {
+        Page::Confirm => "重新开始会覆盖自动存档，手动存档不受影响。",
+        Page::Fly if count == 0 => "尚未到过其他楼层，暂时没有可选目的地。",
+        _ => p.maps[r.floor].name.as_str(),
     };
     a.fit(422, top + 73, 436, 17, DIM, info);
     for (i, s) in v.options.iter().enumerate() {

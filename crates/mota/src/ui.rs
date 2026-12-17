@@ -29,7 +29,11 @@ pub fn draw(a: &mut Art, p: &Project, r: &Run, v: &View, tick: usize) {
         Page::Title => menus::title(a, p, v, tick),
         Page::End => menus::ending(a, p, r, v),
         page => {
-            board::play(a, p, r, v, tick);
+            if matches!(page, Page::Help | Page::Confirm) {
+                a.sky();
+            } else {
+                board::play(a, p, r, v, tick);
+            }
             if page != Page::Play {
                 a.hits.clear();
                 if page != Page::Time {
@@ -129,22 +133,10 @@ fn button(a: &mut Art, b: Box4, cmd: &str, text: &str, on: bool) {
 fn row(a: &mut Art, b: Box4, i: usize, cur: usize, s: &str, icon: Option<u8>) {
     let [x, y, w, h] = b;
     let mid = y + h / 2;
-    let hot = inside(b, a.pointer);
     let active = i == cur;
-    a.rect(
-        b,
-        if active {
-            0x235065
-        } else if hot {
-            EDGE
-        } else {
-            SLATE
-        },
-    );
-    if active || hot {
-        a.border(b, if active { BRASS } else { LIGHT });
-    }
+    a.rect(b, if active { 0x235065 } else { SLATE });
     if active {
+        a.border(b, BRASS);
         a.rect([x, y, 4, h], SUN);
         a.gem(x + w - 17, mid, 5, SUN);
         a.gem(x + w - 17, mid, 2, SLATE);
