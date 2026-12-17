@@ -101,8 +101,19 @@ fn play<S: State>(
     for word in actions {
         let mut cmd = word;
         if let Some(n) = word.strip_prefix("choose:") {
-            if v.page != Page::Talk {
-                blocked = Some("没有待答选择".into());
+            let valid = t
+                .now()
+                .run
+                .scene
+                .as_ref()
+                .and_then(|key| p.scenes.get(key))
+                .is_some_and(|d| {
+                    v.line + 1 == d.lines.len()
+                        && n.parse::<usize>()
+                            .is_ok_and(|answer| (1..=d.choices.len()).contains(&answer))
+                });
+            if v.page != Page::Talk || !valid {
+                blocked = Some("当前没有这个待答选项".into());
                 break;
             }
             cmd = n;

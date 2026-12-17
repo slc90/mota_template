@@ -9,7 +9,7 @@
 完整模式另含当前地图 `name`、`rows`、`targets`、英雄原始 `hero` 和已访问的地图号 `visited`。网格自上而下，每行从左至右；与加载器的图集顺序一致，玩家位置覆盖为 `*`：
 
 ```text
-.#,:^~/O_o@><NM*YBybpadsrqf12345ABCDEFGHIJKL?X+!
+.#,:^~/O_o@><NM*YVybpadsrqf12345ABCDEFGHIJKL?X+!
 ```
 
 `targets` 列当前地图的目标及压板，每项含坐标 `at`、图集号 `id`、`direct` 和 `blocked`。`direct` 只判断能否沿空地到达交互位置，不表示交互一定成功。按 `direct == true && blocked == null` 筛选常规候选。阻挡码包括 `path`、`dialog`、`shop`、`pick`、`yellow_key`、`blue_key`、`barrier`、`push`、`terrain_lethal`、`armor`、`lethal`。地形 `loss` 是单次消耗；敌人的 `battle` 给出 `safe/loss/need/rounds/critical/saving/benefit`。`loss=null` 为未破防，`critical` 代表减回合所需增攻，不保证省血；`saving` 与防御 +1 的 `benefit` 可为负。
