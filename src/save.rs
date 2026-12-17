@@ -52,14 +52,14 @@ impl Saves {
 pub fn find_root() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let root = exe.parent().unwrap();
-    if root.join("assets/tower.json").is_file() {
+    if root.join("assets/Duskbell.mota").is_file() {
         std::env::set_current_dir(root).map_err(|e| e.to_string())?;
-    } else if !Path::new("assets/tower.json").is_file() {
+    } else if !Path::new("assets/Duskbell.mota").is_file() {
         let dir = root
             .ancestors()
             .take(4)
-            .find(|d| d.join("assets/tower.json").is_file())
-            .ok_or("找不到 assets/tower.json")?;
+            .find(|d| d.join("assets/Duskbell.mota").is_file())
+            .ok_or("找不到 assets/Duskbell.mota")?;
         std::env::set_current_dir(dir).map_err(|e| e.to_string())?;
     }
     Ok(())

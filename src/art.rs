@@ -43,20 +43,20 @@ pub struct Art {
     pub hits: Vec<(Box4, String)>,
     pub pointer: (i32, i32),
     pub frame: usize,
-    backdrop: Vec<u8>,
+    pub(crate) backdrop: Vec<u8>,
     layers: Vec<RgbaImage>,
     fonts: Vec<FontVec>,
     glyphs: HashMap<(char, i32, usize), Letter>,
 }
 impl Art {
-    pub fn load() -> Result<Self, String> {
+    pub fn load(root: &std::path::Path) -> Result<Self, String> {
         let png = |name: &str| {
-            image::open(format!("assets/{name}.png"))
+            image::open(root.join(format!("{name}.png")))
                 .map(|i| i.into_rgba8())
                 .map_err(|e| format!("{name}.png: {e}"))
         };
         let layers = vec![png("tiles")?, png("cast")?];
-        if layers[0].dimensions() != (1024, 192) || layers[1].dimensions() != (576, 64) {
+        if layers[0].dimensions() != (2048, 192) || layers[1].dimensions() != (960, 64) {
             return Err("图集尺寸不匹配".into());
         }
         let sky = png("twilight")?;
@@ -71,10 +71,10 @@ impl Art {
         let fontdir = std::env::var("WINDIR").unwrap_or_else(|_| "C:/Windows".into());
         for face in ["msyh.ttc", "msyhbd.ttc", "simkai.ttf"] {
             let file = [
-                format!("assets/{face}"),
+                root.join(face).to_string_lossy().into_owned(),
                 format!("{fontdir}/Fonts/{face}"),
                 format!("{fontdir}/Fonts/msyh.ttc"),
-                "assets/font.ttf".into(),
+                root.join("font.ttf").to_string_lossy().into_owned(),
                 "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc".into(),
             ]
             .into_iter()

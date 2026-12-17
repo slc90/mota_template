@@ -146,7 +146,7 @@ pub(crate) fn read<T: DeserializeOwned>(file: &Path) -> Result<T, String> {
     let data = fs::read(file).map_err(|e| format!("{}: {e}", file.display()))?;
     serde_json::from_slice(&data).map_err(|e| format!("{}: {e}", file.display()))
 }
-// Game files are relative to assets/, not to the shell or the selected manifest.
+// All database references are relative to the selected manifest.
 fn check_path(s: &str) -> Result<(), String> {
     if s.contains([':', '\\'])
         || s.split('/')
@@ -161,9 +161,10 @@ pub(crate) fn json(s: &str) -> Result<PathBuf, String> {
     if !s.ends_with(".json") {
         return Err(format!("需要 JSON 文件：{s}"));
     }
-    Ok(Path::new("assets").join(s))
+    Ok(PathBuf::from(s))
 }
 fn table<K: DeserializeOwned + Ord + fmt::Display, T: DeserializeOwned>(
+    root: &Path,
     name: &str,
 ) -> Result<BTreeMap<K, T>, String> {
     #[derive(Deserialize)]
@@ -172,12 +173,13 @@ fn table<K: DeserializeOwned + Ord + fmt::Display, T: DeserializeOwned>(
         bound(deserialize = "K:DeserializeOwned+Ord+fmt::Display,T:DeserializeOwned")
     )]
     struct Rows<K, T>(#[serde(deserialize_with = "unique")] BTreeMap<K, T>);
-    let rows: Rows<K, T> = read(&json(name)?)?;
+    let rows: Rows<K, T> = read(&root.join(json(name)?))?;
     Ok(rows.0)
 }
 impl Project {
     pub fn open(path: &Path) -> Result<Self, String> {
         let m: Manifest = read(path)?;
+        let root = path.parent().unwrap_or(Path::new("."));
         if m.format != 1
             || m.title.trim().is_empty()
             || m.version.trim().is_empty()
@@ -203,16 +205,16 @@ impl Project {
         }
         let files = m.database;
         let db = Database {
-            actors: table(&files.actors)?,
-            equipment: table(&files.equipment)?,
-            statuses: table(&files.statuses)?,
-            events: table(&files.events)?,
-            assets: table(&files.assets)?,
-            shops: table(&files.shops)?,
-            items: table(&files.items)?,
-            enemies: table(&files.enemies)?,
+            actors: table(root, &files.actors)?,
+            equipment: table(root, &files.equipment)?,
+            statuses: table(root, &files.statuses)?,
+            events: table(root, &files.events)?,
+            assets: table(root, &files.assets)?,
+            shops: table(root, &files.shops)?,
+            items: table(root, &files.items)?,
+            enemies: table(root, &files.enemies)?,
         };
-        db.validate()?;
+        db.validate(root)?;
         Ok(Self {
             path: path.into(),
             title: m.title,
@@ -229,7 +231,7 @@ impl Database {
     pub fn music(&self, id: &str) -> bool {
         self.assets.get(id).is_some_and(|a| a.kind == "bgm")
     }
-    fn validate(&self) -> Result<(), String> {
+    fn validate(&self, root: &Path) -> Result<(), String> {
         for id in self
             .actors
             .keys()
@@ -243,7 +245,7 @@ impl Database {
                 return Err(format!("无效数据库 ID：{id}"));
             }
         }
-        self.validate_assets()?;
+        self.validate_assets(root)?;
         for (&symbol, item) in &self.items {
             if item.0.trim().is_empty()
                 || item.1 >= 64
@@ -323,7 +325,7 @@ impl Database {
         }
         Ok(())
     }
-    fn validate_assets(&self) -> Result<(), String> {
+    fn validate_assets(&self, root: &Path) -> Result<(), String> {
         let mut columns = BTreeSet::new();
         for (id, a) in &self.assets {
             check_path(&a.path)?;
@@ -340,7 +342,7 @@ impl Database {
                 || a.name.trim().is_empty()
                 || a.source.trim().is_empty()
                 || a.license.trim().is_empty()
-                || !Path::new("assets").join(&a.path).is_file()
+                || !root.join(&a.path).is_file()
             {
                 return Err(format!(
                     "素材 {id}：检查类型、文件 {}、图集列和来源授权备注",

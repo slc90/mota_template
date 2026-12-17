@@ -154,6 +154,7 @@ impl Tower {
     }
     pub fn open(path: impl AsRef<Path>, campaign: &str) -> Result<Self, String> {
         let project = Project::open(path.as_ref())?;
+        let root = project.path.parent().unwrap_or(Path::new("."));
         let campaign = if campaign.is_empty() {
             project.default.clone()
         } else {
@@ -163,7 +164,7 @@ impl Tower {
             .towers
             .get(&campaign)
             .ok_or_else(|| format!("当前工程未登记塔：{campaign}"))?;
-        let mut book: Book = read(&json(file)?)?;
+        let mut book: Book = read(&root.join(json(file)?))?;
         let db = &project.db;
         book.items.clone_from(&db.items);
         book.enemies.clone_from(&db.enemies);
@@ -207,7 +208,7 @@ impl Tower {
             if !valid_id(id) || !ids.insert(id.to_ascii_lowercase()) {
                 return Err(format!("无效或重复楼层 ID：{id}"));
             }
-            let floor: Floor = read(&json(&format!("floors/{id}.json"))?)?;
+            let floor: Floor = read(&root.join(json(&format!("floors/{id}.json"))?))?;
             if !floor.bgm.is_empty() && !db.music(&floor.bgm) {
                 return Err(format!("{id}：未知配乐 {}", floor.bgm));
             }
