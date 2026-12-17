@@ -83,13 +83,50 @@ pub(super) fn play(a: &mut Art, p: &Project, r: &Run, v: &View, tick: usize) {
             }
         }
     }
-    let [u, t, ..] = cell(r.pos);
+    let [mut u, mut t, ..] = cell(r.pos);
+    if let Some(fx) = v.pose {
+        let [x0, y0, ..] = cell(fx.from);
+        let [x1, y1, ..] = cell(fx.to);
+        let f = fx.blend;
+        u = x0 + ((x1 - x0) as f32 * f).round() as i32;
+        t = y0 + ((y1 - y0) as f32 * f - 4. * (f * std::f32::consts::PI).sin()).round() as i32;
+    }
     let glow = blend(BRASS, SUN, ((tick % 20) as i32 - 10).unsigned_abs() * 25);
-    a.shade(cell(r.pos), SUN, 37);
+    a.shade([u, t, n, n], SUN, 37);
     a.actor(15, u, t, n);
-    corners(a, cell(r.pos), glow);
+    corners(a, [u, t, n, n], glow);
     a.gem(u + n / 2, t + 3, 4, WHITE);
     a.gem(u + n / 2, t + 3, 2, BRASS);
+    if let Some(fx) = v.pose.filter(|fx| fx.burst >= 0.) {
+        let f = fx.burst;
+        let cx = u + n / 2;
+        let cy = t + n / 2;
+        let col = if fx.travel {
+            LIGHT
+        } else if v.cue == "hit" {
+            ROSE
+        } else if fx.hp > 0 {
+            MINT
+        } else {
+            SUN
+        };
+        for k in 0..10 {
+            let angle = k as f32 * 0.6283 + f * 0.5;
+            let radius = n as f32 * (0.25 + 0.55 * f);
+            a.gem(
+                cx + (angle.cos() * radius) as i32,
+                cy + (angle.sin() * radius) as i32,
+                (4. * (1. - f)).ceil() as i32,
+                col,
+            );
+        }
+        if fx.hp != 0 {
+            let top = (t - 18 - (f * 24.) as i32).max(4);
+            let s = format!("{:+}", fx.hp);
+            a.center(cx + 1, top + 2, 20, DEEP, &s);
+            a.center(cx, top, 20, if fx.hp < 0 { ROSE } else { MINT }, &s);
+        }
+    }
     if let Some(i) = hover.filter(|_| matches!(v.page, Page::Play | Page::Time)) {
         let path = r.path(p, i);
         if let Some(path) = &path {

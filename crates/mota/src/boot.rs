@@ -111,7 +111,12 @@ fn start<S: State>(studio: bool, configure: fn(&mut App), source: &str) -> Resul
     }
     view.sync(p, &tape);
     app.insert_resource(files);
-    let mut player = app.world_mut().spawn((view, tape, shell::Input::default()));
+    let mut player = app.world_mut().spawn((
+        view,
+        tape,
+        shell::Input::default(),
+        crate::feedback::Feedback::default(),
+    ));
     if studio {
         player.insert(u);
     }

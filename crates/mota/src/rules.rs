@@ -26,6 +26,7 @@ pub struct Trace {
     pub at: usize,
     pub rule: String,
     pub detail: String,
+    pub walk: bool,
 }
 pub struct RuleInfo {
     pub id: &'static str,
@@ -123,6 +124,7 @@ impl<S: State> Rules<S> {
             floor: r.floor,
             at,
             rule: source.into(),
+            walk: matches!(fact, Fact::Moved { .. }),
             detail: format!("{fact:?}"),
         });
         for &(i, react) in &self.after {
@@ -137,6 +139,7 @@ impl<S: State> Rules<S> {
                     floor: r.floor,
                     at,
                     rule: self.info[i].id.into(),
+                    walk: false,
                     detail: if before.as_ref() != r.log.first() {
                         r.log.first().cloned().unwrap_or_default()
                     } else {

@@ -54,6 +54,7 @@ pub struct View {
     pub cue: String,
     pub external: bool,
     pub(crate) clock: f32,
+    pub(crate) pose: Option<crate::feedback::Pose>,
     prior: Page,
     pub(crate) route: Vec<usize>,
     pub(crate) return_to: Page,

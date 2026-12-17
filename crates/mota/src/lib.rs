@@ -20,3 +20,4 @@ mod bridge;
 mod desktop;
 pub mod shell;
 pub use boot::launch;
+mod feedback;

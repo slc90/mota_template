@@ -46,6 +46,7 @@ pub fn install<S: State>(app: &mut App, p: &Project, studio: bool, hidden: bool,
     app.add_plugins(plugins)
         .insert_resource(ClearColor(Color::srgb(0.02, 0.04, 0.07)))
         .add_systems(Startup, setup)
+        .add_systems(Update, crate::feedback::advance::<S>.in_set(Stage::Animate))
         .add_systems(Update, controls.in_set(Stage::Input))
         .add_systems(Update, present::<S>.in_set(Stage::Present));
     if hidden {
@@ -205,7 +206,15 @@ fn present<S: State>(
         screen.scale = Vec3::splat(ratio)
     }
     let tick = (time.elapsed_secs_f64() * 12.) as usize;
-    let key = (v.revision + 1, tick, art.pointer);
+    let key = (
+        v.revision + 1,
+        if v.pose.is_some() {
+            usize::MAX - (time.elapsed_secs_f64() * 48.) as usize
+        } else {
+            tick
+        },
+        art.pointer,
+    );
     if key == *prev {
         return;
     }
