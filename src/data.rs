@@ -54,9 +54,19 @@ pub struct Enemy(
     pub String,
 );
 #[derive(Deserialize)]
+pub struct Finale {
+    pub relic: String,
+    pub hint: String,
+    pub scene: String,
+    pub action: String,
+    pub log: String,
+    pub back: String,
+}
+#[derive(Deserialize)]
 pub struct Book {
     pub title: String,
     pub subtitle: String,
+    pub finale: Finale,
     pub ending: [String; 2],
     pub complete: [String; 2],
     pub version: String,
@@ -120,8 +130,11 @@ impl Tower {
                 read(Path::new(&format!("assets/{campaign}.json")))?;
             config.extend(extras);
         }
-        let book: Book =
+        let mut book: Book =
             serde_json::from_value(config.into()).map_err(|e| format!("{campaign}: {e}"))?;
+        if let Some(relic) = book.items.get_mut(&'*') {
+            relic.0.clone_from(&book.finale.relic);
+        }
         let mut floors = Vec::new();
         if book.floors.is_empty() {
             return Err("没有楼层".into());

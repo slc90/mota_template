@@ -141,6 +141,12 @@ impl Game {
                 self.cue = "stairs";
                 return Ok(true);
             }
+            End if n == 0 => {
+                self.run.won = false;
+                self.run.events.pop_front();
+                self.open(Play);
+                self.autosave();
+            }
             _ => match choice.as_str() {
                 "开始旅程" if self.saves.exists(false) => self.open(Confirm),
                 "开始旅程" | "重新启程" => {
@@ -148,12 +154,6 @@ impl Game {
                     self.autosave();
                 }
                 "继续旅程" => self.start(self.saves.read(&self.tower, false)?),
-                "回到敲钟前" => {
-                    self.run.won = false;
-                    self.run.events.pop_front();
-                    self.open(Play);
-                    self.autosave();
-                }
                 "保留原进度" | "返回标题" => self.open(Title),
                 "回到塔中" => self.open(Play),
                 "读取存档" => self.load()?,

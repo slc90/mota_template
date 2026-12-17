@@ -51,7 +51,7 @@ pub fn label(effect: &str) -> &str {
         "red" => "红钥匙",
         "bread" => "面包",
         "pick" => "破墙镐",
-        "bell" => "回声",
+        "bell" => "收集",
         _ => "未知",
     }
 }

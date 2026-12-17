@@ -30,7 +30,7 @@ impl Game {
             }
             Talk => {
                 if self.run.grid()[self.talk_at] == 'P' {
-                    vec!["敲响暮钟"]
+                    vec![self.tower.book.finale.action.as_str()]
                 } else if self.room().gifts.is_empty() {
                     vec!["继续前行"]
                 } else {
@@ -47,7 +47,7 @@ impl Game {
                     .map(|i| format!("{:02}F   {}", i + 1, self.tower.floors[i].name))
                     .collect();
             }
-            End => vec!["回到敲钟前", "返回标题"],
+            End => vec![self.tower.book.finale.back.as_str(), "返回标题"],
             Guide | Book => vec!["返回"],
             _ => vec![],
         }

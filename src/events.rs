@@ -126,7 +126,7 @@ impl Run {
         let room = &t.floors[self.floor];
         if self.grid()[i] == 'P' {
             self.won = true;
-            self.log("你敲响了最后一拍。");
+            self.log(t.book.finale.log.clone());
             return Ok(());
         }
         if !room.gifts.is_empty() {
