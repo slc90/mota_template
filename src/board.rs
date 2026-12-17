@@ -69,8 +69,13 @@ impl Art {
     }
     pub fn board(&mut self, g: &Game, viewer: bool) {
         let level = if viewer { g.view_floor } else { g.run.floor };
-        let orig = g.tower.floors[level].cells();
-        let grid = if viewer { &orig[..] } else { g.run.grid() };
+        let preview;
+        let grid = if viewer {
+            preview = g.draft.grid(&g.tower.floors[level], level);
+            &preview[..]
+        } else {
+            g.run.grid()
+        };
         let z = g.tower.floors[level].zone;
         let row = z * 2 + self.frame;
         self.rect([X - 10, Y - 10, 724, 724], 0x090b17);

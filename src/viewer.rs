@@ -3,7 +3,7 @@ impl Art {
     pub fn viewer(&mut self, g: &Game) {
         let f = g.view_floor;
         let room = &g.tower.floors[f];
-        let tile = room.cells()[g.focus];
+        let tile = g.draft.grid(room, f)[g.focus];
         self.floor_info(g, f);
         self.panel([22, 181, 226, 580]);
         self.band(39, 201, "塔楼查看器");
@@ -85,20 +85,18 @@ impl Art {
                 ),
             );
         }
-        self.wrap(
-            1040,
-            648,
-            201,
-            14,
-            FAINT,
-            "显示楼层原稿。战损按当前角色估算，不会改变游玩进度。",
-        );
-        self.center(
-            640,
-            771,
-            15,
-            FAINT,
-            "←  →   切换楼层          点选地图检查原始数据          Esc   返回",
-        );
+        let brush = g
+            .draft
+            .brush
+            .map(|c| c.to_string())
+            .unwrap_or_else(|| "无".into());
+        self.band(1040, 610, &format!("草稿   /   取样 {brush}"));
+        self.button([1040, 650, 94, 39], "取样", "C", "copy", false);
+        self.button([1146, 650, 94, 39], "放置", "V", "paste", false);
+        self.button([1040, 701, 94, 39], "撤回", "Z", "undo", false);
+        self.button([1146, 701, 94, 39], "导出", "E", "export", false);
+        if g.notice.is_empty() {
+            self.center(640,771,15,FAINT,"←  →   换层      点选格子查看      Del   清空      草稿不覆盖原图和存档      Esc   返回");
+        }
     }
 }

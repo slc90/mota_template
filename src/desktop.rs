@@ -115,6 +115,19 @@ fn controls(
         g.act("back");
         return;
     }
+    if g.page == Page::View {
+        for (key, cmd) in [
+            (KeyC, "copy"),
+            (KeyV, "paste"),
+            (KeyE, "export"),
+            (Delete, "clear"),
+        ] {
+            if keys.just_pressed(key) {
+                g.act(cmd);
+                return;
+            }
+        }
+    }
     for (key, cmd) in [
         (Escape, "back"),
         (Enter, "ok"),
