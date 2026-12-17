@@ -16,6 +16,12 @@ pub fn install(rules: &mut Rules<Local>) {
     );
 }
 fn update(p: &Project, r: &mut Run, s: &mut Local, f: &Fact) -> Result<(), String> {
+    // Only this project reserves cleared objective cells against pushed objects.
+    if let Fact::Pushed { to } = *f
+        && p.maps[r.floor].initial.tile(to) == 47
+    {
+        return Err("换个方向再推".into());
+    }
     if let Fact::Interact { tile: 47, .. } = f {
         return Err(format!("{} · {}", p.label(47), r.hint));
     }

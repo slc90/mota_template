@@ -188,10 +188,7 @@ impl<S: State> Rules<S> {
                     .grid
                     .index((2 * x).wrapping_sub(a), (2 * y).wrapping_sub(b))
                     .ok_or("推不动")?;
-                if !matches!(r.room().tile(to), 0 | 2 | 8)
-                    || to == m.start
-                    || m.initial.tile(to) == 47
-                {
+                if !matches!(r.room().tile(to), 0 | 2 | 8) || to == m.start {
                     return Err("换个方向再推".into());
                 }
                 r.rooms[f].objects[to] = 7;
