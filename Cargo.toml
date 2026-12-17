@@ -1,0 +1,25 @@
+[package]
+name = "duskbell"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std", "default_app", "multi_threaded", "bevy_remote", "bevy_winit",
+    "keyboard", "mouse", "x11", "bevy_sprite_render", "bevy_render", "bevy_core_pipeline",
+    "bevy_sprite", "bevy_image", "bevy_camera", "bevy_audio", "wav", "png"
+] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+ab_glyph = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.duskbell]
+opt-level = 1
+
+[profile.release]
+strip = true
