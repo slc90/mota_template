@@ -1,5 +1,11 @@
+use crate::project::{Project, json, read, unique, valid_id};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
+
+pub(crate) const SCENE: &str = ".#/@<>WPYBRMXx^~";
 
 pub const N: usize = 11;
 pub const CELLS: usize = N * N;
@@ -22,6 +28,7 @@ pub fn adjacent(i: usize) -> impl Iterator<Item = usize> {
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
 pub struct Hero {
     pub hp: i32,
     pub atk: i32,
@@ -38,12 +45,22 @@ pub struct Hero {
     pub sword: i32,
     #[serde(default)]
     pub shield: i32,
+    #[serde(default)]
+    pub mdef: i32,
+    #[serde(default)]
+    pub matk: i32,
+    #[serde(default)]
+    pub poison: i32,
+    #[serde(default)]
+    pub weak: i32,
+    #[serde(default)]
+    pub curse: i32,
 }
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct Item(pub String, pub usize, pub String, pub i32);
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct Offer(pub String, pub usize, pub String, pub i32, pub i32);
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct Enemy(
     pub String,
     pub usize,
@@ -53,7 +70,8 @@ pub struct Enemy(
     pub i32,
     pub String,
 );
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Finale {
     pub relic: String,
     pub hint: String,
@@ -62,7 +80,8 @@ pub struct Finale {
     pub log: String,
     pub back: String,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Book {
     pub title: String,
     pub subtitle: String,
@@ -74,11 +93,17 @@ pub struct Book {
     pub chapters: Vec<String>,
     pub themes: Vec<String>,
     pub start: Hero,
+    #[serde(default = "standard_shop")]
+    pub shop_id: String,
+    #[serde(skip)]
     pub items: BTreeMap<char, Item>,
+    #[serde(skip)]
     pub enemies: BTreeMap<char, Enemy>,
+    #[serde(skip)]
     pub shop: Vec<Offer>,
 }
 #[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Floor {
     pub name: String,
     pub zone: usize,
@@ -93,6 +118,14 @@ pub struct Floor {
     pub gifts: Vec<char>,
     #[serde(default)]
     pub after: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub bgm: String,
+    #[serde(
+        default,
+        deserialize_with = "unique",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub events: BTreeMap<String, String>,
 }
 impl Floor {
     pub fn cells(&self) -> Vec<char> {
@@ -107,74 +140,77 @@ impl Floor {
 }
 pub struct Tower {
     pub campaign: String,
+    pub project: Project,
+    pub hooks: crate::core::Hooks,
     pub book: Book,
     pub floors: Vec<Floor>,
 }
-fn read<T: serde::de::DeserializeOwned>(file: &Path) -> Result<T, String> {
-    let data = fs::read(file).map_err(|e| format!("{}: {e}", file.display()))?;
-    serde_json::from_slice(&data).map_err(|e| format!("{}: {e}", file.display()))
+fn standard_shop() -> String {
+    "standard".into()
 }
 impl Tower {
     pub fn load(campaign: &str) -> Result<Self, String> {
-        if campaign.is_empty()
-            || !campaign
-                .bytes()
-                .all(|v| v.is_ascii_alphanumeric() || matches!(v, b'_' | b'-'))
-        {
-            return Err("塔包名称只允许字母、数字、横线和下划线".into());
-        }
-        let mut config: serde_json::Map<String, serde_json::Value> =
-            read(Path::new("assets/tower.json"))?;
-        if campaign != "tower" {
-            let extras: serde_json::Map<String, serde_json::Value> =
-                read(Path::new(&format!("assets/{campaign}.json")))?;
-            config.extend(extras);
-        }
-        let mut book: Book =
-            serde_json::from_value(config.into()).map_err(|e| format!("{campaign}: {e}"))?;
+        Self::open("assets/Duskbell.mota", campaign)
+    }
+    pub fn open(path: impl AsRef<Path>, campaign: &str) -> Result<Self, String> {
+        let project = Project::open(path.as_ref())?;
+        let campaign = if campaign.is_empty() {
+            project.default.clone()
+        } else {
+            campaign.to_owned()
+        };
+        let file = project
+            .towers
+            .get(&campaign)
+            .ok_or_else(|| format!("当前工程未登记塔：{campaign}"))?;
+        let mut book: Book = read(&json(file)?)?;
+        let db = &project.db;
+        book.items.clone_from(&db.items);
+        book.enemies.clone_from(&db.enemies);
+        book.shop = db
+            .shops
+            .get(&book.shop_id)
+            .ok_or_else(|| format!("{campaign}：商店 {} 不存在", book.shop_id))?
+            .clone();
         if let Some(relic) = book.items.get_mut(&'*') {
             relic.0.clone_from(&book.finale.relic);
         }
+        let h = &book.start;
+        if h.hp <= 0
+            || [
+                h.atk, h.def, h.gold, h.pick, h.bread, h.bell, h.sword, h.shield, h.matk, h.mdef,
+                h.poison, h.weak, h.curse,
+            ]
+            .iter()
+            .chain(&h.keys)
+            .any(|&n| n < 0)
+        {
+            return Err(format!(
+                "{campaign}：初始生命必须大于零，其他初始属性不能为负"
+            ));
+        }
+        if book.title.trim().is_empty() || book.version.trim().is_empty() || book.floors.is_empty()
+        {
+            return Err(format!("{campaign}：需要塔名、存档版本与楼层"));
+        }
+        if !(1..=3).contains(&book.chapters.len())
+            || book.chapters.len() != book.themes.len()
+            || book.themes.iter().any(|id| !db.music(id))
+        {
+            return Err(format!(
+                "{campaign}：需 1–3 个章节，每章指定一个有效的音乐 ID"
+            ));
+        }
         let mut floors = Vec::new();
-        if book.floors.is_empty() {
-            return Err("没有楼层".into());
-        }
-        if book.items.keys().any(|key| book.enemies.contains_key(key))
-            || book
-                .items
-                .keys()
-                .chain(book.enemies.keys())
-                .any(|&key| ".#/@<>WPYBRMXx^~".contains(key))
-        {
-            return Err("道具、敌人和场景符号需要互不重复".into());
-        }
-        if book.enemies.values().any(|e| {
-            e.1 >= 18
-                || e.2 <= 0
-                || e.3 < 0
-                || e.4 < 0
-                || e.5 < 0
-                || !matches!(e.6.as_str(), "普通" | "首领" | "先攻" | "魔法")
-        }) {
-            return Err("检查图鉴序号、数值和怪物特性".into());
-        }
-        if book.shop.len() > 5
-            || book
-                .items
-                .values()
-                .any(|v| v.1 >= 32 || crate::rules::label(&v.2) == "未知")
-            || book
-                .shop
-                .iter()
-                .any(|o| o.1 >= 32 || o.4 < 0 || crate::rules::label(&o.2) == "未知")
-        {
-            return Err("检查道具、商店效果和图块编号；商店最多五项".into());
-        }
+        let mut ids = BTreeSet::new();
         for (i, id) in book.floors.iter().enumerate() {
-            if id.is_empty() || id.contains(['/', '\\', ':']) {
-                return Err(format!("无效楼层名：{id}"));
+            if !valid_id(id) || !ids.insert(id.to_ascii_lowercase()) {
+                return Err(format!("无效或重复楼层 ID：{id}"));
             }
-            let floor: Floor = read(&Path::new("assets/floors").join(format!("{id}.json")))?;
+            let floor: Floor = read(&json(&format!("floors/{id}.json"))?)?;
+            if !floor.bgm.is_empty() && !db.music(&floor.bgm) {
+                return Err(format!("{id}：未知配乐 {}", floor.bgm));
+            }
             if floor.map.len() != N || floor.map.iter().any(|s| s.chars().count() != N) {
                 return Err(format!("{id}: 地图应为 {N} × {N}"));
             }
@@ -183,7 +219,7 @@ impl Tower {
             }
             let grid = floor.cells();
             for &c in &grid {
-                if !".#/@<>WPYBRMXx^~".contains(c)
+                if !SCENE.contains(c)
                     && !book.enemies.contains_key(&c)
                     && !book.items.contains_key(&c)
                 {
@@ -205,6 +241,31 @@ impl Tower {
             {
                 return Err(format!("{id}: 检查传送阵、机关或赠礼"));
             }
+            for (pos, key) in &floor.events {
+                let ev = db
+                    .events
+                    .get(key)
+                    .ok_or_else(|| format!("{id} · {pos}：未知公共事件 {key}"))?;
+                let valid = if ev.when == "arrive" {
+                    pos == "enter"
+                } else {
+                    crate::run::square(pos).is_some_and(|n| {
+                        crate::run::coord(n) == *pos
+                            && match ev.when.as_str() {
+                                "battle" => book.enemies.contains_key(&grid[n]),
+                                "pickup" => book.items.contains_key(&grid[n]),
+                                "step" => true,
+                                _ => false,
+                            }
+                    })
+                };
+                if !valid {
+                    return Err(format!(
+                        "{id} · {pos}：位置或格子与公共事件 {key} 的 {} 触发方式不符",
+                        ev.when
+                    ));
+                }
+            }
             floors.push(floor);
         }
         for floor in &floors {
@@ -222,7 +283,9 @@ impl Tower {
             }
         }
         Ok(Self {
-            campaign: campaign.into(),
+            campaign,
+            project,
+            hooks: Default::default(),
             book,
             floors,
         })
