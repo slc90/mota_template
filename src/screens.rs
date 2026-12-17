@@ -47,7 +47,7 @@ impl Art {
         for (i, s) in choices.iter().enumerate() {
             let y = 384 + i as i32 * 54;
             let b = [130, y, 332, 46];
-            let sel = i == g.cursor || inside(b, self.pointer);
+            let sel = i == g.cursor;
             if sel {
                 self.shade(b, 0x16172a, 175);
                 self.rect([135, y, 322, 1], TRIM);

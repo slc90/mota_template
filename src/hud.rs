@@ -8,7 +8,7 @@ use crate::{
 impl Art {
     pub fn button(&mut self, b: Box4, caption: &str, key: &str, action: &str, active: bool) {
         let [x, y, w, h] = b;
-        let hover = inside(b, self.pointer);
+        let hover = inside(b, self.pointer) && action.parse::<usize>().is_err();
         let bright = active || hover;
         let color = if bright { GOLD } else { PAPER };
         self.rect(b, if bright { 0x3c3040 } else { 0x222641 });
