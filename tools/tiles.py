@@ -206,7 +206,7 @@ def cracked():
     poly(INK,16,9,18,11,13,17,15,20,10,17,14,13);box(13,6,14,9,INK);dot(9,19,w[1]);dot(21,20,w[5]);dot(14,26,w[1])
 
 def door(k):
-    m=METALS[k];w=WALLS[ch]
+    m=(METALS+(JADE,VIOLET))[k];w=WALLS[ch]
     # Recessed rounded lintel with individual voussoirs.
     for i,c in enumerate((w[2],w[5],w[4],w[3],INK,m[0],m[1])):
         poly(c,2+i,29,2+i,12,4+i,7+i//2,9+i//2,3+i,13,2+i,18,2+i,22-i//2,3+i,27-i,7+i//2,29-i,12,29-i,29)
@@ -373,9 +373,246 @@ def chest():
         box(4 if y>7 else 6,y,27 if y>7 else 25,y+1,g[2]);box(5 if y>7 else 7,y,26 if y>7 else 24,y,g[4]);box(6 if y>7 else 8,y,12,y,g[5]);
     box(11,13,20,21,INK);box(12,13,19,20,g[2]);box(12,13,19,19,g[3]);box(13,13,18,14,g[4]);box(13,13,15,13,g[5]);oval(14,15,17,17,INK);box(15,17,16,19,INK);dot(18,18,g[5]);dot(24,16,g[5])
 
+# Extra relics, architecture and townsfolk, slots 32..63.
+JADE=palette('123644 106349 12a450 48e859 b9ff74 f6ffcf')
+AQUA=palette('153362 146595 129dc2 3ae0eb 91ffff edffff')
+ROSE=palette('631244 9b2065 db2888 ff50a4 ff9fcd fff0ea')
+TIMBER=palette('371932 73312b ad4c25 d87830 ffad4d ffe498')
+
+def glyph(x,y,rows,m,s=GOLD,mirror=False):
+    p=dict(zip('012345abcdef',m+s));p['#']=INK
+    for j,row in enumerate(rows.split()):
+        for i,c in enumerate(row):
+            if c!='.':
+                dot(x+i,y+j,p[c])
+                if mirror:dot(31-x-i,y+j,p[c])
+
+def relic(k):
+    t=frame
+    if k<34:
+        p=(ROSE,AQUA)[k-32]
+        # Six triangular facets, gilt claws and a luminous central rune.
+        gem(15,15,10,13,p[0]);gem(16,15,10,13,p[0])
+        for l,r in [(15,6),(16,25)]:
+            a=12 if l==15 else 19
+            poly(p[4 if l==15 else 3],l,3,r,15,a,12)
+            poly(p[2 if l==15 else 1],r,15,l,27,a,18)
+            poly(p[3],r,15,a,12,a,18)
+            line(p[5],l,3,a,12,r,15);line(p[4],a,18,l,26)
+        poly(p[1],12,12,15,5,16,5,19,12,19,18,16,25,15,25,12,18)
+        glyph(12,10,'...55 ..5555 ..5555 ..5555 ..5555 ..5555 .555555 ...55 ...55 ..5555' if k==32 else '...55 .555555 55....55 55....55 55....55 55....55 .55..55 ..5555 ...55',p)
+        glyph(4,12,'...4 ..43 .432 5431 .432 ..43 ...4',GOLD,mirror=True)
+        star(12+8*t,7,p[5]);star(21-11*t,23,p[4])
+    elif k==34:
+        potion(JADE)
+        glyph(12,15,'..1111 ..1551 11155111 15555551 15555551 11155111 ..1551 ..1111',JADE)
+        glyph(12,3,'..3443 .455543 23333332 11111111 .343442',GOLD)
+        star(22,10-t,JADE[4]);dot(7,12+t,JADE[5])
+    elif k==35:
+        poly(AQUA[1],7,22,9,14,13,9,17,6,27,3,25,12,21,18,16,22,10,24)
+        poly(AQUA[4],7,21,10,13,15,8,26,3,22,13,14,21)
+        poly(AQUA[3],10,23,26,4,23,15,18,20)
+        for i in range(4):
+            x=11+i*4;y=21-i*4
+            line(AQUA[5],x-3,y,x-1,y-6);line(AQUA[4],x,y,x+4,y-1)
+            line(CLEAR,x+1,y+2,x+7,y);line(CLEAR,x-4,y-3,x-3,y-6)
+        line(GOLD[2],5,28,21,11);line(GOLD[4],4,27,22,9);line(AQUA[5],9,21,25,5)
+        star(7,10-t,AQUA[5]);star(23,20+t,AQUA[4])
+    elif k==36:key(JADE)
+    elif k==37:
+        key(GOLD)
+        for x,y,p in ((14,8,RED),(22,3,BLUE),(27,12,JADE)):
+            gem(x,y,3,3,GOLD[1]);gem(x,y,2,2,p[3]);dot(x-1,y,p[5]);dot(x,y-1,p[4])
+        gem(21,10,4,4,GOLD[5]);gem(21,10,3,3,VIOLET[3]);star(20+t,9,VIOLET[5])
+    elif k==38:
+        glyph(7,3,'5432 4321 .5432 .4321 ..5432 ..4321 ...5432 ...4321 ....5432 ....4321 .....5432',RED,mirror=True)
+        for d,a in enumerate((0,2,4,1,3)):oval(6+d,10+d,25-d,29-d,GOLD[a])
+        glyph(10,15,'.111...1..1 ....1..1..1 ....1...11 ..11....11 .1.....1..1 .1111..1..1',GOLD)
+        star(9+t,14,GOLD[5]);star(22-t,25,GOLD[5])
+    else:
+        line(JADE[2],15,15,17,24,23,28);line(JADE[4],15,15,17,23,23,27)
+        for a in (-1,1):
+            for b in (-1,1):
+                for i,row in enumerate('...3443 ..455442 .3454433 34543332 35433332 34333221 2333221 .22211'.split()):
+                    for j,c in enumerate(row):
+                        if c!='.':dot(15+a*(8-j),15+b*(8-i),JADE[int(c)])
+                line(JADE[4],15+a,15+b,15+a*5,15+b*5)
+        gem(15,15,3,3,GOLD[2]);star(15,15,GOLD[5]);star(7+16*t,6,JADE[5])
+def masonry(k):
+    tones=(palette('122333 213547 304c53 506859 788765 a5bf70'),
+           palette('100e23 272441 363856 525573 717a9a a7b3d0'),
+           palette('31132d 591e34 853238 b54c40 ed7447 ffb968'),
+           palette('133052 215482 347bb2 50afce 7ce8ee d3ffff'))[k-40]
+    p=[mix(v,WALLS[ch][j],.15) for j,v in enumerate(tones)]
+    rng=Random(k);box(0,0,31,31,p[0])
+    for j in range(4):
+        y=j*8
+        for x in range(-8*(j%2),32,16):
+            box(x,y,x+14,y+6,p[1]);box(x+1,y,x+13,y+5,p[2]);box(x+1,y+1,x+12,y+4,p[3]);box(x,y+1,x,y+4,p[4]);box(x+1,y,x+13,y,p[4]);box(x+1,y,x+5,y,p[5])
+            dot(x+1,y+5,p[3]);dot(x+13,y+1,p[3]);dot(x+12,y+4,p[2]);dot(x+13,y+5,p[1])
+            if k==40:
+                for u in range(x+1,x+10):
+                    d=rng.randrange(5);box(u,y,u,y+d,'224939');box(u,y,u,y+d-1,'4d8234');dot(u,y,rng.choice(('a5d255','75ab40')))
+            elif k==41:
+                for u in (x+2,x+11):
+                    box(u,y+2,u+2,y+4,p[1]);box(u,y+2,u+1,y+3,p[3]);dot(u,y+2,p[5]);dot(u+1,y+2,p[4])
+            elif k==42:
+                u=x+rng.randrange(3,9);line(p[1],u,y+6,u+2,y+4,u+1,y+3,u+3,y+1);line(p[4],u+1,y+6,u+3,y+4);dot(u+4,y+2,p[4])
+            else:
+                for u in (x+2,x+3,x+6):line(p[4],u,y+5,u+5,y)
+                dot(x+4,y+4,p[5]);dot(x+8,y+3,p[5])
+    if k==43:star(6+18*frame,11+8*frame,p[5])
+
+def surface(k):
+    p=FLOORS[ch];w=WALLS[ch]
+    if k==44:
+        for y in (0,16):
+            for x in (0,16):
+                box(x,y,x+15,y+15,p[0]);box(x,y,x+14,y+14,w[3] if x==y else p[2]);line(w[4] if x==y else p[4],x,y+13,x,y,x+13,y);dot(x+1,y+1,w[5] if x==y else w[2]);line(w[2] if x==y else p[1],x+1,y+14,x+14,y+14,x+14,y+1)
+    elif k==45:
+        floor(0)
+        for a in (0,2,5):gem(16,16,15-a,15-a,w[2] if a==2 else p[1])
+        glyph(6,6,'.........2 .........3 ........23 .2......23 ..32...233 ...332.233 ....232343 ....233454 ...2344554 2333455555',p,mirror=True)
+        for y in range(16,26):img.p[y]=img.p[31-y][:]
+    else:
+        lava=k==46
+        m=(palette('62142a 982228 cc3120 ef591c ffa42b ffed74') if lava else palette('10224e 153b6a 185680 1484a5 29bdce 9aedff'))
+        for y in range(32):
+            for x in range(32):
+                a=pi*x/16;b=pi*y/16
+                n=sin(a*2+sin(3*b))+.6*cos(3*b+sin(a*2)+frame*.55)+.3*sin(6*b+a*3)
+                h=int((n+1.9)*1.4) if not lava else int(5-abs(n)*3)
+                dot(x,y,m[max(0,min(5,h))])
+        for x,y in ((4,5),(17,10),(25,25),(6,21)):
+            y-=2*frame
+            if lava:oval(x-1,y-1,x+1,y+1,m[2]);dot(x,y-1,m[5])
+            else:line(m[5],x-1,y,x+2,y);dot(x+3,y-1,m[4])
+
+def mechanism(k):
+    t=frame;s=STEEL;g=GOLD;p=JEWELS[ch]
+    if k==48:
+        door(4);star(15+t,5,JADE[5])
+    elif k==49:
+        door(3);box(8,10,23,28,INK);box(10,8,21,10,INK)
+        for x in (9,13,17,21):
+            box(x,9,x+2,25,s[1]);box(x,10,x,25,s[4]);box(x+1,9,x+1,25,s[2]);dot(x,12,s[5]);line(s[3],x,25,x+1,27,x+2,25)
+        for y in (11,20):
+            box(7,y,24,y+2,s[1]);box(7,y,24,y,s[4]);box(7,y+1,24,y+1,s[2]);
+            for x in (9,13,17,21):dot(x,y+1,s[0]);dot(x,y,s[5])
+    elif k==50:
+        door(5)
+        for i in range(2):
+            for j in range(10):
+                x=6+j*2;y=9+j*2 if i else 27-j*2
+                gem(x,y,3,3,INK);gem(x,y,2,2,s[3]);dot(x,y,s[0]);dot(x-1,y,s[5]);dot(x+1,y+1,s[1])
+        for d,c in enumerate((INK,g[4],g[1],VIOLET[3],VIOLET[0])):gem(15,18,8-d,8-d,c)
+        glyph(12,15,'...4 ..454 .43.34 43.5.34 .43.34 ..454 ...4',VIOLET);glow(15,18,11,VIOLET[3],65+t*52)
+    elif k==51:
+        for i,c in enumerate((p[1],p[4],p[0],p[2],p[1])):oval(2,12-i,29,29-i,c)
+        for j in range(8):
+            a=(j+t*.5)*pi/4;gem(16+round(11*cos(a)),16+round(6*sin(a)),1,1,p[4])
+        for d in range(3):
+            y=7+5*d-2*t;line(p[3],10,y+4,16,y,22,y+4);line(p[5],10,y+5,16,y+1,22,y+5)
+        glow(16,16,15,p[3],85);star(6+20*t,9,p[5])
+    elif k in (52,53):
+        for d,c in enumerate((s[0],s[2],s[4],s[1],INK)):box(2+d,10+d,29-d,28-d,c)
+        if k==52:
+            for y in (15,23):
+                for x in (7,16,25):
+                    h=11-4*t
+                    poly(s[0],x-4,y,x,y-h,x+4,y);poly(s[3],x-3,y-1,x,y-h,x+3,y-1);poly(s[1],x,y-h+2,x+2,y-1,x,y-1);line(s[5],x-1,y-4,x,y-h);dot(x,y-h,RED[3]);dot(x,y-h+1,RED[4])
+        else:
+            box(6,12,25,22,g[1]);box(6,10,25,20,g[4]);box(7,11,24,19,g[3]);box(9,12,22,18,g[2]);box(9,13,22,18,g[3]);gem(16,15,5,3,g[1]);gem(16,15,3,2,g[4]);dot(16,15,g[5]);box(12,25,19,26,INK);box(13,25,18,25,RED[3+t])
+    elif k==54:
+        lever();img.p=[row[::-1] for row in img.p]
+        for row in img.p:
+            for i,c in enumerate(row):
+                if c in RED:row[i]=AQUA[RED.index(c)]
+        star(10,6+t,AQUA[5])
+    elif k==55:
+        glyph(4,16,'555544444444 433333333333 143223223223 .13223223223 ..1122222222 ...111111111 ......123332 ......233322 .....3433322 ....34333322 ...544444444 ..2222222222',s,mirror=True)
+        glyph(4,15,'455555544444 333333333332 111111111111',g,mirror=True)
+        for i,x in enumerate((9,16,22)):
+            y=(6,2,7)[i]+(2 if i==1 else -2)*t
+            for a,c in enumerate((RED[2],RED[3],g[3],g[5])):
+                poly(c,x-4+a,14,x-4+a,11,x+2-t*4,y+2*a,x+3-a,11,x+4-a,14)
+        glow(16,11,15,g[3],98);dot(8+t,4,RED[4]);dot(22+t,3,g[4])
+def equipment(k):
+    t=frame;g=GOLD;s=STEEL
+    if k in (56,57):
+        p,h=(TIMBER,s) if k==56 else (GOLD,GOLD)
+        for d,c in enumerate((p[0],p[2],p[3])):
+            poly(c,3+d,12,7+d,7+d,24-d,7+d,28-d,12,28-d,26-d,3+d,26-d)
+        for y in (10,13,17,20,23):
+            box(5,y,26,y,p[2]);box(5,y+1,26,y+1,p[4]);box(11,y+1,16,y+1,p[3]);dot(21,y,p[3]);dot(8,y+2,p[2])
+        for y in (14,24):box(3,y,28,y+2,h[1]);box(3,y,28,y+1,h[3]);box(3,y,28,y,h[4])
+        glyph(4,8,'..443 .4543 45432 54321 43221 43221 44221 43221 21111 43221 43221 41221 43221 43221 43221 43221 45432 43221',h,mirror=True)
+        if k==57:
+            glyph(10,5,'.....5 5...54 54.543 455444 344333 222222',g,mirror=True)
+            for i,c in enumerate((g[0],g[5],g[2],RED[2],RED[3])):gem(16,16,6-i,7-i,c)
+            star(15,15,RED[5]);star(7+17*t,9,g[5])
+        else:
+            box(12,14,19,20,INK);box(13,14,18,19,h[3]);box(13,14,18,14,h[5]);box(15,16,16,19,INK);box(14,16,17,17,INK)
+    elif k==58:
+        pick();img.p=[row[::-1] for row in img.p]
+        glyph(3,6,'........54 .......4543 ......454332 .....45433221 ....45433221 .....433221 ......3221 .......21',g)
+        gem(12,10,3,3,RED[1]);gem(12,10,2,2,RED[3]);dot(11,9,RED[5]);star(22,6+t,s[5])
+    elif k==59:
+        p=AQUA
+        for d,c in enumerate((g[1],g[3],g[5],g[2])):line(c,4+d,25,13+d,16)
+        poly(p[0],8,16,21,4,28,2,26,10,15,22)
+        poly(p[4],9,16,22,5,27,3,14,20);poly(p[2],14,20,27,3,25,10,15,21)
+        line(p[5],9,16,22,5,27,3,12,18);line(p[3],14,20,25,9)
+        glyph(5,13,'54 454 4544 344454 ...4544 ....4544 .....444344 ...4433244444 ..543322.444 ...43221 ..43221 ..3221 .321 22',s)
+        gem(12,19,4,4,g[1]);gem(12,19,3,3,g[4]);gem(12,19,2,2,BLUE[3]);gem(5,26,3,3,g[2]);gem(5,26,2,2,g[4]);star(11,18,p[5]);star(22+t,6,p[5])
+    elif k==60:
+        for d,c in enumerate((g[0],g[4],g[2],g[3],RED[0],RED[2])):
+            poly(c,4+d,7+d,15,3+d,16,3+d,27-d,7+d,26-d,20-d//2,16,29-d,15,29-d,5+d,20-d//2)
+        glyph(9,8,'..4..45 .455454 5433343 4432233 3345454 2343333 1231133 .23#4#3 2233223 1233434 .12344# ..12333 .1232## ..12334 ...1233 ....122',g,mirror=True)
+        star(7+17*t,9,g[5])
+    elif k==61:
+        for d,c in enumerate((g[1],g[4],g[3],g[2])):line(c,4+d,26,20+d,10)
+        gem(6,26,3,3,g[2]);gem(6,26,2,2,g[4]);dot(6,26,VIOLET[3]);
+        glyph(12,2,'....54 ...543 ..5432 .54321 .4321 54321 43221 43221 43221 43221.3 24332133......45 .24332133...4543 ..2433333345432 ...12333333221 .....112221 .....3221 ....4321',g)
+        for i,c in enumerate((VIOLET[0],VIOLET[2],VIOLET[3],VIOLET[4])):oval(17+i,3+i,27-i,13-i,c)
+        star(20+t,6,VIOLET[5]);star(27,16+t,VIOLET[4]);star(9,10-t,g[5])
+
+def visitor(k):
+    t=frame;s=STEEL;skin=palette('562039 924442 db7158 fca675 ffd59b fff3d5');g=GOLD
+    if k==62:
+        glyph(2,9,'..222222 .344443332 3443333332 4433222221 4322111111 4322333331 4322333321 4322333321 4322333321 4322333321 4322333321 4322333321 4322333321 4322333321 4322333321 4322333321 2322211111 .11111',TIMBER)
+        glyph(2,13,'544444443 222222221 111111111',g)
+        glyph(6,17,'....444332 ...4433222 ..44333221 .443322211 .432211eee .432211cdd 4321111111 3211dddddd 2111cbcccc ...ccbb... ..dddcc... .bbbbb....',JADE,TIMBER,True)
+        glyph(7,4+t,'...333333 ..3334444 .34444444 334444444 334444444 233444444 233444444 23344##44 .2344##44 .2334##44 ..2333332 ...111111',skin,mirror=True)
+        glyph(6,3+t,'......4544 ....454333 ..45433322 .454333222 4543333222 4322222222 5554444444 4433333333 2111111111',TIMBER,mirror=True)
+        glyph(8,13+t,'..bbbbb. .bb...bb .b..4..b ..bbbbbb ..323224 .3421111 34433111 .11.3211 .....321 ......21',TIMBER,mirror=True)
+        glyph(6,18+t,'..3333 .344443 2344432 .23332',skin)
+        glyph(20,17+t,'..cdddc .3444443 .2323322 .1111111 234454332 343443332 332343322 232343322 .2222221 ..11111',g,skin)
+        glyph(10,12+t,'..3333 .34444 334##4 234##4 223344 .21111',skin,mirror=True)
+        gem(16,8+t,2,3,g[3]);gem(16,8+t,1,2,JADE[4])
+    else:
+        glyph(5,15,'......55443 .....554443 ....5544332 ...5544332e ..5544332ed ..544332ed3 .544332ed34 .544332ed44 .44332ed344 .4332ed3444 .332ed34444 432ed344445 32ed3444455 .ed34444555 ..222222222',STEEL,g,True)
+        glyph(6,2+t,'.......555 .....55555 ....555554 ...5544444 ..55444444 .554444eee .5444eeddd 544eddd222 54ed223333 54d2333444 54d2334444 54d2344##4 54d2344##4 43d2334##4 43d2233444 43d2223333 32c2112222 32c1...111',s,g,True)
+        glyph(10,10+t,'.233444 2334444 3344444 3344##4 3344##4 3344##4 2334444 .223444 ...2222',skin,mirror=True)
+        glyph(13,3+t,'..44 ..44 444444 ..44 ..44',AQUA);gem(16,20+t,3,3,g[2]);gem(16,20+t,2,2,AQUA[3]);dot(15,19+t,AQUA[5]);
+        glyph(7,19+t,'..4333 .543443 5432332 4321111 321 21',s,skin)
+        glyph(19,19+t,'..333 .344432 2333234 1111234 .....12',skin,s)
+        star(4,14+t,AQUA[4]);star(26,9-t,g[4])
+
+def expansion(k):
+    if k<40:relic(k)
+    elif k<44:masonry(k)
+    elif k<48:surface(k)
+    elif k<56:mechanism(k)
+    elif k<62:equipment(k)
+    else:visitor(k)
+    return img if 40<=k<48 else outline(img,k<40 or k>=54)
+
+
 def tile(k,biome,phase):
     global img,ch,frame
     img=Image();ch=biome;frame=phase
+    if k>=32:return expansion(k)
     if k<4:floor(k)
     elif k<8 or k==26:
         wall()
@@ -389,18 +626,18 @@ def tile(k,biome,phase):
     return outline(img,14<=k<=24 or k>=28) if k>=8 and k not in (26,27) else img
 
 def main():
-    atlas=Image(1024,192);tiles=[]
+    atlas=Image(2048,192);tiles=[]
     for row in range(6):
-        strip=[tile(k,row//2,row%2) for k in range(32)];tiles.append(strip)
+        strip=[tile(k,row//2,row%2) for k in range(64)];tiles.append(strip)
         for k,im in enumerate(strip):atlas.paste(im,32*k,32*row)
     atlas.save(ROOT/'assets'/'tiles.png')
     if '--preview' in sys.argv:
-        folder=ROOT/'.work'/'tiles';folder.mkdir(exist_ok=True,parents=True)
-        grid=Image(32*8,32*12)
+        folder=ROOT/'.work'/'retro';folder.mkdir(exist_ok=True,parents=True)
+        grid=Image(32*8,32*24)
         for biome in range(3):
             strip=tiles[biome*2]
             for k,im in enumerate(strip):
-                x=k%8*32;y=(biome*4+k//8)*32
+                x=k%8*32;y=(biome*8+k//8)*32
                 grid.paste(strip[0],x,y);grid.paste(im,x,y)
         grid.save(folder/'grid.png',4)
         layout=[[4,5,4,7,4,6,4,7,4,5,4],[4,12,0,0,0,10,0,0,17,23,4],[4,0,4,4,0,4,0,4,4,4,4],[5,14,9,0,0,6,0,8,21,22,5],[4,0,4,26,0,4,25,4,4,4,4],[4,27,4,18,0,11,0,0,0,13,4],[4,4,4,4,4,4,4,4,4,4,4]]
