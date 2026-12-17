@@ -2,7 +2,7 @@ use crate::{data::Tower, game::Game, lumi, save};
 use bevy::{app::ScheduleRunnerPlugin, prelude::*};
 use std::time::Duration;
 
-pub fn start() -> Result<(), String> {
+pub fn start(viewer:bool) -> Result<(), String> {
     save::find_root()?;
     let flag = |s: &str| std::env::args().any(|v| v == s);
     let debug = flag("--debug-brp");
@@ -21,7 +21,7 @@ pub fn start() -> Result<(), String> {
     if debug {
         g.saves.0.push("debug");
     }
-    if flag("--viewer") && g.author {
+    if (viewer || flag("--viewer")) && g.author {
         g.open(crate::game::Page::View);
     }
     let hidden = flag("--hidden");
