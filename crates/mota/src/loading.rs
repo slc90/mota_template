@@ -64,7 +64,7 @@ impl Input<'_> {
     }
 }
 // Terrain and object vocabulary. Object zero is empty, including actor spawn.
-const ALPHABET: &str = ".#,:^~/O_o@><NM*YBybpadsrqf12345abcdefghijkl?X+!";
+const ALPHABET: &str = ".#,:^~/O_o@><NM*YBybpadsrqf12345ABCDEFGHIJKL?X+!";
 impl Project {
     pub fn open(path: &Path) -> Result<Self, String> {
         let path = path
