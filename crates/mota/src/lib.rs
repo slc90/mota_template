@@ -15,3 +15,8 @@ pub mod ui;
 mod watch;
 pub mod world;
 pub use mechanisms::mechanisms;
+mod boot;
+mod bridge;
+mod desktop;
+pub mod shell;
+pub use boot::launch;

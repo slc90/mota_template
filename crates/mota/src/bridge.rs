@@ -2,7 +2,7 @@
 use crate::{
     controls::{Files, Page, View},
     paint::*,
-    rules::*,
+    rules::{Rules, State},
     shell, strategy,
     studio::Studio,
     tape::Tape,

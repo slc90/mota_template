@@ -15,5 +15,5 @@ fn compose(app: &mut App) {
     links::install(&mut rules);
 }
 pub fn boot(studio: bool) {
-    mota::launch::<Local>(studio, compose)
+    mota::launch::<Local>(studio, compose, env!("CARGO_MANIFEST_DIR"))
 }

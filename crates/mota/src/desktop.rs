@@ -1,7 +1,7 @@
 use crate::{
     controls::{Page, View},
     paint::*,
-    rules::*,
+    rules::{Rules, State},
     shell::{self, Stage},
     studio::Studio,
     tape::Tape,

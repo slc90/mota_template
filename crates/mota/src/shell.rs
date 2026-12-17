@@ -3,7 +3,7 @@
 use crate::{
     controls::{Files, Page, View},
     paint::Art,
-    rules::*,
+    rules::{Rules, State},
     studio::Studio,
     tape::Tape,
     world::Project,
