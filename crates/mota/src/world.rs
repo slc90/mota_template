@@ -19,7 +19,7 @@ pub struct Exit {
     pub floor: usize,
     pub at: usize,
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, PartialEq, Debug, Serialize)]
 pub struct Room {
     pub ground: Vec<u8>,
     pub objects: Vec<u8>,
@@ -103,7 +103,7 @@ impl Project {
         }
     }
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, PartialEq, Debug, Serialize)]
 pub struct Run {
     pub hero: Hero,
     pub floor: usize,
@@ -164,7 +164,7 @@ impl Run {
 }
 /// Requests are serialisable. Facts report what actually occurred. Presentation
 /// consumes the resulting scene only after a complete, successful transaction.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub enum Action {
     Go(usize),
     Use(usize),
@@ -174,7 +174,7 @@ pub enum Action {
     Choose(usize),
     Continue,
 }
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, PartialEq, Debug, Serialize)]
 pub enum Fact {
     Enter { first: bool },
     Interact { tile: u8, at: usize },
