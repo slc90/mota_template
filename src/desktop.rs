@@ -15,8 +15,13 @@ struct Canvas(Handle<Image>);
 struct Screen;
 
 pub fn install(app: &mut App, hidden: bool, silent: bool) {
-    let name = app.world().resource::<Game>().tower.book.title.clone();
-    let dir = std::env::current_dir().unwrap().join("assets");
+    let game = app.world().resource::<Game>();
+    let name = if game.studio {
+        format!("工程查看器 · {}", game.tower.project.title)
+    } else {
+        game.tower.book.title.clone()
+    };
+    let dir = std::env::current_dir().unwrap().join(game.asset_root());
     let mut plugins = DefaultPlugins
         .set(WindowPlugin {
             primary_window: Some(Window {
@@ -39,12 +44,30 @@ pub fn install(app: &mut App, hidden: bool, silent: bool) {
     app.add_plugins(plugins)
         .insert_resource(ClearColor(Color::srgb(0.035, 0.038, 0.08)))
         .add_systems(Startup, setup)
-        .add_systems(Update, (controls, present).chain());
+        .add_systems(Update, (files, controls, present).chain());
     if hidden {
         app.insert_resource(bevy::winit::WinitSettings::continuous());
     }
-    if !silent {
-        app.add_systems(PostUpdate, crate::sound::play);
+}
+fn files(
+    mut files: MessageReader<bevy::window::FileDragAndDrop>,
+    mut g: ResMut<Game>,
+    mut window: Single<&mut Window>,
+) {
+    if g.studio {
+        for dropped in files.read() {
+            if let bevy::window::FileDragAndDrop::DroppedFile { path_buf, .. } = dropped {
+                if let Err(e) = g.open_file(path_buf) {
+                    g.notice = e;
+                    g.revision += 1;
+                }
+            }
+        }
+    } else if g.is_changed() {
+        let name = format!("{}  ·  DUSKBELL", g.tower.book.title);
+        if window.title != name {
+            window.title = name;
+        }
     }
 }
 fn setup(
@@ -111,7 +134,19 @@ fn controls(
             }
             g.revision += 1;
             g.cue = "";
+            g.extra_cue.clear();
         }
+    }
+    if let Some(p) = &g.time.player
+        && !p.confirm
+        && mouse.pressed(MouseButton::Left)
+        && (703..=730).contains(&pos.1)
+    {
+        let at = ((pos.0 - 42).clamp(0, 1196) as usize * (p.route.len() - 1) + 598) / 1196;
+        if at != p.pos || p.playing {
+            g.act(&format!("seek:{at}"));
+        }
+        return;
     }
     if mouse.just_pressed(MouseButton::Left) {
         if let Some(action) = art.hit(pos) {
@@ -122,6 +157,13 @@ fn controls(
     if mouse.just_pressed(MouseButton::Right) {
         g.act("back");
         return;
+    }
+    if g.time.player.is_some() {
+        repeat.0.clear();
+        if keys.just_pressed(Space) {
+            g.act("toggle");
+            return;
+        }
     }
     if g.page == Page::View {
         for (key, cmd) in [
@@ -140,12 +182,25 @@ fn controls(
         (Escape, "back"),
         (Enter, "ok"),
         (Space, "ok"),
+        (KeyX, "book"),
+        (KeyC, "ok"),
+        (KeyG, "fly"),
+        (KeyE, "eat"),
+        (KeyU, "undo"),
+        (Backspace, "undo"),
+        (KeyY, "redo"),
+        (KeyL, "loss"),
+        (KeyT, "time"),
+        (KeyP, "record"),
+        (Tab, "tab"),
+        (Home, "home"),
+        (End, "end"),
         (KeyB, "book"),
         (KeyF, "fly"),
         (KeyM, "mute"),
         (KeyH, "eat"),
         (KeyZ, "undo"),
-        (KeyV, "loss"),
+        (KeyV, "details"),
         (KeyR, "reload"),
         (F1, "guide"),
         (F2, "view"),
@@ -181,7 +236,12 @@ fn controls(
         if keys.just_pressed(key) {
             let floor = g.run.floor;
             let moved = g.act(cmd);
-            if g.page == Page::Play && moved && floor == g.run.floor && g.cue == "step" {
+            if g.page == Page::Play
+                && g.time.player.is_none()
+                && moved
+                && floor == g.run.floor
+                && g.cue == "step"
+            {
                 *repeat = (cmd.into(), now + 0.29)
             } else {
                 repeat.0.clear()
@@ -202,7 +262,11 @@ fn controls(
             && dirs
                 .iter()
                 .any(|(key, cmd)| *cmd == repeat.0 && keys.pressed(*key))
-            && crate::data::index(next.0, next.1).is_some_and(|i| g.run.grid()[i] == '.')
+            && crate::data::index(next.0, next.1).is_some_and(|i| {
+                g.run.grid()[i] == '.'
+                    && g.tower.harm(&g.run, i) == 0
+                    && !g.room().events.contains_key(&crate::run::coord(i))
+            })
         {
             g.act(&repeat.0);
             repeat.1 = now + 0.11;

@@ -29,9 +29,14 @@ pub fn play(mut commands: Commands, assets: Res<AssetServer>, g: Res<Game>, mut 
     }
     if mix.last != g.revision {
         mix.last = g.revision;
-        if !g.muted && !g.cue.is_empty() {
+        let cue = if g.extra_cue.is_empty() {
+            g.cue
+        } else {
+            &g.extra_cue
+        };
+        if !g.muted && !cue.is_empty() {
             commands.spawn((
-                AudioPlayer::new(assets.load(format!("audio/{}.wav", g.cue))),
+                AudioPlayer::new(assets.load(format!("audio/{}.wav", cue))),
                 PlaybackSettings::DESPAWN.with_volume(Volume::Linear(0.60)),
             ));
         }
