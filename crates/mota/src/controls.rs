@@ -121,7 +121,7 @@ impl View {
         };
         self.cursor = self.cursor.min(self.options.len().saturating_sub(1));
     }
-    fn context(&mut self, r: &Run) {
+    pub(crate) fn context(&mut self, r: &Run) {
         self.open(if r.end.is_some() {
             End
         } else if r.scene.is_some() {
