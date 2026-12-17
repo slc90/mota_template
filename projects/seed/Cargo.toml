@@ -1,0 +1,20 @@
+[package]
+name = "seed"
+version = "0.3.0"
+edition = "2024"
+publish = false
+default-run = "seed-play"
+
+[dependencies]
+mota = { path = "../../crates/mota" }
+bevy.workspace = true
+serde.workspace = true
+
+
+[[bin]]
+name = "seed-play"
+path = "src/play.rs"
+
+[[bin]]
+name = "seed-studio"
+path = "src/studio.rs"
