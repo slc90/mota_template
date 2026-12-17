@@ -32,7 +32,9 @@ pub(crate) fn send<S: State>(
         v.revision += 1;
         v.notice.clear();
         v.cue.clear();
-        let res = if cmd == "reload" {
+        let res = if cmd == "reload" && files.data_only {
+            Err("请用项目配套的 Studio 查看录像".into())
+        } else if cmd == "reload" {
             let path = files.imported.as_ref().unwrap_or(&files.auto);
             Tape::load(path, p, b).map(|loaded| {
                 *t = loaded;
@@ -122,12 +124,11 @@ fn persist<S: State>(
     mut exit: MessageWriter<AppExit>,
 ) {
     for (t, mut v) in &mut actors {
-        if v.dirty {
+        if let Err(e) = v.flush(t, &p, &files) {
+            // A later move retries. Don't spin on an unwritable directory every frame.
             v.dirty = false;
-            if let Err(e) = t.write(&files.auto, &p) {
-                v.notice = format!("自动保存失败：{e}");
-                v.revision += 1;
-            }
+            v.notice = e;
+            v.revision += 1;
         }
         if v.quit {
             exit.write(AppExit::Success);

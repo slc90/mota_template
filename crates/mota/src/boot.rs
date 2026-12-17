@@ -89,6 +89,7 @@ fn start<S: State>(
         manual: dir.join("manual.mtr"),
         export: dir.join("last.mtr"),
         imported,
+        data_only: foreign,
     };
     let silent = hidden || flag("--silent") || headless || !p.root.join("audio").is_dir();
     let mut app = App::new();
@@ -129,7 +130,7 @@ fn start<S: State>(
             view.rewind(&t, true);
         }
         t
-    } else if studio && files.auto.exists() {
+    } else if studio && !foreign && files.auto.exists() {
         Tape::load(&files.auto, p, rules).or_else(|e| {
             view.notice = e;
             Tape::new(p, rules)

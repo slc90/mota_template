@@ -8,6 +8,7 @@ pub struct Files {
     pub manual: PathBuf,
     pub export: PathBuf,
     pub imported: Option<PathBuf>,
+    pub data_only: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Page {
@@ -133,6 +134,21 @@ impl View {
             Play
         })
     }
+    // A batch can switch tapes before Last. Flush the outgoing one first,
+    // even when the following load will read the same file.
+    pub(crate) fn flush<S: State>(
+        &mut self,
+        t: &Tape<S>,
+        p: &Project,
+        files: &Files,
+    ) -> Result<(), String> {
+        if self.dirty {
+            t.write(&files.auto, p)
+                .map_err(|e| format!("自动保存失败：{e}"))?;
+            self.dirty = false;
+        }
+        Ok(())
+    }
     pub fn act<S: State>(
         &mut self,
         cmd: &str,
@@ -217,6 +233,9 @@ impl View {
         if cmd == "title" && matches!(self.page, Pause | End) {
             self.open(Title);
             return Ok(());
+        }
+        if matches!(cmd, "load" | "resume" | "replay") || cmd == "new" && self.page == Title {
+            self.flush(t, p, files)?;
         }
         if cmd == "load" || cmd == "resume" || cmd == "replay" {
             let path = match cmd {
