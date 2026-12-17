@@ -16,7 +16,18 @@ pub fn start() -> Result<(), String> {
         g.open(crate::game::Page::View);
     }
     app.insert_resource(g);
-    app.add_plugins(MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_millis(20))));
+    let hidden = flag("--hidden");
+    let headless = flag("--headless");
+    if !headless || debug {
+        app.insert_resource(crate::art::Art::load()?);
+    }
+    if headless {
+        app.add_plugins(
+            MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_millis(20))),
+        );
+    } else {
+        crate::desktop::install(&mut app, hidden, hidden || flag("--silent"));
+    }
     if remote {
         lumi::install(&mut app, port, debug);
     }
