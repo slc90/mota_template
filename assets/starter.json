@@ -1,5 +1,10 @@
 {
   "title":"拾星塔", "subtitle":"两层小样板  ·  星光落在哪里？",
+  "finale": {
+    "relic":"花园星光", "hint":"落在花园里的星光。带着它去二楼，试着装满公主的玻璃瓶。",
+    "scene":"公主   /   玻璃瓶旁", "action":"递出玻璃瓶",
+    "log":"公主接过了你的玻璃瓶。", "back":"回到交谈前"
+  },
   "version":"starter-1", "floors":["start","finish"],
   "chapters":["第一束光"], "themes":["dusk"],
   "start":{"hp":250, "atk":12, "def":6, "gold":12, "keys":[0,0,0]},
