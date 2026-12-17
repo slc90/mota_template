@@ -88,7 +88,15 @@ fn step<S: State>(
             let mut advanced = false;
             while v.turn < v.total {
                 let state = &t.nodes[v.route[v.turn]].state.run;
-                let delay = if state.scene.is_some() { 2.4 } else { 0.48 };
+                let delay = state.scene.as_ref().map_or(0.48, |id| {
+                    (p.scenes[id]
+                        .lines
+                        .iter()
+                        .map(|line| line.chars().count())
+                        .sum::<usize>() as f32
+                        / 13.)
+                        .clamp(2.0, 10.)
+                });
                 if v.clock < delay {
                     break;
                 }

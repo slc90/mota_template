@@ -213,12 +213,16 @@ pub(super) fn time(a: &mut Art, p: &Project, r: &Run, v: &View) {
         214,
         22,
         WHITE,
-        &format!("{} / {} 步", v.turn, v.total),
+        &format!("{} / {} 回合", v.turn, v.total),
     );
     let d = (214.0 * (v.turn as f64 / v.total.max(1) as f64).min(1.0)) as i32;
     a.rect([1032, 138, 214, 4], EDGE);
     a.rect([1032, 138, d, 4], LIGHT);
     a.gem(1032 + d, 140, 6, SUN);
+    for x in 0..=107 {
+        let turn = (v.total * x + 53) / 107;
+        a.action([1031 + x as i32 * 2, 128, 2, 25], format!("seek:{turn}"));
+    }
     a.fit(
         1032,
         166,
@@ -235,7 +239,19 @@ pub(super) fn time(a: &mut Art, p: &Project, r: &Run, v: &View) {
         .and_then(|key| p.scenes.get(key))
     {
         a.fit(1032, 292, 214, 17, SUN, &s.speaker);
-        paragraph(a, [1032, 324, 214, 82], 16, LIGHT, &s.lines.join(" "));
+        paragraph(
+            a,
+            [1032, 324, 214, 82],
+            16,
+            LIGHT,
+            "本回合的文字已展开。左右键逐回合查看，空格可暂停。",
+        );
+        let body = s.lines.join("\n");
+        let h =
+            (130 + (body.chars().count() as i32 / 32 + s.lines.len() as i32) * 27).clamp(205, 600);
+        frame(a, [284, 738 - h, 712, h]);
+        a.fit(310, 762 - h, 640, 21, SUN, &s.speaker);
+        paragraph(a, [310, 806 - h, 660, h - 86], 19, WHITE, &body);
     } else {
         paragraph(a, [1032, 292, 214, 114], 16, LIGHT, &r.hint);
     }

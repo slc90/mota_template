@@ -114,6 +114,14 @@ fn controls(
             v.cursor = i
         }
     }
+    if v.page == Page::Time
+        && mouse.pressed(MouseButton::Left)
+        && let Some(cmd) = art.hit(point)
+        && cmd.starts_with("seek:")
+    {
+        input.0 = Some(cmd);
+        return;
+    }
     if mouse.just_pressed(MouseButton::Left) {
         input.0 = art.hit(point);
         return;
