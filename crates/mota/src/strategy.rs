@@ -6,8 +6,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 
-// Same byte order as loading::ALPHABET (private to the loader).
-const SYMBOLS: &[u8] = b".#,:^~/O_o@><NM*YBybpadsrqf12345ABCDEFGHIJKL?X+!";
+const SYMBOLS: &[u8] = crate::loading::ALPHABET.as_bytes();
 
 fn seen(r: &Run, f: usize) -> bool {
     r.rooms.get(f).is_some_and(|room| room.visited)
