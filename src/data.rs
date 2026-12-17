@@ -68,7 +68,7 @@ pub struct Book {
     pub enemies: BTreeMap<char, Enemy>,
     pub shop: Vec<Offer>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Floor {
     pub name: String,
     pub zone: usize,

@@ -30,6 +30,7 @@ pub struct Game {
     pub page: Page,
     pub cursor: usize,
     pub view_floor: usize,
+    pub draft: crate::draft::Draft,
     pub focus: usize,
     pub return_to: Page,
     pub notice: String,
@@ -60,6 +61,7 @@ impl Game {
             page: Title,
             cursor: 0,
             view_floor: 0,
+            draft: Default::default(),
             focus: 0,
             return_to: Title,
             notice: String::new(),
@@ -233,11 +235,17 @@ impl Game {
             match a {
                 "left" | "prev" => self.view_floor = (self.view_floor + n - 1) % n,
                 "right" | "next" => self.view_floor = (self.view_floor + 1) % n,
+                "copy" | "paste" | "clear" | "export" | "undo" => {
+                    self.notice = self
+                        .draft
+                        .edit(&self.tower, self.view_floor, self.focus, a)?;
+                }
                 "reload" => {
                     if self.return_to != Title {
                         return Err("请从标题页打开查看器，再重读数据".into());
                     }
                     self.tower = Tower::load(&self.tower.campaign)?;
+                    self.draft = Default::default();
                     self.view_floor = self.view_floor.min(self.tower.floors.len() - 1);
                     self.run = Run::new(&self.tower);
                     self.history.clear();

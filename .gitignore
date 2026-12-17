@@ -2,6 +2,7 @@
 /.work/
 /dist/
 /saves/
+/drafts/
 /.idea/
 /.vscode/
 *.log
