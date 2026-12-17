@@ -1,0 +1,9 @@
+/target/
+/.work/
+/dist/
+/saves/
+/.idea/
+/.vscode/
+*.log
+*.tmp
+Thumbs.db
