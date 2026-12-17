@@ -150,31 +150,14 @@ fn play(In(p): In<Option<Value>>, mut g: ResMut<Game>) -> BrpResult {
         .and_then(|v| v.get("actions"))
         .and_then(Value::as_str)
         .unwrap_or("");
-    let mut done = 0;
-    let mut stop = None;
-    if actions.trim().is_empty() || actions.split_whitespace().count() > 512 {
-        return Ok(json!({"error":"需要 1–512 个 actions"}));
-    }
     let start = std::time::Instant::now();
-    g.batch = true;
-    for cmd in actions.split_whitespace() {
-        if g.page == Page::View
-            || cmd == "view"
-            || (g.agent
-                && !g.author
-                && (g.page == Page::Replays || (g.page == Page::Title && cmd == "time")))
-            || !g.act(cmd)
-        {
-            stop = Some(cmd);
-            break;
-        }
-        done += 1;
-        if g.quit {
-            break;
-        }
-    }
-    g.batch = false;
-    g.flush();
+    let (done, stop) = match g.act_batch(actions, |game, cmd| {
+        let library = game.page == Page::Replays || (game.page == Page::Title && cmd == "time");
+        game.page != Page::View && cmd != "view" && (!library || game.author)
+    }) {
+        Ok(result) => result,
+        Err(error) => return Ok(json!({"error":error})),
+    };
     let us = start.elapsed().as_micros() as u64;
     let mut out = if p.as_ref().is_some_and(|v| v["compact"] == true) {
         json!({"floor":g.run.floor+1,"at":coord(g.run.pos),"hero":g.run.hero,"steps":g.run.steps,"fights":g.run.fights,"won":g.run.won,"screen":format!("{:?}",g.page),"notice":g.notice})

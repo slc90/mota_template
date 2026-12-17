@@ -45,8 +45,8 @@ pub struct Game {
     pub saves: Saves,
     pub author: bool,
     pub time: History,
-    pub batch: bool,
-    pub dirty: bool,
+    pub(crate) batch: bool,
+    pub(crate) dirty: bool,
     pub agent: bool,
     pub studio: bool,
     pub details: bool,
@@ -249,6 +249,38 @@ impl Game {
             _ => Play,
         };
         self.open(p);
+    }
+    /// Run a bounded command prefix. Authorization is supplied by the caller and
+    /// reevaluated after each transition. Only successful actions enter history.
+    pub fn act_batch<'a>(
+        &mut self,
+        actions: &'a str,
+        allowed: impl Fn(&Self, &str) -> bool,
+    ) -> Result<(usize, Option<&'a str>), &'static str> {
+        if actions.trim().is_empty() || actions.split_whitespace().take(513).count() > 512 {
+            return Err("需要 1–512 个 actions");
+        }
+        let mut done = 0;
+        let mut stop = None;
+        self.batch = true;
+        for cmd in actions.split_whitespace() {
+            if !allowed(self, cmd) {
+                self.notice = "当前模式不支持此操作".into();
+                stop = Some(cmd);
+                break;
+            }
+            if !self.act(cmd) {
+                stop = Some(cmd);
+                break;
+            }
+            done += 1;
+            if self.quit {
+                break;
+            }
+        }
+        self.batch = false;
+        self.flush();
+        Ok((done, stop))
     }
     pub(crate) fn autosave(&mut self) {
         self.dirty = true;
