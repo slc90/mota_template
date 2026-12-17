@@ -1,3 +1,34 @@
+# Bevy 魔塔样板 · 第三阶段
+
+新作请先开 `dist/Project03/play.exe`。**`studio.exe` 是只读工程查看器，会直接展示全部地图与文本。** 无剧透按键表在 [Play.txt](docs/v3/Play.txt)。完整便携包是 `dist/Project03-Windows-x64.zip`，解压到可写目录即可玩；存档、录像和发布产物不进 Git。
+
+## 从源码运行
+
+仓库是 Rust 2024 工作区。新作、起步工程各自依赖 [mota 公共库](crates/mota/src/lib.rs)，互不依赖。旧工程保留原有玩法、数据和存档，只复用公共寻路。默认 `cargo run` 仍是旧工程，新项目要写明包名：
+
+```powershell
+cargo run -p project03 --bin play
+cargo run -p project03 --bin studio
+cargo run -p seed --bin seed-play
+cargo run -p seed --bin seed-studio
+```
+
+在 Windows x64 的 PowerShell 7 里运行 `./tools/package3.ps1` 生成新作便携目录与压缩包，依赖已缓存时可加 `-Offline`。脚本按 Git 跟踪的资源清单打包，新增资源先纳入版本库。游戏和查看器共享旁边的 `assets`，无需从别的塔复制文件。程序需要可用的中文字体；`--silent` 静音。双击运行不开放远程接口。
+
+## 创作入口
+
+| 想做什么 | 从这里读 |
+| --- | --- |
+| 从一张图开始，写自己的工程 | [花园邮差：建工程与地图符号](docs/v3/Create.md) |
+| 理解一次操作何时提交，怎样管理故事状态 | [回合、作用域与 Bevy 装配](docs/v3/Architecture.md) |
+| 配置战斗阶段、装备、成长和临界收益 | [战斗与养成](docs/v3/Battle.md) |
+| 查看地图连接、数据引用与实际事件 | [Studio](docs/v3/Studio.md) |
+| 快速游玩、让人接管或回看 | [Lumi 玩家桥](docs/v3/Lumi.md) · [可见范围与策略推演](docs/v3/Strategy.md) |
+
+`.mota` 为项目数据入口。把第三版工程文件拖到 `studio.exe` 或传 `--project=文件路径` 即可查看；工程 ID 不匹配时只浏览数据。运行本作的专属规则和读取 `.mtr` 需要对应版本的配套程序。旧版工程、存档与查看器继续成套使用，不做原地迁移。
+
+---
+
 # 暮钟塔 · Duskbell 0.2
 
 城里的人已经吃了三次晚餐，暮钟却还没响。公主在塔顶等你，魔女在一楼等你，商猫只等你掏钱。
