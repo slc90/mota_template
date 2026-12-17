@@ -36,6 +36,7 @@ pub struct Game {
     pub notice: String,
     pub cue: &'static str,
     pub muted: bool,
+    pub audio_enabled: bool,
     pub quit: bool,
     pub revision: u64,
     pub show_loss: bool,
@@ -67,6 +68,7 @@ impl Game {
             notice: String::new(),
             cue: "",
             muted: false,
+            audio_enabled: true,
             quit: false,
             revision: 0,
             show_loss: true,
@@ -219,7 +221,17 @@ impl Game {
             return Ok(false);
         }
         if a == "mute" {
-            self.muted = !self.muted;
+            if self.audio_enabled {
+                self.muted = !self.muted;
+                self.notice = if self.muted {
+                    "已静音"
+                } else {
+                    "已恢复声音"
+                }
+                .into();
+            } else {
+                self.notice = "本次静音启动，正常启动后可打开声音".into();
+            }
             return Ok(false);
         }
         if a == "view" && self.author && matches!(self.page, Title | Play | Pause | View) {
