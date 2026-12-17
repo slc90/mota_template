@@ -7,6 +7,9 @@ pub fn start() -> Result<(), String> {
     let flag = |s: &str| std::env::args().any(|v| v == s);
     let debug = flag("--debug-brp");
     let remote = debug || flag("--lumi") || flag("--headless");
+    if flag("--hidden") && !remote {
+        return Err("隐藏窗口需要 --lumi 或 --debug-brp 来操作".into());
+    }
     let port = std::env::args()
         .find_map(|arg| arg.strip_prefix("--port=")?.parse::<u16>().ok())
         .unwrap_or(15841);
@@ -15,6 +18,9 @@ pub fn start() -> Result<(), String> {
         .find_map(|v| v.strip_prefix("--tower=").map(str::to_string))
         .unwrap_or_else(|| "tower".into());
     let mut g = Game::new(Tower::load(&campaign)?, remote, debug || !remote);
+    if debug {
+        g.saves.0.push("debug");
+    }
     if flag("--viewer") && g.author {
         g.open(crate::game::Page::View);
     }
