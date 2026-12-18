@@ -208,9 +208,11 @@ impl Guide<'_> {
         let safe = quick - 240 * i64::from(s.alarm) - 24 * i64::from(w.start.hp - s.hp);
         let pressure = if latched { 100 } else { lure };
         let pace = if loaded && straight < FAR {
-            carry - 18 * s.turn as i64 - 20 * (straight + ahead) + pressure / 4
+            // Compare full remaining travel including stairs. Dropping a mandatory
+            // article just before delivery must not outrank a promising prefix.
+            -20 * (s.turn as i64 + straight + ahead) - (straight + ahead) + pressure / 12
         } else {
-            quick
+            -5000 + quick
         };
         let style = |bit| 1800 * i64::from(q.bits & bit != 0u64);
         let supply = if own_free || self.win.goods.is_empty() {
