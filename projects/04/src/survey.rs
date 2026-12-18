@@ -18,7 +18,31 @@ pub fn limits(i: usize) -> Budget {
     }
 }
 pub fn run(m: &Mission, budget: Budget) -> Report<Action> {
-    explorer::explore(&Guide::new(m), budget)
+    if budget.max_goals < 2
+        || budget.max_states < 3
+        || budget.max_expansions < 3
+        || budget.max_steps < 3
+    {
+        return explorer::explore(&Guide::new(m), budget);
+    }
+    let split = |n: usize| n / 5 * 2 + n % 5 * 2 / 5;
+    let quick = Budget {
+        max_expansions: split(budget.max_expansions),
+        max_states: split(budget.max_states),
+        max_steps: split(budget.max_steps),
+        max_goals: budget.max_goals / 2,
+        ..budget
+    };
+    let broad = Budget {
+        max_expansions: budget.max_expansions - quick.max_expansions,
+        max_states: budget.max_states - quick.max_states,
+        max_steps: budget.max_steps - quick.max_steps,
+        max_goals: budget.max_goals - quick.max_goals,
+        ..budget
+    };
+    let first = explorer::explore(&Guide::new(m).rush(), quick);
+    let second = explorer::explore(&Guide::new(m), broad);
+    first.combine(second, budget.max_examples)
 }
 pub fn metrics(m: &Mission, s: &State) -> Vec<i64> {
     vec![
