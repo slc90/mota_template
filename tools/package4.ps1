@@ -20,9 +20,9 @@ try {
         Copy-Item -LiteralPath $path -Destination $out
     }
     Copy-Item -LiteralPath 'target/release/night.exe','target/release/post-explorer.exe','docs/v4/Play.txt' -Destination $stage.FullName
-    # One curated action-only recording. Never glob the current user's replays.
+    # Curated action-only recordings. Never glob the current user's replays.
     $examples = New-Item -ItemType Directory (Join-Path $stage.FullName 'examples')
-    Copy-Item -LiteralPath 'docs/v4/Lumi.mtr' -Destination $examples.FullName
+    Copy-Item -LiteralPath 'docs/v4/Lumi.mtr','docs/v4/Fork.mtr' -Destination $examples.FullName
     $files = @(Get-ChildItem -LiteralPath $stage.FullName | ForEach-Object FullName)
     Compress-Archive -LiteralPath $files -DestinationPath $zip -CompressionLevel Optimal -Force
     Copy-Item -LiteralPath $files -Destination $app.FullName -Recurse -Force
