@@ -161,7 +161,7 @@ fn upload(
         screen.scale = Vec3::splat(ratio);
     }
     if art.is_changed()
-        && let Some(image) = images.get_mut(&canvas.0)
+        && let Some(mut image) = images.get_mut(&canvas.0)
         && let Some(pixels) = image.data.as_mut()
     {
         pixels.copy_from_slice(&art.pixels);
