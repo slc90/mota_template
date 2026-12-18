@@ -3,6 +3,7 @@ pub mod desk;
 mod guide;
 pub mod lens;
 pub mod model;
+pub mod player;
 pub mod project;
 pub mod style;
 pub mod survey;
