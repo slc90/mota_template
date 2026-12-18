@@ -5,6 +5,7 @@ pub mod desk;
 mod guide;
 pub mod lab;
 pub mod lens;
+mod loss;
 pub mod model;
 pub mod player;
 pub mod project;

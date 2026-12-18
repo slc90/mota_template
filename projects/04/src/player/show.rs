@@ -33,9 +33,15 @@ impl Player {
         let map = &data.maps[w.floor(self.at())];
         lens::board(&mut v, w, s, map.ground, self.selected);
         v.title = map.name.clone();
-        v.goal = data.goal.clone();
+        v.goal = if m.missed(s, false) {
+            format!("已错过 · {}", data.goal)
+        } else {
+            data.goal.clone()
+        };
         v.hint = map.hint.clone();
-        v.optional = if m.bonus(s) {
+        v.optional = if m.missed(s, true) {
+            format!("已错过 · {}", data.bonus)
+        } else if m.bonus(s) {
             format!("已满足 · {}", data.bonus)
         } else {
             data.bonus.clone()
@@ -44,7 +50,7 @@ impl Player {
             v.actions = self.options().into_iter().map(|x| x.0).collect()
         }
         if let Some((lines, _, _)) = self.recent() {
-            v.log = lines.into_iter().take(8).collect()
+            v.log = lines
         }
         v.detail = self
             .log

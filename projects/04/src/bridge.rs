@@ -24,7 +24,7 @@ fn status(g: &Player) -> Value {
     let w = m.w();
     let s = g.s();
     json!({"turn":s.turn,"floor":1+w.floor(g.at()),"at":w.grid.name(w.cell(g.at())),"hp":s.hp,"gold":s.gold,"alarm":s.alarm,
-        "held":s.held(w.player).map(|i|&w.specs[i].name).collect::<Vec<_>>(),"load":w.load(s,w.player),"extra":m.bonus(s),"won":m.won(s)})
+        "held":s.held(w.player).map(|i|&w.specs[i].name).collect::<Vec<_>>(),"load":w.load(s,w.player),"extra":m.bonus(s),"missed":[m.missed(s,false),m.missed(s,true)],"won":m.won(s)})
 }
 fn report(h: &Host, compact: bool) -> Value {
     if h.desk {

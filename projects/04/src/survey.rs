@@ -88,6 +88,9 @@ impl Domain for Guide<'_> {
     fn step(&self, q: &Trial, a: &Action) -> Result<Trial, String> {
         q.advance(self.m, *a)
     }
+    fn loss(&self, a: &Trial, b: &Trial) -> Option<String> {
+        self.m.loss(&a.s, &b.s)
+    }
     fn evaluate(&self, q: &Trial, _: u32) -> Evaluation {
         let w = self.m.w();
         let s = &q.s;
