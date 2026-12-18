@@ -36,6 +36,7 @@ pub enum Stop {
     StepBudget,
     StateBudget,
     GoalBudget,
+    Mixed,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -52,6 +53,9 @@ pub struct LaneStats {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Stats {
     pub stop: Stop,
+    /// Original efforts if this report was assembled from independent runs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub runs: Vec<Stats>,
     pub expansions: usize,
     pub steps: usize,
     pub states: usize,
