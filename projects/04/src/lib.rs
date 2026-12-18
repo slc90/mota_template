@@ -2,6 +2,7 @@ pub mod app;
 pub mod archive;
 mod bridge;
 pub mod desk;
+mod duet;
 mod guide;
 pub mod lab;
 pub mod lens;
