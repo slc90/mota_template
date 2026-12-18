@@ -66,3 +66,26 @@ impl Condition {
         }
     }
 }
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Signal {
+    pub when: Condition,
+    pub channel: u8,
+}
+/// At the turn boundary, only send signals with an outstanding receiver.
+pub const CONTRACTS: Rule = Rule {
+    name: "contracts",
+    offer: |_, _, _| {},
+    react: |t, f| {
+        if let Fact::Tick = f {
+            for k in &t.w.signals {
+                let wanted = t.w.specs.iter().enumerate().any(|(i, x)| {
+                    x.channel == k.channel && x.pressure == 0 && !t.state.bodies[i].active
+                });
+                if wanted && k.when.matches(t.w, &t.state) {
+                    t.emit(Fact::Pulse(k.channel))
+                }
+            }
+        }
+    },
+};

@@ -24,6 +24,17 @@ impl World {
                 return Err(format!("物件参数异常：{}", x.name));
             }
         }
+        for k in &self.signals {
+            if k.channel == 0
+                || !self
+                    .specs
+                    .iter()
+                    .any(|x| x.channel == k.channel && x.pressure == 0)
+            {
+                return Err("信号没有接收者".into());
+            }
+            k.when.validate(self)?
+        }
         self.check(&self.start)
     }
     pub fn check(&self, s: &State) -> Result<(), String> {

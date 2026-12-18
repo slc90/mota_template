@@ -83,6 +83,7 @@ pub struct World {
     pub player: Id,
     pub capacity: i32,
     pub start: State,
+    pub signals: Vec<crate::Signal>,
 }
 impl World {
     pub fn floor(&self, at: At) -> usize {

@@ -12,4 +12,4 @@ pub mod devices;
 pub mod force;
 pub mod motion;
 pub mod senses;
-pub use conditions::Condition;
+pub use conditions::{CONTRACTS, Condition, Signal};
