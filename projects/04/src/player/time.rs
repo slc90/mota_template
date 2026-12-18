@@ -29,6 +29,11 @@ impl Player {
             .find_map(|(n, m)| m.decode(&text).ok().map(|t| (n, t)))
             .ok_or("无法回放：工程版本不符或动作记录无效")?;
         tape.seek(0);
+        self.watch(index, tape, None);
+        Ok(())
+    }
+    pub(crate) fn watch(&mut self, index: usize, tape: History, aligned: Option<[usize; 2]>) {
+        self.aligned = aligned;
         self.scene = index;
         self.tape = tape;
         self.mark = None;
@@ -38,7 +43,21 @@ impl Player {
         self.speed = 1;
         self.notice = "外部录像 · 空格播放 · 接管后才会存档".into();
         self.ttl = 3.;
-        Ok(())
+        if self.aligned.is_some() {
+            self.align(0)
+        }
+    }
+    fn align(&mut self, branch: usize) {
+        let Some(stops) = self.aligned else { return };
+        self.tape.switch(branch);
+        self.tape.seek(stops[branch]);
+        self.focus();
+        self.notice = format!(
+            "对照 {} · 第 {} 步 · Tab 切换另一条",
+            if branch == 0 { "A" } else { "B" },
+            stops[branch]
+        );
+        self.ttl = 2.;
     }
     fn export(&mut self) -> Result<(), String> {
         if self.sandbox {
@@ -84,6 +103,10 @@ impl Player {
                 }
                 self.live();
                 return self.save();
+            }
+            "align" | "tab" if self.aligned.is_some() => {
+                self.align(1 - b);
+                return Ok(());
             }
             "export" => return self.export(),
             "speed" => {

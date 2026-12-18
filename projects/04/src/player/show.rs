@@ -66,6 +66,7 @@ impl Player {
         v.step = self.tape.step();
         v.total = self.tape.total();
         v.playing = self.playing;
+        v.aligned = self.aligned;
         v.speed = self.speed;
         if m.won(s) {
             v.ending = data.finish.clone();

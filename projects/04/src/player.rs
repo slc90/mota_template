@@ -24,6 +24,7 @@ pub struct Player {
     pub dir: PathBuf,
     mark: Option<(usize, usize)>,
     pub external: bool,
+    aligned: Option<[usize; 2]>,
     previous: Page,
     menu: usize,
     part: usize,
@@ -51,6 +52,7 @@ impl Player {
             quit: false,
             mark: None,
             external: false,
+            aligned: None,
             previous: Page::Title,
             menu: 0,
             part: 0,
@@ -88,6 +90,7 @@ impl Player {
     fn live(&mut self) {
         self.mark = None;
         self.external = false;
+        self.aligned = None;
         self.focus();
         self.page = if self.m().won(self.s()) {
             Page::End
@@ -147,13 +150,15 @@ impl Player {
                 }
                 _ => return Err("请先返回游戏".into()),
             },
+            Play | Time if cmd == "log" || cmd == "book" => {
+                self.playing = false;
+                self.previous = self.page;
+                self.part = 0;
+                self.page = if cmd == "book" { Book } else { Log };
+                self.log = self.reader()
+            }
             Play => match cmd {
                 "back" | "pause" => self.page = Pause,
-                "book" | "log" => {
-                    self.part = 0;
-                    self.page = if cmd == "book" { Book } else { Log };
-                    self.log = self.reader()
-                }
                 "undo" => {
                     if !self.tape.undo() {
                         return Err("已在起点".into());
@@ -182,7 +187,7 @@ impl Player {
                 "next" | "down" | "right" => {
                     self.part = (self.part + 1).min(self.log.len().saturating_sub(1) / 10)
                 }
-                _ => self.page = Play,
+                _ => self.page = self.previous,
             },
         }
         Ok(())

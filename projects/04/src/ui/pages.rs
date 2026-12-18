@@ -105,7 +105,8 @@ pub(super) fn reader(a: &mut Art, v: &Screen) {
 
 fn receipts(a: &mut Art, v: &Screen) {
     slab(a, [964, 74, 300, 608], DECK, RIM);
-    caption(a, 980, 95, 265, "这一步发生了什么");
+    caption(a, 980, 95, 154, "这一步的因果");
+    button(a, [1144, 84, 108, 34], "log", "全部记录 L", false);
     if v.log.is_empty() {
         lines(
             a,
@@ -117,7 +118,7 @@ fn receipts(a: &mut Art, v: &Screen) {
     }
     for (i, line) in v.log.iter().take(8).enumerate() {
         let y = 134 + i as i32 * 54;
-        let last = i + 1 == v.log.len();
+        let last = i + 1 == v.log.len().min(8);
         a.gem(982, y + 9, 4, if last { HONEY } else { LAGOON });
         if !last {
             a.rect([982, y + 17, 1, 39], RIM);
@@ -131,6 +132,24 @@ fn receipts(a: &mut Art, v: &Screen) {
         );
     }
     dash(a, 980, 574, 265, RIM);
+    if let Some([x, y]) = v.aligned {
+        let label = if v.branch == 1 { "A" } else { "B" };
+        a.bold(
+            982,
+            587,
+            16,
+            HONEY,
+            &format!("对照 {label}   ·   A 第{x}步  /  B 第{y}步"),
+        );
+        button(
+            a,
+            [981, 619, 263, 41],
+            "align",
+            "跳到另一条的对照点  Tab",
+            false,
+        );
+        return;
+    }
     a.bold(982, 591, 17, HONEY, "接管后可以改走别的路");
     lines(
         a,

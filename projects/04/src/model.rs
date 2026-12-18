@@ -37,7 +37,7 @@ pub struct Screen {
     pub inspect: Vec<String>, // 首行标题+最多3行各15字
     pub actions: Vec<String>, // ≤6行每行≤14字，末条可含翻页
     pub notice: String,       // 临时消息 ≤28字
-    pub log: Vec<String>,     // 当前步从因到果带序号，最多8行每行≤32字
+    pub log: Vec<String>,     // 当前步从因到果带序号，右栏前8行，每行≤32字
     pub detail: Vec<String>,  // Log 详情或 Book 手册，每页≤10行每行≤38字
     pub part: usize,
     pub parts: usize, // 日志/手册页码，从1开始
@@ -46,6 +46,7 @@ pub struct Screen {
     pub step: usize,
     pub total: usize,
     pub playing: bool,
+    pub aligned: Option<[usize; 2]>,
     pub speed: usize, // 进度0..total, 倍率1 2 4 8
     pub ending: String,
     pub medals: Vec<String>, // ≤75字结局正文， 4个≤10字评价
