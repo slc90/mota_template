@@ -20,4 +20,5 @@ mod bridge;
 mod desktop;
 pub mod shell;
 pub use boot::launch;
+pub mod canvas;
 mod feedback;
