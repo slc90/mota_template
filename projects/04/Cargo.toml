@@ -3,6 +3,7 @@ name = "project04"
 version = "0.4.0"
 edition = "2024"
 publish = false
+default-run = "night"
 
 [dependencies]
 bevy.workspace = true

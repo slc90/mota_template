@@ -1,4 +1,6 @@
+pub mod app;
 pub mod archive;
+mod bridge;
 pub mod desk;
 mod guide;
 pub mod lab;
