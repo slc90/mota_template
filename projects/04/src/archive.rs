@@ -17,15 +17,15 @@ pub fn write(path: &Path, text: &str) -> Result<(), String> {
 /// Check an actual route from scratch through ordinary mission turns.
 pub fn verify(m: &Mission, r: &Route<Action>, goal: bool) -> Result<String, String> {
     let mut t = m.initial();
-    let mut q = Trial {
-        s: t.state().clone(),
-        bits: 0,
-    };
+    let mut q = Trial::new(t.state().clone());
     for a in &r.actions {
         q = q.advance(m, *a)?;
         t.push(*a, q.s.clone());
     }
-    if goal != m.won(&q.s) || q.bits != r.behavior || survey::metrics(m, &q.s) != r.metrics {
+    if goal != m.won(&q.s)
+        || (if goal { q.outcome(m) } else { q.bits }) != r.behavior
+        || survey::metrics(m, &q.s) != r.metrics
+    {
         return Err("报告与重演不符".into());
     }
     let text = t.encode(&m.signature, true)?;

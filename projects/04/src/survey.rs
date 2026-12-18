@@ -34,10 +34,7 @@ impl Domain for Guide<'_> {
     type Action = Action;
     type Key = u64;
     fn initial(&self) -> Trial {
-        Trial {
-            s: self.m.w().start.clone(),
-            bits: 0,
-        }
+        Trial::new(self.m.w().start.clone())
     }
     fn key(&self, q: &Trial) -> u64 {
         // Just a bucket. Even on collisions, compare the actual structures below.
@@ -50,7 +47,7 @@ impl Domain for Guide<'_> {
         let (x, y) = (&a.s, &b.s);
         // This project has no periodic hazards, timed contracts or spending checks
         // outside offers. Keep all resource differences; only trim extra ticks.
-        a.bits == b.bits
+        a.same_history(b)
             && x.bodies == y.bodies
             && x.hp == y.hp
             && x.gold == y.gold
@@ -93,7 +90,11 @@ impl Domain for Guide<'_> {
             goal: self.m.won(s),
             preferences: self.preference(q),
             metrics: metrics(self.m, s),
-            behavior: q.bits,
+            behavior: if self.m.won(s) {
+                q.outcome(self.m)
+            } else {
+                q.bits
+            },
             features,
             violation: None,
         }
