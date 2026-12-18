@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/mota", "crates/grid", "projects/03", "projects/seed"]
+members = ["crates/mota", "crates/grid", "crates/sim", "projects/03", "projects/seed"]
 default-members = ["."]
 
 [workspace.dependencies]
