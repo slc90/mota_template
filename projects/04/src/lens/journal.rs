@@ -88,7 +88,10 @@ pub fn explain(w: &World, s: &State, events: &[Event]) -> Vec<String> {
                         if n >= need { "达标" } else { "不足" }
                     )
                 }
-                Pulse(n) => format!("秤台锁定，发出{n}号信号"),
+                Pulse(n) if matches!(cause, Some(Pressure(..))) => {
+                    format!("秤台锁定，发出{n}号信号")
+                }
+                Pulse(n) => format!("条件满足，发出{n}号信号"),
                 Noise(at, r) => format!("{}传出响声，范围{r}格", address(w, at)),
                 Offense(at) => {
                     let what = match cause {
