@@ -1,6 +1,7 @@
 pub mod archive;
 pub mod desk;
 mod guide;
+pub mod lab;
 pub mod lens;
 pub mod model;
 pub mod player;
