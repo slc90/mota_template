@@ -89,6 +89,16 @@ impl<S: Clone, A: Clone + Serialize + DeserializeOwned + Eq> Chronicle<S, A> {
         slot
     }
 
+    /// Do not accept a new edge that could no longer be saved. Existing edges
+    /// remain navigable even at the limit.
+    pub fn try_push(&mut self, action: A, after: S) -> Result<(), String> {
+        if self.nodes.len() > MAX_ACTIONS && self.child(self.path[self.step], &action).is_none() {
+            return Err("记录已满，请导出当前分支后重开".into());
+        }
+        self.push(action, after);
+        Ok(())
+    }
+
     /// Supply the result of a legal action. Repeating an edge reuses its snapshot.
     pub fn push(&mut self, action: A, after: S) {
         let parent = self.path[self.step];
