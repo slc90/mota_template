@@ -29,7 +29,7 @@ fn status(g: &Player) -> Value {
 fn report(h: &Host, compact: bool) -> Value {
     if h.desk {
         let v = &h.lab.as_ref().unwrap().view;
-        let mut out = json!({"page":"Desk","scene":v.scene,"budget":v.budget,"busy":v.busy,"counts":v.counts,"tab":v.tab,"selected":v.selected,"stats":v.stats,"reason":v.stop,"notice":v.notice});
+        let mut out = json!({"page":"Desk","scene":v.scene,"pin":v.pin,"budget":v.budget,"busy":v.busy,"counts":v.counts,"tab":v.tab,"selected":v.selected,"stats":v.stats,"reason":v.stop,"notice":v.notice});
         if !compact {
             out["rows"] = Value::Array(
                 v.rows

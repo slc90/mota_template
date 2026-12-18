@@ -5,7 +5,7 @@ const RULE: u32 = 0xc7ae86;
 const NOTES: [&str; 3] = [
     "本次没有其他已见目标在各项都不差、且至少一项更好。同分只列一条。",
     "每种行为组合选一条代表。即使成绩相同，不同机制也能分别入选。",
-    "只说明这条路径上观察到的现象。疑似绕圈或死路不等于全局无解。",
+    "只说明这条路径上观察到的现象。需回头不等于无解；目标错过也可能只影响额外任务。",
 ];
 
 pub(super) fn draw(a: &mut Art, v: &Desk, tab: usize, selected: usize) {
@@ -63,7 +63,27 @@ pub(super) fn draw(a: &mut Art, v: &Desk, tab: usize, selected: usize) {
     } else {
         ("播放路线    Enter", "desk:play")
     };
-    button(a, [899, 658, 328, 46], label, cmd, true);
+    if tab != 2 && !v.busy {
+        let pair = match v.pin {
+            None => "设为 A",
+            Some(key) if key == (tab, selected) => "取消 A",
+            Some(_) => "与 A 对照",
+        };
+        button(a, [899, 658, 133, 46], pair, "desk:pair", false);
+        button(
+            a,
+            [1041, 658, 186, 46],
+            if row.playable {
+                "播放路线  Enter"
+            } else {
+                label
+            },
+            cmd,
+            true,
+        )
+    } else {
+        button(a, [899, 658, 328, 46], label, cmd, true)
+    }
 }
 
 fn blank(a: &mut Art, tab: usize) {

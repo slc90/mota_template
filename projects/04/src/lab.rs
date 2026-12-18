@@ -1,4 +1,5 @@
 //! Route research desk. Only the worker searches, verifies and writes files.
+mod pair;
 use crate::{archive, desk, project::Book, style, survey};
 use bevy::prelude::Resource;
 use explorer::{Finding, Report, Stop};
@@ -19,6 +20,7 @@ struct Results {
 pub struct Lab {
     pub view: desk::Desk,
     pub replay: Option<PathBuf>,
+    pub(crate) duet: Option<crate::duet::Duet>,
     book: Arc<Book>,
     worker: Option<JoinHandle<Results>>,
     results: Option<Results>,
@@ -47,6 +49,7 @@ impl Lab {
             view,
             book,
             replay: None,
+            duet: None,
             worker: None,
             results: None,
             quit: false,
@@ -55,6 +58,8 @@ impl Lab {
 
     fn reset(&mut self) {
         self.replay = None;
+        self.view.pin = None;
+        self.duet = None;
         self.results = None;
         let v = &mut self.view;
         v.limits = limits(v.budget);
@@ -193,6 +198,7 @@ impl Desktop for Lab {
         match cmd {
             "desk:back" | "back" | "quit" => self.quit = true,
             "tab" => self.tab((tab + 1) % 3),
+            "desk:pair" | "time" if !v.busy => self.pair(),
             "desk:search" if !v.busy => self.search(),
             "desk:play" | "ok" if !v.busy => self.play(),
             "up" => v.selected = v.selected.saturating_sub(1),

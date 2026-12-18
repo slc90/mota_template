@@ -18,7 +18,10 @@ impl Host {
         if self.desk {
             let lab = self.lab.as_mut().unwrap();
             lab.input(cmd);
-            if let Some(path) = lab.replay.take() {
+            if let Some(pair) = lab.duet.take() {
+                self.game.watch(pair.scene, pair.tape, Some(pair.stops));
+                self.desk = false;
+            } else if let Some(path) = lab.replay.take() {
                 if let Err(e) = self.game.import(&path) {
                     lab.view.notice = e.clone();
                     return Err(e);

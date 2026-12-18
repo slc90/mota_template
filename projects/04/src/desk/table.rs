@@ -115,6 +115,9 @@ pub(super) fn list(a: &mut Art, v: &Desk, tab: usize, selected: usize) {
                     a.center(x, y + 12, 17, color, &s);
                 }
             }
+            if v.pin == Some((tab, index)) {
+                a.bold(75, y + 12, 17, GOLD, "A");
+            }
             a.fit(631, y + 13, 208, 16, fg, &row.tags);
             a.action(b, format!("desk:row:{index}"));
         }

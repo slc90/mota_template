@@ -14,6 +14,7 @@ pub struct Desk {
     pub budget: usize,
     /// 0 = frontier, 1 = behavior representatives, 2 = evidence.
     pub tab: usize,
+    pub pin: Option<(usize, usize)>,
     pub selected: usize,
     /// All rows in this tab, not just the visible page.
     pub rows: Vec<Row>,
@@ -73,7 +74,7 @@ pub fn draw(a: &mut Art, v: &Desk, tick: usize) {
         764,
         16,
         CLOUD,
-        "↑ ↓ 选行      Tab 切页      Enter 播放",
+        "↑ ↓ 选行     Tab 切页     T 对照     Enter 播放",
     );
 }
 
