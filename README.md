@@ -1,6 +1,31 @@
+# Bevy 魔塔样板 · 第四阶段《夜班快递》
+
+**先开 `dist/Project04/night.exe` 玩一局。** 主塔「末班邮船」有三层，另有「超重行李」「饼干失踪案」两个独立试场。点地图选格，再点右侧动作；U 撤回，T 打开时间机器。完整 [试玩说明](docs/v4/Play.txt) 不透露解法。便携包为 `dist/Project04-Windows-x64.zip`，解压到可写目录即可运行。
+
+玩过再开 **`post-explorer.exe` 路线研究室**。选标准档，搜索，挑两条成绩分别按 T，然后用 Tab 切换两次派送到达同一处的现场。只想看录像，可以把 `examples/Lumi.mtr` 或 `examples/Fork.mtr` 拖到游戏程序上，按空格播放。后者还能用上下键看两条分支。
+
+## 这次想解决什么
+
+同一把锁只检查钥匙能否匹配，钥匙的来路由另一些规则处理。关卡作者只需要安排物件和局部条件，让不同走法都能抵达同一处。接下来的地图只做一次，玩家自己的背包、花费和现场变化继续生效。研究室负责找出可以实际重演的路线，看看这些走法之间有没有值得做的取舍。
+
+- [规则怎样拼出玩法](docs/v4/Rules.md) · [时间机器](docs/v4/Time.md) · [路线研究室与实测记录](docs/v4/Explorer.md)
+- [创建场景（含解法）](docs/v4/Authoring.md) · [通用搜索内核](docs/v4/Search.md) · [助手游玩接口](docs/v4/Bridge.md)
+- 共用层：[网格](crates/grid)、[局部规则与分支历史](crates/sim)、[搜索](crates/explorer)、[Bevy 画布](crates/mota/src/canvas.rs)。[项目 04](projects/04) 自己定义任务、关卡、表现与估价，图像和声音的生成源码保留在 [tools](projects/04/tools)。
+
+```powershell
+cargo run --release -p project04 --bin night
+cargo run --release -p project04 --bin post-explorer
+cargo run --release -p project04 --bin post-explorer -- --batch --budget=1
+pwsh -File tools/package4.ps1
+```
+
+`night.mota` 是第 4 版格式的工程清单，由上述两个程序自动读取，不用第三阶段的 Studio 打开。优先读程序旁的 `assets/`，从源码运行时回落到 `projects/04/`。存档在工程的 `saves/`，路线报告在 `explorations/`。旧项目的入口和存档各自保留。
+
+---
+
 # Bevy 魔塔样板 · 第三阶段
 
-新作请先开 `dist/Project03/play.exe`。**`studio.exe` 是只读工程查看器，会直接展示全部地图与文本。** 无剧透按键表在 [Play.txt](docs/v3/Play.txt)。完整便携包是 `dist/Project03-Windows-x64.zip`，解压到可写目录即可玩；存档、录像和发布产物不进 Git。
+第三阶段请先开 `dist/Project03/play.exe`。**`studio.exe` 是只读工程查看器，会直接展示全部地图与文本。** 无剧透按键表在 [Play.txt](docs/v3/Play.txt)。完整便携包是 `dist/Project03-Windows-x64.zip`，解压到可写目录即可玩；存档、录像和发布产物不进 Git。
 
 ## 从源码运行
 
