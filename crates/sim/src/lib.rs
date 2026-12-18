@@ -7,3 +7,5 @@ mod check;
 mod turn;
 pub use turn::*;
 pub mod chronicle;
+pub mod devices;
+pub mod motion;
