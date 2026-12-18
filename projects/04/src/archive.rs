@@ -47,8 +47,19 @@ pub fn file(tab: usize, n: usize) -> String {
     format!("{}-{:03}.mtr", ["front", "style", "case"][tab], n + 1)
 }
 pub fn save(m: &Mission, r: &Report<Action>, root: &Path) -> Result<PathBuf, String> {
-    let dir = root.join(&m.id);
-    let path = dir.join("report.json");
+    // A short run must not replace half the replays of an older, larger run.
+    // Index by content so repeating the same survey reuses the same files.
+    let base = root.join(&m.id);
+    let report = serde_json::to_vec(r).map_err(|e| e.to_string())?;
+    let stamp = m
+        .signature
+        .bytes()
+        .chain(report)
+        .fold(0xcbf29ce484222325u64, |h, b| {
+            (h ^ b as u64).wrapping_mul(0x100000001b3)
+        });
+    let set = format!("set-{stamp:016x}");
+    let dir = base.join(&set);
     let mut index = vec![];
     for (tab, count) in [r.frontier.len(), r.diverse.len(), r.examples.len()]
         .into_iter()
@@ -61,10 +72,14 @@ pub fn save(m: &Mission, r: &Report<Action>, root: &Path) -> Result<PathBuf, Str
             let text = verify(m, route(r, tab, i).unwrap(), tab != 2)?;
             let name = file(tab, i);
             write(&dir.join(&name), &text)?;
-            index.push(name);
+            index.push(format!("{set}/{name}"));
         }
     }
-    let body = serde_json::json!({"signature":m.signature,"replays":index,"axes":["negative_turns","hp","gold","quiet","extra"],"report":r});
-    write(&path, &body.to_string())?;
+    // Only publish the new index once every replay has been verified and written.
+    let body = serde_json::json!({
+        "signature":m.signature, "set":set, "replays":index,
+        "axes":["negative_turns","hp","gold","quiet","extra"], "report":r
+    });
+    write(&base.join("report.json"), &body.to_string())?;
     Ok(dir)
 }

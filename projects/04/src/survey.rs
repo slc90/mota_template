@@ -42,7 +42,9 @@ pub fn run(m: &Mission, budget: Budget) -> Report<Action> {
     };
     let first = explorer::explore(&Guide::new(m).rush(), quick);
     let second = explorer::explore(&Guide::new(m), broad);
-    first.combine(second, budget.max_examples)
+    let mut report = first.combine(second, budget.max_examples);
+    report.frontier.sort_by_key(|route| route.actions.len());
+    report
 }
 pub fn metrics(m: &Mission, s: &State) -> Vec<i64> {
     vec![

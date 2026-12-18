@@ -72,7 +72,7 @@ impl Lab {
     }
 
     fn search(&mut self) {
-        // A new run can overwrite the previous run's files for this scene.
+        // A new survey may change row order and invalidate the pinned comparison.
         self.reset();
         let book = Arc::clone(&self.book);
         let (scene, budget) = (self.view.scene, self.view.budget);
