@@ -1,0 +1,6 @@
+{
+  "format": 4,
+  "title": "夜班快递",
+  "scenes": ["shift", "freight", "cat"],
+  "plugins": ["movement", "property", "carry", "throw", "breach", "locks", "scales", "relays", "witness", "hearing", "investigate", "contracts"]
+}
