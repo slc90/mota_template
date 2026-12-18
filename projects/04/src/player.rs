@@ -169,15 +169,18 @@ impl Player {
                 }
                 _ => {
                     let before = self.tape.step();
-                    self.order(cmd)?;
-                    if fast {
-                        while !self.queue.is_empty() {
-                            self.walk()?;
-                        }
+                    let mut result = self.order(cmd);
+                    while fast && result.is_ok() && !self.queue.is_empty() {
+                        result = self.walk();
                     }
+                    if result.is_err() {
+                        self.queue.clear();
+                    }
+                    // A moving obstacle can block the rest of a valid multi-step walk.
                     if self.tape.step() != before {
                         self.save()?
                     }
+                    result?;
                 }
             },
             Time => self.time(cmd)?,

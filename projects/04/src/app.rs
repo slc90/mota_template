@@ -111,6 +111,8 @@ pub fn launch(research: bool) -> Result<(), String> {
         book.title.clone()
     };
     let slot = match (debug, remote, research) {
+        (true, _, true) => "lab-debug",
+        (_, true, true) => "lab-lumi",
         (true, ..) => "debug",
         (_, true, _) => "lumi",
         (_, _, true) => "lab",
