@@ -2,7 +2,7 @@
 pub mod battle;
 pub mod controls;
 pub mod gear;
-pub mod grid;
+pub use mota_grid as grid;
 mod loading;
 mod mechanisms;
 pub mod paint;
