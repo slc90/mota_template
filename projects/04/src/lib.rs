@@ -1,4 +1,5 @@
 pub mod desk;
+mod guide;
 pub mod lens;
 pub mod model;
 pub mod project;
