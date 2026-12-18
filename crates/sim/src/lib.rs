@@ -10,3 +10,4 @@ pub mod chronicle;
 pub mod devices;
 pub mod force;
 pub mod motion;
+pub mod senses;
