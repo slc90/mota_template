@@ -1,3 +1,4 @@
+pub mod archive;
 pub mod desk;
 mod guide;
 pub mod lens;
