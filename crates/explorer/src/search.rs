@@ -153,6 +153,12 @@ impl<D: Domain> Run<'_, D> {
             }
             return false;
         }
+        if let Some((id, _)) = edge
+            && let Some(detail) = self.domain.loss(&self.arena.nodes[id].state, &state)
+        {
+            self.finding(Finding::Irreversible, edge, &eval, || detail);
+        }
+        let stats = &mut self.report.stats;
         if depth >= self.budget.max_depth {
             stats.depth_cutoffs += 1;
             return false;
@@ -185,6 +191,10 @@ impl<D: Domain> Run<'_, D> {
         if let Some((id, _)) = edge
             && let Some(at) = self.arena.repeats(id, target)
         {
+            if id == target && kind == Finding::SuspectedCycle {
+                stats.stutters += 1;
+                return true;
+            }
             self.finding(kind, edge, &eval, || {
                 if kind == Finding::Cycle {
                     format!("第 {depth} 步与第 {at} 步完整状态相同")
@@ -227,6 +237,7 @@ impl<D: Domain> Run<'_, D> {
             Finding::NoActions => &mut stats.no_actions,
             Finding::SuspectedDeadEnd => &mut stats.suspected_dead_ends,
             Finding::Violation => &mut stats.violations,
+            Finding::Irreversible => &mut stats.losses,
         };
         *count += 1;
         if *count <= self.budget.max_examples {

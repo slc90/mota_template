@@ -65,6 +65,8 @@ pub struct Stats {
     pub depth_cutoffs: usize,
     pub cycles: usize,
     pub suspected_cycles: usize,
+    pub stutters: usize,
+    pub losses: usize,
     pub suspected_dead_ends: usize,
     pub no_actions: usize,
     pub violations: usize,
@@ -82,6 +84,7 @@ pub enum Finding {
     SuspectedCycle,
     SuspectedDeadEnd,
     NoActions,
+    Irreversible,
     Violation,
 }
 

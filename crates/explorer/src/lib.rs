@@ -25,6 +25,11 @@ pub trait Domain {
     fn actions(&self, s: &Self::State, out: &mut Vec<Self::Action>);
     /// Errors for enumerated actions are recorded as rule violations.
     fn step(&self, s: &Self::State, a: &Self::Action) -> Result<Self::State, String>;
+    /// A one-way loss observed on this edge. Report it without pruning: the
+    /// objective may be optional. Only use proven domain-specific facts.
+    fn loss(&self, _before: &Self::State, _after: &Self::State) -> Option<String> {
+        None
+    }
     fn evaluate(&self, s: &Self::State, depth: u32) -> Evaluation;
     /// True only if a can simulate every continuation of b without losing
     /// objectives or behavioral distinctions. Enabling this is optional.

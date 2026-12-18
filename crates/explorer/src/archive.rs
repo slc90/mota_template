@@ -89,6 +89,8 @@ impl<A: Clone + PartialEq> Report<A> {
             suspected_cycles: left.suspected_cycles + right.suspected_cycles,
             suspected_dead_ends: left.suspected_dead_ends + right.suspected_dead_ends,
             no_actions: left.no_actions + right.no_actions,
+            stutters: left.stutters + right.stutters,
+            losses: left.losses + right.losses,
             violations: left.violations + right.violations,
             goals: left.goals + right.goals,
             features: left.features + right.features,

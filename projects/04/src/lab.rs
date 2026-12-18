@@ -139,9 +139,10 @@ impl Lab {
             let (title, detail) = if tab == 2 {
                 let e = &r.examples[n];
                 let title = match e.kind {
+                    Finding::Irreversible => "目标已错过",
                     Finding::Cycle => "状态循环",
                     Finding::SuspectedCycle => "疑似绕圈",
-                    Finding::SuspectedDeadEnd => "仅能回返祖先",
+                    Finding::SuspectedDeadEnd => "只能回头",
                     Finding::NoActions => "无合法动作",
                     Finding::Violation => {
                         playable = false;
