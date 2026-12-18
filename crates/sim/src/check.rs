@@ -18,6 +18,7 @@ impl World {
                     .into_iter()
                     .any(|n| !(0..=10000).contains(&n))
                 || (x.portable && x.mass == 0)
+                || (x.price > 0 && x.coins > 0)
                 || (x.pressure > 0 && x.channel == 0)
                 || x.exit.is_some_and(|i| self.walls.get(i) != Some(&false))
             {
