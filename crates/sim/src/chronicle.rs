@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 const VERSION: u32 = 1;
 const MAX_BYTES: usize = 1024 * 1024;
-const MAX_ACTIONS: usize = 8192;
+/// Existing projects retain the original 8K node limit. A longer adventure can
+/// opt into a different snapshot budget without changing its file format.
+pub type Chronicle<S, A> = BoundedChronicle<S, A, 8192>;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,7 +32,7 @@ struct Node<S, A> {
 
 /// `path` includes both root and selected leaf, even after undo.
 #[derive(Clone, Debug)]
-pub struct Chronicle<S, A> {
+pub struct BoundedChronicle<S, A, const MAX_ACTIONS: usize> {
     nodes: Vec<Node<S, A>>,
     leaves: Vec<usize>,
     path: Vec<usize>,
@@ -38,7 +40,9 @@ pub struct Chronicle<S, A> {
     step: usize,
 }
 
-impl<S: Clone, A: Clone + Serialize + DeserializeOwned + Eq> Chronicle<S, A> {
+impl<S: Clone, A: Clone + Serialize + DeserializeOwned + Eq, const MAX_ACTIONS: usize>
+    BoundedChronicle<S, A, MAX_ACTIONS>
+{
     pub fn new(initial: S) -> Self {
         let root = Node {
             state: initial,
@@ -161,6 +165,11 @@ impl<S: Clone, A: Clone + Serialize + DeserializeOwned + Eq> Chronicle<S, A> {
             .iter()
             .filter_map(|&id| self.nodes[id].action.clone())
             .collect()
+    }
+
+    /// Preview the next input on the selected branch without moving the cursor.
+    pub fn next_action(&self) -> Option<&A> {
+        self.nodes[*self.path.get(self.step + 1)?].action.as_ref()
     }
 
     pub fn previous(&self) -> Option<(&S, &A)> {
