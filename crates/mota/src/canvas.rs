@@ -18,11 +18,26 @@ use std::{
 
 mod controls;
 
-/// Implement on a normal mutable Bevy resource. Audio IDs omit `audio/` and `.wav`.
+/// Implement on a normal mutable Bevy resource. Audio IDs omit `audio/` and the extension.
 pub trait Desktop: Resource<Mutability = Mutable> {
-    /// Reset the canvas and draw all pixels and hit regions. Tick rate: 12 Hz.
+    /// Reset the canvas and draw all pixels and hit regions. Tick rate: `fps()` Hz.
     fn draw(&self, a: &mut Art, tick: usize);
     fn input(&mut self, cmd: &str);
+    /// A one-shot shortcut takes precedence over the built-in bindings.
+    fn key(&self, _code: KeyCode) -> Option<&'static str> {
+        None
+    }
+    /// Initial window size in multiples of the native canvas size.
+    fn zoom(&self) -> u32 {
+        1
+    }
+    /// Use whole-pixel scaling whenever the window can fit the canvas.
+    fn pixel_perfect(&self) -> bool {
+        false
+    }
+    fn fps(&self) -> u32 {
+        12
+    }
     fn update(&mut self, dt: f32);
     fn music(&self) -> &str;
     /// Take the pending one-shot, or return an empty string.
@@ -48,11 +63,17 @@ pub fn install<D: Desktop>(
             MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_millis(16))),
         );
     } else {
+        let dimensions = app
+            .world()
+            .get_resource::<Art>()
+            .map_or((W, H), Art::dimensions);
+        let zoom = app.world().get_resource::<D>().map_or(1, D::zoom);
+        let size = initial_size(dimensions, zoom);
         let mut plugins = DefaultPlugins
             .set(WindowPlugin {
                 primary_window: Some(Window {
                     title,
-                    resolution: WindowResolution::new(W as u32, H as u32)
+                    resolution: WindowResolution::new(size.x, size.y)
                         .with_scale_factor_override(1.),
                     visible: !hidden,
                     focused: !hidden,
@@ -75,13 +96,9 @@ pub fn install<D: Desktop>(
         }
         app.add_plugins(plugins)
             .insert_resource(ClearColor(Color::srgb(0.02, 0.04, 0.07)))
-            .insert_resource(WinitSettings {
-                focused_mode: UpdateMode::reactive_low_power(Duration::from_millis(32)),
-                unfocused_mode: UpdateMode::reactive_low_power(Duration::from_millis(50)),
-            })
-            .add_systems(Startup, setup)
+            .add_systems(Startup, setup::<D>)
             .add_systems(Update, controls::read::<D>.before(advance::<D>))
-            .add_systems(Update, upload.after(draw::<D>));
+            .add_systems(Update, upload::<D>.after(draw::<D>));
     }
     app.add_systems(Update, (advance::<D>, draw::<D>).chain());
 }
@@ -110,12 +127,36 @@ struct Canvas(Handle<Image>);
 #[derive(Component)]
 struct Screen;
 
-fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>, art: Res<Art>) {
+fn initial_size((width, height): (i32, i32), zoom: u32) -> UVec2 {
+    let zoom = zoom.max(1);
+    UVec2::new(
+        (width as u32).saturating_mul(zoom),
+        (height as u32).saturating_mul(zoom),
+    )
+}
+
+fn setup<D: Desktop>(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    art: Res<Art>,
+    game: Res<D>,
+    mut window: Single<&mut Window>,
+    mut settings: ResMut<WinitSettings>,
+) {
+    // Some callers insert the game resource after `install`.
+    let size = initial_size(art.dimensions(), game.zoom());
+    if window.physical_size() != size {
+        window.resolution.set_physical_resolution(size.x, size.y);
+    }
+    let period = Duration::from_secs_f64(1. / game.fps().max(1) as f64);
+    settings.focused_mode = UpdateMode::reactive_low_power(period.min(Duration::from_millis(32)));
+    settings.unfocused_mode = UpdateMode::reactive_low_power(Duration::from_millis(50));
+    let (width, height) = art.dimensions();
     commands.spawn(Camera2d);
     let mut image = Image::new(
         Extent3d {
-            width: W as u32,
-            height: H as u32,
+            width: width as u32,
+            height: height as u32,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -129,8 +170,27 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>, art: Res<Art
     commands.insert_resource(Canvas(handle));
 }
 
-fn scale(w: &Window) -> f32 {
-    (w.width() / W as f32).min(w.height() / H as f32).max(0.01)
+struct Viewport {
+    scale: f32,
+    origin: Vec2,
+    translation: Vec3,
+}
+
+// One transform for both rendering and picking. The window's DPI override is 1.
+fn viewport(window: Vec2, (width, height): (i32, i32), pixel_perfect: bool) -> Viewport {
+    let size = Vec2::new(width as f32, height as f32);
+    let fit = (window / size).min_element().max(f32::EPSILON);
+    let snap = pixel_perfect && fit >= 1.;
+    let scale = if snap { fit.floor() } else { fit };
+    let padding = (window - size * scale) * 0.5;
+    // Odd spare pixels go on the right/bottom, not half a pixel on each side.
+    let origin = if snap { padding.floor() } else { padding };
+    let delta = origin - padding;
+    Viewport {
+        scale,
+        origin,
+        translation: Vec3::new(delta.x, -delta.y, 0.),
+    }
 }
 
 fn draw<D: Desktop>(
@@ -142,23 +202,25 @@ fn draw<D: Desktop>(
     let Some(mut art) = art else {
         return;
     };
-    let tick = (time.elapsed_secs_f64() * 12.) as usize;
+    let tick = (time.elapsed_secs_f64() * game.fps().max(1) as f64) as usize;
     if *last != Some(tick) || art.is_changed() {
         game.draw(&mut art, tick);
         *last = Some(tick);
     }
 }
 
-fn upload(
+fn upload<D: Desktop>(
     w: Single<&Window>,
     mut screen: Single<&mut Transform, With<Screen>>,
     canvas: Res<Canvas>,
     mut images: ResMut<Assets<Image>>,
     art: Res<Art>,
+    game: Res<D>,
 ) {
-    let ratio = scale(&w);
-    if screen.scale.x != ratio {
-        screen.scale = Vec3::splat(ratio);
+    let view = viewport(w.size(), art.dimensions(), game.pixel_perfect());
+    if screen.scale.x != view.scale || screen.translation != view.translation {
+        screen.scale = Vec3::splat(view.scale);
+        screen.translation = view.translation;
     }
     if art.is_changed()
         && let Some(mut image) = images.get_mut(&canvas.0)
@@ -178,16 +240,16 @@ struct Mixer {
 
 impl Mixer {
     fn clip(&mut self, assets: &AssetServer, id: &str) -> Option<Handle<AudioSource>> {
-        if id.is_empty() {
+        if id.is_empty() || matches!(id, "." | "..") || id.contains(['/', '\\', ':', '#', '\0']) {
             return None;
         }
         if let Some(clip) = self.clips.get(id) {
             return Some(clip.clone());
         }
-        let path = format!("audio/{id}.wav");
-        if id.contains(['/', '\\', ':', '#']) || !self.root.join(&path).is_file() {
-            return None;
-        }
+        let path = ["wav", "mp3"]
+            .into_iter()
+            .map(|ext| format!("audio/{id}.{ext}"))
+            .find(|path| self.root.join(path).is_file())?;
         let clip = assets.load(path);
         self.clips.insert(id.into(), clip.clone());
         Some(clip)

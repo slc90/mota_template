@@ -1,12 +1,12 @@
-use super::{Art, Desktop, H, W, scale};
+use super::{Art, Desktop, viewport};
 use bevy::{prelude::*, window::FileDragAndDrop};
 
-fn pointer(w: &Window) -> (i32, i32) {
+fn pointer(w: &Window, dimensions: (i32, i32), pixel_perfect: bool) -> (i32, i32) {
     let Some(cursor) = w.cursor_position() else {
         return (-1, -1);
     };
-    let center = Vec2::new(w.width(), w.height()) * 0.5;
-    let p = (cursor - center) / scale(w) + Vec2::new(W as f32, H as f32) * 0.5;
+    let view = viewport(w.size(), dimensions, pixel_perfect);
+    let p = (cursor - view.origin) / view.scale;
     (p.x.floor() as i32, p.y.floor() as i32)
 }
 
@@ -17,8 +17,17 @@ pub(super) struct Gesture {
 }
 
 impl Gesture {
-    fn keyboard(&mut self, keys: &ButtonInput<KeyCode>, now: f64) -> Option<&'static str> {
+    fn keyboard(
+        &mut self,
+        keys: &ButtonInput<KeyCode>,
+        now: f64,
+        shortcut: impl Fn(KeyCode) -> Option<&'static str>,
+    ) -> Option<&'static str> {
         use KeyCode::*;
+        if let Some(cmd) = keys.get_just_pressed().copied().find_map(shortcut) {
+            self.repeat = None;
+            return Some(cmd);
+        }
         for (key, cmd) in [
             (Escape, "back"),
             (Enter, "ok"),
@@ -90,7 +99,7 @@ pub(super) fn read<D: Desktop>(
             art.set_changed();
         }
     }
-    let point = pointer(&w);
+    let point = pointer(&w, art.dimensions(), game.pixel_perfect());
     if art.pointer != point {
         art.pointer = point;
     }
@@ -117,8 +126,55 @@ pub(super) fn read<D: Desktop>(
         return;
     }
     gesture.dragging = false;
-    if let Some(cmd) = gesture.keyboard(&keys, time.elapsed_secs_f64()) {
+    if let Some(cmd) = gesture.keyboard(&keys, time.elapsed_secs_f64(), |code| game.key(code)) {
         game.input(cmd);
         art.set_changed();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_pixels_and_picking_share_the_same_origin() {
+        let mut window = Window::default();
+        window.resolution.set_physical_resolution(1301, 901);
+        let dims = (640, 422);
+        let view = viewport(window.size(), dims, true);
+        assert_eq!(view.scale, 2.);
+        assert_eq!(view.translation, Vec3::new(-0.5, 0.5, 0.));
+        for (x, y, expected) in [
+            (9., 27., (-1, -1)),
+            (10., 28., (0, 0)),
+            (11., 29., (0, 0)),
+            (650., 450., (320, 211)),
+            (1289., 871., (639, 421)),
+            (1290., 872., (640, 422)),
+        ] {
+            window.set_cursor_position(Some(Vec2::new(x, y)));
+            assert_eq!(pointer(&window, dims, true), expected);
+        }
+        window.resolution.set_physical_resolution(320, 231);
+        window.set_cursor_position(Some(Vec2::new(160., 115.5)));
+        assert_eq!(pointer(&window, dims, true), (320, 211));
+        let legacy = viewport(Vec2::new(1920., 1200.), (1280, 800), false);
+        assert_eq!(legacy.scale, 1.5);
+        assert_eq!(legacy.origin, Vec2::ZERO);
+    }
+
+    #[test]
+    fn custom_shortcuts_override_without_repeating() {
+        let mut gesture = Gesture::default();
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyW);
+        assert_eq!(gesture.keyboard(&keys, 0., |_| None), Some("up"));
+        keys.clear();
+        assert_eq!(gesture.keyboard(&keys, 0.4, |_| None), Some("up"));
+        keys.press(KeyCode::KeyS);
+        let shortcut = |key| (key == KeyCode::KeyS).then_some("save");
+        assert_eq!(gesture.keyboard(&keys, 0.5, shortcut), Some("save"));
+        keys.clear();
+        assert_eq!(gesture.keyboard(&keys, 1., shortcut), None);
     }
 }
