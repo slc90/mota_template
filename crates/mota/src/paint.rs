@@ -29,6 +29,57 @@ fn rgba(c: u32) -> [u8; 4] {
     [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255]
 }
 
+fn composite(
+    pixels: &mut [u8],
+    (width, height): (i32, i32),
+    img: &RgbaImage,
+    [sx, sy, sw, sh]: Box4,
+    [x, y, w, h]: Box4,
+    cutout: bool,
+) {
+    if sw <= 0 || sh <= 0 || w <= 0 || h <= 0 {
+        return;
+    }
+    // Keep sampling relative to the original destination, even after clipping.
+    let sample = |p: i32, start: i32, len: i32, src: i32, span: i32| {
+        let d = i64::from(p) - i64::from(start);
+        i64::from(src)
+            + if span == len {
+                d
+            } else {
+                d * i64::from(span) / i64::from(len)
+            }
+    };
+    for row in y.max(0)..y.saturating_add(h).min(height) {
+        let v = sample(row, y, h, sy, sh);
+        if !(0..i64::from(img.height())).contains(&v) {
+            continue;
+        }
+        for col in x.max(0)..x.saturating_add(w).min(width) {
+            let u = sample(col, x, w, sx, sw);
+            if !(0..i64::from(img.width())).contains(&u) {
+                continue;
+            }
+            let p = img.get_pixel(u as u32, v as u32).0;
+            let k = ((row * width + col) * 4) as usize;
+            let a = u32::from(p[3]);
+            if cutout {
+                // Legacy atlas tiles use binary coverage, not alpha blending.
+                if a > 127 {
+                    pixels[k..k + 4].copy_from_slice(&p);
+                }
+            } else if a == 255 {
+                pixels[k..k + 3].copy_from_slice(&p[..3]);
+            } else if a != 0 {
+                for j in 0..3 {
+                    pixels[k + j] =
+                        ((pixels[k + j] as u32 * (255 - a) + p[j] as u32 * a) / 255) as u8;
+                }
+            }
+        }
+    }
+}
+
 struct Letter {
     dx: i32,
     dy: i32,
@@ -38,7 +89,9 @@ struct Letter {
 }
 #[derive(Resource)]
 pub struct Art {
-    portrait: Vec<u8>,
+    width: i32,
+    height: i32,
+    portrait: RgbaImage,
     pub pixels: Vec<u8>,
     pub hits: Vec<(Box4, String)>,
     pub pointer: (i32, i32),
@@ -65,8 +118,7 @@ impl Art {
             240,
             288,
             image::imageops::FilterType::Nearest,
-        )
-        .into_raw();
+        );
         let backdrop = image::imageops::resize(
             &sky,
             W as u32,
@@ -74,6 +126,28 @@ impl Art {
             image::imageops::FilterType::Nearest,
         )
         .into_raw();
+        let mut art = Self::with_backdrop(root, W, H, backdrop)?;
+        art.layers = layers;
+        art.portrait = portrait;
+        Ok(art)
+    }
+
+    /// An opaque canvas using the usual fonts, without any required images.
+    pub fn blank(root: &std::path::Path, width: i32, height: i32) -> Result<Self, String> {
+        // Byte offsets in the drawing primitives use signed coordinates.
+        let area = i64::from(width) * i64::from(height);
+        if width <= 0 || height <= 0 || area > i64::from(i32::MAX) / 4 {
+            return Err("画布尺寸无效".into());
+        }
+        Self::with_backdrop(root, width, height, rgba(INK).repeat(area as usize))
+    }
+
+    fn with_backdrop(
+        root: &std::path::Path,
+        width: i32,
+        height: i32,
+        backdrop: Vec<u8>,
+    ) -> Result<Self, String> {
         let mut fonts = vec![];
         let fontdir = std::env::var("WINDIR").unwrap_or_else(|_| "C:/Windows".into());
         for face in ["msyh.ttc", "msyhbd.ttc", "simkai.ttf"] {
@@ -90,10 +164,12 @@ impl Art {
             fonts.push(file);
         }
         Ok(Self {
-            portrait,
+            width,
+            height,
+            portrait: RgbaImage::default(),
             pixels: backdrop.clone(),
             backdrop,
-            layers,
+            layers: vec![],
             fonts,
             hits: vec![],
             frame: 0,
@@ -101,10 +177,23 @@ impl Art {
             glyphs: HashMap::new(),
         })
     }
+    pub fn dimensions(&self) -> (i32, i32) {
+        (self.width, self.height)
+    }
+
+    /// Register an optional project font without changing any existing face IDs.
+    pub fn add_font(&mut self, font: FontVec) -> usize {
+        let idx = self.fonts.len();
+        self.fonts.push(font);
+        idx
+    }
     pub fn sky(&mut self) {
         self.pixels.copy_from_slice(&self.backdrop)
     }
     pub fn hit(&self, p: (i32, i32)) -> Option<String> {
+        if !inside([0, 0, self.width, self.height], p) {
+            return None;
+        }
         self.hits
             .iter()
             .rev()
@@ -116,13 +205,14 @@ impl Art {
     }
     pub fn rect(&mut self, [x, y, w, h]: Box4, c: u32) {
         let from = x.max(0);
-        let to = (x + w).min(W);
+        let to = x.saturating_add(w).min(self.width);
         if to <= from {
             return;
         }
         let color = rgba(c);
-        for row in y.max(0)..(y + h).min(H) {
-            for pixel in self.pixels[((row * W + from) * 4) as usize..((row * W + to) * 4) as usize]
+        for row in y.max(0)..y.saturating_add(h).min(self.height) {
+            let offset = row * self.width;
+            for pixel in self.pixels[((offset + from) * 4) as usize..((offset + to) * 4) as usize]
                 .chunks_exact_mut(4)
             {
                 pixel.copy_from_slice(&color);
@@ -131,9 +221,9 @@ impl Art {
     }
     pub fn shade(&mut self, [x, y, w, h]: Box4, c: u32, a: u32) {
         let color = rgba(c);
-        for row in y.max(0)..(y + h).min(H) {
-            for col in x.max(0)..(x + w).min(W) {
-                let k = ((row * W + col) * 4) as usize;
+        for row in y.max(0)..y.saturating_add(h).min(self.height) {
+            for col in x.max(0)..x.saturating_add(w).min(self.width) {
+                let k = ((row * self.width + col) * 4) as usize;
                 for j in 0..3 {
                     self.pixels[k + j] =
                         ((self.pixels[k + j] as u32 * (255 - a) + color[j] as u32 * a) / 255) as u8;
@@ -167,29 +257,32 @@ impl Art {
             self.gem(u, v, 2, TRIM)
         }
     }
+    /// Nearest-neighbor alpha blit. Both rectangles are `[x, y, width, height]`.
+    pub fn blit(&mut self, img: &RgbaImage, src: Box4, dst: Box4) {
+        composite(
+            &mut self.pixels,
+            (self.width, self.height),
+            img,
+            src,
+            dst,
+            false,
+        );
+    }
     pub fn sprite(&mut self, _cast: bool, col: usize, row: usize, x: i32, y: i32, size: i32) {
-        let sheet = &self.layers[0];
+        let Some(sheet) = self.layers.first() else {
+            return;
+        };
         if col >= sheet.width() as usize / 32 || row >= sheet.height() as usize / 32 {
             return;
         }
-        for dy in 0..size {
-            if !(0..H).contains(&(y + dy)) {
-                continue;
-            }
-            let sy = (row * 32) as u32 + (dy * 32 / size) as u32;
-            for dx in 0..size {
-                if !(0..W).contains(&(x + dx)) {
-                    continue;
-                }
-                let p = sheet
-                    .get_pixel((col * 32) as u32 + (dx * 32 / size) as u32, sy)
-                    .0;
-                if p[3] > 127 {
-                    let k = (((y + dy) * W + x + dx) * 4) as usize;
-                    self.pixels[k..k + 4].copy_from_slice(&p);
-                }
-            }
-        }
+        composite(
+            &mut self.pixels,
+            (self.width, self.height),
+            sheet,
+            [col as i32 * 32, row as i32 * 32, 32, 32],
+            [x, y, size, size],
+            true,
+        );
     }
     pub fn icon(&mut self, id: usize, x: i32, y: i32, size: i32) {
         self.sprite(false, id, self.frame, x, y, size)
@@ -242,15 +335,15 @@ impl Art {
             let shape = &self.glyphs[&(ch, size, face)];
             for (row, line) in shape.coverage.chunks(shape.w.max(1) as usize).enumerate() {
                 let yy = y + row as i32 + shape.dy;
-                if !(0..H).contains(&yy) {
+                if !(0..self.height).contains(&yy) {
                     continue;
                 }
                 for (col, &a) in line.iter().enumerate() {
                     let xx = x + col as i32 + shape.dx;
-                    if a == 0 || !(0..W).contains(&xx) {
+                    if a == 0 || !(0..self.width).contains(&xx) {
                         continue;
                     }
-                    let k = ((yy * W + xx) * 4) as usize;
+                    let k = ((yy * self.width + xx) * 4) as usize;
                     for j in 0..3 {
                         self.pixels[k + j] = ((color[j] as u32 * a as u32
                             + self.pixels[k + j] as u32 * (255 - a as u32))
@@ -298,22 +391,14 @@ impl Art {
 
 impl Art {
     pub fn portrait(&mut self, x: i32, y: i32) {
-        for dy in 0..288 {
-            for dx in 0..240 {
-                if (0..W).contains(&(x + dx)) && (0..H).contains(&(y + dy)) {
-                    let i = ((dy * 240 + dx) * 4) as usize;
-                    let k = (((y + dy) * W + x + dx) * 4) as usize;
-                    let a = self.portrait[i + 3] as u32;
-                    if a > 0 {
-                        for j in 0..3 {
-                            self.pixels[k + j] = ((self.pixels[k + j] as u32 * (255 - a)
-                                + self.portrait[i + j] as u32 * a)
-                                / 255) as u8;
-                        }
-                    }
-                }
-            }
-        }
+        composite(
+            &mut self.pixels,
+            (self.width, self.height),
+            &self.portrait,
+            [0, 0, 240, 288],
+            [x, y, 240, 288],
+            false,
+        );
     }
     pub fn fit(&mut self, x: i32, y: i32, w: i32, size: i32, c: u32, s: &str) {
         let mut n = size;
@@ -332,6 +417,49 @@ impl Art {
     pub fn reset(&mut self, tick: usize) {
         self.frame = tick / 5 % 2;
         self.hits.clear();
-        self.rect([0, 0, W, H], INK);
+        self.rect([0, 0, self.width, self.height], INK);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clipped_blit_preserves_sampling_and_blends_alpha() {
+        let img =
+            RgbaImage::from_raw(3, 1, vec![255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 0, 0]).unwrap();
+        let blue = rgba(0x0000ff);
+        let mut pixels = blue.repeat(8);
+        composite(
+            &mut pixels,
+            (4, 2),
+            &img,
+            [0, 0, 3, 1],
+            [-1, 1, 6, 2],
+            false,
+        );
+        assert_eq!(pixels[..16], blue.repeat(4));
+        assert_eq!(pixels[16..20], rgba(0xff0000));
+        assert_eq!(pixels[20..28], rgba(0x00807f).repeat(2));
+        assert_eq!(pixels[28..], blue);
+        composite(
+            &mut pixels,
+            (4, 2),
+            &img,
+            [-1, 0, 4, 1],
+            [0, 0, 4, 1],
+            false,
+        );
+        assert_eq!(pixels[..4], blue);
+        assert_eq!(pixels[4..8], rgba(0xff0000));
+    }
+
+    #[test]
+    fn blank_rejects_invalid_dimensions_before_loading_fonts() {
+        let root = std::path::Path::new("");
+        for (w, h) in [(0, 422), (640, -1), (i32::MAX, 2)] {
+            assert!(Art::blank(root, w, h).is_err());
+        }
     }
 }
