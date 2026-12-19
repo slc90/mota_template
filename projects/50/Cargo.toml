@@ -1,0 +1,15 @@
+[package]
+name = "tower50"
+version = "0.1.0"
+edition = "2024"
+publish = false
+default-run = "tower50"
+
+[dependencies]
+bevy = { workspace = true, features = ["mp3"] }
+image = { workspace = true, features = ["jpeg"] }
+ab_glyph.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+mota = { path = "../../crates/mota" }
+mota_sim = { path = "../../crates/sim" }
