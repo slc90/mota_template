@@ -1,4 +1,13 @@
-# 工程约束
+# 工程导航
 
-- `rules/` 存放工程规则，执行任务时遵守其中适用的规则。
+- [工程结构](README.md#工程结构)
+- [魔塔工程与 Viewer 需求](docs/features/README.md)
+
+## 工程规则
+
+执行任务时遵守 [rules/](rules/) 中适用的规则。
+
+- 本项目仅供作者个人使用，因此不编写测试代码。按需使用构建、格式检查和 Clippy 验证修改。
+- [常用命令](rules/common-commands.md)
+- [日志规则](rules/logging.md)
 - 提交前阅读并遵守 [Git 提交规则](rules/git.md)。

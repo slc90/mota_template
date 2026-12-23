@@ -1,0 +1,85 @@
+# 常用命令
+
+以下命令在 Workspace 根目录执行，并使用 PowerShell 7。
+
+## 格式与静态检查
+
+**Rust 格式检查**
+
+```powershell
+cargo fmt --all -- --check
+```
+
+**TOML 格式化与检查**
+
+使用 Taplo CLI。尚未安装时可执行：
+
+```powershell
+cargo install taplo-cli --locked
+```
+
+只格式化本次修改的 TOML 文件，显式指定路径。例如格式化根目录的 `Cargo.toml`：
+
+```powershell
+taplo fmt Cargo.toml
+```
+
+只检查格式，不修改文件：
+
+```powershell
+taplo fmt --check Cargo.toml
+```
+
+为兼容 Taplo，需要跨行配置时使用普通表，例如 `[workspace.dependencies.bevy]`，不要在内联表 `{ ... }` 的键值对之间换行；内联表中仍可包含跨行数组。遇到语法错误先修复，不使用 `--force` 强制格式化。
+
+生成 `Cargo.lock` 后，可用以下命令检查 Workspace 清单能否解析。
+
+```powershell
+cargo metadata --locked --offline --no-deps --format-version 1
+```
+
+**Workspace 编译检查**
+
+```powershell
+cargo check --workspace
+```
+
+**Workspace Clippy 检查**
+
+```powershell
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## 构建
+
+**Workspace 完整构建**
+
+```powershell
+cargo build --workspace
+```
+
+## 运行与发布
+
+Viewer 和游戏的日常开发、运行与调试都使用 Dev 构建。运行时用 `--bin` 指定要启动的程序。
+
+**启动 Viewer**
+
+```powershell
+cargo run --bin Viewer
+```
+
+Viewer 使用动态链接。只有在游戏调试完成、准备发布最终版游戏可执行文件时，才使用 Release 构建。
+
+## Git 提交检查
+
+首次克隆后，在当前仓库启用提交钩子。
+
+```powershell
+git config --local core.hooksPath .githooks
+```
+
+钩子检查已跟踪文件是否还有未暂存修改，并用 Taplo 检查已跟踪的 TOML 文件。它根据暂存的文件类型运行 Rust 格式检查和 Clippy。可以用 `git hook run pre-commit` 手动验证。
+
+## 使用原则
+
+根据修改范围选择必要的构建和检查命令。提交前遵循 [Git 提交规则](git.md)。

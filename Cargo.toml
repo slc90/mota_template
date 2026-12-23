@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/project",
+  "crates/runtime",
+  "viewer",
+  "viewer/crates/map_view",
+]
+default-members = ["viewer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+bevy_widgetry = { git = "https://github.com/slc90/bevy_widgetry", default-features = false, features = [
+  "app_logging",
+  "ui_scale",
+  "window",
+] }
+
+[workspace.dependencies.bevy]
+version = "0.20.1"
+default-features = false
+features = [
+  "std",
+  "async_executor",
+  "multi_threaded",
+  "bevy_asset",
+  "bevy_log",
+  "bevy_window",
+  "bevy_winit",
+  "bevy_render",
+  "bevy_core_pipeline",
+  "bevy_sprite",
+  "bevy_sprite_render",
+  "bevy_ui",
+  "bevy_ui_render",
+  "png",
+]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+dbg_macro = "deny"
+let_underscore_must_use = "deny"
+type_complexity = "allow"
+too_many_arguments = "allow"
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 3
+
+[profile.release]
+debug = "line-tables-only"

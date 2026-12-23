@@ -1,0 +1,8 @@
+[package]
+name = "mota_project"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true

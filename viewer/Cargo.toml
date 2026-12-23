@@ -1,0 +1,22 @@
+[package]
+name = "mota_viewer"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "Viewer"
+path = "src/main.rs"
+
+[dependencies]
+bevy_brp_runtime = { git = "https://github.com/slc90/bevy_brp" }
+ron = "0.12"
+serde = { version = "1", features = ["derive"] }
+tracing = "0.1"
+bevy.workspace = true
+bevy_widgetry.workspace = true
+mota_runtime = { path = "../crates/runtime" }
+rfd = { version = "0.18", default-features = false }
