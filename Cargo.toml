@@ -1,8 +1,9 @@
 [workspace]
 resolver = "3"
 members = [
-  "crates/project",
+  "crates/map",
   "crates/runtime",
+  "project",
   "viewer",
   "viewer/crates/map_view",
 ]

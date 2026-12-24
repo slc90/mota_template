@@ -1,6 +1,6 @@
 # 工程导航
 
-- [工程结构](README.md#工程结构)
+- [项目架构](docs/design/项目架构.md)
 - [魔塔工程与 Viewer 需求](docs/features/README.md)
 
 ## 工程规则

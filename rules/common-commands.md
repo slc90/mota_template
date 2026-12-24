@@ -50,6 +50,46 @@ cargo check --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ```
 
+## API 文档
+
+生成整个工作区的文档，跳过外部依赖的文档。
+
+```powershell
+cargo doc --workspace --no-deps
+```
+
+只查看地图组件时，指定包名并打开浏览器。也可以直接打开 `target/doc/mota_map/index.html`。
+
+```powershell
+cargo doc -p mota_map --no-deps --open
+```
+
+### 对比文档变化
+
+首次使用 [cargo-doc-diff](https://github.com/slc90/cargo-doc-diff) 时，从 GitHub 安装。
+
+```powershell
+cargo install --git https://github.com/slc90/cargo-doc-diff.git --locked
+cargo doc-diff --version
+```
+
+在工作区根目录运行时，默认对比 Viewer。用 `-p` 指定其他包。按需选择一条命令。
+
+```powershell
+# 对比 HEAD 和当前工作区
+cargo doc-diff
+
+# 只查看地图组件相对 HEAD 的变化
+cargo doc-diff -p mota_map
+
+# 查看最近一次提交对地图组件文档的改动
+cargo doc-diff -p mota_map HEAD~1 HEAD
+```
+
+打开命令最后打印的 HTML 路径。地图组件的默认入口为 `target/doc-diff/mota_map/index.html`。
+
+两个版本都需要包含同名包，并能独立生成文档。新增包第一次提交前，先用 `cargo doc` 查看，提交后即可用该提交作为对比基准。
+
 ## 构建
 
 **Workspace 完整构建**

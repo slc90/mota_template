@@ -3665,6 +3665,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_map"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
 name = "mota_project"
 version = "0.1.0"
 
