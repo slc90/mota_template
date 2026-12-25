@@ -3688,6 +3688,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_map_render"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+]
+
+[[package]]
 name = "mota_project"
 version = "0.1.0"
 
