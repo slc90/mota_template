@@ -47,7 +47,7 @@ cargo check --workspace
 **Workspace Clippy 检查**
 
 ```powershell
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --no-deps -- -D warnings -D missing_docs
 ```
 
 ## API 文档
@@ -118,7 +118,9 @@ Viewer 使用动态链接。只有在游戏调试完成、准备发布最终版�
 git config --local core.hooksPath .githooks
 ```
 
-钩子检查已跟踪文件是否还有未暂存修改，并用 Taplo 检查已跟踪的 TOML 文件。它根据暂存的文件类型运行 Rust 格式检查和 Clippy。可以用 `git hook run pre-commit` 手动验证。
+钩子检查已跟踪文件是否还有未暂存修改，并用 Taplo 检查已跟踪的 TOML 文件。它根据暂存的文件类型运行 Rust 格式检查和 Clippy。Clippy 只检查工作区成员的所有目标，跳过第三方依赖。工作区中的 crate 或公开 API 缺少文档注释时，`missing_docs` 会阻止提交。
+
+可以用 `git hook run pre-commit` 手动验证。
 
 ## 使用原则
 

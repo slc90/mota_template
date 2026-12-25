@@ -45,7 +45,7 @@ exec pwsh -NoProfile -NonInteractive -Command '
         ".clippy.toml"
     )
     if ($rustInputsChanged -or (Test-StagedPaths $clippyInputs)) {
-        cargo clippy --workspace --all-targets -- -D warnings
+        cargo clippy --workspace --all-targets --no-deps -- -D warnings -D missing_docs
         exit $LASTEXITCODE
     }
 
