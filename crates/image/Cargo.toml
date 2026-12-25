@@ -1,0 +1,12 @@
+[package]
+name = "mota_image"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+tracing = "0.1"
