@@ -7,3 +7,7 @@
 - Viewer 和 Player 共用的功能放在 `crates/` 下，Viewer 专用的功能放在 `viewer/crates/` 下。通用功能不依赖具体程序。
 
 例如，定义地图时只需要地图组件，因此将地图渲染拆成独立的 crate，由 Viewer 和 Player 共用。选中方格、显示坐标等查看功能留在 `viewer_map_view` 中。
+
+## crate 入口
+
+`src/lib.rs` 只保留 crate 级文档、模块声明和公开导出（`pub use`）。类型定义、函数、插件装配和其他实现按职责放在对应的模块中。
