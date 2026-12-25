@@ -19,4 +19,7 @@ tracing = "0.1"
 bevy.workspace = true
 bevy_widgetry.workspace = true
 mota_runtime = { path = "../crates/runtime" }
+mota_image = { path = "../crates/image" }
+mota_project = { path = "../project" }
+viewer_map_view = { path = "crates/map_view" }
 rfd = { version = "0.18", default-features = false }

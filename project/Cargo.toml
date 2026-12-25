@@ -6,3 +6,7 @@ edition.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+mota_project_images = { path = "crates/images" }
+mota_project_maps = { path = "crates/maps" }

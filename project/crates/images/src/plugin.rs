@@ -1,0 +1,36 @@
+use crate::{characters::*, items::*, monsters::*, terrains::*};
+use bevy::prelude::*;
+use mota_image::ImageGroup;
+
+/// 注册这座塔的图片素材树，由 `mota_image` 在启动时加载。
+pub struct ProjectImagePlugin;
+
+impl Plugin for ProjectImagePlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(ImageGroup {
+            name: "图片",
+            entries: vec![
+                ImageGroup {
+                    name: "地形",
+                    entries: vec![FLOOR.into(), WALL.into(), STAIRS.into(), YELLOW_DOOR.into()],
+                }
+                .into(),
+                ImageGroup {
+                    name: "道具",
+                    entries: vec![YELLOW_KEY.into(), RED_POTION.into(), BLUE_GEM.into()],
+                }
+                .into(),
+                ImageGroup {
+                    name: "怪物",
+                    entries: vec![GREEN_SLIME.into(), BAT.into(), DRAGON.into()],
+                }
+                .into(),
+                ImageGroup {
+                    name: "角色",
+                    entries: vec![HERO.into()],
+                }
+                .into(),
+            ],
+        });
+    }
+}

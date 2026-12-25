@@ -1,0 +1,12 @@
+[package]
+name = "mota_project_images"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_image = { path = "../../../crates/image" }

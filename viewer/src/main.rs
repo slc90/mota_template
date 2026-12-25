@@ -64,10 +64,12 @@ fn run() -> Result<AppExit> {
         brp_port = config.brp_port,
         "已加载 Viewer 配置"
     );
-    app.add_plugins(bevy_widgetry::window::WidgetryWindowPlugin)
-        .add_systems(Startup, |mut commands: Commands| {
-            commands.spawn(Camera2d);
-        });
+    app.add_plugins((
+        bevy_widgetry::window::WidgetryWindowPlugin,
+        mota_image::ImagePlugin,
+        mota_project::ProjectImagePlugin,
+        viewer_map_view::MapViewPlugin,
+    ));
     let exit = app.run();
     // 等待后台日志写入完成，让写入失败也能反映到进程退出状态。
     guard.finish()?;

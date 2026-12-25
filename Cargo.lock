@@ -3698,6 +3698,37 @@ dependencies = [
 [[package]]
 name = "mota_project"
 version = "0.1.0"
+dependencies = [
+ "mota_project_images",
+ "mota_project_maps",
+]
+
+[[package]]
+name = "mota_project_database"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_map_render",
+ "mota_project_images",
+]
+
+[[package]]
+name = "mota_project_images"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_image",
+]
+
+[[package]]
+name = "mota_project_maps"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_project_database",
+]
 
 [[package]]
 name = "mota_runtime"
@@ -3714,11 +3745,14 @@ dependencies = [
  "bevy",
  "bevy_brp_runtime",
  "bevy_widgetry",
+ "mota_image",
+ "mota_project",
  "mota_runtime",
  "rfd",
  "ron",
  "serde",
  "tracing",
+ "viewer_map_view",
 ]
 
 [[package]]
@@ -5727,6 +5761,12 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "viewer_map_view"
 version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_map_render",
+ "mota_project",
+]
 
 [[package]]
 name = "walkdir"

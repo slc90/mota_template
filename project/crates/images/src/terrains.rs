@@ -1,0 +1,28 @@
+//! 地形素材。
+
+use crate::embed_image;
+use mota_image::ImageInfo;
+
+/// 石板地面图片。
+pub const FLOOR: ImageInfo = ImageInfo {
+    name: "石板地面",
+    image: embed_image!("terrains/floor.png"),
+};
+
+/// 石墙图片。
+pub const WALL: ImageInfo = ImageInfo {
+    name: "石墙",
+    image: embed_image!("terrains/wall.png"),
+};
+
+/// 上楼梯图片。
+pub const STAIRS: ImageInfo = ImageInfo {
+    name: "上楼梯",
+    image: embed_image!("terrains/stairs.png"),
+};
+
+/// 黄门图片。
+pub const YELLOW_DOOR: ImageInfo = ImageInfo {
+    name: "黄门",
+    image: embed_image!("terrains/yellow_door.png"),
+};

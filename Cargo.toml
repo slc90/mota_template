@@ -7,6 +7,9 @@ members = [
   "crates/map_render",
   "crates/runtime",
   "project",
+  "project/crates/database",
+  "project/crates/images",
+  "project/crates/maps",
   "viewer",
   "viewer/crates/map_view",
 ]

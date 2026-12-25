@@ -2,17 +2,17 @@ use mota_group::{Group, GroupEntry};
 
 /// 将调用方 crate 的 `assets/images/` 下的图片嵌入程序，同时保留相对路径。
 ///
-/// 例如 `embed_image!("items/yellow_key.png")`。
+/// 例如 `embed_image!("items/yellow_key.png")`。可用 `root` 指定相对于 crate 的图片目录，
+/// 例如 `embed_image!(root = "../../assets/images", "items/yellow_key.png")`。
 #[macro_export]
 macro_rules! embed_image {
     ($path:literal $(,)?) => {
+        $crate::embed_image!(root = "assets/images", $path)
+    };
+    (root = $root:literal, $path:literal $(,)?) => {
         $crate::EmbeddedImage {
             path: $path,
-            bytes: include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/assets/images/",
-                $path
-            )),
+            bytes: include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $root, "/", $path)),
         }
     };
 }
