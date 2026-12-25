@@ -11,7 +11,9 @@ members = [
   "project/crates/images",
   "project/crates/maps",
   "viewer",
+  "viewer/crates/config",
   "viewer/crates/map_view",
+  "viewer/crates/window",
 ]
 default-members = ["viewer"]
 

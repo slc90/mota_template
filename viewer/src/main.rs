@@ -1,8 +1,5 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
-mod config;
-mod window;
-
 use bevy::{log::LogPlugin, prelude::*};
 use bevy_brp_runtime::BrpRuntimePlugin;
 use bevy_widgetry::app_logging::{AppLogging, log_plugin, safe_diagnostic};
@@ -10,6 +7,7 @@ use bevy_widgetry::ui_scale::{WidgetryUiScale, WidgetryUiScalePlugin};
 // 保留对公共动态库的链接，即使入口没有直接调用它的接口。
 use mota_runtime as _;
 use std::process::ExitCode;
+use viewer_config::ViewerConfig;
 
 fn main() -> ExitCode {
     match run() {
@@ -30,15 +28,8 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<AppExit> {
-    // 路径以 Viewer.exe 为基准，保证从不同工作目录启动时读取同一份配置。
     let exe = std::env::current_exe()?;
-    let path = exe.with_file_name("viewer_config").join("config.ron");
-    let config = config::ViewerConfig::load(&path).map_err(|error| {
-        std::io::Error::new(
-            error.kind(),
-            format!("无法加载 {}：{error}", path.display()),
-        )
-    })?;
+    let config = ViewerConfig::load_for_executable(&exe)?;
     let scale =
         WidgetryUiScale::new(config.scale_factor).map_err(|failure| failure.into_bevy_error())?;
     let logs = exe.with_file_name("logs");
@@ -53,15 +44,19 @@ fn run() -> Result<AppExit> {
             DefaultPlugins
                 .build()
                 .disable::<LogPlugin>()
-                .set(window::primary()),
+                .set(viewer_window::primary()),
         );
     if config.brp_enabled {
-        app.add_plugins(BrpRuntimePlugin::with_port(config.brp_port));
+        app.add_plugins(BrpRuntimePlugin::with_ports(
+            config.brp_port,
+            config.brp_render_port,
+        ));
     }
     tracing::debug!(
         scale_factor = scale.get(),
         brp_enabled = config.brp_enabled,
         brp_port = config.brp_port,
+        brp_render_port = config.brp_render_port,
         "已加载 Viewer 配置"
     );
     app.add_plugins((

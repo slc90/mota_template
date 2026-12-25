@@ -13,13 +13,13 @@ path = "src/main.rs"
 
 [dependencies]
 bevy_brp_runtime = { git = "https://github.com/slc90/bevy_brp" }
-ron = "0.12"
-serde = { version = "1", features = ["derive"] }
 tracing = "0.1"
 bevy.workspace = true
 bevy_widgetry.workspace = true
 mota_runtime = { path = "../crates/runtime" }
 mota_image = { path = "../crates/image" }
 mota_project = { path = "../project" }
+viewer_config = { path = "crates/config" }
 viewer_map_view = { path = "crates/map_view" }
+viewer_window = { path = "crates/window" }
 rfd = { version = "0.18", default-features = false }

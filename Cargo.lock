@@ -3749,10 +3749,10 @@ dependencies = [
  "mota_project",
  "mota_runtime",
  "rfd",
- "ron",
- "serde",
  "tracing",
+ "viewer_config",
  "viewer_map_view",
+ "viewer_window",
 ]
 
 [[package]]
@@ -5759,6 +5759,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "viewer_config"
+version = "0.1.0"
+dependencies = [
+ "ron",
+ "serde",
+]
+
+[[package]]
 name = "viewer_map_view"
 version = "0.1.0"
 dependencies = [
@@ -5766,6 +5774,13 @@ dependencies = [
  "mota_map",
  "mota_map_render",
  "mota_project",
+]
+
+[[package]]
+name = "viewer_window"
+version = "0.1.0"
+dependencies = [
+ "bevy",
 ]
 
 [[package]]
