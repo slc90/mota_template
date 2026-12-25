@@ -1,0 +1,11 @@
+[package]
+name = "mota_group"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy_ecs = { version = "0.20.1", default-features = false }

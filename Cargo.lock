@@ -3665,10 +3665,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_group"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+]
+
+[[package]]
 name = "mota_image"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_group",
  "tracing",
 ]
 

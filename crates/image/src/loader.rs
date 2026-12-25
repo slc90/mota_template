@@ -106,21 +106,8 @@ fn load_images(
     mut images: ResMut<Assets<Image>>,
     mut layouts: ResMut<Assets<TextureAtlasLayout>>,
 ) {
-    load_group(&root, &mut loaded, &mut images, &mut layouts);
-}
-
-fn load_group(
-    group: &ImageGroup,
-    loaded: &mut LoadedImages,
-    images: &mut Assets<Image>,
-    layouts: &mut Assets<TextureAtlasLayout>,
-) {
-    for entry in &group.entries {
+    for entry in root.items() {
         let (source, layout) = match entry {
-            ImageEntry::Group(child) => {
-                load_group(child, loaded, images, layouts);
-                continue;
-            }
             ImageEntry::Image(info) => (info.image, None),
             ImageEntry::Atlas(info) => (info.image, Some(info.layout)),
         };
@@ -131,7 +118,7 @@ fn load_group(
             }
             continue;
         }
-        match decode(source, layout, images, layouts) {
+        match decode(source, layout, &mut images, &mut layouts) {
             Ok(image) => {
                 loaded.0.insert(path, image);
             }

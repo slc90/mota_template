@@ -1,4 +1,4 @@
-use bevy::prelude::Resource;
+use mota_group::{Group, GroupEntry};
 
 /// 将调用方 crate 的 `assets/images/` 下的图片嵌入程序，同时保留相对路径。
 ///
@@ -74,20 +74,44 @@ impl AsRef<EmbeddedImage> for AtlasInfo {
 }
 
 /// 图片素材树。根分组作为资源注册，条目顺序即浏览顺序。
-#[derive(Resource, Default)]
-pub struct ImageGroup {
-    /// 素材树中显示的分组名称，与磁盘目录无关。
-    pub name: &'static str,
-    /// 当前分组的直接子项，按显示顺序排列。
-    pub entries: Vec<ImageEntry>,
-}
+///
+/// # 示例
+///
+/// 黄钥匙放在「道具」分组下，绿头怪直接放在根分组下。
+/// 调用 `root.items()` 会依次得到黄钥匙和绿头怪。
+///
+/// ```rust
+/// use mota_image::{AtlasInfo, ImageGroup, ImageInfo};
+///
+/// fn image_tree(key: ImageInfo, slime: AtlasInfo) -> ImageGroup {
+///     let items = ImageGroup {
+///         name: "道具",
+///         entries: vec![key.into()],
+///     };
+///     ImageGroup {
+///         name: "图片",
+///         entries: vec![items.into(), slime.into()],
+///     }
+/// }
+/// ```
+pub type ImageGroup = Group<ImageEntry>;
 
-/// 分组与素材可以在同一层混排。
+/// 图片分组中的素材。静态图片和图集都可以通过 `.into()` 加入分组。
 pub enum ImageEntry {
     /// 独立显示的静态图片。
     Image(ImageInfo),
     /// 按规则网格切分为多帧的图片。
     Atlas(AtlasInfo),
-    /// 可继续包含图片、图集和子分组的分组。
-    Group(ImageGroup),
+}
+
+impl From<ImageInfo> for GroupEntry<ImageEntry> {
+    fn from(info: ImageInfo) -> Self {
+        Self::Item(ImageEntry::Image(info))
+    }
+}
+
+impl From<AtlasInfo> for GroupEntry<ImageEntry> {
+    fn from(info: AtlasInfo) -> Self {
+        Self::Item(ImageEntry::Atlas(info))
+    }
 }

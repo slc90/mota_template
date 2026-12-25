@@ -9,4 +9,5 @@ workspace = true
 
 [dependencies]
 bevy = { workspace = true, features = ["bevy_scene"] }
+mota_group = { path = "../group" }
 tracing = "0.1"
