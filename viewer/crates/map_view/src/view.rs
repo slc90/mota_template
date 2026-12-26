@@ -1,4 +1,4 @@
-use crate::{camera, icons, scene, tree};
+use crate::{camera, controls, icons, scene, tree};
 use bevy::prelude::*;
 use bevy_widgetry::tree::WidgetryTreePlugin;
 use mota_map_render::MapRenderPlugin;
@@ -14,7 +14,11 @@ impl Plugin for MapViewPlugin {
             .init_resource::<tree::SelectedMap>()
             .add_systems(
                 Update,
-                scene::open_selected.run_if(resource_changed::<tree::SelectedMap>),
+                (
+                    scene::open_selected.run_if(resource_changed::<tree::SelectedMap>),
+                    controls::sync_label,
+                )
+                    .chain(),
             )
             .add_systems(
                 PostUpdate,
@@ -37,11 +41,14 @@ pub fn mount(world: &mut World, parent: Entity) -> Result {
             template(|_| Ok(camera::Canvas))
             Name("MapCanvas")
             on(camera::pan)
+            on(camera::zoom)
             Node { flex_grow: 1.0, min_width: px(0), overflow: Overflow::clip() }
             Children [
                 template(move |_| Ok(ImageNode::new(image.clone())))
                 Node { position_type: PositionType::Absolute, width: percent(100), height: percent(100) }
                 Pickable::IGNORE
+                --
+                @controls::toolbar()
             ]
         ]
     })?.id();

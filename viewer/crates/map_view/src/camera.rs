@@ -1,5 +1,6 @@
 use bevy::{
     camera::RenderTarget,
+    input::mouse::MouseScrollPixelsPerLine,
     prelude::*,
     render::render_resource::{Extent3d, TextureFormat},
     window::PrimaryWindow,
@@ -11,14 +12,39 @@ pub(super) struct Canvas;
 #[derive(Component)]
 pub(super) struct MapCamera;
 
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct View {
+    map_center: Vec2,
     center: Vec2,
+    pub zoom: f32,
+}
+
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            map_center: Vec2::ZERO,
+            center: Vec2::ZERO,
+            zoom: 1.,
+        }
+    }
 }
 
 impl View {
     pub fn open(&mut self, center: Vec2) {
-        self.center = center;
+        self.map_center = center;
+        self.reset();
+    }
+
+    pub fn reset(&mut self) {
+        self.center = self.map_center;
+        self.zoom = 1.;
+    }
+
+    pub fn zoom_by(&mut self, steps: f32, offset: Vec2) {
+        // 每四档翻倍。保持缩放前后锚点的世界坐标不变。
+        let zoom = (self.zoom * (steps / 4.).exp2()).clamp(0.125, 8.);
+        self.center += offset * (self.zoom.recip() - zoom.recip());
+        self.zoom = zoom;
     }
 }
 
@@ -51,8 +77,23 @@ pub(super) fn pan(
     if event.original_event_target() != event.entity || event.button != PointerButton::Middle {
         return;
     }
-    let delta = event.delta * Vec2::new(1., -1.) * window.scale_factor();
+    let delta = event.delta * Vec2::new(1., -1.) * window.scale_factor() / view.zoom;
     view.center -= delta;
+}
+
+pub(super) fn zoom(
+    event: On<PointerScroll>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    canvas: Single<&UiGlobalTransform, With<Canvas>>,
+    ratio: Res<MouseScrollPixelsPerLine>,
+    mut view: ResMut<View>,
+) {
+    // 控制条的事件也会冒泡到画布。只接受直接命中画布的输入。
+    if event.original_event_target() != event.entity {
+        return;
+    }
+    let offset = event.pointer.position * window.scale_factor() - canvas.translation;
+    view.zoom_by(event.to_lines(&ratio).y, offset * Vec2::new(1., -1.));
 }
 
 pub(super) fn sync(
@@ -84,6 +125,14 @@ pub(super) fn sync(
     }
     if transform.translation.truncate() != view.center {
         transform.translation = view.center.extend(transform.translation.z);
+    }
+    // 纹理尺寸已经是物理像素，原比例下每个世界单位对应一个纹素。
+    let scale = view.zoom.recip();
+    if let Projection::Orthographic(ortho) = projection.bypass_change_detection()
+        && ortho.scale != scale
+    {
+        ortho.scale = scale;
+        projection.set_changed();
     }
     Ok(())
 }
