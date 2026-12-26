@@ -1,5 +1,7 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
+mod dx12;
+
 use bevy::{log::LogPlugin, prelude::*};
 use bevy_brp_runtime::BrpRuntimePlugin;
 use bevy_widgetry::app_logging::{AppLogging, log_plugin, safe_diagnostic};
@@ -44,8 +46,10 @@ fn run() -> Result<AppExit> {
             DefaultPlugins
                 .build()
                 .disable::<LogPlugin>()
+                .set(viewer_window::renderer()?)
                 .set(viewer_window::primary()),
         );
+    dx12::prepare_sprite_shader(app.world())?;
     if config.brp_enabled {
         app.add_plugins(BrpRuntimePlugin::with_ports(
             config.brp_port,
@@ -64,9 +68,15 @@ fn run() -> Result<AppExit> {
         mota_image::ImagePlugin,
         mota_project::ProjectImagePlugin,
         viewer_map_view::MapViewPlugin,
-    ));
+    ))
+    .add_systems(PostStartup, open_viewer);
     let exit = app.run();
     // 等待后台日志写入完成，让写入失败也能反映到进程退出状态。
     guard.finish()?;
     Ok(exit)
+}
+
+fn open_viewer(world: &mut World) -> Result {
+    let content = viewer_window::open(world)?;
+    viewer_map_view::mount(world, content)
 }

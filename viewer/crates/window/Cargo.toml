@@ -8,4 +8,5 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-bevy.workspace = true
+bevy = { workspace = true, features = ["bevy_scene"] }
+bevy_widgetry.workspace = true
