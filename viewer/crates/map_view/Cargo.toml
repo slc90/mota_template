@@ -11,4 +11,6 @@ workspace = true
 bevy = { workspace = true, features = ["bevy_scene"] }
 mota_map = { path = "../../../crates/map" }
 mota_map_render = { path = "../../../crates/map_render" }
-mota_project = { path = "../../../project" }
+bevy_widgetry.workspace = true
+mota_group = { path = "../../../crates/group" }
+tracing = "0.1"

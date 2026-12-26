@@ -2,6 +2,7 @@ use bevy::{
     camera::RenderTarget,
     prelude::*,
     render::render_resource::{Extent3d, TextureFormat},
+    window::PrimaryWindow,
 };
 
 #[derive(Component)]
@@ -10,7 +11,18 @@ pub(super) struct Canvas;
 #[derive(Component)]
 pub(super) struct MapCamera;
 
-pub(super) fn spawn(world: &mut World, center: Vec2) -> Handle<Image> {
+#[derive(Resource, Default)]
+pub(super) struct View {
+    center: Vec2,
+}
+
+impl View {
+    pub fn open(&mut self, center: Vec2) {
+        self.center = center;
+    }
+}
+
+pub(super) fn spawn(world: &mut World) -> Handle<Image> {
     // 图像完全由地图相机写入，调整大小时无需保留上一帧的像素。
     let mut image = Image::new_target_texture(1, 1, TextureFormat::Bgra8UnormSrgb, None);
     image.data = None;
@@ -19,7 +31,6 @@ pub(super) fn spawn(world: &mut World, center: Vec2) -> Handle<Image> {
     world.spawn((
         Name::new("MapCamera"),
         Camera2d,
-        Transform::from_translation(center.extend(0.0)),
         MapCamera,
         RenderTarget::Image(handle.clone().into()),
         Camera {
@@ -32,12 +43,25 @@ pub(super) fn spawn(world: &mut World, center: Vec2) -> Handle<Image> {
     handle
 }
 
+pub(super) fn pan(
+    event: On<PointerDrag>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    mut view: ResMut<View>,
+) {
+    if event.original_event_target() != event.entity || event.button != PointerButton::Middle {
+        return;
+    }
+    let delta = event.delta * Vec2::new(1., -1.) * window.scale_factor();
+    view.center -= delta;
+}
+
 pub(super) fn sync(
     canvas: Single<&ComputedNode, With<Canvas>>,
-    camera: Single<(&RenderTarget, &mut Camera, &mut Projection), With<MapCamera>>,
+    camera: Single<(&RenderTarget, &mut Camera, &mut Transform, &mut Projection), With<MapCamera>>,
     mut images: ResMut<Assets<Image>>,
+    view: Res<View>,
 ) -> Result {
-    let (target, mut camera, mut projection) = camera.into_inner();
+    let (target, mut camera, mut transform, mut projection) = camera.into_inner();
     let size = canvas.size().round().as_uvec2();
     let active = size.min_element() > 0;
     if camera.is_active != active {
@@ -57,6 +81,9 @@ pub(super) fn sync(
                 ..default()
             });
         projection.set_changed();
+    }
+    if transform.translation.truncate() != view.center {
+        transform.translation = view.center.extend(transform.translation.z);
     }
     Ok(())
 }

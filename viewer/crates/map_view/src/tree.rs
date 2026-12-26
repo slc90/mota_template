@@ -1,0 +1,164 @@
+mod rows;
+
+use bevy::prelude::*;
+use bevy_widgetry::{
+    scroll_area::{ScrollAxis, WidgetryScrollArea, WidgetryScrollAreaViewport},
+    tree::{
+        TreeViewFailure, WidgetryTreeEvent, WidgetryTreeEventKind, WidgetryTreeModel,
+        WidgetryTreeNode, WidgetryTreeView,
+    },
+};
+use mota_group::GroupEntry;
+use mota_map::{MapDefinition, MapGroup};
+
+#[derive(Component)]
+struct Folder(&'static str);
+
+#[derive(Component)]
+pub(super) struct MapNode(pub MapDefinition);
+
+#[derive(Component)]
+struct MapTree;
+
+#[derive(Resource, Default)]
+pub(super) struct SelectedMap(pub Option<Entity>);
+
+pub(super) struct Catalog {
+    pub source: Entity,
+    first: Option<Entity>,
+}
+
+pub(super) fn install(app: &mut App) {
+    if let Err(error) = rows::register(app) {
+        app.world_mut()
+            .commands()
+            .queue(move |_: &mut World| -> Result { Err(error.into_bevy_error()) });
+    }
+    app.add_observer(select_map)
+        .add_observer(forward_scroll)
+        .add_systems(Update, rows::fit_tree);
+}
+
+// 内层列表即使没有溢出也会消费滚轮。从树根继续冒泡给外层双轴滚动区。
+fn forward_scroll(
+    event: On<PointerScroll>,
+    viewports: Query<(), With<WidgetryScrollAreaViewport>>,
+    parents: Query<&ChildOf>,
+    trees: Query<(), With<MapTree>>,
+    mut commands: Commands,
+) {
+    if viewports.contains(event.entity)
+        && let Some(tree) = parents
+            .iter_ancestors(event.entity)
+            .find(|&id| trees.contains(id))
+    {
+        commands.trigger(PointerScroll {
+            entity: tree,
+            ..event.event().clone()
+        });
+    }
+}
+
+pub(super) fn build(world: &mut World) -> Result<Catalog> {
+    let group = world
+        .remove_resource::<MapGroup>()
+        .ok_or("缺少工程地图目录")?;
+    let root = world.spawn(Name::new(group.name)).id();
+    let mut first = None;
+    append(world, root, group, &mut first);
+    let source = world.spawn(WidgetryTreeModel::new(root)).id();
+    Ok(Catalog { source, first })
+}
+
+fn append(world: &mut World, parent: Entity, group: MapGroup, first: &mut Option<Entity>) {
+    for entry in group.entries {
+        let mut node = world.spawn((WidgetryTreeNode, ChildOf(parent)));
+        match entry {
+            GroupEntry::Group(child) => {
+                let id = node
+                    .insert((Folder(child.name), Name::new(child.name)))
+                    .id();
+                append(world, id, child, first);
+            }
+            GroupEntry::Item(map) => {
+                first.get_or_insert(node.insert((MapNode(map), Name::new(map.name))).id());
+            }
+        }
+    }
+}
+
+pub(super) fn sidebar(source: Entity) -> impl Scene {
+    bsn! {
+        Name("MapSidebar")
+        Node { width: px(240), flex_shrink: 0.0, flex_direction: FlexDirection::Column,
+            padding: UiRect::all(px(8)), row_gap: px(8) }
+        BackgroundColor(Color::srgb_u8(28, 33, 44))
+        Children [
+            @rows::heading()
+            --
+            @WidgetryScrollArea {
+                @axis: ScrollAxis::Both,
+                @children: bsn_list! {
+                    @WidgetryTreeView { @source: source, @item_height: {rows::HEIGHT}, @colors: {rows::colors()} }
+                    template(|_| Ok(MapTree))
+                    Name("MapTree")
+                    Node {min_width: percent(100), flex_shrink: 0.0}
+                }
+            }
+            Node { flex_grow: 1.0, min_height: px(0), min_width: px(0) }
+        ]
+    }
+}
+
+pub(super) fn select_first(world: &mut World, catalog: Catalog) -> Result {
+    let Some(first) = catalog.first else {
+        return Ok(());
+    };
+    let tree = world
+        .query_filtered::<Entity, With<MapTree>>()
+        .single(world)?;
+    let parents = world
+        .query::<&ChildOf>()
+        .query(world)
+        .iter_ancestors(first)
+        .filter(|&id| world.get::<Folder>(id).is_some())
+        .collect::<Vec<_>>();
+    for parent in parents.into_iter().rev() {
+        WidgetryTreeView::expand(world, tree, parent).map_err(TreeViewFailure::into_bevy_error)?;
+    }
+    WidgetryTreeView::select(world, tree, Some(first)).map_err(TreeViewFailure::into_bevy_error)?;
+    Ok(())
+}
+
+// 树控件允许多选。仅接受地图节点，并在用户点到分组时保持原选择。
+fn select_map(
+    event: On<WidgetryTreeEvent>,
+    trees: Query<(), With<MapTree>>,
+    maps: Query<(), With<MapNode>>,
+    mut current: ResMut<SelectedMap>,
+    mut commands: Commands,
+) {
+    let WidgetryTreeEventKind::SelectionChanged {
+        selected, added, ..
+    } = &event.kind
+    else {
+        return;
+    };
+    let tree = event.entity;
+    if !trees.contains(tree) {
+        return;
+    }
+    if let Some(&node) = added.iter().find(|&&node| maps.contains(node)) {
+        current.0 = Some(node);
+    }
+    let target = current.0;
+    if selected.len() == target.iter().count() && target.is_none_or(|node| selected.contains(&node))
+    {
+        return;
+    }
+    commands.queue(move |world: &mut World| -> Result {
+        WidgetryTreeView::replace_selection(world, tree, target)
+            .map_err(TreeViewFailure::into_bevy_error)?;
+        Ok(())
+    });
+}

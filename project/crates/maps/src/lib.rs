@@ -1,5 +1,7 @@
-//! 这座塔的地图，每张地图由独立模块定义。
+//! 每个区域对应一个目录，每张地图对应一个文件。
 
-mod first_floor;
+mod catalog;
+mod main_tower;
+mod underground;
 
-pub use first_floor::first_floor;
+pub use catalog::maps;
