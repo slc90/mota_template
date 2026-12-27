@@ -6152,8 +6152,10 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_audio",
  "mota_group",
  "mota_image",
+ "tracing",
  "viewer_widgets",
 ]
 
