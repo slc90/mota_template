@@ -5,21 +5,20 @@ use bevy_widgetry::{
 };
 use viewer_event_catalog::{ShowEvent, ShowObject};
 
-#[derive(Resource, Default, PartialEq, Eq)]
+#[derive(Resource, Default, PartialEq, Eq, Clone, Copy)]
 enum Page {
     #[default]
     Maps,
     Events,
 }
 
+const PAGES: [(Page, &str); 2] = [(Page::Maps, "地图查看"), (Page::Events, "事件查看")];
+
 #[derive(Component)]
 struct Tabs;
 
 #[derive(Resource)]
-struct Panels {
-    maps: Entity,
-    events: Entity,
-}
+struct Panels([Entity; PAGES.len()]);
 
 pub(super) fn install(app: &mut App) {
     app.init_resource::<Page>()
@@ -37,7 +36,7 @@ pub(super) fn mount(world: &mut World, content: Entity) -> Result {
         .get_mut::<Node>(content)
         .ok_or("窗口缺少内容区")?
         .flex_direction = FlexDirection::Column;
-    let options = ["地图查看", "事件查看"].map(|label| {
+    let options = PAGES.map(|(_, label)| {
         bsn! {
             @WidgetrySegmentedOption Name(label)
             Children [
@@ -53,14 +52,18 @@ pub(super) fn mount(world: &mut World, content: Entity) -> Result {
         Children [
             @WidgetrySegmented { @equal_width: true }
             template(|_| Ok(Tabs)) on(change)
-            Node {width: px(216), height: px(34)}
+            Node {width: px(108 * PAGES.len() as i32), height: px(34)}
             Children [{Vec::from(options)}]
         ]
     })?.id();
-    let mut panel = |display| {
+    let panels = PAGES.map(|(page, _)| {
         world
             .spawn(Node {
-                display,
+                display: if page == Page::default() {
+                    Display::Flex
+                } else {
+                    Display::None
+                },
                 width: percent(100),
                 flex_grow: 1.,
                 flex_basis: px(0),
@@ -69,21 +72,25 @@ pub(super) fn mount(world: &mut World, content: Entity) -> Result {
                 ..default()
             })
             .id()
-    };
-    let maps = panel(Display::Flex);
-    let events = panel(Display::None);
-    world.entity_mut(content).add_children(&[bar, maps, events]);
-    world.insert_resource(Panels { maps, events });
-    viewer_map_view::mount(world, maps)?;
-    viewer_event_view::mount(world, events)
+    });
+    world
+        .entity_mut(content)
+        .add_child(bar)
+        .add_children(&panels);
+    world.insert_resource(Panels(panels));
+    for ((page, _), parent) in PAGES.into_iter().zip(panels) {
+        match page {
+            Page::Maps => viewer_map_view::mount(world, parent)?,
+            Page::Events => viewer_event_view::mount(world, parent)?,
+        }
+    }
+    Ok(())
 }
 
 fn change(event: On<ValueChange<usize>>, mut page: ResMut<Page>) {
-    page.set_if_neq(if event.value == 0 {
-        Page::Maps
-    } else {
-        Page::Events
-    });
+    if let Some(&(target, _)) = PAGES.get(event.value) {
+        page.set_if_neq(target);
+    }
 }
 
 // 只切换可见性，保留各页的选择、展开状态和视口。
@@ -94,9 +101,11 @@ fn show(
     mut nodes: Query<&mut Node>,
     mut commands: Commands,
 ) -> Result {
-    let events = *page == Page::Events;
-    WidgetrySegmentedHeadless::set_selected(&mut commands, *tabs, usize::from(events));
-    for (id, visible) in [(panels.maps, !events), (panels.events, events)] {
+    for (index, ((target, _), id)) in PAGES.into_iter().zip(panels.0).enumerate() {
+        let visible = target == *page;
+        if visible {
+            WidgetrySegmentedHeadless::set_selected(&mut commands, *tabs, index);
+        }
         nodes.get_mut(id)?.display = if visible {
             Display::Flex
         } else {
