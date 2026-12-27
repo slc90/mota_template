@@ -1,4 +1,4 @@
-//! 这座塔的图片和图集。
+//! 这座塔的原始图片。
 
 pub mod characters;
 mod embed;

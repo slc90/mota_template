@@ -3783,6 +3783,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_atlas"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_image",
+ "tracing",
+]
+
+[[package]]
 name = "mota_details"
 version = "0.1.0"
 dependencies = [
@@ -3864,6 +3873,7 @@ dependencies = [
 name = "mota_project"
 version = "0.1.0"
 dependencies = [
+ "mota_project_database",
  "mota_project_events",
  "mota_project_images",
  "mota_project_maps",
@@ -3874,6 +3884,7 @@ name = "mota_project_database"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_atlas",
  "mota_details",
  "mota_map",
  "mota_map_render",

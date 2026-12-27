@@ -1,0 +1,13 @@
+[package]
+name = "mota_atlas"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+mota_image = { path = "../image" }
+tracing = "0.1"

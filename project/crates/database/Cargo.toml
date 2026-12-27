@@ -13,3 +13,4 @@ mota_map = { path = "../../../crates/map" }
 mota_details = { path = "../../../crates/details" }
 mota_map_render = { path = "../../../crates/map_render" }
 mota_project_images = { path = "../images" }
+mota_atlas = { path = "../../../crates/atlas" }

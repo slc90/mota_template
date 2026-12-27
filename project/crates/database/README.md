@@ -2,7 +2,8 @@
 
 ```text
 src/
-├── lib.rs         # 公开四类对象模块
+├── lib.rs         # 导出对象模块、图集目录和布局插件
+├── atlases.rs     # 声明怪物图集的切分规则
 ├── characters.rs  # 勇士的场景定义
 ├── items.rs       # 道具场景、道具效果及其显示文本
 ├── monsters.rs    # 怪物场景、战斗属性和击败奖励

@@ -6,7 +6,7 @@ src/
 ├── embed.rs       # 以 project/assets/images 为根目录嵌入图片
 ├── characters.rs  # 勇士的静态图片
 ├── items.rs       # 钥匙、药水和宝石的静态图片
-├── monsters.rs    # 怪物图集及分帧参数
+├── monsters.rs    # 怪物的完整原图
 ├── terrains.rs    # 地面、墙壁、楼梯和门的静态图片
 └── plugin.rs      # 按展示顺序组织各类素材，注册 ImageGroup
 ```

@@ -68,6 +68,7 @@ fn run() -> Result<AppExit> {
         bevy_widgetry::window::WidgetryWindowPlugin,
         mota_image::ImagePlugin,
         mota_project::ProjectImagePlugin,
+        mota_project::ProjectAtlasPlugin,
         viewer_map_view::MapViewPlugin,
         viewer_event_view::EventViewPlugin,
     ))
