@@ -1,0 +1,12 @@
+[package]
+name = "player_lifecycle"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+tracing = "0.1"

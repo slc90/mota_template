@@ -1,0 +1,7 @@
+//! 游戏启动页面，包括独立绘制的背景和标题菜单。
+
+mod background;
+mod menu;
+mod plugin;
+
+pub use plugin::TitleScreenPlugin;

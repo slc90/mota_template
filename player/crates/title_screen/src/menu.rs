@@ -1,0 +1,168 @@
+use crate::plugin::TitleRoot;
+use bevy::{prelude::*, text::FontSize};
+use player_keyboard::MenuAction;
+use player_lifecycle::{Screen, StartGame, TitleChoice};
+use player_window::GameCanvas;
+
+const GOLD: Color = Color::srgb_u8(255, 214, 129);
+const INK: Color = Color::srgb_u8(15, 20, 36);
+const LIGHT: Color = Color::srgb_u8(215, 222, 239);
+
+pub(super) fn navigate(
+    mut actions: MessageReader<MenuAction>,
+    mut screen: ResMut<Screen>,
+    mut commands: Commands,
+) {
+    for action in actions.read() {
+        let Screen::Title(choice) = *screen else {
+            continue;
+        };
+        match action {
+            MenuAction::Previous | MenuAction::Next => {
+                *screen = Screen::Title(match choice {
+                    TitleChoice::Start => TitleChoice::Exit,
+                    TitleChoice::Exit => TitleChoice::Start,
+                });
+            }
+            MenuAction::Confirm => match choice {
+                TitleChoice::Start => commands.run_schedule(StartGame),
+                TitleChoice::Exit => *screen = Screen::Exiting,
+            },
+        }
+    }
+}
+
+#[derive(Component)]
+pub(super) struct MenuRow {
+    choice: TitleChoice,
+    label: Entity,
+}
+
+pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
+    let root = commands
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100),
+                height: percent(100),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                padding: UiRect::top(px(140)),
+                ..default()
+            },
+            TitleRoot,
+            Pickable::IGNORE,
+            ChildOf(canvas.root),
+        ))
+        .id();
+    let panel = commands
+        .spawn((
+            Node {
+                width: px(396),
+                height: px(358),
+                border: UiRect::all(px(2)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BorderColor::all(GOLD),
+            BackgroundColor(INK),
+            Pickable::IGNORE,
+            ChildOf(root),
+        ))
+        .id();
+    label(&mut commands, panel, "魔 塔", 50., 133., GOLD);
+    commands.spawn((
+        Node {
+            width: px(278),
+            height: px(1),
+            margin: UiRect::bottom(px(19)),
+            ..default()
+        },
+        BackgroundColor(GOLD.with_alpha(0.5)),
+        Pickable::IGNORE,
+        ChildOf(panel),
+    ));
+
+    for (choice, text) in [
+        (TitleChoice::Start, "开始游戏"),
+        (TitleChoice::Exit, "退出游戏"),
+    ] {
+        let background = commands
+            .spawn((
+                Node {
+                    width: px(278),
+                    height: px(48),
+                    margin: UiRect::bottom(px(10)),
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                Pickable::IGNORE,
+                ChildOf(panel),
+            ))
+            .id();
+        let label = label(&mut commands, background, text, 24., 48., LIGHT);
+
+        commands
+            .entity(background)
+            .insert(MenuRow { choice, label });
+    }
+    label(
+        &mut commands,
+        panel,
+        "↑ ↓ 选择    Enter 确认",
+        16.,
+        85.,
+        LIGHT,
+    );
+}
+
+pub(super) fn highlight(
+    screen: Res<Screen>,
+    mut rows: Query<(&MenuRow, &mut BackgroundColor)>,
+    mut labels: Query<&mut TextColor>,
+) -> Result {
+    let Screen::Title(selected) = *screen else {
+        return Ok(());
+    };
+    for (row, mut background) in &mut rows {
+        let active = row.choice == selected;
+        background.0 = if active { GOLD } else { Color::NONE };
+        labels.get_mut(row.label)?.0 = if active { INK } else { LIGHT };
+    }
+    Ok(())
+}
+
+fn label(
+    commands: &mut Commands,
+    parent: Entity,
+    text: &str,
+    size: f32,
+    height: f32,
+    color: Color,
+) -> Entity {
+    let container = commands
+        .spawn((
+            Node {
+                height: px(height),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            Pickable::IGNORE,
+            ChildOf(parent),
+        ))
+        .id();
+    commands
+        .spawn((
+            Text::new(text),
+            TextFont {
+                font_size: FontSize::Px(size),
+                ..default()
+            },
+            TextColor(color),
+            TextLayout::justify(Justify::Center),
+            Pickable::IGNORE,
+            ChildOf(container),
+        ))
+        .id()
+}

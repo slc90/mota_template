@@ -1,0 +1,25 @@
+use bevy::{ecs::schedule::ScheduleLabel, prelude::*};
+
+/// 仅在标题界面确认「开始游戏」时运行。由 Player 装配本局的创建流程。
+#[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct StartGame;
+
+/// 标题菜单的选项。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TitleChoice {
+    /// 创建新的一局。
+    Start,
+    /// 退出游戏。
+    Exit,
+}
+
+/// 只有启动页面保留标题菜单的选中项。
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Screen {
+    /// 每次启动都从标题界面开始。
+    Title(TitleChoice),
+    /// 游玩中。
+    Playing,
+    /// 已请求退出。
+    Exiting,
+}

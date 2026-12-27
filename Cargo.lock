@@ -4822,6 +4822,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "player_keyboard"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
+name = "player_lifecycle"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "tracing",
+]
+
+[[package]]
+name = "player_title_screen"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
+]
+
+[[package]]
 name = "player_window"
 version = "0.1.0"
 dependencies = [
