@@ -1,0 +1,18 @@
+[package]
+name = "mota_audio"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy_ecs = { version = "0.20.1", default-features = false }
+mota_group = { path = "../group" }
+rodio = { version = "0.22", default-features = false, features = [
+  "playback",
+  "vorbis",
+  "mp3",
+  "wav",
+] }

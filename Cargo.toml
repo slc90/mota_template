@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/atlas",
+  "crates/audio",
   "crates/details",
   "crates/details_derive",
   "crates/event",
