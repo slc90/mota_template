@@ -2,9 +2,39 @@ use bevy::prelude::*;
 use mota_map_index::InstanceHandle;
 use std::collections::{HashSet, VecDeque};
 
+/// 当前占用勇士操作权的流程。落脚触发事件时，直接将操作权交给对应流程。
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HeroControl {
+    /// 玩家可以自由行动。
+    #[default]
+    Free,
+    /// 还未完成移动和落脚结算。
+    Moving,
+    /// 正在执行剧情。
+    Story,
+    /// 正在战斗。
+    Battle,
+    /// 正在切换楼层。
+    Travel,
+}
+
+/// 制作者对游戏内菜单的限制，独立于勇士当前的操作状态。
+#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuAccess {
+    /// 自由行动时允许打开菜单。
+    #[default]
+    Allowed,
+    /// 禁止打开菜单，直到事件重新允许。
+    Forbidden,
+}
+
 /// 一局中的勇士和跨楼层变化。场景重建只应用结果，不重复触发事件。
 #[derive(Resource, Default)]
 pub struct Adventure {
+    /// 勇士的操作状态。
+    pub control: HeroControl,
+    /// 本局的菜单许可。
+    pub menu_access: MenuAccess,
     /// 勇士生命。
     pub health: u32,
     /// 勇士防御。
@@ -23,6 +53,16 @@ pub struct Adventure {
     pub destination: Option<InstanceHandle>,
     /// 待展示的对话，关闭对话时移除首条。
     pub dialogue: VecDeque<&'static str>,
+}
+
+impl Adventure {
+    /// 已发起的对话和传送在交接控制权前也要阻止打开菜单。
+    pub fn can_open_menu(&self) -> bool {
+        self.control == HeroControl::Free
+            && self.menu_access == MenuAccess::Allowed
+            && self.dialogue.is_empty()
+            && self.destination.is_none()
+    }
 }
 
 pub(super) fn apply_changes(

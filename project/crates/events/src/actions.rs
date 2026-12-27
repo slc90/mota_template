@@ -1,13 +1,35 @@
 mod doors;
 mod ordinary;
 
-use crate::{Adventure, Sourced};
+use crate::{Adventure, MenuAccess, Sourced};
 use bevy::prelude::*;
 pub(super) use doors::OpenDoor;
 use mota_event::{Action, Describe, Emission};
 use mota_map_index::InstanceHandle;
 pub(super) use ordinary::*;
 use std::marker::PhantomData;
+
+/// 在事件流程中更改本局的菜单许可。
+pub struct SetMenuAccess(pub MenuAccess);
+
+impl Describe for SetMenuAccess {
+    fn describe(&self) -> String {
+        match self.0 {
+            MenuAccess::Allowed => "允许打开游戏内菜单",
+            MenuAccess::Forbidden => "禁止打开游戏内菜单",
+        }
+        .into()
+    }
+}
+
+impl<M: mota_event::GameEvent> Action<M> for SetMenuAccess {
+    type Params = ResMut<'static, Adventure>;
+
+    fn execute(&self, _: &M, mut state: ResMut<Adventure>) -> Result {
+        state.menu_access = self.0;
+        Ok(())
+    }
+}
 
 pub(super) struct SendEvent<T>(PhantomData<T>);
 pub(super) fn emit<T: Sourced>() -> SendEvent<T> {

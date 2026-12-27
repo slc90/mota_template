@@ -6,6 +6,7 @@ mod checks;
 mod messages;
 mod state;
 
+pub use actions::SetMenuAccess;
 pub use catalog::{events, install_events};
 pub use messages::*;
-pub use state::Adventure;
+pub use state::{Adventure, HeroControl, MenuAccess};
