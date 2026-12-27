@@ -1,12 +1,11 @@
 //! Viewer 的地图浏览功能。
 
-mod camera;
-mod controls;
-mod details;
+mod display;
 mod icons;
+mod inspection;
+mod navigation;
 mod scene;
-mod selection;
-mod tree;
+mod state;
 mod view;
 
 pub use view::{MapViewPlugin, mount};

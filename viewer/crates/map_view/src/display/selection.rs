@@ -1,17 +1,11 @@
-use crate::{
-    camera::{Canvas, View, pointer_offset},
-    scene::OpenMap,
+use super::{
+    Canvas,
+    camera::{View, pointer_offset},
 };
+use crate::state::{OpenMap, SelectedCell};
 use bevy::{prelude::*, window::PrimaryWindow};
 use mota_map::{GridPosition, MapSize};
 use mota_map_render::CellSize;
-
-#[derive(Resource, Default)]
-pub(super) struct SelectedCell(pub Option<GridPosition>);
-
-pub(super) fn clear(mut selected: ResMut<SelectedCell>) {
-    selected.0 = None;
-}
 
 pub(super) fn click(
     event: On<PointerClick>,

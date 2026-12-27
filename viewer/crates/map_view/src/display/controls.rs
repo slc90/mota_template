@@ -1,7 +1,5 @@
-use crate::{
-    camera::View,
-    icons::{Icon, icon},
-};
+use super::camera::View;
+use crate::icons::{Icon, icon};
 use bevy::{prelude::*, text::FontSize, ui_widgets::Activate};
 use bevy_widgetry::{button::WidgetryButton, text::WidgetryText};
 

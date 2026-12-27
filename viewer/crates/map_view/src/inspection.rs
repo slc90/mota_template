@@ -1,8 +1,10 @@
 mod objects;
-mod resize;
 mod rows;
 
-use crate::{scene::OpenMap, selection::SelectedCell, tree::MapNode};
+use crate::{
+    scene,
+    state::{OpenMap, SelectedCell},
+};
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::{
     collapsible::WidgetryCollapsiblePlugin, scroll_area::WidgetryScrollArea, text::WidgetryText,
@@ -15,25 +17,24 @@ struct Body;
 
 pub(super) fn install(app: &mut App) {
     app.init_resource::<DetailRegistry>()
-        .add_plugins(WidgetryCollapsiblePlugin);
+        .add_plugins(WidgetryCollapsiblePlugin)
+        .add_systems(
+            Update,
+            refresh
+                .after(scene::open_selected)
+                .run_if(resource_changed::<SelectedCell>),
+        );
 }
 
-pub(super) fn sidebar() -> impl Scene {
+pub(super) fn content() -> impl Scene {
     bsn! {
-        Name("Details")
-        Node {width: px(resize::MIN_WIDTH), min_width: px(resize::MIN_WIDTH), flex_shrink: 0.}
-        BackgroundColor(Color::srgb_u8(28, 33, 44))
-        Children [
-            @resize::handle()
-            --
-            template(|_| Ok(Body))
-            Node { flex_grow: 1., min_width: px(0), flex_direction: FlexDirection::Column,
-                padding: UiRect::all(px(8)), row_gap: px(8) }
-        ]
+        template(|_| Ok(Body))
+        Node { flex_grow: 1., min_width: px(0), flex_direction: FlexDirection::Column,
+            padding: UiRect::all(px(8)), row_gap: px(8) }
     }
 }
 
-pub(super) fn refresh(world: &mut World) -> Result {
+fn refresh(world: &mut World) -> Result {
     let Some(map) = world.get_resource::<OpenMap>() else {
         return Ok(());
     };
@@ -44,13 +45,8 @@ pub(super) fn refresh(world: &mut World) -> Result {
         }
         format!("方格 ({}, {})", cell.x, cell.y)
     } else {
-        let name = world
-            .get::<MapNode>(map.node)
-            .ok_or("地图节点已失效")?
-            .0
-            .name;
         let size = world.get::<MapSize>(map.root).ok_or("地图缺少尺寸")?;
-        items.push(Box::new(rows::field("地图名称", name.to_owned())));
+        items.push(Box::new(rows::field("地图名称", map.name.to_owned())));
         items.push(Box::new(rows::field(
             "地图尺寸",
             format!("{} × {}", size.width, size.height),

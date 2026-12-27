@@ -1,3 +1,5 @@
+use super::Canvas;
+use crate::state::OpenMap;
 use bevy::{
     camera::RenderTarget,
     input::mouse::MouseScrollPixelsPerLine,
@@ -5,9 +7,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureFormat},
     window::PrimaryWindow,
 };
-
-#[derive(Component)]
-pub(super) struct Canvas;
+use mota_map::MapSize;
+use mota_map_render::CellSize;
 
 #[derive(Component)]
 pub(super) struct MapCamera;
@@ -38,11 +39,6 @@ impl View {
         (world - self.center) * self.zoom
     }
 
-    pub fn open(&mut self, center: Vec2) {
-        self.map_center = center;
-        self.reset();
-    }
-
     pub fn reset(&mut self) {
         self.center = self.map_center;
         self.zoom = 1.;
@@ -56,7 +52,19 @@ impl View {
     }
 }
 
-pub(super) fn spawn(world: &mut World) -> Handle<Image> {
+pub(super) fn open(
+    map: Res<OpenMap>,
+    sizes: Query<&MapSize>,
+    side: Res<CellSize>,
+    mut view: ResMut<View>,
+) -> Result {
+    let size = sizes.get(map.root)?;
+    view.map_center = Vec2::new(size.width as f32, size.height as f32) * side.0 * 0.5;
+    view.reset();
+    Ok(())
+}
+
+pub(crate) fn spawn(world: &mut World) -> Handle<Image> {
     // 图像完全由地图相机写入，调整大小时无需保留上一帧的像素。
     let mut image = Image::new_target_texture(1, 1, TextureFormat::Bgra8UnormSrgb, None);
     image.data = None;

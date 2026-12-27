@@ -1,27 +1,23 @@
-mod rows;
+mod tree;
+
+use crate::state::{MapNode, SelectedMap};
 
 use bevy::prelude::*;
 use bevy_widgetry::{
     scroll_area::{ScrollAxis, WidgetryScrollArea, WidgetryScrollAreaViewport},
     tree::{
         TreeViewFailure, WidgetryTreeEvent, WidgetryTreeEventKind, WidgetryTreeModel,
-        WidgetryTreeNode, WidgetryTreeView,
+        WidgetryTreeNode, WidgetryTreePlugin, WidgetryTreeView,
     },
 };
 use mota_group::GroupEntry;
-use mota_map::{MapDefinition, MapGroup};
+use mota_map::MapGroup;
 
 #[derive(Component)]
 struct Folder(&'static str);
 
 #[derive(Component)]
-pub(super) struct MapNode(pub MapDefinition);
-
-#[derive(Component)]
 struct MapTree;
-
-#[derive(Resource, Default)]
-pub(super) struct SelectedMap(pub Option<Entity>);
 
 pub(super) struct Catalog {
     pub source: Entity,
@@ -29,14 +25,15 @@ pub(super) struct Catalog {
 }
 
 pub(super) fn install(app: &mut App) {
-    if let Err(error) = rows::register(app) {
+    app.add_plugins(WidgetryTreePlugin);
+    if let Err(error) = tree::register(app) {
         app.world_mut()
             .commands()
             .queue(move |_: &mut World| -> Result { Err(error.into_bevy_error()) });
     }
     app.add_observer(select_map)
         .add_observer(forward_scroll)
-        .add_systems(Update, rows::fit_tree);
+        .add_systems(Update, tree::fit_tree);
 }
 
 // 内层列表即使没有溢出也会消费滚轮。从树根继续冒泡给外层双轴滚动区。
@@ -94,12 +91,12 @@ pub(super) fn sidebar(source: Entity) -> impl Scene {
             padding: UiRect::all(px(8)), row_gap: px(8) }
         BackgroundColor(Color::srgb_u8(28, 33, 44))
         Children [
-            @rows::heading()
+            @tree::heading()
             --
             @WidgetryScrollArea {
                 @axis: ScrollAxis::Both,
                 @children: bsn_list! {
-                    @WidgetryTreeView { @source: source, @item_height: {rows::HEIGHT}, @colors: {rows::colors()} }
+                    @WidgetryTreeView { @source: source, @item_height: {tree::HEIGHT}, @colors: {tree::colors()} }
                     template(|_| Ok(MapTree))
                     Name("MapTree")
                     Node {min_width: percent(100), flex_shrink: 0.0}

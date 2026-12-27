@@ -1,4 +1,4 @@
-use crate::camera::Canvas;
+use crate::display::Canvas;
 use bevy::{
     picking::cursor::EntityCursor,
     prelude::*,
