@@ -1,0 +1,15 @@
+[package]
+name = "viewer_asset_view"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+bevy_widgetry.workspace = true
+mota_group = { path = "../../../crates/group" }
+mota_image = { path = "../../../crates/image" }
+viewer_widgets = { path = "../widgets" }

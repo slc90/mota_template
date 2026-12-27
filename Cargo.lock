@@ -1822,6 +1822,7 @@ dependencies = [
  "bevy_widgetry_diagnostics",
  "bevy_widgetry_scroll_area",
  "bevy_widgetry_segmented",
+ "bevy_widgetry_tabs",
  "bevy_widgetry_theme",
  "bevy_widgetry_tree",
  "bevy_widgetry_ui_scale",
@@ -1957,6 +1958,19 @@ dependencies = [
  "bevy_widgetry_core",
  "bevy_widgetry_diagnostics",
  "bevy_widgetry_internal_log",
+ "bevy_widgetry_theme",
+]
+
+[[package]]
+name = "bevy_widgetry_tabs"
+version = "0.1.0"
+source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+dependencies = [
+ "bevy",
+ "bevy_widgetry_core",
+ "bevy_widgetry_diagnostics",
+ "bevy_widgetry_internal_log",
+ "bevy_widgetry_scroll_area",
  "bevy_widgetry_theme",
 ]
 
@@ -3994,6 +4008,7 @@ dependencies = [
  "mota_runtime",
  "rfd",
  "tracing",
+ "viewer_asset_view",
  "viewer_config",
  "viewer_event_catalog",
  "viewer_event_view",
@@ -6130,6 +6145,17 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "viewer_asset_view"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
+ "mota_group",
+ "mota_image",
+ "viewer_widgets",
+]
 
 [[package]]
 name = "viewer_config"

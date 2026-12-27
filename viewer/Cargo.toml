@@ -26,3 +26,4 @@ viewer_event_view = { path = "crates/event_view" }
 viewer_map_view = { path = "crates/map_view" }
 viewer_window = { path = "crates/window" }
 rfd = { version = "0.18", default-features = false }
+viewer_asset_view = { path = "crates/asset_view" }

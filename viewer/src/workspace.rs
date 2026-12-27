@@ -10,9 +10,14 @@ enum Page {
     #[default]
     Maps,
     Events,
+    Assets,
 }
 
-const PAGES: [(Page, &str); 2] = [(Page::Maps, "地图查看"), (Page::Events, "事件查看")];
+const PAGES: [(Page, &str); 3] = [
+    (Page::Maps, "地图查看"),
+    (Page::Events, "事件查看"),
+    (Page::Assets, "素材查看"),
+];
 
 #[derive(Component)]
 struct Tabs;
@@ -82,6 +87,7 @@ pub(super) fn mount(world: &mut World, content: Entity) -> Result {
         match page {
             Page::Maps => viewer_map_view::mount(world, parent)?,
             Page::Events => viewer_event_view::mount(world, parent)?,
+            Page::Assets => viewer_asset_view::mount(world, parent)?,
         }
     }
     Ok(())
