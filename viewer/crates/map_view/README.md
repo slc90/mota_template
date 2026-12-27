@@ -1,0 +1,30 @@
+# viewer_map_view · 地图浏览
+
+```text
+src/
+├── lib.rs            # 导出 MapViewPlugin 和 mount
+├── navigation.rs     # 左侧地图导航，构建目录并处理地图选择
+├── navigation/       # 地图树的展示
+│   └── tree.rs       # 绘制分组和地图行，按内容调整树的尺寸
+├── display.rs        # 中间地图显示，组合画布、选框和工具栏
+├── display/          # 视角与方格交互
+│   ├── camera.rs     # 管理相机和画布纹理，处理平移、缩放与坐标换算
+│   ├── controls.rs   # 处理工具栏操作，更新缩放百分比
+│   └── selection.rs  # 将点击位置换算为方格坐标，切换选中状态并更新选框
+├── inspection.rs     # 右侧信息查看，按选择显示地图信息或方格详情
+├── inspection/       # 对象详情
+│   ├── objects.rs    # 查找占据方格的对象，按图层分组并读取属性
+│   └── rows.rs       # 展示字段和可折叠的对象条目
+├── view.rs           # 装配三个区域，安排地图切换并挂载整体布局
+├── view/             # 区域布局
+│   └── resize.rs     # 拖动分隔条时在画布和右栏之间分配宽度
+├── state.rs          # 共享目录节点、地图选择、已打开的地图和选中方格
+├── scene.rs          # 加载并校验新地图，成功后替换旧场景
+├── icons.rs          # 嵌入图标并创建图标控件
+└── icons/            # 地图树和工具栏使用的 SVG 图标
+    ├── folder.svg    # 地图分组
+    ├── map.svg       # 单张地图
+    ├── zoom_out.svg  # 缩小地图
+    ├── zoom_in.svg   # 放大地图
+    └── center.svg    # 地图居中并恢复原比例
+```
