@@ -8,11 +8,5 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-bevy_ecs = { version = "0.20.1", default-features = false }
+bevy.workspace = true
 mota_group = { path = "../group" }
-rodio = { version = "0.22", default-features = false, features = [
-  "playback",
-  "vorbis",
-  "mp3",
-  "wav",
-] }

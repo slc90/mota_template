@@ -1031,6 +1031,7 @@ dependencies = [
  "bevy_android",
  "bevy_app",
  "bevy_asset",
+ "bevy_audio",
  "bevy_camera",
  "bevy_clipboard",
  "bevy_color",
@@ -3848,9 +3849,8 @@ dependencies = [
 name = "mota_audio"
 version = "0.1.0"
 dependencies = [
- "bevy_ecs",
+ "bevy",
  "mota_group",
- "rodio",
 ]
 
 [[package]]

@@ -1,4 +1,5 @@
 use crate::music::{self, Page, Track};
+use bevy::audio::Volume;
 use bevy::{
     picking::cursor::EntityCursor, prelude::*, text::FontSize, ui_widgets::ValueChange,
     window::SystemCursorIcon,
@@ -10,7 +11,6 @@ use bevy_widgetry::{
     },
     text::WidgetryText,
 };
-use mota_audio::{AudioOutput, Playback};
 use std::time::Duration;
 use viewer_widgets as ui;
 
@@ -18,8 +18,8 @@ const VOLUME: f32 = 0.7;
 
 #[derive(Resource)]
 pub(super) struct Player {
-    selected: Option<(Entity, Track)>,
-    playback: Option<Playback>,
+    pub(super) selected: Option<Entity>,
+    playback: Option<Entity>,
     start: Duration,
     volume: f32,
     dragging: bool,
@@ -27,13 +27,12 @@ pub(super) struct Player {
 }
 
 impl Player {
-    pub fn selected(&self) -> Option<Entity> {
-        self.selected.map(|(id, _)| id)
-    }
-    pub fn select(&mut self, id: Entity, track: Track) {
-        if self.selected() != Some(id) {
-            self.selected = Some((id, track));
-            self.playback = None;
+    pub fn select(&mut self, commands: &mut Commands, id: Entity) {
+        if self.selected != Some(id) {
+            if let Some(entity) = self.playback.take() {
+                commands.entity(entity).try_despawn();
+            }
+            self.selected = Some(id);
             self.start = Duration::ZERO;
             self.dragging = false;
             self.failed = false;
@@ -62,10 +61,8 @@ pub(super) fn install(app: &mut App) {
             dragging: false,
             failed: false,
         })
-        .add_systems(
-            Update,
-            (music::highlight.run_if(resource_changed::<Player>), update),
-        );
+        .add_systems(Update, music::highlight.run_if(resource_changed::<Player>))
+        .add_systems(Last, update);
 }
 
 pub(super) fn bar() -> impl Scene {
@@ -95,37 +92,51 @@ pub(super) fn bar() -> impl Scene {
     }
 }
 
-fn toggle(event: On<PointerClick>, mut output: ResMut<AudioOutput>, mut state: ResMut<Player>) {
+fn toggle(
+    event: On<PointerClick>,
+    mut commands: Commands,
+    mut state: ResMut<Player>,
+    tracks: Query<&Track>,
+    sinks: Query<&AudioSink>,
+) {
     if event.button != PointerButton::Primary {
         return;
     }
-    let Some((_, track)) = state.selected else {
+    if let Some(id) = state.playback {
+        if let Ok(sink) = sinks.get(id) {
+            sink.toggle_playback();
+        }
+        return;
+    }
+    let Some(track) = state.selected.and_then(|id| tracks.get(id).ok()) else {
         return;
     };
-    if let Some(playback) = &state.playback {
-        if playback.paused() {
-            playback.resume()
-        } else {
-            playback.pause()
-        }
+    let Some(audio) = &track.audio else {
+        state.failed = true;
         return;
-    }
-    match output.music(track.info, state.start, state.volume) {
-        Ok(playback) => {
-            state.playback = Some(playback);
-            state.failed = false;
-        }
-        Err(error) => {
-            tracing::warn!(category = "music", asset_id = track.info.audio.path, %error,"无法播放音乐");
-            state.failed = true;
-        }
-    }
+    };
+    // 使用整首曲目的时间轴。等 AudioSink 就绪后再定位，保留向起播点之前回拖的能力。
+    let settings = PlaybackSettings::DESPAWN
+        .with_volume(Volume::Linear(state.volume))
+        .paused();
+    state.playback = Some(
+        commands
+            .spawn((AudioPlayer::new(audio.source.clone()), settings))
+            .id(),
+    );
+    state.failed = false;
 }
 
-fn volume(event: On<ValueChange<f32>>, mut state: ResMut<Player>) {
+fn volume(
+    event: On<ValueChange<f32>>,
+    mut state: ResMut<Player>,
+    mut sinks: Query<&mut AudioSink>,
+) {
     state.volume = event.value;
-    if let Some(playback) = &state.playback {
-        playback.set_volume(event.value);
+    if let Some(id) = state.playback
+        && let Ok(mut sink) = sinks.get_mut(id)
+    {
+        sink.set_volume(Volume::Linear(event.value));
     }
 }
 
@@ -134,7 +145,12 @@ fn begin_seek(_: On<SliderDragStarted>, mut state: ResMut<Player>) {
 }
 
 // 只有用户结束拖动时才定位，回写播放进度不会触发定位。
-fn end_seek(event: On<SliderDragEnded>, mut state: ResMut<Player>) {
+fn end_seek(
+    event: On<SliderDragEnded>,
+    mut state: ResMut<Player>,
+    tracks: Query<&Track>,
+    sinks: Query<&AudioSink>,
+) {
     if !state.dragging {
         return;
     }
@@ -142,19 +158,30 @@ fn end_seek(event: On<SliderDragEnded>, mut state: ResMut<Player>) {
     if event.outcome != SliderDragOutcome::Completed {
         return;
     }
-    let Some((_, track)) = state.selected else {
+    let Some(track) = state.selected.and_then(|id| tracks.get(id).ok()) else {
         return;
     };
-    let Some(duration) = track.duration else {
+    let Some(duration) = track.audio.as_ref().and_then(|a| a.duration) else {
         return;
     };
-    let target = duration.mul_f32(event.value);
-    if let Some(playback) = &mut state.playback {
-        if let Err(error) = playback.seek(target) {
-            tracing::warn!(category = "music", asset_id = track.info.audio.path, %error,"无法定位音乐");
-        }
+    let target = duration.mul_f32(event.value).min(duration);
+    if let Some(id) = state.playback
+        && let Ok(sink) = sinks.get(id)
+    {
+        seek(sink, track, target);
     } else {
         state.start = target;
+    }
+}
+
+fn seek(sink: &AudioSink, track: &Track, target: Duration) {
+    if let Err(error) = sink.try_seek(target) {
+        tracing::warn!(
+            category = "music",
+            asset_id = track.info.audio.path,
+            %error,
+            "无法定位音乐"
+        );
     }
 }
 
@@ -162,28 +189,60 @@ fn update(
     mut commands: Commands,
     mut state: ResMut<Player>,
     page: Single<&ComputedNode, With<Page>>,
+    tracks: Query<&Track>,
+    players: Query<Option<Ref<AudioSink>>, With<AudioPlayer>>,
     progress: Single<(Entity, &WidgetrySliderState), With<Progress>>,
     mut labels: Query<(&Label, &mut Text)>,
     mut last: Local<Option<(u64, &'static str)>>,
 ) {
     let hidden = page.size().min_element() <= 0.;
-    if let Some(playback) = &state.playback {
-        if playback.finished() {
+    let track = state.selected.and_then(|id| tracks.get(id).ok());
+    // 音源已在内存中。Bevy 在 PostUpdate 创建 AudioSink，或在播完后移除实体。
+    let playback = state.playback.and_then(|id| match players.get(id) {
+        Ok(Some(sink)) => {
+            if sink.is_added() {
+                if !state.start.is_zero()
+                    && let Some(track) = track
+                {
+                    seek(&sink, track, state.start);
+                }
+                if !hidden {
+                    sink.play();
+                }
+            } else if hidden && !sink.is_paused() {
+                sink.pause();
+            }
+            Some(sink)
+        }
+        Ok(None) => {
+            commands.entity(id).despawn();
+            state.playback = None;
+            state.failed = true;
+            if let Some(track) = track {
+                tracing::warn!(
+                    category = "music",
+                    asset_id = track.info.audio.path,
+                    "未能创建音乐播放通道"
+                );
+            }
+            None
+        }
+        Err(_) => {
             state.playback = None;
             state.start = Duration::ZERO;
-        } else if hidden && !playback.paused() {
-            playback.pause();
+            None
         }
-    }
+    });
     if hidden {
         *last = None;
         return;
     }
-    let track = state.selected.map(|(_, track)| track);
-    let total = track.and_then(|t| t.duration);
+    let total = track.and_then(|t| t.audio.as_ref()?.duration);
     let (id, slider) = *progress;
-    let playback = state.playback.as_ref();
-    let mut position = playback.map_or(state.start, Playback::position);
+    let mut position = playback
+        .as_ref()
+        .map_or(state.start, |sink| sink.position())
+        .min(total.unwrap_or(Duration::MAX));
     if state.dragging {
         position = total.unwrap_or_default().mul_f32(slider.value());
     } else {
@@ -197,7 +256,7 @@ fn update(
     let action = if state.failed {
         "重试"
     } else if let Some(p) = playback {
-        if p.paused() { "继续" } else { "暂停" }
+        if p.is_paused() { "继续" } else { "暂停" }
     } else {
         "播放"
     };

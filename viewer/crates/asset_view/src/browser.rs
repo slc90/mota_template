@@ -4,7 +4,7 @@ use bevy_widgetry::{
     tabs::{WidgetryTab, WidgetryTabs, WidgetryTabsPlugin},
     text::WidgetryText,
 };
-use mota_audio::{AudioOutput, MusicGroup, SoundGroup};
+use mota_audio::{MusicGroup, SoundGroup};
 
 /// 安装素材查看所需的控件和交互。
 pub struct AssetViewPlugin;
@@ -12,7 +12,6 @@ pub struct AssetViewPlugin;
 impl Plugin for AssetViewPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(WidgetryTabsPlugin);
-        app.init_resource::<AudioOutput>();
         pictures::install(app);
         player::install(app);
         sounds::install(app);

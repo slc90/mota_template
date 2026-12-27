@@ -1,6 +1,6 @@
 use crate::{audio_list as list, player};
 use bevy::prelude::*;
-use mota_audio::{MusicGroup, MusicInfo};
+use mota_audio::{LoadedAudio, MusicGroup, MusicInfo};
 use std::time::Duration;
 use viewer_widgets as ui;
 
@@ -10,10 +10,10 @@ struct MusicList;
 struct Header;
 #[derive(Component)]
 pub(super) struct Page;
-#[derive(Component, Clone, Copy)]
+#[derive(Component)]
 pub(super) struct Track {
     pub info: MusicInfo,
-    pub duration: Option<Duration>,
+    pub audio: Option<LoadedAudio>,
 }
 
 pub(super) fn page() -> impl Scene {
@@ -44,47 +44,43 @@ pub(super) fn populate(world: &mut World, group: MusicGroup) -> Result {
     let header = world
         .query_filtered::<Entity, With<Header>>()
         .single(world)?;
-    let mut c = world.commands();
-    list::header(&mut c, header, "文件大小");
-    let mut durations = list::Durations::default();
     let mut first = None;
-    list::rows(&mut c, root, &group, &mut |c, parent, info| {
-        let duration = durations.get(info.audio);
-        let track = Track { info, duration };
-        let row = ui::button(c, parent, format!("Track({})", info.name), Color::NONE);
-        list::cells(
-            c,
-            row,
-            info.name,
-            info.audio,
-            duration.map(time).unwrap_or_else(|| "—".into()),
-        );
-        let kb = info.audio.bytes.len() as f64 / 1024.;
-        let size = if kb >= 1024. {
-            format!("{:.2} MB", kb / 1024.)
-        } else {
-            format!("{kb:.1} KB")
-        };
-        list::cell(c, row, size, 120., ui::MUTED);
-        c.entity(row).insert(track).observe(select);
-        first.get_or_insert((row, track));
-    });
-    world.flush();
-    if let Some((id, track)) = first {
-        world.resource_mut::<player::Player>().select(id, track);
-    }
+    list::populate(
+        world,
+        root,
+        header,
+        "文件大小",
+        &group,
+        |info| info.audio,
+        |c, parent, info, audio| {
+            let duration = audio.as_ref().and_then(|a| a.duration);
+            let row = ui::button(c, parent, format!("Track({})", info.name), Color::NONE);
+            list::cells(
+                c,
+                row,
+                info.name,
+                info.audio,
+                duration.map(time).unwrap_or_else(|| "—".into()),
+            );
+            let kb = info.audio.bytes.len() as f64 / 1024.;
+            let size = if kb >= 1024. {
+                format!("{:.2} MB", kb / 1024.)
+            } else {
+                format!("{kb:.1} KB")
+            };
+            list::cell(c, row, size, 120., ui::MUTED);
+            c.entity(row).insert(Track { info, audio }).observe(select);
+            first.get_or_insert(row);
+        },
+    );
+    world.resource_mut::<player::Player>().selected = first;
     Ok(())
 }
 
-fn select(
-    event: On<PointerClick>,
-    rows: Query<&Track>,
-    mut player: ResMut<player::Player>,
-) -> Result {
+fn select(event: On<PointerClick>, mut commands: Commands, mut player: ResMut<player::Player>) {
     if event.button == PointerButton::Primary {
-        player.select(event.entity, *rows.get(event.entity)?);
+        player.select(&mut commands, event.entity);
     }
-    Ok(())
 }
 
 pub(super) fn highlight(
@@ -92,7 +88,7 @@ pub(super) fn highlight(
     mut rows: Query<(&mut ui::Base, &mut BackgroundColor), With<Track>>,
     mut previous: Local<Option<Entity>>,
 ) {
-    let selected = player.selected();
+    let selected = player.selected;
     if *previous == selected {
         return;
     }

@@ -1,7 +1,7 @@
-//! 工程音频目录和独立播放。目录浏览无需打开输出设备。
+//! 工程音频目录和 Bevy 音频资源。
 
 mod catalog;
-mod playback;
+mod source;
 
 pub use catalog::*;
-pub use playback::{AudioOutput, Playback};
+pub use source::LoadedAudio;

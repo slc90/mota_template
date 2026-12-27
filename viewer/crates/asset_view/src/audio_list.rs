@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 use bevy_widgetry::scroll_area::WidgetryScrollArea;
-use mota_audio::EmbeddedAudio;
+use mota_audio::{EmbeddedAudio, LoadedAudio};
 use mota_group::{Group, GroupEntry};
-use std::{collections::HashMap, path::Path, time::Duration};
+use std::{collections::HashMap, path::Path};
 use viewer_widgets as ui;
 
 pub(super) fn list<M: Component + Default>() -> impl Scene {
@@ -41,7 +41,7 @@ pub(super) fn cell(
     });
 }
 
-pub(super) fn header(c: &mut Commands, parent: Entity, last: &str) {
+fn header(c: &mut Commands, parent: Entity, last: &str) {
     let row = c
         .spawn((
             ChildOf(parent),
@@ -59,25 +59,43 @@ pub(super) fn header(c: &mut Commands, parent: Entity, last: &str) {
     }
 }
 
-#[derive(Default)]
-pub(super) struct Durations(HashMap<&'static str, Option<Duration>>);
-
-impl Durations {
-    pub fn get(&mut self, file: EmbeddedAudio) -> Option<Duration> {
-        *self
-            .0
-            .entry(file.path)
-            .or_insert_with(|| match file.duration() {
-                Ok(time) => time,
-                Err(error) => {
-                    tracing::warn!(asset_id=file.path,%error,"无法读取音频时长");
-                    None
-                }
-            })
-    }
+// 每个类别单独缓存，音乐和音效可以使用相同的相对路径。
+pub(super) fn populate<T: Copy>(
+    world: &mut World,
+    root: Entity,
+    heading: Entity,
+    last: &str,
+    group: &Group<T>,
+    file: impl Fn(T) -> EmbeddedAudio,
+    mut render: impl FnMut(&mut Commands, Entity, T, Option<LoadedAudio>),
+) {
+    world.resource_scope(|world, mut assets: Mut<Assets<AudioSource>>| {
+        let mut cache = HashMap::new();
+        let mut c = world.commands();
+        header(&mut c, heading, last);
+        rows(&mut c, root, group, &mut |c, parent, item| {
+            let audio = file(item);
+            let loaded = cache
+                .entry(audio.path)
+                .or_insert_with(|| match audio.load(&mut assets) {
+                    Ok(loaded) => Some(loaded),
+                    Err(error) => {
+                        tracing::warn!(
+                            category = group.name,
+                            asset_id = audio.path,
+                            %error,
+                            "无法加载音频"
+                        );
+                        None
+                    }
+                });
+            render(c, parent, item, loaded.clone());
+        });
+    });
+    world.flush();
 }
 
-pub(super) fn rows<T: Copy>(
+fn rows<T: Copy>(
     c: &mut Commands,
     parent: Entity,
     group: &Group<T>,

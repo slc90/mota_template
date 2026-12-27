@@ -1,6 +1,6 @@
 use crate::audio_list as list;
 use bevy::prelude::*;
-use mota_audio::{AudioOutput, Playback, SoundGroup, SoundInfo};
+use mota_audio::{SoundGroup, SoundInfo};
 use viewer_widgets as ui;
 
 #[derive(Component, Default)]
@@ -12,18 +12,19 @@ struct Page;
 #[derive(Component)]
 struct Sound {
     info: SoundInfo,
+    source: Option<Handle<AudioSource>>,
     label: Entity,
     row: Entity,
 }
 #[derive(Resource, Default)]
 struct Audition {
     selected: Option<Entity>,
-    playback: Option<Playback>,
+    playback: Option<Entity>,
     failed: bool,
 }
 
 pub(super) fn install(app: &mut App) {
-    app.init_resource::<Audition>().add_systems(Update, update);
+    app.init_resource::<Audition>().add_systems(Last, update);
 }
 
 pub(super) fn page() -> impl Scene {
@@ -47,87 +48,113 @@ pub(super) fn populate(world: &mut World, group: SoundGroup) -> Result {
     let header = world
         .query_filtered::<Entity, With<Header>>()
         .single(world)?;
-    let mut c = world.commands();
-    list::header(&mut c, header, "试听");
-    let mut durations = list::Durations::default();
-    list::rows(&mut c, root, &group, &mut |c, parent, info| {
-        let duration = durations
-            .get(info.audio)
-            .map(|d| format!("{:.2} 秒", d.as_secs_f64()))
-            .unwrap_or_else(|| "—".into());
-        let row = c
-            .spawn((
-                ChildOf(parent),
-                Name::new(info.name),
-                Node {
-                    padding: UiRect::axes(px(10), px(4)),
-                    align_items: AlignItems::Center,
-                    column_gap: px(8),
-                    flex_shrink: 0.,
-                    ..default()
-                },
-                BackgroundColor(Color::NONE),
-            ))
-            .id();
-        list::cells(c, row, info.name, info.audio, duration);
-        let slot = c
-            .spawn((
-                ChildOf(row),
-                Node {
-                    width: px(120),
-                    flex_shrink: 0.,
-                    ..default()
-                },
-            ))
-            .id();
-        let button = ui::button(c, slot, "PlaySound", ui::SELECTED);
-        let label = ui::text(c, button, "试听", 15., ui::INK);
-        c.entity(button)
-            .insert(Sound { info, label, row })
-            .observe(play);
-    });
-    world.flush();
+    list::populate(
+        world,
+        root,
+        header,
+        "试听",
+        &group,
+        |info| info.audio,
+        |c, parent, info, audio| {
+            let duration = audio
+                .as_ref()
+                .and_then(|a| a.duration)
+                .map(|d| format!("{:.2} 秒", d.as_secs_f64()))
+                .unwrap_or_else(|| "—".into());
+            let row = c
+                .spawn((
+                    ChildOf(parent),
+                    Name::new(info.name),
+                    Node {
+                        padding: UiRect::axes(px(10), px(4)),
+                        align_items: AlignItems::Center,
+                        column_gap: px(8),
+                        flex_shrink: 0.,
+                        ..default()
+                    },
+                    BackgroundColor(Color::NONE),
+                ))
+                .id();
+            list::cells(c, row, info.name, info.audio, duration);
+            let slot = c
+                .spawn((
+                    ChildOf(row),
+                    Node {
+                        width: px(120),
+                        flex_shrink: 0.,
+                        ..default()
+                    },
+                ))
+                .id();
+            let button = ui::button(c, slot, "PlaySound", ui::SELECTED);
+            let label = ui::text(c, button, "试听", 15., ui::INK);
+            c.entity(button)
+                .insert(Sound {
+                    info,
+                    source: audio.map(|a| a.source),
+                    label,
+                    row,
+                })
+                .observe(play);
+        },
+    );
     Ok(())
 }
 
 fn play(
     e: On<PointerClick>,
     rows: Query<&Sound>,
-    mut output: ResMut<AudioOutput>,
+    mut commands: Commands,
     mut state: ResMut<Audition>,
 ) -> Result {
     if e.button != PointerButton::Primary {
         return Ok(());
     }
-    let sound = rows.get(e.entity)?.info;
+    let sound = rows.get(e.entity)?;
     state.selected = Some(e.entity);
-    state.playback = None;
-    match output.sound(sound) {
-        Ok(playback) => {
-            state.playback = Some(playback);
-            state.failed = false;
-        }
-        Err(error) => {
-            tracing::warn!(asset_id=sound.audio.path,%error,"无法试听音效");
-            state.failed = true;
-        }
+    if let Some(id) = state.playback.take() {
+        commands.entity(id).try_despawn();
     }
+    state.playback = sound.source.as_ref().map(|source| {
+        commands
+            .spawn((AudioPlayer::new(source.clone()), PlaybackSettings::DESPAWN))
+            .id()
+    });
+    state.failed = state.playback.is_none();
     Ok(())
 }
 
 fn update(
+    mut commands: Commands,
+    players: Query<Has<AudioSink>, With<AudioPlayer>>,
     mut state: ResMut<Audition>,
     page: Single<&ComputedNode, With<Page>>,
     buttons: Query<(Entity, &Sound)>,
     mut colors: Query<&mut BackgroundColor>,
     mut labels: Query<&mut Text>,
 ) -> Result {
-    if state
-        .playback
-        .as_ref()
-        .is_some_and(|p| p.finished() || page.size().min_element() <= 0.)
-    {
-        state.playback = None;
+    if let Some(id) = state.playback {
+        match players.get(id) {
+            Ok(false) => {
+                commands.entity(id).despawn();
+                state.playback = None;
+                state.failed = true;
+                if let Some(selected) = state.selected {
+                    let (_, sound) = buttons.get(selected)?;
+                    tracing::warn!(
+                        category = "sound",
+                        asset_id = sound.info.audio.path,
+                        "未能创建音效播放通道"
+                    );
+                }
+            }
+            Ok(true) if page.size().min_element() <= 0. => {
+                commands.entity(id).despawn();
+                state.playback = None;
+            }
+            Ok(true) => {}
+            Err(_) => state.playback = None,
+        }
     }
     if state.is_changed() {
         for (id, sound) in &buttons {
