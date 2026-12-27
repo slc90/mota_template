@@ -4,6 +4,7 @@
 src/
 ├── lib.rs               # 导出地图目录入口 maps()
 ├── catalog.rs           # 组织顶层区域
+├── roles.rs             # 供楼层和机关共同引用的对象角色
 ├── main_tower.rs        # 编排主塔楼层
 ├── main_tower/          # 主塔
 │   ├── first_floor.rs   # 一楼

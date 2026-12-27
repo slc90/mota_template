@@ -2,6 +2,7 @@
 
 mod catalog;
 mod main_tower;
+pub mod roles;
 mod underground;
 
 pub use catalog::maps;

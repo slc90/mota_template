@@ -3892,6 +3892,7 @@ name = "mota_project_maps"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_event",
  "mota_map",
  "mota_project_database",
 ]

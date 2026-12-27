@@ -1,3 +1,4 @@
+use crate::roles::*;
 use bevy::prelude::*;
 use mota_map::{EventLayer, MapDefinition, map};
 use mota_project_database::{characters::*, items::*, monsters::*, terrains::*};
@@ -31,15 +32,14 @@ pub(super) const MAP: MapDefinition = MapDefinition {
             green_slime() at [(3,4), (3,7), (11,7), (5,7), (9,7)];
             bat() at [(11,4), (2,11), (12,11), (7,6)];
             yellow_door() at [(2,9), (12,9)];
-            // 用中央黄门和红龙示意开门后触发剧情、战斗后联动机关的查看范围。
-            yellow_door() at (7,9) { EventLayer };
-            dragon() at (6, 10) { EventLayer };
-            stairs() at (7, 13);
+            yellow_door() at (7,9) { CentralGate EventLayer };
+            dragon() at (6, 10) { SealGuardian EventLayer };
+            stairs() at (7, 13) { TowerExit };
             story_trigger() at (7, 5);
         }
     },
 };
 
 fn story_trigger() -> impl Scene {
-    bsn! { Name("剧情触发点") EventLayer }
+    bsn! { Name("剧情触发点") SwordAltar EventLayer }
 }

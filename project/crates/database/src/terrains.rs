@@ -29,10 +29,14 @@ pub fn stairs() -> impl Scene {
     }
 }
 
+/// 使用黄钥匙开启的门，机关标记由地图另外指定。
+#[derive(Component, Clone, Default)]
+pub struct YellowDoor;
+
 /// 黄门。
 pub fn yellow_door() -> impl Scene {
     bsn! {
-        Name({YELLOW_DOOR.name}) InteractiveLayer RenderOrder::Normal(10)
+        Name({YELLOW_DOOR.name}) YellowDoor InteractiveLayer RenderOrder::Normal(10)
         @{YELLOW_DOOR}
     }
 }
