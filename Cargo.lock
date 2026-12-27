@@ -3970,6 +3970,7 @@ dependencies = [
  "player_action_router",
  "player_brp",
  "player_config",
+ "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
  "player_new_game",
@@ -4838,6 +4839,8 @@ name = "player_action_router"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_project",
+ "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
  "player_title_screen",
@@ -4865,6 +4868,17 @@ version = "0.1.0"
 dependencies = [
  "mota_config",
  "serde",
+]
+
+[[package]]
+name = "player_game_menu"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
 ]
 
 [[package]]

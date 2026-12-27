@@ -23,6 +23,7 @@ mota_project = { path = "../project" }
 player_action_router = { path = "crates/action_router" }
 player_brp = { path = "crates/brp", optional = true }
 player_config = { path = "crates/config" }
+player_game_menu = { path = "crates/game_menu" }
 player_keyboard = { path = "crates/keyboard" }
 player_lifecycle = { path = "crates/lifecycle" }
 player_new_game = { path = "crates/new_game" }

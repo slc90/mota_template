@@ -1,0 +1,15 @@
+[package]
+name = "player_game_menu"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+bevy_widgetry.workspace = true
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }
+player_window = { path = "../window" }

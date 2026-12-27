@@ -14,17 +14,24 @@ pub enum TitleChoice {
     Exit,
 }
 
-/// 只有启动页面保留标题菜单的选中项。
+/// 游戏内可选择的功能。返回提示不属于菜单项。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub enum GameMenuChoice {}
+
+/// 当前接收操作的画面及其选中项。
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
     /// 每次启动都从标题界面开始。
     Title(TitleChoice),
     /// 游玩中。
     Playing,
+    /// 游戏内菜单，空列表没有选中项。
+    GameMenu(Option<GameMenuChoice>),
     /// 已请求退出。
     Exiting,
 }
 
-/// 仅在游玩画面中推进的地图系统。
+/// 需要在游戏内菜单打开时暂停的地图系统。
 #[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct MapActivity;

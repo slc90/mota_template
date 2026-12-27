@@ -54,6 +54,7 @@ fn run() -> Result<AppExit> {
         player_lifecycle::LifecyclePlugin,
         player_action_router::ActionRouterPlugin,
         player_title_screen::TitleScreenPlugin,
+        player_game_menu::GameMenuPlugin,
     ));
     mota_project::install_events(&mut app)?;
     app.add_systems(StartGame, player_new_game::start.pipe(finish_start));

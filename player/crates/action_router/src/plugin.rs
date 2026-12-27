@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use mota_project::game::Adventure;
 use player_keyboard::{HandleInput, MenuAction, ReadKeyboard};
 use player_lifecycle::{MapActivity, Screen};
 
@@ -16,12 +17,22 @@ impl Plugin for ActionRouterPlugin {
 fn dispatch(
     mut actions: MessageReader<MenuAction>,
     mut screen: ResMut<Screen>,
+    adventure: Option<Res<Adventure>>,
     mut commands: Commands,
 ) {
     for &action in actions.read() {
         let next = match *screen {
             Screen::Title(choice) => player_title_screen::navigate(choice, action, &mut commands),
-            Screen::Playing | Screen::Exiting => continue,
+            Screen::Playing => {
+                if !matches!(action, MenuAction::ToggleMenu)
+                    || !adventure.as_deref().is_some_and(Adventure::can_open_menu)
+                {
+                    continue;
+                }
+                player_game_menu::open()
+            }
+            Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &mut commands),
+            Screen::Exiting => continue,
         };
         screen.set_if_neq(next);
     }

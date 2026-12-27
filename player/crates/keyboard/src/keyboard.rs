@@ -23,6 +23,8 @@ pub enum MenuAction {
     Next,
     /// 执行所选操作。
     Confirm,
+    /// 在地图和游戏内菜单之间切换。
+    ToggleMenu,
 }
 
 impl Plugin for KeyboardPlugin {
@@ -60,6 +62,7 @@ pub fn press_key(world: &mut World, key: KeyCode) {
         KeyCode::ArrowUp => MenuAction::Previous,
         KeyCode::ArrowDown => MenuAction::Next,
         KeyCode::Enter => MenuAction::Confirm,
+        KeyCode::Escape | KeyCode::KeyX => MenuAction::ToggleMenu,
         _ => return,
     };
     world.write_message(action);

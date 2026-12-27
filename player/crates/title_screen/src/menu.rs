@@ -22,6 +22,7 @@ pub fn navigate(choice: TitleChoice, action: MenuAction, commands: &mut Commands
             }
             TitleChoice::Exit => Screen::Exiting,
         },
+        MenuAction::ToggleMenu => Screen::Title(choice),
     }
 }
 

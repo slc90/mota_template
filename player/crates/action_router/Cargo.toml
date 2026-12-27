@@ -9,6 +9,8 @@ workspace = true
 
 [dependencies]
 bevy.workspace = true
+mota_project = { path = "../../../project" }
+player_game_menu = { path = "../game_menu" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_title_screen = { path = "../title_screen" }

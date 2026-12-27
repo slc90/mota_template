@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy_remote::{BrpError, BrpResult, error_codes::INVALID_PARAMS};
-use player_lifecycle::{Screen, TitleChoice};
+use player_lifecycle::{GameMenuChoice, Screen, TitleChoice};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -8,20 +8,29 @@ use serde_json::Value;
 #[derive(Serialize, JsonSchema)]
 pub(super) struct State {
     screen: Page,
-    selected: Option<TitleChoice>,
+    selected: Option<Selection>,
 }
 
 #[derive(Serialize, JsonSchema)]
 enum Page {
     Title,
     Playing,
+    GameMenu,
     Exiting,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(untagged)]
+enum Selection {
+    Title(TitleChoice),
+    GameMenu(GameMenuChoice),
 }
 
 fn snapshot(screen: Screen) -> BrpResult {
     let (screen, selected) = match screen {
-        Screen::Title(choice) => (Page::Title, Some(choice)),
+        Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
         Screen::Playing => (Page::Playing, None),
+        Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
         Screen::Exiting => (Page::Exiting, None),
     };
     serde_json::to_value(State { screen, selected })
