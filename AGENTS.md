@@ -9,6 +9,7 @@
 
 - 本项目仅供作者个人使用，因此不编写测试代码。按需使用构建、格式检查和 Clippy 验证修改。
 - 除非用户明确要求，否则不为旧版接口、配置或数据格式保留兼容逻辑。
+- Player 中的所有游戏操作只使用键盘，不支持鼠标操作。
 - [常用命令](rules/common-commands.md)
 - [crate 划分原则](rules/crate-boundaries.md)
 - [日志规则](rules/logging.md)
