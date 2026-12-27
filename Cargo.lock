@@ -3967,6 +3967,7 @@ name = "mota_project_database"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_animation",
  "mota_atlas",
  "mota_database",
  "mota_details",
