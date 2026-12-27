@@ -55,7 +55,7 @@ pub fn press_key(world: &mut World, key: KeyCode) {
     let action = match key {
         KeyCode::ArrowUp => MenuAction::Previous,
         KeyCode::ArrowDown => MenuAction::Next,
-        KeyCode::Enter | KeyCode::NumpadEnter => MenuAction::Confirm,
+        KeyCode::Enter => MenuAction::Confirm,
         _ => return,
     };
     world.write_message(action);
