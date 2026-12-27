@@ -30,7 +30,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_state",
                 STATE,
-                "读取 Player 当前界面和标题菜单选中项",
+                "读取 Player 当前界面和菜单选中项",
             )
             .result_schema_for::<State>(),
         )
@@ -38,7 +38,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_press_key",
                 PRESS_KEY,
-                "按一次键并返回新状态。标题页面用上下键选择，Enter 确认。确认退出会直接结束进程。",
+                "按一次键并返回新状态。Escape 或 KeyX 开关游戏内菜单，上下键选择，Enter 确认。确认退出会直接结束进程。",
             )
             .params_schema_for::<PressKey>()
             .result_schema_for::<State>(),

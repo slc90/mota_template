@@ -3,7 +3,7 @@ use mota_map_index::InstanceHandle;
 use std::collections::{HashSet, VecDeque};
 
 /// 当前占用勇士操作权的流程。落脚触发事件时，直接将操作权交给对应流程。
-#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HeroControl {
     /// 玩家可以自由行动。
     #[default]
@@ -19,7 +19,7 @@ pub enum HeroControl {
 }
 
 /// 制作者对游戏内菜单的限制，独立于勇士当前的操作状态。
-#[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuAccess {
     /// 自由行动时允许打开菜单。
     #[default]
@@ -29,7 +29,8 @@ pub enum MenuAccess {
 }
 
 /// 一局中的勇士和跨楼层变化。场景重建只应用结果，不重复触发事件。
-#[derive(Resource, Default)]
+#[derive(Resource, Reflect, Default)]
+#[reflect(Resource)]
 pub struct Adventure {
     /// 勇士的操作状态。
     pub control: HeroControl,

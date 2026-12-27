@@ -60,6 +60,13 @@ fn run() -> Result<AppExit> {
     app.add_systems(StartGame, player_new_game::start.pipe(finish_start));
     #[cfg(all(feature = "dev", debug_assertions))]
     if config.brp_enabled {
+        use bevy::ecs::reflect::ReflectMessage;
+        use mota_project::game::{Adventure, Interact};
+
+        // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
+        app.register_type::<Adventure>()
+            .register_type::<Interact>()
+            .register_type_data::<Interact, ReflectMessage>();
         app.add_plugins(player_brp::PlayerBrpPlugin {
             port: config.brp_port,
             render_port: config.brp_render_port,

@@ -2,11 +2,13 @@ use bevy::prelude::*;
 use mota_map::{MapDefinition, MapSize};
 
 /// 地图在工程目录深度优先遍历中的位置，与显示名称无关。
-#[derive(Component, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[reflect(Hash, PartialEq)]
 pub struct MapId(pub usize);
 
 /// 在同一份工程中跨场景重建保留的实例身份，不能跨工程版本持久化。
-#[derive(Component, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[reflect(Component, Hash, PartialEq)]
 pub struct InstanceHandle {
     /// 所属地图。
     pub map: MapId,

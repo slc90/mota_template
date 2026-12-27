@@ -52,6 +52,8 @@ enum Key {
     ArrowUp,
     ArrowDown,
     Enter,
+    Escape,
+    KeyX,
 }
 
 pub(super) fn press_key(In(params): In<Option<Value>>, world: &mut World) -> BrpResult {
@@ -65,6 +67,8 @@ pub(super) fn press_key(In(params): In<Option<Value>>, world: &mut World) -> Brp
         Key::ArrowUp => KeyCode::ArrowUp,
         Key::ArrowDown => KeyCode::ArrowDown,
         Key::Enter => KeyCode::Enter,
+        Key::Escape => KeyCode::Escape,
+        Key::KeyX => KeyCode::KeyX,
     };
     player_keyboard::press_key(world, code);
     snapshot(*world.resource::<Screen>())

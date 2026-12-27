@@ -11,7 +11,7 @@ pub trait Sourced: GameEvent {
 macro_rules! message {
     ($ty:ident, $doc:literal $(,$title:literal)?) => {
         #[doc=$doc]
-        #[derive(Clone,Copy,Message,GameEvent)]
+        #[derive(Clone,Copy,Message,GameEvent,Reflect)]
         $(#[viewer($title)])?
         pub struct $ty(pub InstanceHandle);
         impl Sourced for $ty{
