@@ -1,0 +1,13 @@
+[package]
+name = "mota_animation"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+mota_atlas = { path = "../atlas" }
+mota_image = { path = "../image" }
