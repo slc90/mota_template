@@ -39,9 +39,13 @@ fn refresh(world: &mut World) -> Result {
         return Ok(());
     };
     let mut items: Vec<Box<dyn Scene>> = Vec::new();
-    let title = if let Some(cell) = &world.resource::<SelectedCell>().0 {
+    let selected = world.resource::<SelectedCell>();
+    let title = if let Some(cell) = &selected.position {
         for (index, object) in objects::at(world, map.root, cell).into_iter().enumerate() {
-            items.push(rows::object(object, index == 0));
+            let expanded = selected
+                .focus
+                .map_or(index == 0, |id| object.handle == Some(id));
+            items.push(rows::object(object, expanded));
         }
         format!("方格 ({}, {})", cell.x, cell.y)
     } else {

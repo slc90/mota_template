@@ -22,6 +22,7 @@ pub(super) fn install(app: &mut App) {
             Update,
             (
                 camera::open.run_if(resource_exists_and_changed::<OpenMap>),
+                camera::focus.run_if(resource_changed::<crate::state::SelectedCell>),
                 layers::apply,
                 controls::sync_label,
             )

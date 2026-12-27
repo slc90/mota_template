@@ -33,8 +33,9 @@ pub(super) fn click(
         y: point.y as u32,
     };
     let same = selected
-        .0
+        .position
         .as_ref()
         .is_some_and(|old| old.x == cell.x && old.y == cell.y);
-    selected.0 = (!same).then_some(cell);
+    selected.position = (!same).then_some(cell);
+    selected.focus = None;
 }

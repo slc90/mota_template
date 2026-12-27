@@ -1,9 +1,11 @@
 use super::objects::Object;
 use bevy::{prelude::*, text::FontSize};
+use bevy_widgetry::button::WidgetryButton;
 use bevy_widgetry::{
     collapsible::{WidgetryCollapsible, WidgetryCollapsibleColorOverrides},
     text::WidgetryText,
 };
+use viewer_event_catalog::ShowEvent;
 
 pub(super) fn field(label: &'static str, value: String) -> impl Scene {
     bsn! {
@@ -19,14 +21,32 @@ pub(super) fn field(label: &'static str, value: String) -> impl Scene {
 }
 
 pub(super) fn object(item: Object, expanded: bool) -> Box<dyn Scene> {
-    if item.fields.is_empty() {
+    if item.fields.is_empty() && item.links.is_empty() {
         return Box::new(bsn! {
             Name({format!("ObjectDetails({})", item.entity)})
             Text({item.name}) WidgetryText TextFont {font_size: FontSize::Px(16.)}
             Node {margin: UiRect::axes(px(12), px(10)), flex_shrink: 0.}
         });
     }
-    let fields: Vec<_> = item.fields.into_iter().map(|(k, v)| field(k, v)).collect();
+    let mut fields: Vec<Box<dyn Scene>> = Vec::new();
+    for (link, title) in item.links {
+        let role = if link.node == 0 {
+            "触发"
+        } else {
+            "受影响"
+        };
+        let label = format!("{role} · {title}");
+        fields.push(Box::new(bsn! {
+            @WidgetryButton { @children: bsn_list! {
+                Text(label) WidgetryText TextFont {font_size: FontSize::Px(15.)} Pickable::IGNORE
+            }}
+            Node {min_height: px(34), margin: UiRect::axes(px(6), px(3))}
+            template(move |_| Ok(link)) on(open)
+        }));
+    }
+    for (key, value) in item.fields {
+        fields.push(Box::new(field(key, value)));
+    }
     let header: Option<Box<dyn Scene>> = Some(Box::new(bsn! {
         Node {width: percent(100), align_items: AlignItems::Center}
         on(toggle)
@@ -46,6 +66,15 @@ pub(super) fn object(item: Object, expanded: bool) -> Box<dyn Scene> {
         @WidgetryCollapsible { @expanded: expanded, @header: header, @children: children, @colors: colors }
         Name({format!("ObjectDetails({})", item.entity)})
     })
+}
+
+fn open(
+    event: On<bevy::ui_widgets::Activate>,
+    links: Query<&ShowEvent>,
+    mut commands: Commands,
+) -> Result {
+    commands.trigger(*links.get(event.entity)?);
+    Ok(())
 }
 
 fn toggle(

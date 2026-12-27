@@ -64,6 +64,16 @@ pub(super) fn open(
     Ok(())
 }
 
+pub(super) fn focus(
+    selected: Res<crate::state::SelectedCell>,
+    side: Res<CellSize>,
+    mut view: ResMut<View>,
+) {
+    if let (Some(cell), Some(_)) = (&selected.position, selected.focus) {
+        view.center = (Vec2::new(cell.x as f32, cell.y as f32) + Vec2::splat(0.5)) * side.0;
+    }
+}
+
 pub(crate) fn spawn(world: &mut World) -> Handle<Image> {
     // 图像完全由地图相机写入，调整大小时无需保留上一帧的像素。
     let mut image = Image::new_target_texture(1, 1, TextureFormat::Bgra8UnormSrgb, None);

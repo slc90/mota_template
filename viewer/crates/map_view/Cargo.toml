@@ -15,3 +15,5 @@ mota_map_render = { path = "../../../crates/map_render" }
 bevy_widgetry.workspace = true
 mota_group = { path = "../../../crates/group" }
 tracing = "0.1"
+mota_map_index = { path = "../../../crates/map_index" }
+viewer_event_catalog = { path = "../event_catalog" }

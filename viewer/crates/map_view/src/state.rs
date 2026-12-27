@@ -16,4 +16,7 @@ pub(crate) struct OpenMap {
 }
 
 #[derive(Resource, Default)]
-pub(crate) struct SelectedCell(pub Option<GridPosition>);
+pub(crate) struct SelectedCell {
+    pub position: Option<GridPosition>,
+    pub focus: Option<mota_map_index::InstanceHandle>,
+}

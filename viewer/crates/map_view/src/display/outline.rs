@@ -62,7 +62,7 @@ pub(super) fn sync(
         }
         let (cell, size, inset, stroke) = match &*kind {
             Outline::Selection => {
-                let Some(cell) = &selected.0 else {
+                let Some(cell) = &selected.position else {
                     node.display = Display::None;
                     continue;
                 };

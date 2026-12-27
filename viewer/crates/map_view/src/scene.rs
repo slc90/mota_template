@@ -1,6 +1,6 @@
 use crate::state::{MapNode, OpenMap, SelectedCell, SelectedMap};
 use bevy::prelude::*;
-use mota_map::MapSize;
+use mota_map_index::{MapId, spawn_map};
 
 // 在同一次 World 更新中替换场景。相机和树与地图根没有父子关系。
 pub(super) fn open_selected(world: &mut World) -> Result {
@@ -14,14 +14,8 @@ pub(super) fn open_selected(world: &mut World) -> Result {
         return Ok(());
     }
     let definition = world.get::<MapNode>(node).ok_or("所选地图节点已失效")?.0;
-    let root = world
-        .spawn_scene((definition.scene)())
-        .map_err(|error| format!("无法打开地图「{}」：{error}", definition.name))?
-        .id();
-    if world.get::<MapSize>(root).is_none() {
-        world.despawn(root);
-        return Err(format!("地图「{}」缺少地图尺寸", definition.name).into());
-    }
+    let id = *world.get::<MapId>(node).ok_or("缺少地图索引")?;
+    let root = spawn_map(world, id, definition)?;
     if let Some(previous) = world.remove_resource::<OpenMap>() {
         world.despawn(previous.root);
     }
@@ -30,7 +24,7 @@ pub(super) fn open_selected(world: &mut World) -> Result {
         root,
         name: definition.name,
     });
-    world.resource_mut::<SelectedCell>().0 = None;
+    world.insert_resource(SelectedCell::default());
     tracing::debug!(map_name = definition.name, ?node, "切换查看地图");
     Ok(())
 }
