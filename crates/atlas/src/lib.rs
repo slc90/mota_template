@@ -2,6 +2,7 @@
 
 mod atlas;
 mod loader;
+mod scene;
 
-pub use atlas::{AtlasInfo, AtlasLayout};
+pub use atlas::{AtlasFrame, AtlasInfo, AtlasLayout};
 pub use loader::{AtlasPlugin, LoadAtlases};

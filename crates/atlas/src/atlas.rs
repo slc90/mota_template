@@ -1,6 +1,5 @@
-use crate::loader::Layouts;
-use bevy::{ecs::template::template, prelude::*};
-use mota_image::{ImageInfo, LoadedImages};
+use bevy::math::{URect, UVec2};
+use mota_image::ImageInfo;
 
 /// 一张原图上的规则网格，帧从左到右、从上到下排列。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -25,30 +24,43 @@ pub struct AtlasInfo {
 }
 
 impl AtlasInfo {
-    /// 指定从零开始的帧，例如 `@{GREEN_SLIME_ATLAS.frame(0)}`。
-    pub fn frame(self, index: usize) -> impl Scene {
-        let sprite = template(move |context| {
-            let world = context.entity.world();
-            let path = self.image.image.path;
-            let image = world
-                .resource::<LoadedImages>()
-                .image(self.image)
-                .ok_or_else(|| format!("图集原图未加载：{path}，帧索引 {index}"))?;
-            let layout = world.resource::<Layouts>().get(self).ok_or_else(|| {
-                format!("图集 {path} 缺少有效布局 {:?}，帧索引 {index}", self.layout)
-            })?;
-            let count = self.layout.columns as usize * self.layout.rows as usize;
-            if index >= count {
-                return Err(format!("图集 {path} 只有 {count} 帧，无法显示索引 {index}").into());
-            }
-            Ok(Sprite::from_atlas_image(
-                image.clone(),
-                TextureAtlas {
-                    layout: layout.clone(),
-                    index,
-                },
+    /// 取出从零开始的一帧，可直接作为 BSN 外观使用。
+    pub const fn frame(self, index: usize) -> AtlasFrame {
+        AtlasFrame { atlas: self, index }
+    }
+}
+
+/// 场景、动画与详情共用的图集帧引用。
+#[derive(Clone, Copy)]
+pub struct AtlasFrame {
+    /// 使用的切分规则。
+    pub atlas: AtlasInfo,
+    /// 从左到右、从上到下的帧索引。
+    pub index: usize,
+}
+
+impl AtlasFrame {
+    /// 返回从零开始的列和行。
+    pub fn cell(self) -> Option<UVec2> {
+        let grid = self.atlas.layout;
+        let index = u32::try_from(self.index).ok()?;
+        let row = index.checked_div(grid.columns)?;
+        (row < grid.rows).then(|| UVec2::new(index % grid.columns, row))
+    }
+
+    /// 在原图中的像素范围。
+    pub fn region(self) -> Option<URect> {
+        let cell = self.cell()?;
+        let grid = self.atlas.layout;
+        let corner = |v: UVec2| {
+            Some(UVec2::new(
+                v.x.checked_mul(grid.frame_width)?,
+                v.y.checked_mul(grid.frame_height)?,
             ))
-        });
-        bsn! { ~{sprite} }
+        };
+        Some(URect {
+            min: corner(cell)?,
+            max: corner(cell + UVec2::ONE)?,
+        })
     }
 }
