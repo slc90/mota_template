@@ -1,5 +1,5 @@
 use crate::{
-    pane,
+    animation, pane,
     selection::{EntryRow, Selection},
 };
 use bevy::{prelude::*, ui::ScrollPosition};
@@ -39,6 +39,7 @@ pub(super) fn refresh(
         ..default()
     });
     let preview = Preview {
+        header: panel.header,
         loaded: &loaded,
         images: &images,
     };
@@ -78,10 +79,22 @@ fn block(
                     ui::text(c, card, "没有可播放的帧", 15., ui::MUTED);
                     continue;
                 };
-                for (index, (duration, layers)) in playback.frames().enumerate() {
-                    let label = format!("第 {} 帧 · {} ms", index + 1, duration.as_millis());
-                    block(c, card, Some(&label), &describe(layers), preview);
-                }
+                let cards = playback
+                    .frames()
+                    .enumerate()
+                    .map(|(index, (duration, layers))| {
+                        let label = format!("第 {} 帧 · {} ms", index + 1, duration.as_millis());
+                        block(c, card, Some(&label), &describe(layers), preview)
+                    })
+                    .collect();
+                animation::mount(
+                    c,
+                    preview.header,
+                    playback,
+                    cards,
+                    preview.loaded,
+                    preview.images,
+                );
             }
             Detail::Picture(info, region) => {
                 let row = c
@@ -143,6 +156,7 @@ fn field(c: &mut Commands, parent: Entity, key: &str, value: &str) {
 }
 
 struct Preview<'a> {
+    header: Entity,
     loaded: &'a LoadedImages,
     images: &'a Assets<Image>,
 }

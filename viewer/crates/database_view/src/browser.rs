@@ -1,5 +1,5 @@
 use crate::selection::{self, CategoryRow, EntryRow, Selection};
-use crate::{details, pane};
+use crate::{animation, details, pane};
 use bevy::{prelude::*, ui::UiSystems};
 use bevy_widgetry::scroll_area::WidgetryScrollAreaPlugin;
 use mota_database::Database;
@@ -18,6 +18,7 @@ impl Plugin for DatabaseViewPlugin {
                 Update,
                 (selection::highlight, details::refresh).run_if(resource_changed::<Selection>),
             )
+            .add_systems(Update, animation::update.after(details::refresh))
             .add_systems(PostUpdate, pane::remember.after(UiSystems::Layout));
     }
 }
