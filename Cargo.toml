@@ -17,9 +17,11 @@ members = [
   "crates/map_render",
   "crates/runtime",
   "crates/window",
+  "player",
   "player/crates/config",
   "player/crates/keyboard",
   "player/crates/lifecycle",
+  "player/crates/new_game",
   "player/crates/title_screen",
   "player/crates/window",
   "project",
@@ -39,7 +41,7 @@ members = [
   "viewer/crates/widgets",
   "viewer/crates/window",
 ]
-default-members = ["viewer"]
+default-members = ["viewer", "player"]
 
 [workspace.package]
 version = "0.1.0"

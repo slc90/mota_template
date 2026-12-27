@@ -3960,6 +3960,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_player"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_image",
+ "mota_map_render",
+ "mota_project",
+ "player_config",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_new_game",
+ "player_title_screen",
+ "player_window",
+ "rfd",
+ "tracing",
+]
+
+[[package]]
 name = "mota_project"
 version = "0.1.0"
 dependencies = [
@@ -4833,6 +4851,19 @@ name = "player_lifecycle"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "tracing",
+]
+
+[[package]]
+name = "player_new_game"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_map_index",
+ "mota_map_render",
+ "mota_project",
+ "player_window",
  "tracing",
 ]
 

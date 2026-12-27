@@ -96,10 +96,12 @@ fn interact(f: &mut Flow<Interact>) {
     });
 }
 
-/// 向游戏安装整座塔的消息调度。游戏在收到交互前创建 MapIndex 和地图场景。
+/// 注册事件调度。开始新游戏时再创建本局的 Adventure、MapIndex 和地图场景。
 pub fn install_events(app: &mut App) -> Result {
-    app.init_resource::<Adventure>()
-        .add_systems(PostUpdate, state::apply_changes);
+    app.add_systems(
+        PostUpdate,
+        state::apply_changes.run_if(resource_exists::<Adventure>),
+    );
     events()?.install(app);
     Ok(())
 }

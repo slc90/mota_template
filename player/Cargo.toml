@@ -1,0 +1,26 @@
+[package]
+name = "mota_player"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "Player"
+path = "src/main.rs"
+
+[dependencies]
+bevy.workspace = true
+mota_image = { path = "../crates/image" }
+mota_map_render = { path = "../crates/map_render" }
+mota_project = { path = "../project" }
+player_config = { path = "crates/config" }
+player_keyboard = { path = "crates/keyboard" }
+player_lifecycle = { path = "crates/lifecycle" }
+player_new_game = { path = "crates/new_game" }
+player_title_screen = { path = "crates/title_screen" }
+player_window = { path = "crates/window" }
+rfd = { version = "0.18", default-features = false }
+tracing = "0.1"

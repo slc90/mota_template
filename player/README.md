@@ -1,0 +1,12 @@
+```text
+player/
+├── src/
+│   └── main.rs    # 装配启动流程，处理启动和开局失败
+└── crates/
+    ├── config/       # 加载并校验 Player 本机配置
+    ├── window/       # 创建固定尺寸的 Widgetry 窗口和游戏画布
+    ├── keyboard/     # 将按键和快捷键转换为操作消息
+    ├── lifecycle/    # 管理界面状态、开局流程和退出请求
+    ├── title_screen/ # 绘制启动页面，响应菜单选择和确认
+    └── new_game/     # 创建本局状态，按勇士位置打开起始楼层
+```

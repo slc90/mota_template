@@ -1,0 +1,67 @@
+//! 魔塔游戏入口。
+#![windows_subsystem = "windows"]
+
+use bevy::prelude::*;
+use player_lifecycle::{Screen, StartGame};
+use std::{panic, process::ExitCode};
+
+fn main() -> ExitCode {
+    // 窗口或图形设备初始化可能在 Bevy 启动系统运行前就失败。
+    match panic::catch_unwind(run) {
+        Ok(Ok(AppExit::Success)) => return ExitCode::SUCCESS,
+        Ok(Ok(AppExit::Error(code))) => return ExitCode::from(code.get()),
+        Ok(Err(error)) => show_failure(&error.to_string()),
+        Err(payload) => {
+            let reason = payload
+                .downcast_ref::<String>()
+                .map(String::as_str)
+                .or_else(|| payload.downcast_ref::<&str>().copied())
+                .unwrap_or("游戏引擎发生未知错误");
+            show_failure(reason);
+        }
+    }
+    ExitCode::FAILURE
+}
+
+fn show_failure(reason: &str) {
+    tracing::error!(error = reason, "Player 运行失败");
+    // Bevy 错误的第一行是原因，后续诊断信息留在日志中。
+    let message = match reason.lines().find(|line| !line.trim().is_empty()) {
+        Some(line) if line.starts_with("Unable to find a GPU") => {
+            "找不到可用的图形设备，请检查显卡驱动。"
+        }
+        Some(line) => line,
+        None => "游戏引擎发生未知错误",
+    };
+    rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Error)
+        .set_title("Player 运行失败")
+        .set_description(message)
+        .show();
+}
+
+fn run() -> Result<AppExit> {
+    let config = player_config::PlayerConfig::load_for_executable(&std::env::current_exe()?)?;
+    let mut app = App::new();
+    player_window::install(&mut app, config.scale_factor)?;
+    mota_map_render::prepare_sprite_shader(app.world())?;
+    app.add_plugins((
+        mota_image::ImagePlugin,
+        mota_project::ProjectImagePlugin,
+        mota_project::ProjectAtlasPlugin,
+        mota_map_render::MapRenderPlugin,
+        player_keyboard::KeyboardPlugin,
+        player_lifecycle::LifecyclePlugin,
+        player_title_screen::TitleScreenPlugin,
+    ));
+    mota_project::install_events(&mut app)?;
+    app.add_systems(StartGame, player_new_game::start.pipe(finish_start));
+    Ok(app.run())
+}
+
+fn finish_start(In(result): In<Result>, world: &mut World) {
+    match result {
+        Ok(()) => world.insert_resource(Screen::Playing),
+        Err(error) => show_failure(&format!("无法开始游戏：{error}")),
+    }
+}
