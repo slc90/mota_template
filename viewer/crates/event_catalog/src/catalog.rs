@@ -98,7 +98,7 @@ impl EventCatalog {
             }
         }
         for flow in &flows {
-            for (i, step) in flow.steps.iter().enumerate() {
+            for step in &flow.steps {
                 for link in &step.emits {
                     let Some(dest) = result.entries.get_mut(&link.event) else {
                         continue;
@@ -110,12 +110,10 @@ impl EventCatalog {
                         link.source,
                         index,
                     )?;
-                    if let Some(from) = result.entries.get_mut(&flow.id) {
-                        from.nodes[i + 1].links.push(link.event);
-                    }
                 }
             }
         }
+        crate::links::connect(&flows, index, &mut result.entries)?;
         for flow in &flows {
             let Some(entry) = result.entries.get(&flow.id) else {
                 continue;

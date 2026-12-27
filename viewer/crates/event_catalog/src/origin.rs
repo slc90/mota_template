@@ -16,7 +16,11 @@ fn roles(predicate: &Predicate, out: &mut Vec<Target>) {
 }
 
 /// 只对能由地图判定的条件求值。背包等动态条件在查看时保持未知。
-fn possible(predicate: &Predicate, object: InstanceHandle, index: &MapIndex) -> Option<bool> {
+pub(super) fn possible(
+    predicate: &Predicate,
+    object: InstanceHandle,
+    index: &MapIndex,
+) -> Option<bool> {
     match predicate {
         Predicate::Source { role, .. } => Some(index.matching(role.role).contains(&object)),
         Predicate::Not(p) => possible(p, object, index).map(|x| !x),
