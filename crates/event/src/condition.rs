@@ -7,7 +7,12 @@ pub enum Predicate {
     /// 带入参数的具体判断。
     Test(String),
     /// 判断消息来源的角色。
-    Source(Target),
+    Source {
+        /// 消息来源必须具有的标记。
+        role: Target,
+        /// 动作名称，例如「击败」或「打开」。
+        verb: &'static str,
+    },
     /// 子条件全部成立。
     All(Vec<Self>),
     /// 至少一个子条件成立。
@@ -26,7 +31,7 @@ impl Predicate {
     fn append(&self, depth: usize, rows: &mut Vec<(usize, String)>) {
         let title = match self {
             Self::Test(label) => label.clone(),
-            Self::Source(role) => format!("来源为{}", role.name()),
+            Self::Source { role, verb } => format!("{verb}{}", role.name()),
             Self::All(_) => "全部满足".into(),
             Self::Any(_) => "任一满足".into(),
             Self::Not(_) => "取反".into(),
@@ -78,7 +83,10 @@ macro_rules! combine {
     (@initial Any)=>{false};
     ($wrapper:ident,$logic:tt,$word:literal,$($n:tt:$t:ident),+)=>{
         impl<$($t:Describe),+> Describe for $wrapper<($($t,)+)>{
-            fn describe(&self)->String{[$(self.0.$n.describe()),+].join($word)}
+            fn describe(&self) -> String {
+                let parts = [$(self.0.$n.describe()),+];
+                format!("（{}）", parts.join($word))
+            }
         }
         impl<M:GameEvent,$($t:Condition<M>),+> Condition<M> for $wrapper<($($t,)+)>{
             fn check(&self,event:&M,world:&World)->bool{combine!(@initial $wrapper) $($logic self.0.$n.check(event,world))+}

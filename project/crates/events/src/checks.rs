@@ -14,7 +14,10 @@ impl<M: Sourced, T: EventTarget> Condition<M> for Source<T> {
             .contains(&msg.source())
     }
     fn predicate(&self) -> Predicate {
-        Predicate::Source(Target::all::<T>())
+        Predicate::Source {
+            role: Target::all::<T>(),
+            verb: M::VERB,
+        }
     }
 }
 #[derive(Condition)]
@@ -42,7 +45,7 @@ impl<M: Sourced> Condition<M> for DialogueClosed {
     }
 }
 #[derive(Condition)]
-#[viewer("对象仍在地图上")]
+#[viewer("本次击败尚未结算")]
 pub(super) struct Present;
 impl<M: Sourced> Condition<M> for Present {
     fn check(&self, msg: &M, w: &World) -> bool {

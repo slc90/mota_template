@@ -103,7 +103,13 @@ impl EventCatalog {
                     let Some(dest) = result.entries.get_mut(&link.event) else {
                         continue;
                     };
-                    origin::append(&mut dest.nodes[0], step, &flow.steps, link.source, index)?;
+                    origin::append(
+                        &mut dest.nodes[0],
+                        flow.title,
+                        origin::guards(step, &flow.steps),
+                        link.source,
+                        index,
+                    )?;
                     if let Some(from) = result.entries.get_mut(&flow.id) {
                         from.nodes[i + 1].links.push(link.event);
                     }

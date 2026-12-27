@@ -5,7 +5,7 @@ use mota_map_index::{InstanceHandle, MapIndex};
 
 fn roles(predicate: &Predicate, out: &mut Vec<Target>) {
     match predicate {
-        Predicate::Source(role) => out.push(*role),
+        Predicate::Source { role, .. } => out.push(*role),
         Predicate::All(parts) | Predicate::Any(parts) => {
             for part in parts {
                 roles(part, out)
@@ -18,7 +18,7 @@ fn roles(predicate: &Predicate, out: &mut Vec<Target>) {
 /// 只对能由地图判定的条件求值。背包等动态条件在查看时保持未知。
 fn possible(predicate: &Predicate, object: InstanceHandle, index: &MapIndex) -> Option<bool> {
     match predicate {
-        Predicate::Source(role) => Some(index.matching(role.role).contains(&object)),
+        Predicate::Source { role, .. } => Some(index.matching(role.role).contains(&object)),
         Predicate::Not(p) => possible(p, object, index).map(|x| !x),
         Predicate::Test(_) => None,
         Predicate::All(parts) | Predicate::Any(parts) => {
@@ -50,13 +50,7 @@ pub(super) fn targets(p: &Predicate, index: &MapIndex) -> Result<Vec<InstanceHan
     Ok(objects)
 }
 
-pub(super) fn append(
-    node: &mut Node,
-    step: &Step,
-    steps: &[Step],
-    source: Option<Target>,
-    index: &MapIndex,
-) -> Result {
+pub(super) fn guards(step: &Step, steps: &[Step]) -> Vec<Predicate> {
     let mut guard = step.guard;
     let mut checks = vec![];
     while let Some(id) = guard {
@@ -66,6 +60,16 @@ pub(super) fn append(
         guard = steps[id].guard;
     }
     checks.reverse();
+    checks
+}
+
+pub(super) fn append(
+    node: &mut Node,
+    sender: Option<&str>,
+    checks: Vec<Predicate>,
+    source: Option<Target>,
+    index: &MapIndex,
+) -> Result {
     let objects = if let Some(source) = source {
         source.resolve(index)?.to_vec()
     } else {
@@ -76,9 +80,12 @@ pub(super) fn append(
             node.objects.push(id)
         }
     }
-    if !checks.is_empty() {
+    if sender.is_some() || !checks.is_empty() {
         if !node.details.is_empty() {
             node.details.push((0, "或".into()))
+        }
+        if let Some(title) = sender {
+            node.details.push((0, format!("来自「{title}」")));
         }
         for p in checks {
             node.details.extend(p.lines());
