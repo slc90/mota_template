@@ -3912,6 +3912,8 @@ dependencies = [
  "mota_project_events",
  "mota_project_images",
  "mota_project_maps",
+ "mota_project_music",
+ "mota_project_sounds",
 ]
 
 [[package]]
@@ -3953,6 +3955,22 @@ dependencies = [
  "mota_event",
  "mota_map",
  "mota_project_database",
+]
+
+[[package]]
+name = "mota_project_music"
+version = "0.1.0"
+dependencies = [
+ "mota_audio",
+ "mota_group",
+]
+
+[[package]]
+name = "mota_project_sounds"
+version = "0.1.0"
+dependencies = [
+ "mota_audio",
+ "mota_group",
 ]
 
 [[package]]

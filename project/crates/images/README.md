@@ -3,6 +3,7 @@
 ```text
 src/
 ├── lib.rs         # 公开素材分类和 ProjectImagePlugin
+├── effects.rs     # 攻击和辅助特效的原图
 ├── embed.rs       # 以 project/assets/images 为根目录嵌入图片
 ├── characters.rs  # 勇士的静态图片
 ├── items.rs       # 钥匙、药水和宝石的静态图片

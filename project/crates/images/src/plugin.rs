@@ -1,4 +1,4 @@
-use crate::{characters::*, items::*, monsters::*, terrains::*};
+use crate::{characters::*, effects, items::*, monsters::*, terrains::*};
 use bevy::prelude::*;
 use mota_image::ImageGroup;
 
@@ -28,6 +28,23 @@ impl Plugin for ProjectImagePlugin {
                 ImageGroup {
                     name: "角色",
                     entries: vec![HERO.into()],
+                }
+                .into(),
+                ImageGroup {
+                    name: "图块",
+                    entries: vec![TILESET.into()],
+                }
+                .into(),
+                ImageGroup {
+                    name: "特效",
+                    entries: vec![
+                        ImageGroup {
+                            name: "攻击",
+                            entries: vec![effects::ATTACK_1.into(), effects::ATTACK_2.into()],
+                        }
+                        .into(),
+                        effects::SUPPORT.into(),
+                    ],
                 }
                 .into(),
             ],

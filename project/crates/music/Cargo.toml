@@ -1,0 +1,12 @@
+[package]
+name = "mota_project_music"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_audio = { path = "../../../crates/audio" }
+mota_group = { path = "../../../crates/group" }

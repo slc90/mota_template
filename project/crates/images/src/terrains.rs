@@ -26,3 +26,9 @@ pub const YELLOW_DOOR: ImageInfo = ImageInfo {
     name: "黄门",
     image: embed_image!("terrains/yellow_door.png"),
 };
+
+/// 魔塔场景图块原图。
+pub const TILESET: ImageInfo = ImageInfo {
+    name: "魔塔图块",
+    image: embed_image!("tilesets/magictower.png"),
+};

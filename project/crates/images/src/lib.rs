@@ -1,6 +1,7 @@
 //! 这座塔的原始图片。
 
 pub mod characters;
+pub mod effects;
 mod embed;
 pub mod items;
 pub mod monsters;

@@ -18,6 +18,8 @@ members = [
   "project/crates/events",
   "project/crates/images",
   "project/crates/maps",
+  "project/crates/music",
+  "project/crates/sounds",
   "viewer",
   "viewer/crates/config",
   "viewer/crates/event_catalog",

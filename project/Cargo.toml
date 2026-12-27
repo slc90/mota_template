@@ -12,3 +12,5 @@ mota_project_events = { path = "crates/events" }
 mota_project_images = { path = "crates/images" }
 mota_project_maps = { path = "crates/maps" }
 mota_project_database = { path = "crates/database" }
+mota_project_music = { path = "crates/music" }
+mota_project_sounds = { path = "crates/sounds" }
