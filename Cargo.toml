@@ -3,6 +3,8 @@ resolver = "3"
 members = [
   "crates/details",
   "crates/details_derive",
+  "crates/event",
+  "crates/event_derive",
   "crates/group",
   "crates/image",
   "crates/map",

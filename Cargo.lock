@@ -3801,6 +3801,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_event"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "inventory",
+ "mota_event_derive",
+ "mota_map_index",
+]
+
+[[package]]
+name = "mota_event_derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "mota_group"
 version = "0.1.0"
 dependencies = [
