@@ -21,6 +21,7 @@ mota_image = { path = "../crates/image" }
 mota_project = { path = "../project" }
 mota_map_index = { path = "../crates/map_index" }
 viewer_config = { path = "crates/config" }
+viewer_database_view = { path = "crates/database_view" }
 viewer_event_catalog = { path = "crates/event_catalog" }
 viewer_event_view = { path = "crates/event_view" }
 viewer_map_view = { path = "crates/map_view" }

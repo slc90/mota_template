@@ -72,6 +72,7 @@ fn run() -> Result<AppExit> {
         viewer_map_view::MapViewPlugin,
         viewer_event_view::EventViewPlugin,
         viewer_asset_view::AssetViewPlugin,
+        viewer_database_view::DatabaseViewPlugin,
     ))
     .add_plugins(workspace::install)
     .add_systems(PostStartup, open_viewer);

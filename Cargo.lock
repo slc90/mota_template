@@ -4045,6 +4045,7 @@ dependencies = [
  "tracing",
  "viewer_asset_view",
  "viewer_config",
+ "viewer_database_view",
  "viewer_event_catalog",
  "viewer_event_view",
  "viewer_map_view",
@@ -6200,6 +6201,18 @@ version = "0.1.0"
 dependencies = [
  "ron",
  "serde",
+]
+
+[[package]]
+name = "viewer_database_view"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
+ "mota_animation",
+ "mota_database",
+ "mota_image",
+ "viewer_widgets",
 ]
 
 [[package]]
