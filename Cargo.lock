@@ -1813,7 +1813,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy_widgetry_app_logging",
  "bevy_widgetry_button",
@@ -1834,7 +1834,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_app_logging"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_diagnostics",
@@ -1848,7 +1848,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_asset"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_internal_log",
@@ -1857,7 +1857,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_button"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1873,7 +1873,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_collapsible"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_asset",
@@ -1887,7 +1887,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_core"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_asset",
@@ -1901,7 +1901,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_cursor"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_diagnostics",
@@ -1911,7 +1911,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_diagnostics"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy_ecs",
  "bevy_widgetry_internal_log",
@@ -1920,7 +1920,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_internal_log"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "tracing",
 ]
@@ -1928,7 +1928,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_list_view"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1941,7 +1941,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_scroll_area"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1954,7 +1954,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_segmented"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1966,7 +1966,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_slider"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1978,7 +1978,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_tabs"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -1991,7 +1991,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_theme"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_diagnostics",
@@ -2001,7 +2001,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_tree"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_asset",
@@ -2016,7 +2016,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_ui_scale"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_core",
@@ -2028,7 +2028,7 @@ dependencies = [
 [[package]]
 name = "bevy_widgetry_window"
 version = "0.1.0"
-source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+source = "git+https://github.com/slc90/bevy_widgetry#4e56da1315b4b0dfb5d97fd9474d051fd9eb5fe9"
 dependencies = [
  "bevy",
  "bevy_widgetry_asset",
