@@ -42,7 +42,7 @@ pub fn music() -> MusicGroup {
             }
             .into(),
             MusicGroup {
-                name: "人声",
+                name: "歌曲",
                 entries: vec![Item(FAMILIARS), Item(DEEP_SEA)],
             }
             .into(),
