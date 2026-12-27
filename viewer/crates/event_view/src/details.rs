@@ -31,20 +31,18 @@ pub(super) fn refresh(
     let card = ui::column(&mut c, root);
     ui::text(&mut c, card, label, 14., ui::BLUE);
     ui::text(&mut c, card, &item.title, 17., ui::INK);
-    if !item.details.is_empty() {
-        let section = if item.kind == Kind::Entry {
-            "触发条件"
-        } else {
-            "条件明细"
-        };
-        ui::text(&mut c, root, section, 15., ui::MUTED);
-        let panel = ui::column(&mut c, root);
-        for (level, line) in &item.details {
-            let text = ui::text(&mut c, panel, line, 15., ui::INK);
-            c.entity(text).insert(Node {
-                margin: UiRect::left(px(*level as f32 * 14.)),
-                ..default()
-            });
+    if item.kind == Kind::Entry && !item.details.is_empty() {
+        ui::text(&mut c, root, "触发条件", 15., ui::MUTED);
+        for (i, description) in item.details.iter().enumerate() {
+            if i > 0 {
+                ui::text(&mut c, root, "或者", 15., ui::MUTED);
+            }
+            let panel = ui::column(&mut c, root);
+            ui::text(&mut c, panel, description, 15., ui::INK);
+        }
+    } else {
+        for description in &item.details {
+            ui::text(&mut c, card, description, 15., ui::INK);
         }
     }
     if !item.objects.is_empty() {

@@ -5,7 +5,7 @@ use super::{
     state::{self, Adventure},
 };
 use bevy::prelude::*;
-use mota_event::{All, Any, EventBook, Flow, Not};
+use mota_event::{All, Any, ConditionText, EventBook, Flow, Not};
 use mota_project_maps::roles::*;
 
 /// 组装这座塔的流程，只在要展示的事件上声明分组。
@@ -15,9 +15,9 @@ pub fn events() -> Result<EventBook> {
     book.define::<MonsterDefeated>(&[], battle)?;
     book.define::<DoorOpened>(&[], door)?;
     book.define::<SwordFound>(&["主塔剧情"], |f| {
-        f.when(Not(HasSword), |f| {
+        f.when("勇士还没有宝剑", Not(HasSword), |f| {
             f.act(Say("祭坛上放着一柄宝剑。"));
-            f.wait(DialogueClosed);
+            f.wait("对话结束", DialogueClosed);
             f.act(GiveSword);
         });
     })?;
@@ -28,14 +28,20 @@ pub fn events() -> Result<EventBook> {
             |f| f.act(OpenDoor::one(DragonSealDoor)),
             |f| f.act(Say("红龙的封印消散了。")),
         );
-        f.wait(DialogueClosed);
+        f.wait("对话结束", DialogueClosed);
     })?;
     book.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {
         f.act(Say("门后传来遥远的回声。"));
-        f.wait(DialogueClosed);
-        f.when(All((HasSword, Any((HealthAbove(100), HasKey)))), |f| {
-            f.act(emit::<VaultReleased>())
-        });
+        f.wait("对话结束", DialogueClosed);
+        let threshold = 100;
+        f.when(
+            ConditionText::explained(
+                "能否开启宝库",
+                format!("勇士必须持有宝剑。如果生命值不超过 {threshold}，还需要一把黄钥匙。"),
+            ),
+            All((HasSword, Any((HealthAbove(threshold), HasKey)))),
+            |f| f.act(emit::<VaultReleased>()),
+        );
     })?;
     book.define::<VaultReleased>(&["地下机关"], |f| {
         f.act(OpenDoor::all(VaultDoor));
@@ -44,28 +50,50 @@ pub fn events() -> Result<EventBook> {
 }
 
 fn battle(f: &mut Flow<MonsterDefeated>) {
-    f.when(Present, |f| {
+    f.when("这是第一次击败这只怪物", Present, |f| {
         f.act(GrantReward);
         f.act(RemoveMonster);
-        f.when(All((Source(SealGuardian), HasSword)), |f| {
-            f.act(emit::<DragonSealReleased>())
-        });
+        f.when(
+            "勇士击败红龙时持有宝剑",
+            All((Source(SealGuardian), HasSword)),
+            |f| f.act(emit::<DragonSealReleased>()),
+        );
     });
 }
 fn door(f: &mut Flow<DoorOpened>) {
-    f.when(Source(CentralGate), |f| f.act(emit::<GateWarning>()));
-    f.when(Source(DragonSealDoor), |f| f.act(emit::<SealEcho>()));
+    f.when("主塔中央的门打开了", Source(CentralGate), |f| {
+        f.act(emit::<GateWarning>())
+    });
+    f.when("红龙封印之门打开了", Source(DragonSealDoor), |f| {
+        f.act(emit::<SealEcho>())
+    });
 }
 fn interact(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
-    f.when(Source(SwordAltar), |f| f.act(emit::<SwordFound>()));
-    f.when(Source(TowerExit), |f| f.act(Travel(TowerEntry)));
-    f.when(Source(TowerEntry), |f| f.act(Travel(TowerExit)));
-    f.when(Source(PassageExit), |f| f.act(Travel(PassageEntry)));
-    f.when(Source(PassageEntry), |f| f.act(Travel(PassageExit)));
-    f.when(Source(VaultExit), |f| f.act(Travel(VaultEntry)));
-    f.when(Source(VaultEntry), |f| f.act(Travel(VaultExit)));
+    f.when("勇士来到走廊的祭坛", Source(SwordAltar), |f| {
+        f.act(emit::<SwordFound>())
+    });
+    f.when("勇士走上一楼的楼梯", Source(TowerExit), |f| {
+        f.act(Travel(TowerEntry))
+    });
+    f.when("勇士走到二楼入口", Source(TowerEntry), |f| {
+        f.act(Travel(TowerExit))
+    });
+    f.when("勇士进入地下通道", Source(PassageExit), |f| {
+        f.act(Travel(PassageEntry))
+    });
+    f.when(
+        "勇士走到地下一层入口",
+        Source(PassageEntry),
+        |f| f.act(Travel(PassageExit)),
+    );
+    f.when("勇士进入宝库通道", Source(VaultExit), |f| {
+        f.act(Travel(VaultEntry))
+    });
+    f.when("勇士走到宝库入口", Source(VaultEntry), |f| {
+        f.act(Travel(VaultExit))
+    });
 }
 
 /// 向游戏安装整座塔的消息调度。游戏在收到交互前创建 MapIndex 和地图场景。

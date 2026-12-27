@@ -40,8 +40,8 @@ pub struct Node {
     pub after: Vec<usize>,
     /// 支配此步的最近判定。
     pub guard: Option<usize>,
-    /// 条件树或参数说明，按层次缩进。
-    pub details: Vec<(usize, String)>,
+    /// 制作者写的条件说明或入口的触发方式。
+    pub details: Vec<String>,
     /// 来源或受影响的实例。
     pub objects: Vec<InstanceHandle>,
     /// 可直接打开的后续事件。
@@ -145,21 +145,21 @@ impl EventCatalog {
 }
 
 fn convert(step: &Step, index: &MapIndex) -> Result<Node> {
-    let (kind, details, objects) = match &step.operation {
-        Operation::Check(p) => (Kind::Check, p.lines(), origin::targets(p, index)?),
-        Operation::Wait(p) => (Kind::Wait, p.lines(), origin::targets(p, index)?),
+    let (kind, objects) = match &step.operation {
+        Operation::Check(p) => (Kind::Check, origin::targets(p, index)?),
+        Operation::Wait(p) => (Kind::Wait, origin::targets(p, index)?),
         Operation::Act => {
             let mut objects = vec![];
             for target in &step.targets {
                 objects.extend_from_slice(target.resolve(index)?);
             }
-            (Kind::Action, vec![], objects)
+            (Kind::Action, objects)
         }
     };
     Ok(Node {
         title: step.label.clone(),
         kind,
-        details,
+        details: step.explanation.iter().cloned().collect(),
         objects,
         after: if step.after.is_empty() {
             vec![0]

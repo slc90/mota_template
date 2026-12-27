@@ -1,6 +1,6 @@
 use crate::{Entry, origin};
 use bevy::prelude::Result;
-use mota_event::{FlowInfo, Predicate, Step};
+use mota_event::{FlowInfo, Step};
 use mota_map_index::{InstanceHandle, MapIndex};
 use std::{
     any::TypeId,
@@ -20,7 +20,7 @@ fn forward(
     if step.emits.is_empty() {
         return Ok(());
     }
-    let guard = Predicate::All(origin::guards(step, &flow.steps));
+    let guard = origin::guards(step, &flow.steps).predicate;
     if source.is_some_and(|id| origin::possible(&guard, id, index) == Some(false)) {
         return Ok(());
     }

@@ -1,4 +1,6 @@
-use crate::{Action, Condition, Emission, GameEvent, Predicate, Target, runtime::Invocation};
+use crate::{
+    Action, Condition, ConditionText, Emission, GameEvent, Predicate, Target, runtime::Invocation,
+};
 use bevy::{ecs::system::StaticSystemParam, prelude::*};
 use std::{any::TypeId, marker::PhantomData};
 
@@ -16,6 +18,8 @@ pub enum Operation {
 pub struct Step {
     /// 行为或条件的可读描述。
     pub label: String,
+    /// 条件较复杂时，在节点详情中补充完整说明。
+    pub explanation: Option<String>,
     /// 步骤语义。
     pub operation: Operation,
     /// 直接前置步骤在流程中的下标。
@@ -86,6 +90,7 @@ impl<'a, M: GameEvent> Flow<'a, M> {
         let id = self.steps.len();
         let step = Step {
             label: action.describe(),
+            explanation: None,
             operation: Operation::Act,
             after: self.tail.clone(),
             guard: self.guard,
@@ -102,16 +107,21 @@ impl<'a, M: GameEvent> Flow<'a, M> {
     }
 
     /// 子流程共享一次判定，条件不成立时跳过全部子步骤。
-    pub fn when<C: Condition<M>>(&mut self, condition: C, body: impl FnOnce(&mut Self)) {
-        let id = self.check(condition, false);
+    pub fn when<C: Condition<M>>(
+        &mut self,
+        text: impl Into<ConditionText>,
+        condition: C,
+        body: impl FnOnce(&mut Self),
+    ) {
+        let id = self.check(text.into(), condition, false);
         let parent = self.guard.replace(id);
         body(self);
         self.guard = parent;
     }
 
     /// 仅在等待条件满足后继续，不重复已经完成的步骤。
-    pub fn wait<C: Condition<M>>(&mut self, condition: C) {
-        self.check(condition, true);
+    pub fn wait<C: Condition<M>>(&mut self, text: impl Into<ConditionText>, condition: C) {
+        self.check(text.into(), condition, true);
     }
 
     /// 两个分支共用前驱，后面的步骤等待双方完成。可嵌套多个分支。
@@ -126,7 +136,7 @@ impl<'a, M: GameEvent> Flow<'a, M> {
         self.tail = branches;
     }
 
-    fn check<C: Condition<M>>(&mut self, c: C, wait: bool) -> usize {
+    fn check<C: Condition<M>>(&mut self, text: ConditionText, c: C, wait: bool) -> usize {
         let id = self.steps.len();
         let operation = if wait {
             Operation::Wait(c.predicate())
@@ -134,7 +144,8 @@ impl<'a, M: GameEvent> Flow<'a, M> {
             Operation::Check(c.predicate())
         };
         let step = Step {
-            label: c.describe(),
+            label: text.title,
+            explanation: text.explanation,
             operation,
             after: self.tail.clone(),
             guard: self.guard,
