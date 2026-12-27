@@ -24,3 +24,7 @@ pub enum Screen {
     /// 已请求退出。
     Exiting,
 }
+
+/// 仅在游玩画面中推进的地图系统。
+#[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct MapActivity;

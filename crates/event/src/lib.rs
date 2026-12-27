@@ -13,4 +13,4 @@ pub use inventory;
 pub use model::*;
 pub use mota_event_derive::{Action, Condition, EventTarget, GameEvent};
 pub use registry::EventRegistry;
-pub use runtime::EventSchedule;
+pub use runtime::{AdvanceEvents, EventSchedule};

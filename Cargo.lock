@@ -4868,6 +4868,7 @@ name = "player_lifecycle"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_event",
  "schemars",
  "serde",
  "tracing",

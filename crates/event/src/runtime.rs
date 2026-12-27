@@ -9,6 +9,10 @@ use std::{
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct EventSchedule(pub TypeId);
 
+/// 推进已接收的事件。暂停此集合时，消息接收器仍将新事件存入队列。
+#[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct AdvanceEvents;
+
 /// 一次流程的进度。并行步骤各自只写自己的完成标记。
 #[derive(Resource)]
 pub(crate) struct Invocation<M: GameEvent> {
@@ -56,7 +60,7 @@ pub(crate) fn install<M: GameEvent>(app: &mut App, count: usize) {
                             state: (0..count).map(|_| AtomicU8::new(PENDING)).collect(),
                         }));
                 },
-                advance::<M>,
+                advance::<M>.in_set(AdvanceEvents),
             )
                 .chain(),
         );

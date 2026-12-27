@@ -1,12 +1,14 @@
-use crate::{Screen, TitleChoice};
+use crate::{MapActivity, Screen, TitleChoice};
 use bevy::{prelude::*, window::WindowCloseRequested};
 
-/// 安装标题初始状态和统一退出处理。
+/// 管理初始画面、地图活动的暂停与恢复及退出请求。
 pub struct LifecyclePlugin;
 
 impl Plugin for LifecyclePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Screen::Title(TitleChoice::Start))
+            .configure_sets(Update, MapActivity.run_if(resource_equals(Screen::Playing)))
+            .configure_sets(Update, mota_event::AdvanceEvents.in_set(MapActivity))
             .add_systems(Last, exit);
     }
 }

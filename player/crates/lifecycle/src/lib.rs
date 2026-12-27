@@ -4,4 +4,4 @@ mod plugin;
 mod screen;
 
 pub use plugin::LifecyclePlugin;
-pub use screen::{Screen, StartGame, TitleChoice};
+pub use screen::{MapActivity, Screen, StartGame, TitleChoice};
