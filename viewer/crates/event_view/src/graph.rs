@@ -120,7 +120,7 @@ fn position(
             .min_element()
             .clamp(0.35, 1.);
         let center = if focus == 0 {
-            Vec2::new(0., layout.end.y * 0.5 - 12.)
+            layout.center
         } else {
             layout.points[focus]
         };

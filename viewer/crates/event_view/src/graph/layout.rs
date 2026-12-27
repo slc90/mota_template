@@ -2,7 +2,10 @@ use bevy::prelude::*;
 use viewer_event_catalog::{Entry, Kind};
 
 pub(super) const WIDTH: f32 = 248.;
-pub(super) const ROW: f32 = 144.;
+const ROW: f32 = 144.;
+pub(super) const LINK_WIDTH: f32 = 192.;
+pub(super) const LINK_GAP: f32 = 34.;
+pub(super) const LINK_PITCH: f32 = 64.;
 pub(super) fn height(kind: Kind) -> f32 {
     match kind {
         Kind::Check => 108.,
@@ -14,6 +17,7 @@ pub(super) struct Layout {
     pub points: Vec<Vec2>,
     pub end: Vec2,
     pub extent: Vec2,
+    pub center: Vec2,
     pub exits: Vec<usize>,
 }
 impl Layout {
@@ -27,37 +31,57 @@ impl Layout {
             }
         }
         let rows = levels.iter().max().copied().unwrap_or(0) + 1;
-        let mut counts = vec![0; rows];
-        for &level in &levels {
-            counts[level] += 1;
+        // 同一行的并行步骤为自己的后续入口、条件绕线留出空间。
+        let mut widths = vec![0.; rows];
+        let mut heights = vec![ROW; rows];
+        let mut left = vec![0.; rows];
+        let mut right = vec![0.; rows];
+        let mut points = Vec::with_capacity(levels.len());
+        for (node, &level) in entry.nodes.iter().zip(&levels) {
+            if !node.links.is_empty() {
+                if widths[level] == 0. {
+                    left[level] = LINK_WIDTH + LINK_GAP;
+                }
+                widths[level] += LINK_WIDTH + LINK_GAP;
+                heights[level] = heights[level].max(node.links.len() as f32 * LINK_PITCH + 68.);
+            }
+            points.push(Vec2::new(widths[level] + WIDTH * 0.5, 0.));
+            right[level] = if node.kind == Kind::Check { 84. } else { 0. };
+            widths[level] += WIDTH + right[level] + 64.;
         }
-        let mut used = vec![0; rows];
-        let width = counts.iter().max().copied().unwrap_or(1) as f32 * (WIDTH + 64.);
-        let points = levels
-            .into_iter()
-            .map(|level| {
-                let x = (used[level] as f32 - (counts[level] - 1) as f32 * 0.5) * (WIDTH + 64.);
-                used[level] += 1;
-                Vec2::new(x, level as f32 * ROW)
+        let mut y = 0.;
+        let offsets: Vec<_> = heights
+            .iter()
+            .map(|height| {
+                let current = y;
+                y += height;
+                current
             })
-            .collect::<Vec<_>>();
-        let end = Vec2::new(0., rows as f32 * ROW - 24.);
+            .collect();
+        for (point, &level) in points.iter_mut().zip(&levels) {
+            point.x -= (widths[level] + left[level] - right[level] - 64.) * 0.5;
+            point.y = offsets[level];
+        }
+        let end = Vec2::new(0., y - 24.);
         let exits = exits
             .into_iter()
             .enumerate()
             .filter_map(|(i, end)| end.then_some(i))
             .collect();
-        let extra = if entry.nodes.iter().any(|n| !n.links.is_empty()) {
-            430.
-        } else if entry.nodes.iter().any(|n| n.kind == Kind::Check) {
-            140.
-        } else {
-            0.
-        };
+        let mut min = 0_f32;
+        let mut max = 0_f32;
+        for i in 0..rows {
+            let half = (widths[i] - left[i] - right[i] - 64.) * 0.5;
+            min = min.min(-half - left[i]);
+            max = max.max(half + right[i]);
+        }
+        let width = max - min;
+        let center = Vec2::new((min + max) * 0.5, end.y * 0.5 - 12.);
         Self {
             points,
             end,
-            extent: Vec2::new(width + extra, end.y + 132.),
+            extent: Vec2::new(width, end.y + 100.),
+            center,
             exits,
         }
     }

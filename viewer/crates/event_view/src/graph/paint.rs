@@ -1,5 +1,5 @@
 use super::{
-    layout::{Layout, WIDTH, height},
+    layout::{LINK_GAP, LINK_PITCH, LINK_WIDTH, Layout, WIDTH, height},
     select,
 };
 use crate::ui;
@@ -138,15 +138,23 @@ pub(super) fn draw(
                 continue;
             };
             let source = points[i] - Vec2::X * WIDTH * 0.5;
-            let center = source + Vec2::new(-130., n as f32 * 64.);
-            line(c, root, source, center, ui::BLUE);
+            let right = source + Vec2::new(-LINK_GAP, n as f32 * LINK_PITCH);
+            let center = right - Vec2::X * LINK_WIDTH * 0.5;
+            let joint = source - Vec2::X * LINK_GAP * 0.5;
+            let corner = Vec2::new(joint.x, right.y);
+            line(c, root, source, joint, ui::BLUE);
+            line(c, root, joint, corner, ui::BLUE);
+            line(c, root, corner, right, ui::BLUE);
+            for dy in [-5., 5.] {
+                line(c, root, right + Vec2::new(6., dy), right, ui::BLUE);
+            }
             let button = c
                 .spawn((
                     ChildOf(root),
                     Name::new("LinkedEvent"),
                     Node {
                         border_radius: BorderRadius::all(px(12)),
-                        ..rect(center, Vec2::new(192., 48.))
+                        ..rect(center, Vec2::new(LINK_WIDTH, 48.))
                     },
                     BackgroundColor(ui::SELECTED),
                     EntityCursor::System(SystemCursorIcon::Pointer),

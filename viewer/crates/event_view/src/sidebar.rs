@@ -44,7 +44,19 @@ pub(super) fn build(world: &mut World) -> Result {
                         format!("EventItem({})", entry.title),
                         Color::NONE,
                     );
-                    ui::text(&mut c, row, "◇", 16., ui::BLUE);
+                    c.spawn((
+                        ChildOf(row),
+                        Node {
+                            width: px(9),
+                            height: px(9),
+                            margin: UiRect::horizontal(px(3)),
+                            border: UiRect::all(px(1.5)),
+                            ..default()
+                        },
+                        BorderColor::all(ui::BLUE),
+                        UiTransform::from_rotation(Rot2::degrees(45.)),
+                        Pickable::IGNORE,
+                    ));
                     ui::text(&mut c, row, entry.title, 15., ui::INK);
                     c.entity(row).insert(Item(id)).observe(choose);
                 }
