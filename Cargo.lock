@@ -3863,6 +3863,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_config"
+version = "0.1.0"
+dependencies = [
+ "ron",
+ "serde",
+]
+
+[[package]]
 name = "mota_database"
 version = "0.1.0"
 dependencies = [
@@ -6199,7 +6207,7 @@ dependencies = [
 name = "viewer_config"
 version = "0.1.0"
 dependencies = [
- "ron",
+ "mota_config",
  "serde",
 ]
 

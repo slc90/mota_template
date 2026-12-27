@@ -4,6 +4,7 @@ members = [
   "crates/animation",
   "crates/atlas",
   "crates/audio",
+  "crates/config",
   "crates/database",
   "crates/details",
   "crates/details_derive",

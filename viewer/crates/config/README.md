@@ -3,5 +3,5 @@
 ```text
 src/
 ├── lib.rs     # 导出 ViewerConfig
-└── config.rs  # 定义默认值，读写 RON 配置并校验界面缩放和 BRP 端口
+└── config.rs  # 定义默认值，加载配置并校验界面缩放和 BRP 端口
 ```
