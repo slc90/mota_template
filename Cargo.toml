@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = [
+  "crates/details",
+  "crates/details_derive",
   "crates/group",
   "crates/image",
   "crates/map",
@@ -25,6 +27,7 @@ edition = "2024"
 bevy_widgetry = { git = "https://github.com/slc90/bevy_widgetry", default-features = false, features = [
   "app_logging",
   "button",
+  "collapsible",
   "scroll_area",
   "tree",
   "ui_scale",

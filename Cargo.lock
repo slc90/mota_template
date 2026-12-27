@@ -1816,6 +1816,7 @@ source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81
 dependencies = [
  "bevy_widgetry_app_logging",
  "bevy_widgetry_button",
+ "bevy_widgetry_collapsible",
  "bevy_widgetry_core",
  "bevy_widgetry_cursor",
  "bevy_widgetry_diagnostics",
@@ -1863,6 +1864,20 @@ dependencies = [
  "percent-encoding",
  "url",
  "winsafe",
+]
+
+[[package]]
+name = "bevy_widgetry_collapsible"
+version = "0.1.0"
+source = "git+https://github.com/slc90/bevy_widgetry#e17181c71d2d97a2a1362191a81152bef7e1d0a3"
+dependencies = [
+ "bevy",
+ "bevy_widgetry_asset",
+ "bevy_widgetry_button",
+ "bevy_widgetry_core",
+ "bevy_widgetry_diagnostics",
+ "bevy_widgetry_internal_log",
+ "bevy_widgetry_theme",
 ]
 
 [[package]]
@@ -3755,6 +3770,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_details"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "inventory",
+ "mota_details_derive",
+]
+
+[[package]]
+name = "mota_details_derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "mota_group"
 version = "0.1.0"
 dependencies = [
@@ -3799,6 +3832,7 @@ name = "mota_project_database"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_details",
  "mota_map",
  "mota_map_render",
  "mota_project_images",
@@ -5875,6 +5909,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_details",
  "mota_group",
  "mota_map",
  "mota_map_render",

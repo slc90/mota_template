@@ -30,6 +30,14 @@ impl Default for View {
 }
 
 impl View {
+    pub fn world_at(&self, offset: Vec2) -> Vec2 {
+        self.center + offset / self.zoom
+    }
+
+    pub fn offset_of(&self, world: Vec2) -> Vec2 {
+        (world - self.center) * self.zoom
+    }
+
     pub fn open(&mut self, center: Vec2) {
         self.map_center = center;
         self.reset();
@@ -92,8 +100,12 @@ pub(super) fn zoom(
     if event.original_event_target() != event.entity {
         return;
     }
-    let offset = event.pointer.position * window.scale_factor() - canvas.translation;
-    view.zoom_by(event.to_lines(&ratio).y, offset * Vec2::new(1., -1.));
+    let offset = pointer_offset(event.pointer.position, &window, &canvas);
+    view.zoom_by(event.to_lines(&ratio).y, offset);
+}
+
+pub(super) fn pointer_offset(position: Vec2, window: &Window, canvas: &UiGlobalTransform) -> Vec2 {
+    (position * window.scale_factor() - canvas.translation) * Vec2::new(1., -1.)
 }
 
 pub(super) fn sync(

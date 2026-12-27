@@ -7,9 +7,9 @@ use mota_map::MapSize;
 use mota_map_render::CellSize;
 
 #[derive(Resource)]
-struct OpenMap {
-    node: Entity,
-    root: Entity,
+pub(super) struct OpenMap {
+    pub node: Entity,
+    pub root: Entity,
 }
 
 // 在同一次 World 更新中替换场景。相机和树与地图根没有父子关系。

@@ -8,7 +8,7 @@ use mota_project_images::terrains::*;
 /// 石板地面。
 pub fn floor() -> impl Scene {
     bsn! {
-        #Floor StaticLayer RenderOrder::Background(0)
+        Name({FLOOR.name}) StaticLayer RenderOrder::Background(0)
         @{FLOOR}
     }
 }
@@ -16,7 +16,7 @@ pub fn floor() -> impl Scene {
 /// 石墙。
 pub fn wall() -> impl Scene {
     bsn! {
-        #Wall StaticLayer RenderOrder::Normal(0)
+        Name({WALL.name}) StaticLayer RenderOrder::Normal(0)
         @{WALL}
     }
 }
@@ -24,7 +24,7 @@ pub fn wall() -> impl Scene {
 /// 上楼梯。
 pub fn stairs() -> impl Scene {
     bsn! {
-        #Stairs StaticLayer RenderOrder::Normal(0)
+        Name({STAIRS.name}) StaticLayer RenderOrder::Normal(0)
         @{STAIRS}
     }
 }
@@ -32,7 +32,7 @@ pub fn stairs() -> impl Scene {
 /// 黄门。
 pub fn yellow_door() -> impl Scene {
     bsn! {
-        #YellowDoor InteractiveLayer RenderOrder::Normal(10)
+        Name({YELLOW_DOOR.name}) InteractiveLayer RenderOrder::Normal(10)
         @{YELLOW_DOOR}
     }
 }

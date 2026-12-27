@@ -8,7 +8,7 @@ use mota_project_images::characters::*;
 /// 勇士。
 pub fn hero() -> impl Scene {
     bsn! {
-        #Hero InteractiveLayer RenderOrder::Normal(30)
+        Name({HERO.name}) InteractiveLayer RenderOrder::Normal(30)
         @{HERO}
     }
 }

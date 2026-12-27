@@ -2,8 +2,10 @@
 
 mod camera;
 mod controls;
+mod details;
 mod icons;
 mod scene;
+mod selection;
 mod tree;
 mod view;
 

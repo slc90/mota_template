@@ -1,0 +1,13 @@
+[package]
+name = "mota_details"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+inventory = "0.3"
+mota_details_derive = { path = "../details_derive" }

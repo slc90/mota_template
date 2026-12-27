@@ -10,5 +10,6 @@ workspace = true
 [dependencies]
 bevy = { workspace = true, features = ["bevy_scene"] }
 mota_map = { path = "../../../crates/map" }
+mota_details = { path = "../../../crates/details" }
 mota_map_render = { path = "../../../crates/map_render" }
 mota_project_images = { path = "../images" }
