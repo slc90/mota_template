@@ -42,6 +42,7 @@ bevy_widgetry = { git = "https://github.com/slc90/bevy_widgetry", default-featur
   "collapsible",
   "scroll_area",
   "segmented",
+  "slider",
   "tabs",
   "tree",
   "ui_scale",

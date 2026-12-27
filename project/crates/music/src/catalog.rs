@@ -13,22 +13,22 @@ pub const TOMORROW: MusicInfo = MusicInfo {
     audio: embed_music!("BGM/光宗信吉 - 明日へ向かって.mp3"),
 };
 
-/// 疾風。
+/// 疾风。
 pub const GALE: MusicInfo = MusicInfo {
-    name: "疾風",
+    name: "疾风",
     audio: embed_music!("BGM/光宗信吉 - 疾風.mp3"),
 };
 
 /// 使い魔たちの調べ。
 pub const FAMILIARS: MusicInfo = MusicInfo {
     name: "使い魔たちの調べ",
-    audio: embed_music!("Vocal/能登麻美子 - 使い魔たちの調べ.mp3"),
+    audio: embed_music!("Songs/能登麻美子 - 使い魔たちの調べ.mp3"),
 };
 
 /// 深海少女。
 pub const DEEP_SEA: MusicInfo = MusicInfo {
     name: "深海少女",
-    audio: embed_music!("Vocal/十九遥 - 深海少女.mp3"),
+    audio: embed_music!("Songs/十九遥 - 深海少女.mp3"),
 };
 
 /// 按浏览顺序列出音乐。

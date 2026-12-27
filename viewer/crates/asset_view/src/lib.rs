@@ -2,7 +2,9 @@
 
 mod audio_list;
 mod browser;
+mod music;
 mod pictures;
+mod player;
 mod sounds;
 
 pub use browser::{AssetViewPlugin, mount};

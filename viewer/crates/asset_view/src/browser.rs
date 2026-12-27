@@ -1,10 +1,10 @@
-use crate::{pictures, sounds};
+use crate::{music, pictures, player, sounds};
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::{
     tabs::{WidgetryTab, WidgetryTabs, WidgetryTabsPlugin},
     text::WidgetryText,
 };
-use mota_audio::{AudioOutput, SoundGroup};
+use mota_audio::{AudioOutput, MusicGroup, SoundGroup};
 
 /// 安装素材查看所需的控件和交互。
 pub struct AssetViewPlugin;
@@ -14,6 +14,7 @@ impl Plugin for AssetViewPlugin {
         app.add_plugins(WidgetryTabsPlugin);
         app.init_resource::<AudioOutput>();
         pictures::install(app);
+        player::install(app);
         sounds::install(app);
     }
 }
@@ -28,10 +29,11 @@ fn tab(label: &'static str, page: impl Scene) -> Box<dyn Scene> {
 }
 
 /// 在工作区挂载素材页，各选项卡保留独立的浏览状态。
-pub fn mount(world: &mut World, parent: Entity, sounds: SoundGroup) -> Result {
+pub fn mount(world: &mut World, parent: Entity, music: MusicGroup, sounds: SoundGroup) -> Result {
     let (model, first) = pictures::model(world);
     let tabs = vec![
         tab("图片", pictures::page(model)),
+        tab("音乐", music::page()),
         tab("音效", sounds::page()),
     ];
     let root = world
@@ -43,5 +45,6 @@ pub fn mount(world: &mut World, parent: Entity, sounds: SoundGroup) -> Result {
         .id();
     world.entity_mut(parent).add_child(root);
     pictures::open(world, first)?;
+    music::populate(world, music)?;
     sounds::populate(world, sounds)
 }
