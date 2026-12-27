@@ -1,0 +1,8 @@
+# viewer_event_catalog · 只读事件目录
+
+```text
+src/
+├── lib.rs       # 公开目录与双向定位请求
+├── catalog.rs   # 可见事件、分组和对象反查
+└── origin.rs    # 从发出消息的行为提取入口条件和来源
+```

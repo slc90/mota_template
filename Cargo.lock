@@ -5958,6 +5958,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "viewer_event_catalog"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_event",
+ "mota_map_index",
+]
+
+[[package]]
 name = "viewer_map_view"
 version = "0.1.0"
 dependencies = [

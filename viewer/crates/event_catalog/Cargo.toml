@@ -1,0 +1,13 @@
+[package]
+name = "viewer_event_catalog"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_event = { path = "../../../crates/event" }
+mota_map_index = { path = "../../../crates/map_index" }
