@@ -8,5 +8,6 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-bevy = { workspace = true, features = ["bevy_scene"] }
+bevy.workspace = true
 bevy_widgetry.workspace = true
+mota_window = { path = "../../../crates/window" }

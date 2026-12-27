@@ -16,6 +16,7 @@ members = [
   "crates/map_index",
   "crates/map_render",
   "crates/runtime",
+  "crates/window",
   "project",
   "project/crates/database",
   "project/crates/events",

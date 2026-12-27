@@ -1,15 +1,12 @@
 use bevy::prelude::*;
 use bevy::window::{MonitorSelection, WindowPosition, WindowResolution};
-use bevy::{render::RenderPlugin, tasks::block_on};
-use bevy_widgetry::window::{WindowFailure, prepare_native_window, transparent_render_creation};
+use bevy_widgetry::window::prepare_native_window;
 
-/// 在原生窗口创建前配置 Widgetry 所需的透明呈现方式。
-pub fn renderer() -> Result<RenderPlugin> {
-    Ok(RenderPlugin {
-        render_creation: block_on(transparent_render_creation())
-            .map_err(WindowFailure::into_bevy_error)?,
-        ..default()
-    })
+/// 打开带完整窗口控件的 Viewer，返回工作区容器。
+pub fn open(world: &mut World) -> Result<Entity> {
+    let content = mota_window::open(world, default())?;
+    world.entity_mut(content).insert(Name::new("ViewerContent"));
+    Ok(content)
 }
 
 /// 每次启动都在主显示器居中创建窗口，不恢复上次的大小和位置。
