@@ -6,11 +6,6 @@ use viewer_event_catalog::{EventCatalog, ShowEvent};
 #[derive(Component)]
 pub(super) struct Tree;
 #[derive(Component)]
-struct Branch {
-    body: Entity,
-    arrow: Entity,
-}
-#[derive(Component)]
 pub(super) struct Item(TypeId);
 
 pub(super) fn build(world: &mut World) -> Result {
@@ -18,24 +13,7 @@ pub(super) fn build(world: &mut World) -> Result {
     world.resource_scope(|world, catalog: Mut<EventCatalog>| {
         let mut c = world.commands();
         for (group, ids) in &catalog.groups {
-            let header = ui::button(&mut c, tree, format!("EventFolder({group})"), Color::NONE);
-            let arrow = ui::text(&mut c, header, "−", 18., ui::MUTED);
-            ui::text(&mut c, header, *group, 16., ui::INK);
-            let body = c
-                .spawn((
-                    ChildOf(tree),
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_shrink: 0.,
-                        row_gap: px(3),
-                        margin: UiRect::left(px(15)),
-                        ..default()
-                    },
-                ))
-                .id();
-            c.entity(header)
-                .insert(Branch { body, arrow })
-                .observe(toggle);
+            let body = ui::folder(&mut c, tree, format!("EventFolder({group})"), group);
             for &id in ids {
                 if let Some(entry) = catalog.get(id) {
                     let row = ui::button(
@@ -64,26 +42,6 @@ pub(super) fn build(world: &mut World) -> Result {
         }
     });
     world.flush();
-    Ok(())
-}
-fn toggle(
-    e: On<PointerClick>,
-    branches: Query<&Branch>,
-    mut nodes: Query<&mut Node>,
-    mut icons: Query<&mut Text>,
-) -> Result {
-    if e.button != PointerButton::Primary {
-        return Ok(());
-    }
-    let branch = branches.get(e.entity)?;
-    let mut node = nodes.get_mut(branch.body)?;
-    let collapsed = node.display == Display::None;
-    node.display = if collapsed {
-        Display::Flex
-    } else {
-        Display::None
-    };
-    icons.get_mut(branch.arrow)?.0 = if collapsed { "−" } else { "+" }.into();
     Ok(())
 }
 fn choose(e: On<PointerClick>, items: Query<&Item>, mut c: Commands) -> Result {

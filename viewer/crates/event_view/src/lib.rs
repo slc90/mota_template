@@ -3,6 +3,6 @@ mod browser;
 mod details;
 mod graph;
 mod sidebar;
-mod ui;
+use viewer_widgets as ui;
 
 pub use browser::{EventViewPlugin, mount};

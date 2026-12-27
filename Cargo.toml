@@ -21,6 +21,7 @@ members = [
   "viewer/crates/event_catalog",
   "viewer/crates/event_view",
   "viewer/crates/map_view",
+  "viewer/crates/widgets",
   "viewer/crates/window",
 ]
 default-members = ["viewer"]

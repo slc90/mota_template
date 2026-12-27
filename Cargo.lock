@@ -5977,6 +5977,7 @@ dependencies = [
  "bevy_widgetry",
  "mota_map_index",
  "viewer_event_catalog",
+ "viewer_widgets",
 ]
 
 [[package]]
@@ -5992,6 +5993,14 @@ dependencies = [
  "mota_map_render",
  "tracing",
  "viewer_event_catalog",
+]
+
+[[package]]
+name = "viewer_widgets"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
 ]
 
 [[package]]
