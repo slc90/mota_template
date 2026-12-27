@@ -19,6 +19,7 @@ members = [
   "viewer",
   "viewer/crates/config",
   "viewer/crates/event_catalog",
+  "viewer/crates/event_view",
   "viewer/crates/map_view",
   "viewer/crates/window",
 ]

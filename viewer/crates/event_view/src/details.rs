@@ -1,0 +1,101 @@
+use super::{browser::Selection, ui};
+use bevy::prelude::*;
+use mota_map_index::MapIndex;
+use viewer_event_catalog::{EventCatalog, Kind, ShowEvent, ShowObject};
+
+#[derive(Component)]
+pub(super) struct Body;
+
+pub(super) fn refresh(
+    mut c: Commands,
+    body: Single<Entity, With<Body>>,
+    selection: Res<Selection>,
+    catalog: Res<EventCatalog>,
+    maps: Res<MapIndex>,
+) {
+    let root = *body;
+    c.entity(root).despawn_children();
+    let Some(s) = selection.0 else { return };
+    let Some(item) = catalog
+        .get(s.event)
+        .and_then(|entry| entry.nodes.get(s.node))
+    else {
+        return;
+    };
+    let label = match item.kind {
+        Kind::Entry => "事件入口",
+        Kind::Action => "执行行为",
+        Kind::Check => "条件判断",
+        Kind::Wait => "等待条件",
+    };
+    let card = ui::column(&mut c, root);
+    ui::text(&mut c, card, label, 14., ui::BLUE);
+    ui::text(&mut c, card, &item.title, 17., ui::INK);
+    if !item.details.is_empty() {
+        let section = if item.kind == Kind::Entry {
+            "触发条件"
+        } else {
+            "条件明细"
+        };
+        ui::text(&mut c, root, section, 15., ui::MUTED);
+        let panel = ui::column(&mut c, root);
+        for (level, line) in &item.details {
+            let text = ui::text(&mut c, panel, line, 15., ui::INK);
+            c.entity(text).insert(Node {
+                margin: UiRect::left(px(*level as f32 * 14.)),
+                ..default()
+            });
+        }
+    }
+    if !item.objects.is_empty() {
+        ui::text(
+            &mut c,
+            root,
+            if item.kind == Kind::Action {
+                "目标对象"
+            } else {
+                "触发对象"
+            },
+            15.,
+            ui::MUTED,
+        );
+    }
+    for &id in &item.objects {
+        let Some(obj) = maps.get(id) else { continue };
+        let card = ui::column(&mut c, root);
+        ui::text(&mut c, card, &obj.name, 16., ui::INK);
+        ui::text(
+            &mut c,
+            card,
+            maps.path(id.map).unwrap_or_default(),
+            14.,
+            ui::MUTED,
+        );
+        let button = ui::button(&mut c, card, "LocateObject", ui::SELECTED);
+        ui::text(&mut c, button, "在地图中查看", 15., ui::INK);
+        c.entity(button)
+            .observe(move |e: On<PointerClick>, mut c: Commands| {
+                if e.button == PointerButton::Primary {
+                    c.trigger(ShowObject(id));
+                }
+            });
+    }
+    for &event in &item.links {
+        if let Some(entry) = catalog.get(event) {
+            let button = ui::button(&mut c, root, "NextEvent", ui::SELECTED);
+            ui::text(
+                &mut c,
+                button,
+                format!("查看事件 · {}", entry.title),
+                15.,
+                ui::INK,
+            );
+            c.entity(button)
+                .observe(move |e: On<PointerClick>, mut c: Commands| {
+                    if e.button == PointerButton::Primary {
+                        c.trigger(ShowEvent { event, node: 0 });
+                    }
+                });
+        }
+    }
+}
