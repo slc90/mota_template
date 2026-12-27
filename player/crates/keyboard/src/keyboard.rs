@@ -6,6 +6,10 @@ use bevy::{
 /// 接收实体键盘输入，向各界面发送操作消息。
 pub struct KeyboardPlugin;
 
+/// 在地图推进前完成本帧的实体键盘输入。
+#[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct ReadKeyboard;
+
 /// 每次按键产生操作后运行，让接收方在下一个按键到来前完成状态切换。
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct HandleInput;
@@ -25,7 +29,7 @@ impl Plugin for KeyboardPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<MenuAction>()
             .init_schedule(HandleInput)
-            .add_systems(Update, keyboard);
+            .add_systems(Update, keyboard.in_set(ReadKeyboard));
     }
 }
 

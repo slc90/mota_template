@@ -52,6 +52,7 @@ fn run() -> Result<AppExit> {
         mota_map_render::MapRenderPlugin,
         player_keyboard::KeyboardPlugin,
         player_lifecycle::LifecyclePlugin,
+        player_action_router::ActionRouterPlugin,
         player_title_screen::TitleScreenPlugin,
     ));
     mota_project::install_events(&mut app)?;

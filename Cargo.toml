@@ -18,6 +18,7 @@ members = [
   "crates/runtime",
   "crates/window",
   "player",
+  "player/crates/action_router",
   "player/crates/brp",
   "player/crates/config",
   "player/crates/keyboard",

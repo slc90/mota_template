@@ -20,6 +20,7 @@ bevy.workspace = true
 mota_image = { path = "../crates/image" }
 mota_map_render = { path = "../crates/map_render" }
 mota_project = { path = "../project" }
+player_action_router = { path = "crates/action_router" }
 player_brp = { path = "crates/brp", optional = true }
 player_config = { path = "crates/config" }
 player_keyboard = { path = "crates/keyboard" }

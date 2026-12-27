@@ -8,27 +8,20 @@ const GOLD: Color = Color::srgb_u8(255, 214, 129);
 const INK: Color = Color::srgb_u8(15, 20, 36);
 const LIGHT: Color = Color::srgb_u8(215, 222, 239);
 
-pub(super) fn navigate(
-    mut actions: MessageReader<MenuAction>,
-    mut screen: ResMut<Screen>,
-    mut commands: Commands,
-) {
-    for action in actions.read() {
-        let Screen::Title(choice) = *screen else {
-            continue;
-        };
-        match action {
-            MenuAction::Previous | MenuAction::Next => {
-                *screen = Screen::Title(match choice {
-                    TitleChoice::Start => TitleChoice::Exit,
-                    TitleChoice::Exit => TitleChoice::Start,
-                });
+/// 处理一次标题操作，开局成功后由开局流程切换画面。
+pub fn navigate(choice: TitleChoice, action: MenuAction, commands: &mut Commands) -> Screen {
+    match action {
+        MenuAction::Previous | MenuAction::Next => Screen::Title(match choice {
+            TitleChoice::Start => TitleChoice::Exit,
+            TitleChoice::Exit => TitleChoice::Start,
+        }),
+        MenuAction::Confirm => match choice {
+            TitleChoice::Start => {
+                commands.run_schedule(StartGame);
+                Screen::Title(choice)
             }
-            MenuAction::Confirm => match choice {
-                TitleChoice::Start => commands.run_schedule(StartGame),
-                TitleChoice::Exit => *screen = Screen::Exiting,
-            },
-        }
+            TitleChoice::Exit => Screen::Exiting,
+        },
     }
 }
 

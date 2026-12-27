@@ -3967,6 +3967,7 @@ dependencies = [
  "mota_image",
  "mota_map_render",
  "mota_project",
+ "player_action_router",
  "player_brp",
  "player_config",
  "player_keyboard",
@@ -4831,6 +4832,16 @@ name = "plain"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
+
+[[package]]
+name = "player_action_router"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_title_screen",
+]
 
 [[package]]
 name = "player_brp"

@@ -1,6 +1,5 @@
 use crate::{background, menu};
 use bevy::prelude::*;
-use player_keyboard::HandleInput;
 use player_lifecycle::Screen;
 
 /// 装配启动页面，进入游戏后移除页面的全部内容。
@@ -12,7 +11,6 @@ pub(super) struct TitleRoot;
 impl Plugin for TitleScreenPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, (background::spawn, menu::spawn))
-            .add_systems(HandleInput, menu::navigate)
             .add_systems(
                 PostUpdate,
                 (menu::highlight, remove)
