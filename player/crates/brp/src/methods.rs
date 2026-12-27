@@ -1,0 +1,62 @@
+use bevy::prelude::*;
+use bevy_remote::{BrpError, BrpResult, error_codes::INVALID_PARAMS};
+use player_lifecycle::{Screen, TitleChoice};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Serialize, JsonSchema)]
+pub(super) struct State {
+    screen: Page,
+    selected: Option<TitleChoice>,
+}
+
+#[derive(Serialize, JsonSchema)]
+enum Page {
+    Title,
+    Playing,
+    Exiting,
+}
+
+fn snapshot(screen: Screen) -> BrpResult {
+    let (screen, selected) = match screen {
+        Screen::Title(choice) => (Page::Title, Some(choice)),
+        Screen::Playing => (Page::Playing, None),
+        Screen::Exiting => (Page::Exiting, None),
+    };
+    serde_json::to_value(State { screen, selected })
+        .map_err(|error| BrpError::internal(error.to_string()))
+}
+
+pub(super) fn state(_: In<Option<Value>>, screen: Res<Screen>) -> BrpResult {
+    snapshot(*screen)
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct PressKey {
+    key: Key,
+}
+
+#[derive(Deserialize, JsonSchema)]
+enum Key {
+    ArrowUp,
+    ArrowDown,
+    Enter,
+}
+
+pub(super) fn press_key(In(params): In<Option<Value>>, world: &mut World) -> BrpResult {
+    let PressKey { key } =
+        serde_json::from_value(params.unwrap_or_default()).map_err(|error| BrpError {
+            code: INVALID_PARAMS,
+            message: error.to_string(),
+            data: None,
+        })?;
+    let code = match key {
+        Key::ArrowUp => KeyCode::ArrowUp,
+        Key::ArrowDown => KeyCode::ArrowDown,
+        Key::Enter => KeyCode::Enter,
+    };
+    player_keyboard::press_key(world, code);
+    snapshot(*world.resource::<Screen>())
+}

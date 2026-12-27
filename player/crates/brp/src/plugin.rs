@@ -1,0 +1,47 @@
+use crate::methods::{PressKey, State, press_key, state};
+use bevy::prelude::*;
+use bevy_brp_extras::{AgentTool, AppAgentToolExt};
+use bevy_brp_runtime::BrpRuntimePlugin;
+use bevy_remote::{RemoteMethodSystemId, RemoteMethods};
+
+const STATE: &str = "player/state";
+const PRESS_KEY: &str = "player/press_key";
+
+/// 启动两路 BRP，并发布 Player 操作和状态查询。
+pub struct PlayerBrpPlugin {
+    /// 主世界监听端口。
+    pub port: u16,
+    /// 渲染世界监听端口。
+    pub render_port: u16,
+}
+
+impl Plugin for PlayerBrpPlugin {
+    fn build(&self, app: &mut App) {
+        // 允许通过 world.query 核对实际创建的楼层及其实体身份。
+        app.register_type::<mota_map::MapSize>()
+            .add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
+        let read = app.world_mut().register_system(state);
+        let press = app.world_mut().register_system(press_key);
+        let mut methods = app.world_mut().resource_mut::<RemoteMethods>();
+        methods.insert(STATE, RemoteMethodSystemId::Instant(read));
+        methods.insert(PRESS_KEY, RemoteMethodSystemId::Instant(press));
+
+        app.register_agent_tool(
+            AgentTool::new(
+                "player_state",
+                STATE,
+                "读取 Player 当前界面和标题菜单选中项",
+            )
+            .result_schema_for::<State>(),
+        )
+        .register_agent_tool(
+            AgentTool::new(
+                "player_press_key",
+                PRESS_KEY,
+                "按一次键并返回新状态。标题页面用上下键选择，Enter 确认。确认退出会直接结束进程。",
+            )
+            .params_schema_for::<PressKey>()
+            .result_schema_for::<State>(),
+        );
+    }
+}

@@ -3,6 +3,7 @@ player/
 ├── src/
 │   └── main.rs    # 装配启动流程，处理启动和开局失败
 └── crates/
+    ├── brp/          # 注册开发构建的远程方法和代理工具
     ├── config/       # 加载并校验 Player 本机配置
     ├── window/       # 创建固定尺寸的 Widgetry 窗口和游戏画布
     ├── keyboard/     # 将按键和快捷键转换为操作消息

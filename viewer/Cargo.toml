@@ -12,7 +12,7 @@ name = "Viewer"
 path = "src/main.rs"
 
 [dependencies]
-bevy_brp_runtime = { git = "https://github.com/slc90/bevy_brp" }
+bevy_brp_runtime.workspace = true
 tracing = "0.1"
 bevy.workspace = true
 bevy_widgetry.workspace = true

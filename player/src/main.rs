@@ -56,6 +56,13 @@ fn run() -> Result<AppExit> {
     ));
     mota_project::install_events(&mut app)?;
     app.add_systems(StartGame, player_new_game::start.pipe(finish_start));
+    #[cfg(all(feature = "dev", debug_assertions))]
+    if config.brp_enabled {
+        app.add_plugins(player_brp::PlayerBrpPlugin {
+            port: config.brp_port,
+            render_port: config.brp_render_port,
+        });
+    }
     Ok(app.run())
 }
 

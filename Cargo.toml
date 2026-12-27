@@ -18,6 +18,7 @@ members = [
   "crates/runtime",
   "crates/window",
   "player",
+  "player/crates/brp",
   "player/crates/config",
   "player/crates/keyboard",
   "player/crates/lifecycle",
@@ -48,6 +49,7 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
+bevy_brp_runtime = { git = "https://github.com/slc90/bevy_brp" }
 bevy_widgetry = { git = "https://github.com/slc90/bevy_widgetry", default-features = false, features = [
   "app_logging",
   "button",

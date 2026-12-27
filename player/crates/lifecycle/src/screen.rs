@@ -6,6 +6,7 @@ pub struct StartGame;
 
 /// 标题菜单的选项。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
 pub enum TitleChoice {
     /// 创建新的一局。
     Start,
