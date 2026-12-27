@@ -10,3 +10,4 @@ workspace = true
 [dependencies]
 bevy = { workspace = true, features = ["bevy_scene"] }
 mota_group = { path = "../group" }
+mota_database = { path = "../database" }

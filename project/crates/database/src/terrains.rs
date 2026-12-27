@@ -1,42 +1,93 @@
-//! 地形对象。
-
+//! 地面、墙壁、门、楼梯和独立触发位置。
 use bevy::prelude::*;
-use mota_map::{InteractiveLayer, StaticLayer};
+use mota_database::{DatabaseObject, ObjectDefinition};
+use mota_image::ImageInfo;
+use mota_map::{EventLayer, InteractiveLayer, StaticLayer};
 use mota_map_render::RenderOrder;
 use mota_project_images::terrains::*;
 
-/// 石板地面。
-pub fn floor() -> impl Scene {
-    bsn! {
-        Name({FLOOR.name}) StaticLayer RenderOrder::Background(0)
-        @{FLOOR}
+/// 地形的外观和常规图层。
+pub enum TerrainDefinition {
+    /// 静态场景。
+    Static(ImageInfo, RenderOrder),
+    /// 可交互的场景。
+    Interactive(ImageInfo, RenderOrder),
+    /// 没有图片的独立触发点。
+    Trigger,
+}
+
+impl TerrainDefinition {
+    pub(crate) fn image(&self) -> Option<ImageInfo> {
+        match *self {
+            Self::Static(image, _) | Self::Interactive(image, _) => Some(image),
+            Self::Trigger => None,
+        }
     }
+
+    pub(crate) fn name(&self) -> &'static str {
+        self.image().map_or("剧情触发点", |i| i.name)
+    }
+}
+
+impl ObjectDefinition for TerrainDefinition {
+    fn scene(self) -> impl Scene {
+        let name = self.name();
+        let image = self.image();
+        let order = match self {
+            Self::Static(_, order) | Self::Interactive(_, order) => order,
+            Self::Trigger => RenderOrder::default(),
+        };
+        let background = matches!(self, Self::Static(..)).then(|| bsn! {StaticLayer});
+        let action = matches!(self, Self::Interactive(..)).then(|| bsn! {InteractiveLayer});
+        let trigger = matches!(self, Self::Trigger).then(|| bsn! {EventLayer});
+        bsn! { Name(name) @{background} @{action} @{trigger} template(move |_|Ok(order)) @{image} }
+    }
+}
+
+/// 石板地面。
+#[derive(Component, Default, Clone, Copy)]
+pub struct Floor;
+
+impl DatabaseObject for Floor {
+    type Definition = TerrainDefinition;
+    const DEFINITION: TerrainDefinition =
+        TerrainDefinition::Static(FLOOR, RenderOrder::Background(0));
 }
 
 /// 石墙。
-pub fn wall() -> impl Scene {
-    bsn! {
-        Name({WALL.name}) StaticLayer RenderOrder::Normal(0)
-        @{WALL}
-    }
+#[derive(Component, Default, Clone, Copy)]
+pub struct Wall;
+
+impl DatabaseObject for Wall {
+    type Definition = TerrainDefinition;
+    const DEFINITION: TerrainDefinition = TerrainDefinition::Static(WALL, RenderOrder::Normal(0));
 }
 
 /// 上楼梯。
-pub fn stairs() -> impl Scene {
-    bsn! {
-        Name({STAIRS.name}) InteractiveLayer RenderOrder::Normal(0)
-        @{STAIRS}
-    }
+#[derive(Component, Default, Clone, Copy)]
+pub struct Stairs;
+
+impl DatabaseObject for Stairs {
+    type Definition = TerrainDefinition;
+    const DEFINITION: TerrainDefinition =
+        TerrainDefinition::Interactive(STAIRS, RenderOrder::Normal(0));
 }
 
-/// 使用黄钥匙开启的门，机关标记由地图另外指定。
-#[derive(Component, Clone, Default)]
+/// 黄门。
+#[derive(Component, Default, Clone, Copy)]
 pub struct YellowDoor;
 
-/// 黄门。
-pub fn yellow_door() -> impl Scene {
-    bsn! {
-        Name({YELLOW_DOOR.name}) YellowDoor InteractiveLayer RenderOrder::Normal(10)
-        @{YELLOW_DOOR}
-    }
+impl DatabaseObject for YellowDoor {
+    type Definition = TerrainDefinition;
+    const DEFINITION: TerrainDefinition =
+        TerrainDefinition::Interactive(YELLOW_DOOR, RenderOrder::Normal(10));
+}
+
+/// 剧情触发点。
+#[derive(Component, Default, Clone, Copy)]
+pub struct StoryTrigger;
+
+impl DatabaseObject for StoryTrigger {
+    type Definition = TerrainDefinition;
+    const DEFINITION: TerrainDefinition = TerrainDefinition::Trigger;
 }

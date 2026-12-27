@@ -23,7 +23,7 @@ pub struct MapIndex {
 }
 
 impl MapIndex {
-    /// 图片加载后逐张解析 BSN，保留组件覆盖后的结果，每张读取完立即释放。
+    /// 图片加载后逐张解析 BSN，记录对象类型和地图标记，每张读取完立即释放。
     pub fn build(world: &mut World, maps: &MapGroup) -> Result<Self> {
         let mut index = Self::default();
         index.collect(world, maps, "")?;

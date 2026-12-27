@@ -2,6 +2,8 @@
 
 use crate::atlases::*;
 use bevy::prelude::*;
+use mota_atlas::AtlasFrame;
+use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
 use mota_map::{GridSize, InteractiveLayer};
 use mota_map_render::RenderOrder;
@@ -31,33 +33,118 @@ pub struct Reward {
     pub experience: u32,
 }
 
-/// 绿头怪。
-pub fn green_slime() -> impl Scene {
-    bsn! {
-        Name({GREEN_SLIME_ATLAS.image.name}) InteractiveLayer RenderOrder::Normal(20)
-        MonsterStats {health: 50, attack: 20, defense: 5}
-        Reward {gold: 1, experience: 1}
-        @{GREEN_SLIME_ATLAS.frame(0)}
+/// 战斗结算、地图外观和数据库条目共用的怪物定义。
+pub struct MonsterDefinition {
+    pub(crate) name: &'static str,
+    pub(crate) stats: MonsterStats,
+    pub(crate) reward: Reward,
+    pub(crate) appearance: AtlasFrame,
+    pub(crate) size: GridSize,
+}
+
+impl ObjectDefinition for MonsterDefinition {
+    fn scene(self) -> impl Scene {
+        let Self {
+            name,
+            stats,
+            reward,
+            appearance,
+            size,
+        } = self;
+        bsn! {
+            Name(name) InteractiveLayer RenderOrder::Normal(20)
+            template(move |_| Ok(stats.clone()))
+            template(move |_| Ok(reward.clone()))
+            template(move |_| Ok(size))
+            @{appearance}
+        }
     }
+}
+
+const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
+    MonsterDefinition {
+        name,
+        appearance: GREEN_SLIME_ATLAS.frame(0),
+        stats: MonsterStats {
+            health,
+            attack: 20,
+            defense: 5,
+        },
+        reward: Reward {
+            gold: 1,
+            experience: 1,
+        },
+        size: GridSize {
+            width: 1,
+            height: 1,
+        },
+    }
+}
+
+/// 普通绿头怪。
+#[derive(Component, Default, Clone, Copy)]
+pub struct GreenSlime;
+
+impl DatabaseObject for GreenSlime {
+    type Definition = MonsterDefinition;
+    const DEFINITION: MonsterDefinition = slime("普通绿头怪", 50);
+}
+
+/// 强壮绿头怪。
+#[derive(Component, Default, Clone, Copy)]
+pub struct SturdyGreenSlime;
+
+impl DatabaseObject for SturdyGreenSlime {
+    type Definition = MonsterDefinition;
+    const DEFINITION: MonsterDefinition = slime("强壮绿头怪", 100);
 }
 
 /// 小蝙蝠。
-pub fn bat() -> impl Scene {
-    bsn! {
-        Name({BAT_ATLAS.image.name}) InteractiveLayer RenderOrder::Normal(20)
-        MonsterStats {health: 80, attack: 32, defense: 8}
-        Reward {gold: 3, experience: 2}
-        @{BAT_ATLAS.frame(0)}
-    }
+#[derive(Component, Default, Clone, Copy)]
+pub struct Bat;
+
+impl DatabaseObject for Bat {
+    type Definition = MonsterDefinition;
+    const DEFINITION: MonsterDefinition = MonsterDefinition {
+        name: BAT_ATLAS.image.name,
+        appearance: BAT_ATLAS.frame(0),
+        stats: MonsterStats {
+            health: 80,
+            attack: 32,
+            defense: 8,
+        },
+        reward: Reward {
+            gold: 3,
+            experience: 2,
+        },
+        size: GridSize {
+            width: 1,
+            height: 1,
+        },
+    };
 }
 
-/// 红龙，占据 3 × 3 格。
-pub fn dragon() -> impl Scene {
-    bsn! {
-        Name({DRAGON_ATLAS.image.name}) InteractiveLayer RenderOrder::Normal(20)
-        MonsterStats {health: 1200, attack: 150, defense: 80}
-        Reward {gold: 100, experience: 80}
-        GridSize { width: 3, height: 3 }
-        @{DRAGON_ATLAS.frame(0)}
-    }
+/// 红龙，占据九格。
+#[derive(Component, Default, Clone, Copy)]
+pub struct Dragon;
+
+impl DatabaseObject for Dragon {
+    type Definition = MonsterDefinition;
+    const DEFINITION: MonsterDefinition = MonsterDefinition {
+        name: DRAGON_ATLAS.image.name,
+        appearance: DRAGON_ATLAS.frame(0),
+        stats: MonsterStats {
+            health: 1200,
+            attack: 150,
+            defense: 80,
+        },
+        reward: Reward {
+            gold: 100,
+            experience: 80,
+        },
+        size: GridSize {
+            width: 3,
+            height: 3,
+        },
+    };
 }

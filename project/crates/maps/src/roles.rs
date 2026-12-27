@@ -8,6 +8,7 @@ macro_rules! role {
         #[derive(Component, Clone, Default, EventTarget)]
         #[viewer($label)]
         pub struct $name;
+        impl mota_map::PlacementMarker for $name {}
     };
 }
 

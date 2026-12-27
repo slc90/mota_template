@@ -1,17 +1,20 @@
 //! 道具对象。
 
 use bevy::prelude::*;
+use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
+use mota_image::ImageInfo;
 use mota_map::InteractiveLayer;
 use mota_map_render::RenderOrder;
 use mota_project_images::items::*;
 use std::fmt;
 
 /// 道具提供的效果。
-#[derive(Component, ViewerDetails)]
+#[derive(Component, Clone, Copy, ViewerDetails)]
 pub struct ItemEffect(#[viewer("作用")] pub Effect);
 
 /// 这座塔中的道具效果及其数值。
+#[derive(Clone, Copy)]
 pub enum Effect {
     /// 开启一扇黄门。
     UnlockYellowDoor,
@@ -31,29 +34,55 @@ impl fmt::Display for Effect {
     }
 }
 
-/// 黄钥匙。
-pub fn yellow_key() -> impl Scene {
-    bsn! {
-        Name({YELLOW_KEY.name}) InteractiveLayer RenderOrder::Normal(10)
-        template(|_| Ok(ItemEffect(Effect::UnlockYellowDoor)))
-        @{YELLOW_KEY}
+/// 用于创建道具场景和查看道具作用的定义。
+pub struct ItemDefinition {
+    pub(crate) image: ImageInfo,
+    pub(crate) effect: ItemEffect,
+}
+
+impl ObjectDefinition for ItemDefinition {
+    fn scene(self) -> impl Scene {
+        let Self { image, effect } = self;
+        bsn! {
+            Name({image.name}) InteractiveLayer RenderOrder::Normal(10)
+            template(move |_| Ok(effect))
+            @{image}
+        }
     }
+}
+
+/// 黄钥匙。
+#[derive(Component, Default, Clone, Copy)]
+pub struct YellowKey;
+
+impl DatabaseObject for YellowKey {
+    type Definition = ItemDefinition;
+    const DEFINITION: ItemDefinition = ItemDefinition {
+        image: YELLOW_KEY,
+        effect: ItemEffect(Effect::UnlockYellowDoor),
+    };
 }
 
 /// 红药水。
-pub fn red_potion() -> impl Scene {
-    bsn! {
-        Name({RED_POTION.name}) InteractiveLayer RenderOrder::Normal(10)
-        template(|_| Ok(ItemEffect(Effect::Health(100))))
-        @{RED_POTION}
-    }
+#[derive(Component, Default, Clone, Copy)]
+pub struct RedPotion;
+
+impl DatabaseObject for RedPotion {
+    type Definition = ItemDefinition;
+    const DEFINITION: ItemDefinition = ItemDefinition {
+        image: RED_POTION,
+        effect: ItemEffect(Effect::Health(100)),
+    };
 }
 
 /// 蓝宝石。
-pub fn blue_gem() -> impl Scene {
-    bsn! {
-        Name({BLUE_GEM.name}) InteractiveLayer RenderOrder::Normal(10)
-        template(|_| Ok(ItemEffect(Effect::Defense(1))))
-        @{BLUE_GEM}
-    }
+#[derive(Component, Default, Clone, Copy)]
+pub struct BlueGem;
+
+impl DatabaseObject for BlueGem {
+    type Definition = ItemDefinition;
+    const DEFINITION: ItemDefinition = ItemDefinition {
+        image: BLUE_GEM,
+        effect: ItemEffect(Effect::Defense(1)),
+    };
 }

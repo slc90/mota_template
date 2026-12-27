@@ -3929,6 +3929,7 @@ name = "mota_map"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_database",
  "mota_group",
 ]
 
@@ -3967,7 +3968,9 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_atlas",
+ "mota_database",
  "mota_details",
+ "mota_image",
  "mota_map",
  "mota_map_render",
  "mota_project_images",

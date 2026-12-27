@@ -67,34 +67,33 @@ impl Layout {
     }
 }
 
-/// 将铺满、边框、单点、坐标列表和闭区间放置展开成一张 BSN 地图。
-/// 在坐标后用花括号追加单个实例的 BSN 组件。
+/// 将对象类型和单点、坐标列表或范围展开成 BSN 地图。
+/// 坐标后只接受实例标记，属性与外观由对象类型决定。
 #[macro_export]
 macro_rules! map {
-    (size: ($w:expr, $h:expr), $($op:ident $($name:ident)? () $(at $point:tt)? $({$($extra:tt)*})?;)*) => {{
+    (size: ($w:expr, $h:expr), $(
+        $first:ident $second:ident $(($($range:tt)*))? $([$($list:tt)*])? $({$($marker:ident)*})?;
+    )*) => {{
         let mut layout = $crate::Layout::new($w, $h);
         $(
-            $crate::map!(@place layout, $op $($name)? $(at $point)? { $($($extra)*)? });
+            $crate::map!(@place layout, $first $second $(($($range)*))? $([$($list)*])? $({$($marker)*})?);
         )*
         layout.finish()
     }};
-    (@place $l:ident, fill $name:ident $extra:tt) => {
-        $crate::map!(@batch $l, $name, $l.cells(false), $extra);
+    (@place $l:ident, fill $name:ident) => {
+        $crate::map!(@batch $l, $name, $l.cells(false), {});
     };
-    (@place $l:ident, border $name:ident $extra:tt) => {
-        $crate::map!(@batch $l, $name, $l.cells(true), $extra);
+    (@place $l:ident, border $name:ident) => {
+        $crate::map!(@batch $l, $name, $l.cells(true), {});
     };
-    (@place $l:ident, $name:ident at [$($p:expr),* $(,)?] $extra:tt) => {
-        $crate::map!(@batch $l, $name, [$($p),*], $extra);
+    (@place $l:ident, $name:ident at $point:tt $({$($marker:ident)*})?) => {
+        $crate::map!(@batch $l, $name, $crate::map!(@points $point), {$($($marker)*)?});
     };
-    (@place $l:ident, $name:ident at $p:tt $extra:tt) => {
-        $crate::map!(@batch $l, $name, $crate::positions($p), $extra);
-    };
-    (@batch $l:ident, $name:ident, $points:expr, {$($extra:tt)*}) => {{
-        use $crate::GridPosition;
-        use bevy::prelude::bsn;
+    (@points [$($p:expr),* $(,)?]) => { [$($p),*] };
+    (@points $p:tt) => { $crate::positions($p) };
+    (@batch $l:ident, $name:ident, $points:expr, {$($marker:ident)*}) => {{
         $l.place($points, |(x, y)| {
-            bsn! { @$name() GridPosition { x: x, y: y } $($extra)* }
+            ($crate::object::<$name>(x,y), $($crate::marker::<$marker>(),)*)
         });
     }};
 }

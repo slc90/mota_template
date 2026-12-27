@@ -3,8 +3,12 @@
 mod catalog;
 mod layout;
 mod map_types;
+mod placement;
 
 pub use catalog::{MapDefinition, MapGroup};
 #[doc(hidden)]
 pub use layout::{Layout, positions};
 pub use map_types::*;
+pub use placement::PlacementMarker;
+#[doc(hidden)]
+pub use placement::{marker, object};
