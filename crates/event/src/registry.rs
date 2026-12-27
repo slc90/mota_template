@@ -14,9 +14,9 @@ struct Definition {
 
 /// 工程集中导出的调度集合。一次装配可以用于游戏执行或只读检查。
 #[derive(Default)]
-pub struct EventBook(Vec<Definition>);
+pub struct EventRegistry(Vec<Definition>);
 
-impl EventBook {
+impl EventRegistry {
     /// 注册一种消息及对应流程，分组按工程书写顺序展示。
     pub fn define<M: GameEvent>(
         &mut self,

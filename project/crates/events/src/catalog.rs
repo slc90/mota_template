@@ -5,16 +5,16 @@ use super::{
     state::{self, Adventure},
 };
 use bevy::prelude::*;
-use mota_event::{All, Any, ConditionText, EventBook, Flow, Not};
+use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
 use mota_project_maps::roles::*;
 
 /// 组装这座塔的流程，只在要展示的事件上声明分组。
-pub fn events() -> Result<EventBook> {
-    let mut book = EventBook::default();
-    book.define::<Interact>(&[], interact)?;
-    book.define::<MonsterDefeated>(&[], battle)?;
-    book.define::<DoorOpened>(&[], door)?;
-    book.define::<SwordFound>(&["主塔剧情"], |f| {
+pub fn events() -> Result<EventRegistry> {
+    let mut registry = EventRegistry::default();
+    registry.define::<Interact>(&[], interact)?;
+    registry.define::<MonsterDefeated>(&[], battle)?;
+    registry.define::<DoorOpened>(&[], door)?;
+    registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
             f.act(Say("祭坛上放着一柄宝剑。"));
             f.wait("对话结束", DialogueClosed);
@@ -22,15 +22,15 @@ pub fn events() -> Result<EventBook> {
         });
     })?;
     // 未分组的事件从一楼中央门进入。
-    book.define::<GateWarning>(&[], |f| f.act(Say("前方是红龙的领地。")))?;
-    book.define::<DragonSealReleased>(&["红龙封印"], |f| {
+    registry.define::<GateWarning>(&[], |f| f.act(Say("前方是红龙的领地。")))?;
+    registry.define::<DragonSealReleased>(&["红龙封印"], |f| {
         f.parallel(
             |f| f.act(OpenDoor::one(DragonSealDoor)),
             |f| f.act(Say("红龙的封印消散了。")),
         );
         f.wait("对话结束", DialogueClosed);
     })?;
-    book.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {
+    registry.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {
         f.act(Say("门后传来遥远的回声。"));
         f.wait("对话结束", DialogueClosed);
         let threshold = 100;
@@ -43,10 +43,10 @@ pub fn events() -> Result<EventBook> {
             |f| f.act(emit::<VaultReleased>()),
         );
     })?;
-    book.define::<VaultReleased>(&["地下机关"], |f| {
+    registry.define::<VaultReleased>(&["地下机关"], |f| {
         f.act(OpenDoor::all(VaultDoor));
     })?;
-    Ok(book)
+    Ok(registry)
 }
 
 fn battle(f: &mut Flow<MonsterDefeated>) {

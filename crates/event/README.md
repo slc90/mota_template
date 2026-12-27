@@ -3,7 +3,7 @@
 ```text
 src/
 ├── lib.rs        # 公开事件接口和派生宏
-├── book.rs       # 向游戏安装调度或读取 Bevy 的集合依赖
+├── registry.rs   # 注册事件，向游戏安装调度或读取 Bevy 的集合依赖
 ├── flow.rs       # 装配行为、条件分支、并行和等待
 ├── runtime.rs    # 用消息上下文保存各次执行的进度
 ├── condition.rs  # 组合可求值、可查看的判定

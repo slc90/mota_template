@@ -15,7 +15,7 @@ project/
 
 ## 制作和检查事件
 
-在 `crates/maps/src/roles.rs` 定义角色组件，把它放到对应楼层的对象上。在 `crates/events/src/messages.rs` 定义消息，在 `crates/events/src/catalog.rs` 用 `EventBook::define` 集中编排每种消息的流程。判定放在 `checks.rs`，行为放在 `actions.rs` 或其子模块。
+在 `crates/maps/src/roles.rs` 定义角色组件，把它放到对应楼层的对象上。在 `crates/events/src/messages.rs` 定义消息，在 `crates/events/src/catalog.rs` 用 `EventRegistry::define` 集中编排每种消息的流程。判定放在 `checks.rs`，行为放在 `actions.rs` 或其子模块。
 
 Viewer 在图片加载后用 `MapIndex::build` 索引整座塔，再用 `events()?.inspect(world)` 读取调度。查看「红龙封印解除」可以核对一楼的来源、二楼的目标、并行和等待。从一楼中央的黄门可以打开未分组的「守卫的警告」。
 
