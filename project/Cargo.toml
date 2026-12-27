@@ -8,5 +8,6 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_project_events = { path = "crates/events" }
 mota_project_images = { path = "crates/images" }
 mota_project_maps = { path = "crates/maps" }

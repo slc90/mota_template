@@ -13,6 +13,7 @@ members = [
   "crates/runtime",
   "project",
   "project/crates/database",
+  "project/crates/events",
   "project/crates/images",
   "project/crates/maps",
   "viewer",

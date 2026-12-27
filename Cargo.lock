@@ -3864,6 +3864,7 @@ dependencies = [
 name = "mota_project"
 version = "0.1.0"
 dependencies = [
+ "mota_project_events",
  "mota_project_images",
  "mota_project_maps",
 ]
@@ -3877,6 +3878,17 @@ dependencies = [
  "mota_map",
  "mota_map_render",
  "mota_project_images",
+]
+
+[[package]]
+name = "mota_project_events"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_event",
+ "mota_map_index",
+ "mota_project_database",
+ "mota_project_maps",
 ]
 
 [[package]]
