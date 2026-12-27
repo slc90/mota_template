@@ -1,6 +1,7 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
 mod dx12;
+mod workspace;
 
 use bevy::{log::LogPlugin, prelude::*};
 use bevy_brp_runtime::BrpRuntimePlugin;
@@ -63,14 +64,15 @@ fn run() -> Result<AppExit> {
         brp_render_port = config.brp_render_port,
         "已加载 Viewer 配置"
     );
-    app.insert_resource(mota_project::maps())
-        .add_plugins((
-            bevy_widgetry::window::WidgetryWindowPlugin,
-            mota_image::ImagePlugin,
-            mota_project::ProjectImagePlugin,
-            viewer_map_view::MapViewPlugin,
-        ))
-        .add_systems(PostStartup, open_viewer);
+    app.add_plugins((
+        bevy_widgetry::window::WidgetryWindowPlugin,
+        mota_image::ImagePlugin,
+        mota_project::ProjectImagePlugin,
+        viewer_map_view::MapViewPlugin,
+        viewer_event_view::EventViewPlugin,
+    ))
+    .add_plugins(workspace::install)
+    .add_systems(PostStartup, open_viewer);
     let exit = app.run();
     // 等待后台日志写入完成，让写入失败也能反映到进程退出状态。
     guard.finish()?;
@@ -78,6 +80,13 @@ fn run() -> Result<AppExit> {
 }
 
 fn open_viewer(world: &mut World) -> Result {
+    let maps = mota_project::maps();
+    let index = mota_map_index::MapIndex::build(world, &maps)?;
+    let flows = mota_project::events()?.inspect(world)?;
+    let catalog = viewer_event_catalog::EventCatalog::new(flows, &index)?;
+    world.insert_resource(maps);
+    world.insert_resource(index);
+    world.insert_resource(catalog);
     let content = viewer_window::open(world)?;
-    viewer_map_view::mount(world, content)
+    workspace::mount(world, content)
 }
