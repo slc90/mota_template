@@ -3863,6 +3863,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_database"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_image",
+]
+
+[[package]]
 name = "mota_details"
 version = "0.1.0"
 dependencies = [
