@@ -3,7 +3,7 @@
 ```text
 src/
 ├── lib.rs            # 导出 MapViewPlugin 和 mount
-├── navigation.rs     # 左侧地图导航，构建目录并处理地图选择
+├── navigation.rs     # 构建地图树，处理地图选择和事件目标定位
 ├── navigation/       # 地图树的展示
 │   └── tree.rs       # 绘制分组和地图行，按内容调整树的尺寸
 ├── display.rs        # 中间地图显示，组合画布、选框和工具栏
@@ -15,8 +15,8 @@ src/
 │   └── selection.rs  # 将点击位置换算为方格坐标并切换选中状态
 ├── inspection.rs     # 右侧信息查看，按选择显示地图信息或方格详情
 ├── inspection/       # 对象详情
-│   ├── objects.rs    # 查找占据方格的对象，按图层分组并读取属性
-│   └── rows.rs       # 展示字段和可折叠的对象条目
+│   ├── objects.rs    # 按图层收集方格内的对象，读取属性和关联事件
+│   └── rows.rs       # 展示可折叠的对象条目和进入事件流程的按钮
 ├── view.rs           # 装配三个区域，安排地图切换并挂载整体布局
 ├── view/             # 区域布局
 │   └── resize.rs     # 拖动分隔条时在画布和右栏之间分配宽度
