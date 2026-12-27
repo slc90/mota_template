@@ -40,6 +40,25 @@ pub struct FlowInfo {
     pub steps: Vec<Step>,
 }
 
+impl FlowInfo {
+    /// 在地图目录就绪后检查整份流程，包括隐藏步骤的目标和消息来源。
+    pub fn validate(&self, index: &mota_map_index::MapIndex) -> Result {
+        for step in &self.steps {
+            let sources = step.emits.iter().filter_map(|e| e.source);
+            for target in step.targets.iter().copied().chain(sources) {
+                target.resolve(index).map_err(|e| {
+                    format!(
+                        "「{}」的步骤「{}」匹配目标失败：{e}",
+                        self.title.unwrap_or("常规事件"),
+                        step.label
+                    )
+                })?;
+            }
+        }
+        Ok(())
+    }
+}
+
 #[derive(SystemSet, Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) struct Slot(pub usize);
 

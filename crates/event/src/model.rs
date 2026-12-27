@@ -36,7 +36,8 @@ pub struct Target {
     /// 目标角色的组件类型。
     pub role: TypeId,
     /// 是否要求目标唯一。
-    pub single: bool,
+    single: bool,
+    required: Option<(TypeId, &'static str)>,
 }
 impl Target {
     /// 匹配唯一目标。
@@ -44,6 +45,7 @@ impl Target {
         Self {
             role: TypeId::of::<T>(),
             single: true,
+            required: None,
         }
     }
     /// 匹配该角色的全部实例。
@@ -51,7 +53,13 @@ impl Target {
         Self {
             role: TypeId::of::<T>(),
             single: false,
+            required: None,
         }
+    }
+    /// 限定角色所在的对象必须具备具体游戏组件。
+    pub fn requiring<T: Component>(mut self) -> Self {
+        self.required = Some((TypeId::of::<T>(), std::any::type_name::<T>()));
+        self
     }
     /// 读取注册时指定的显示名称。
     pub fn name(self) -> &'static str {
@@ -88,6 +96,23 @@ impl Target {
                 found.len()
             )
             .into());
+        }
+        if let Some((ty, name)) = self.required {
+            let valid = index.matching(ty);
+            for &id in found {
+                if !valid.contains(&id) {
+                    let object = index.get(id).ok_or("缺少目标对象")?;
+                    return Err(format!(
+                        "「{}」匹配到的{}「{}」({}, {}) 缺少组件 {name}",
+                        self.name(),
+                        index.path(id.map).unwrap_or_default(),
+                        object.name,
+                        object.position.x,
+                        object.position.y
+                    )
+                    .into());
+                }
+            }
         }
         Ok(found)
     }

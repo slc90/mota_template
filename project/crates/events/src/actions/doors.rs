@@ -29,13 +29,13 @@ impl<T: DoorTarget> OpenDoor<T> {
     pub(crate) fn one(target: T) -> Self {
         Self {
             target,
-            selection: Target::one::<T>(),
+            selection: Target::one::<T>().requiring::<YellowDoor>(),
         }
     }
     pub(crate) fn all(target: T) -> Self {
         Self {
             target,
-            selection: Target::all::<T>(),
+            selection: Target::all::<T>().requiring::<YellowDoor>(),
         }
     }
 }
@@ -54,14 +54,7 @@ impl<M: Sourced, T: DoorTarget> Action<M> for OpenDoor<T> {
             MessageWriter<DoorOpened>,
         ),
     ) -> Result {
-        let doors = self.selection.resolve(&maps)?;
-        if !doors
-            .iter()
-            .all(|id| maps.with::<YellowDoor>().contains(id))
-        {
-            return Err(format!("「{}」标记在非门对象上", self.target).into());
-        }
-        for &door in doors {
+        for &door in self.selection.resolve(&maps)? {
             open(&mut state, door, &mut writer);
         }
         Ok(())

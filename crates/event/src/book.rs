@@ -45,10 +45,22 @@ impl EventBook {
 
     /// 向游戏安装独立调度和消息接收器。
     pub fn install(self, app: &mut App) {
+        let mut flows = Vec::new();
         for definition in self.0 {
             (definition.install)(app, definition.info.steps.len());
             app.add_schedule(definition.schedule);
+            flows.push(definition.info);
         }
+        app.add_systems(
+            PreUpdate,
+            (move |index: Res<mota_map_index::MapIndex>| -> Result {
+                for flow in &flows {
+                    flow.validate(&index)?;
+                }
+                Ok(())
+            })
+            .run_if(resource_exists_and_changed::<mota_map_index::MapIndex>),
+        );
     }
 
     /// 从实际调度的集合依赖取得连线，初始化时不执行任何系统。

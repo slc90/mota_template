@@ -69,6 +69,7 @@ impl EventCatalog {
     pub fn new(flows: Vec<FlowInfo>, index: &MapIndex) -> Result<Self> {
         let mut result = Self::default();
         for flow in &flows {
+            flow.validate(index)?;
             let Some(title) = flow.title else { continue };
             let mut nodes = vec![Node {
                 title: title.into(),
