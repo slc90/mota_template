@@ -3956,6 +3956,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_map",
+ "tracing",
 ]
 
 [[package]]
@@ -4047,6 +4048,7 @@ dependencies = [
  "bevy_widgetry",
  "mota_image",
  "mota_map_index",
+ "mota_map_render",
  "mota_project",
  "mota_runtime",
  "rfd",

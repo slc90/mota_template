@@ -1,6 +1,5 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
-mod dx12;
 mod workspace;
 
 use bevy::{log::LogPlugin, prelude::*};
@@ -50,7 +49,7 @@ fn run() -> Result<AppExit> {
                 .set(viewer_window::renderer()?)
                 .set(viewer_window::primary()),
         );
-    dx12::prepare_sprite_shader(app.world())?;
+    mota_map_render::prepare_sprite_shader(app.world())?;
     if config.brp_enabled {
         app.add_plugins(BrpRuntimePlugin::with_ports(
             config.brp_port,

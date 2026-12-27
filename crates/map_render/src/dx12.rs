@@ -5,10 +5,11 @@ use bevy::{
     sprite_render::{Material2d, SpriteMeshMaterial},
 };
 
-// Widgetry 的透明窗口使用 DX12。Bevy 0.20.1 的精灵着色器将 instance_index
+// Bevy 0.20.1 的精灵着色器将 instance_index
 // 绑定到 let，Naga 30.0.2 输出 HLSL 时会重复加上批次起始偏移，导致后续批次丢失。
 // 用局部变量只读取一次内置索引。升级 Bevy 或 Naga 时复查多种精灵叠放的地图。
-pub(super) fn prepare_sprite_shader(world: &World) -> Result {
+/// 在 DefaultPlugins 注册着色器后修正 DX12 下的精灵批次偏移。
+pub fn prepare_sprite_shader(world: &World) -> Result {
     let ShaderRef::Path(path) = SpriteMeshMaterial::vertex_shader() else {
         return Err("无法定位精灵顶点着色器".into());
     };

@@ -9,4 +9,5 @@ workspace = true
 
 [dependencies]
 bevy.workspace = true
+tracing = "0.1"
 mota_map = { path = "../map" }
