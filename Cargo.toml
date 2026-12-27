@@ -29,6 +29,7 @@ bevy_widgetry = { git = "https://github.com/slc90/bevy_widgetry", default-featur
   "button",
   "collapsible",
   "scroll_area",
+  "segmented",
   "tree",
   "ui_scale",
   "window",

@@ -1,4 +1,4 @@
-use super::camera::View;
+use super::{camera::View, layers};
 use crate::icons::{Icon, icon};
 use bevy::{prelude::*, text::FontSize, ui_widgets::Activate};
 use bevy_widgetry::{button::WidgetryButton, text::WidgetryText};
@@ -16,10 +16,24 @@ enum Action {
 
 pub(super) fn toolbar() -> impl Scene {
     bsn! {
+        Name("MapToolbar")
+        Node { flex_shrink: 0., flex_wrap: FlexWrap::Wrap, align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween, column_gap: px(16), row_gap: px(8),
+            padding: UiRect::axes(px(16), px(8)), border: UiRect::bottom(px(1)) }
+        BackgroundColor(Color::srgb_u8(25, 30, 41))
+        template(|_| Ok(BorderColor::all(Color::srgb_u8(51, 60, 78))))
+        Children [
+            @layers::selector()
+            --
+            @zoom_controls()
+        ]
+    }
+}
+
+fn zoom_controls() -> impl Scene {
+    bsn! {
         Name("MapControls")
-        Node { position_type: PositionType::Absolute, right: px(16), bottom: px(16),
-            column_gap: px(4), padding: UiRect::all(px(5)), border_radius: BorderRadius::all(px(10)) }
-        BackgroundColor(Color::srgb_u8(28, 33, 44))
+        Node { column_gap: px(4), flex_shrink: 0. }
         Children [
             @button(Action::ZoomOut) --
             @button(Action::ActualSize) --

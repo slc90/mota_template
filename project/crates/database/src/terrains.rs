@@ -24,7 +24,7 @@ pub fn wall() -> impl Scene {
 /// 上楼梯。
 pub fn stairs() -> impl Scene {
     bsn! {
-        Name({STAIRS.name}) StaticLayer RenderOrder::Normal(0)
+        Name({STAIRS.name}) InteractiveLayer RenderOrder::Normal(0)
         @{STAIRS}
     }
 }

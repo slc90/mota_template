@@ -1,4 +1,5 @@
-use mota_map::{MapDefinition, map};
+use bevy::prelude::*;
+use mota_map::{EventLayer, MapDefinition, map};
 use mota_project_database::{characters::*, items::*, monsters::*, terrains::*};
 
 pub(super) const MAP: MapDefinition = MapDefinition {
@@ -29,9 +30,16 @@ pub(super) const MAP: MapDefinition = MapDefinition {
             yellow_key() at [(1,4), (13,4), (11,13), (6,3), (8,3)];
             green_slime() at [(3,4), (3,7), (11,7), (5,7), (9,7)];
             bat() at [(11,4), (2,11), (12,11), (7,6)];
-            yellow_door() at [(2,9), (12,9), (7,9)];
-            dragon() at (6, 10);
+            yellow_door() at [(2,9), (12,9)];
+            // 用中央黄门和红龙示意开门后触发剧情、战斗后联动机关的查看范围。
+            yellow_door() at (7,9) { EventLayer };
+            dragon() at (6, 10) { EventLayer };
             stairs() at (7, 13);
+            story_trigger() at (7, 5);
         }
     },
 };
+
+fn story_trigger() -> impl Scene {
+    bsn! { Name("剧情触发点") EventLayer }
+}

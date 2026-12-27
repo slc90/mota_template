@@ -104,7 +104,6 @@ pub(super) fn zoom(
     ratio: Res<MouseScrollPixelsPerLine>,
     mut view: ResMut<View>,
 ) {
-    // 控制条的事件也会冒泡到画布。只接受直接命中画布的输入。
     if event.original_event_target() != event.entity {
         return;
     }
