@@ -6,6 +6,7 @@ members = [
   "crates/group",
   "crates/image",
   "crates/map",
+  "crates/map_index",
   "crates/map_render",
   "crates/runtime",
   "project",

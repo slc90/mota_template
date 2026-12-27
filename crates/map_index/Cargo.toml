@@ -1,0 +1,13 @@
+[package]
+name = "mota_map_index"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+mota_map = { path = "../map" }
+mota_group = { path = "../group" }

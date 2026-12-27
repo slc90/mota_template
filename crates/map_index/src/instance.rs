@@ -1,0 +1,39 @@
+use bevy::prelude::*;
+use mota_map::{MapDefinition, MapSize};
+
+/// 地图在工程目录深度优先遍历中的位置，与显示名称无关。
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MapId(pub usize);
+
+/// 在同一份工程中跨场景重建保留的实例身份，不能跨工程版本持久化。
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct InstanceHandle {
+    /// 所属地图。
+    pub map: MapId,
+    /// 布局展开后在地图根的子对象中的位置。
+    pub ordinal: usize,
+}
+
+/// 创建地图并在任何游戏状态被应用前绑定实例句柄。
+pub fn spawn_map(world: &mut World, map: MapId, definition: MapDefinition) -> Result<Entity> {
+    let root = world
+        .spawn_scene((definition.scene)())
+        .map_err(|e| format!("无法打开地图「{}」：{e}", definition.name))?
+        .id();
+    if world.get::<MapSize>(root).is_none() {
+        world.despawn(root);
+        return Err(format!("地图「{}」缺少地图尺寸", definition.name).into());
+    }
+    world.entity_mut(root).insert(map);
+    let objects: Vec<_> = world
+        .get::<Children>(root)
+        .into_iter()
+        .flat_map(|children| children.iter())
+        .collect();
+    for (ordinal, entity) in objects.into_iter().enumerate() {
+        world
+            .entity_mut(entity)
+            .insert(InstanceHandle { map, ordinal });
+    }
+    Ok(root)
+}
