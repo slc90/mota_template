@@ -17,6 +17,8 @@ members = [
   "crates/map_render",
   "crates/runtime",
   "crates/window",
+  "player/crates/config",
+  "player/crates/window",
   "project",
   "project/crates/database",
   "project/crates/events",

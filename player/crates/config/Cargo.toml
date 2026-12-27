@@ -1,0 +1,12 @@
+[package]
+name = "player_config"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_config = { path = "../../../crates/config" }
+serde = { version = "1", features = ["derive"] }
