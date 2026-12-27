@@ -2,7 +2,10 @@
 
 pub mod animations;
 pub mod atlases;
+mod catalog;
 pub mod characters;
 pub mod items;
 pub mod monsters;
 pub mod terrains;
+
+pub use catalog::database;

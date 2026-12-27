@@ -3,7 +3,7 @@
 ```text
 project/
 ├── src/
-│   └── lib.rs     # 导出素材目录、插件、地图目录、事件定义和游戏安装入口
+│   └── lib.rs     # 导出素材、数据库和地图目录、事件定义及插件入口
 ├── assets/
 │   ├── images/    # 原始图片
 │   ├── music/     # 音乐文件
@@ -13,9 +13,15 @@ project/
     ├── images/    # 嵌入原图并注册图片树
     ├── music/     # 定义音乐和分组
     ├── sounds/    # 定义音效和分组
-    ├── database/  # 定义图集切分，组合外观、游戏属性和图层，定义可复用对象
+    ├── database/  # 定义对象类型、图集切分和动画，组织数据库分类
     └── maps/      # 编排各区域的地图目录和楼层布局
 ```
+
+## 定义和放置怪物
+
+在 `crates/database/src/monsters.rs` 中为怪物声明组件类型并实现 `DatabaseObject`。把战斗属性、奖励、占地范围和外观写在 `MonsterDefinition` 中。在 `crates/database/src/catalog.rs` 的「怪物」分类中用 `.object::<GreenSlime>()` 登记类型，打开「数据库查看」即可检查条目。
+
+在楼层的 `map!` 中用 `GreenSlime at (3, 5);` 指定位置。需要另一种初始生命时，定义独立类型，例如 `SturdyGreenSlime`。坐标后只能附加实现 `PlacementMarker` 的标记，例如 `Dragon at (6, 10) { SealGuardian EventLayer };`。
 
 ## 制作和检查事件
 
