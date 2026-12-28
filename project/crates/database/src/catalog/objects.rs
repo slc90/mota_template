@@ -1,5 +1,8 @@
 use super::pictures;
-use crate::{items::ItemDefinition, monsters::MonsterDefinition, terrains::TerrainDefinition};
+use crate::{
+    characters::CharacterDefinition, items::ItemDefinition, monsters::MonsterDefinition,
+    terrains::TerrainDefinition,
+};
 use mota_database::Detail;
 use mota_details::{Details, ViewerDetails};
 
@@ -22,6 +25,12 @@ pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
     let mut details = pictures::frame(d.appearance);
     details.push(Detail::Group("战斗属性".into(), fields(&d.stats)));
     details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
+    details
+}
+
+pub(super) fn character(d: &CharacterDefinition) -> Vec<Detail> {
+    let mut details = pictures::original(d.image);
+    details.extend(fields(&d.stats));
     details
 }
 

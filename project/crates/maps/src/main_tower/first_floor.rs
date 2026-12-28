@@ -24,7 +24,7 @@ pub(super) const MAP: MapDefinition = MapDefinition {
             Wall at (10, 2..=5);
             Wall at (7, 3..=4);
             Wall at [(1,2), (2,2), (5,2), (9,2), (12,2), (13,2)];
-            Hero at (7, 1);
+            Hero at (7, 1) { Facing::Down };
             RedPotion at [(1,1), (13,13), (5,5)];
             BlueGem at [(13,1), (1,13), (9,5), (3,13)];
             YellowKey at [(1,4), (13,4), (11,13), (6,3), (8,3)];

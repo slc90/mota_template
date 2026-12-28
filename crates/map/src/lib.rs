@@ -11,4 +11,4 @@ pub use layout::{Layout, positions};
 pub use map_types::*;
 pub use placement::PlacementMarker;
 #[doc(hidden)]
-pub use placement::{marker, object};
+pub use placement::{marker, marker_value, object};

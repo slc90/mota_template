@@ -30,7 +30,7 @@ pub fn database() -> Database {
             .browse(|d| d.image.name.into(), objects::item),
         Category::new("角色", [])
             .object::<Hero>()
-            .browse(|d| d.0.name.into(), |d| pictures::original(d.0)),
+            .browse(|d| d.image.name.into(), objects::character),
         Category::new("图集", ATLASES.iter().copied())
             .browse(pictures::atlas_name, pictures::atlas),
         Category::new("动画", ANIMATIONS.iter().copied())

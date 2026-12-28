@@ -72,7 +72,7 @@ impl Layout {
 #[macro_export]
 macro_rules! map {
     (size: ($w:expr, $h:expr), $(
-        $first:ident $second:ident $(($($range:tt)*))? $([$($list:tt)*])? $({$($marker:ident)*})?;
+        $first:ident $second:ident $(($($range:tt)*))? $([$($list:tt)*])? $({$($marker:tt)*})?;
     )*) => {{
         let mut layout = $crate::Layout::new($w, $h);
         $(
@@ -86,14 +86,16 @@ macro_rules! map {
     (@place $l:ident, border $name:ident) => {
         $crate::map!(@batch $l, $name, $l.cells(true), {});
     };
-    (@place $l:ident, $name:ident at $point:tt $({$($marker:ident)*})?) => {
+    (@place $l:ident, $name:ident at $point:tt $({$($marker:tt)*})?) => {
         $crate::map!(@batch $l, $name, $crate::map!(@points $point), {$($($marker)*)?});
     };
     (@points [$($p:expr),* $(,)?]) => { [$($p),*] };
     (@points $p:tt) => { $crate::positions($p) };
-    (@batch $l:ident, $name:ident, $points:expr, {$($marker:ident)*}) => {{
+    (@marker $name:ident) => { $crate::marker::<$name>() };
+    (@marker $name:ident::$variant:ident) => { $crate::marker_value($name::$variant) };
+    (@batch $l:ident, $name:ident, $points:expr, {$($marker:ident $(::$variant:ident)?)*}) => {{
         $l.place($points, |(x, y)| {
-            ($crate::object::<$name>(x,y), $($crate::marker::<$marker>(),)*)
+            ($crate::object::<$name>(x,y), $($crate::map!(@marker $marker $(::$variant)?),)*)
         });
     }};
 }

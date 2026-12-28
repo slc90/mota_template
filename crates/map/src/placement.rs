@@ -19,3 +19,8 @@ pub fn object<T: DatabaseObject + Default>(x: u32, y: u32) -> impl Scene {
 pub fn marker<M: PlacementMarker>() -> impl Scene {
     bsn! { template(|_| Ok(M::default())) }
 }
+
+/// 按地图指定的枚举值放置实例标记。
+pub fn marker_value<M: PlacementMarker + Copy>(value: M) -> impl Scene {
+    bsn! { template(move |_| Ok(value)) }
+}

@@ -57,6 +57,17 @@ pub struct Adventure {
 }
 
 impl Adventure {
+    /// 从起始地图上的勇士取得本局的初值。
+    pub fn new(stats: mota_project_database::characters::InitialStats) -> Self {
+        Self {
+            health: stats.health,
+            defense: stats.defense,
+            experience: stats.experience,
+            gold: stats.gold,
+            ..default()
+        }
+    }
+
     /// 已发起的对话和传送在交接控制权前也要阻止打开菜单。
     pub fn can_open_menu(&self) -> bool {
         self.control == HeroControl::Free
