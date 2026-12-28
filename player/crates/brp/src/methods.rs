@@ -16,6 +16,7 @@ enum Page {
     Title,
     Playing,
     GameMenu,
+    GameOver,
     Exiting,
 }
 
@@ -31,6 +32,7 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
         Screen::Playing => (Page::Playing, None),
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
+        Screen::GameOver => (Page::GameOver, None),
         Screen::Exiting => (Page::Exiting, None),
     };
     serde_json::to_value(State { screen, selected })

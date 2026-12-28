@@ -68,7 +68,8 @@ fn dispatch(
                 player_game_menu::open()
             }
             Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &mut commands),
-            Screen::Exiting => continue,
+            Screen::GameOver if matches!(action, MenuAction::Confirm) => Screen::Exiting,
+            Screen::GameOver | Screen::Exiting => continue,
         };
         screen.set_if_neq(next);
     }

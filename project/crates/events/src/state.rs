@@ -15,8 +15,8 @@ pub enum HeroControl {
     Interacting,
     /// 正在执行剧情。
     Story,
-    /// 正在战斗。
-    Battle,
+    /// 战败后不再接受本局操作。
+    Defeated,
     /// 正在切换楼层。
     Travel,
 }

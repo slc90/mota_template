@@ -65,6 +65,12 @@ fn run() -> Result<AppExit> {
     mota_project::install_events(&mut app)?;
     app.add_systems(
         Update,
+        finish_game
+            .in_set(player_lifecycle::MapActivity)
+            .after(mota_event::AdvanceEvents),
+    );
+    app.add_systems(
+        Update,
         player_map_scene::travel
             .in_set(player_lifecycle::MapActivity)
             .after(mota_event::AdvanceEvents)
@@ -116,6 +122,15 @@ fn run() -> Result<AppExit> {
         });
     }
     Ok(app.run())
+}
+
+fn finish_game(
+    hero: Single<&mota_project::game::HeroControl, With<mota_project::Hero>>,
+    mut screen: ResMut<Screen>,
+) {
+    if **hero == mota_project::game::HeroControl::Defeated {
+        *screen = Screen::GameOver;
+    }
 }
 
 fn finish_start(In(result): In<Result>, world: &mut World) {

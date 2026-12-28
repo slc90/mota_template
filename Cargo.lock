@@ -4956,6 +4956,7 @@ dependencies = [
  "mota_map_index",
  "mota_map_render",
  "mota_project",
+ "player_lifecycle",
  "player_window",
 ]
 

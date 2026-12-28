@@ -11,6 +11,7 @@ impl Plugin for PlayViewPlugin {
             PostUpdate,
             (
                 (camera::spawn, status::spawn).run_if(resource_added::<CurrentMap>),
+                crate::game_over::show.run_if(resource_changed::<player_lifecycle::Screen>),
                 (
                     camera::position.after(mota_map_render::UpdateOffsets),
                     crate::dialogue::sync,

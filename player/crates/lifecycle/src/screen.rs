@@ -28,6 +28,8 @@ pub enum Screen {
     Playing,
     /// 游戏内菜单，空列表没有选中项。
     GameMenu(Option<GameMenuChoice>),
+    /// 本局结束，保留最后的地图和状态栏。
+    GameOver,
     /// 已请求退出。
     Exiting,
 }
