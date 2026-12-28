@@ -22,6 +22,11 @@ pub struct WalkStep {
 }
 
 impl WalkStep {
+    /// 行走动画在当前步内的序列位置。
+    pub fn sequence_index(&self) -> usize {
+        Hero::sequence_index(self.progress())
+    }
+
     pub(super) fn progress(&self) -> f32 {
         self.elapsed.div_duration_f32(self.duration)
     }

@@ -1,5 +1,9 @@
-//! 怪物动作和分层攻击特效。
+//! 角色行走、怪物动作和分层攻击特效。
 use crate::atlases::{ATTACK_ATLAS, BAT_ATLAS, GREEN_SLIME_ATLAS};
+use crate::{
+    atlases::HERO_ATLAS,
+    characters::{DEFAULT_STEP, Facing},
+};
 use bevy::math::IVec2;
 use mota_animation::{Animation, Frame, Frames, Layer, Repeat, Source};
 
@@ -62,5 +66,72 @@ pub const FLASH_STRIKE: Animation = Animation {
     ]),
 };
 
+// 四个方向共用步长，Viewer 按数据库的每格耗时预览一整步。
+pub(crate) struct WalkCycle {
+    name: &'static str,
+    pub(crate) frames: [Frame<usize>; 4],
+}
+
+impl WalkCycle {
+    const fn new(name: &'static str, row: usize) -> Self {
+        let first = row * HERO_ATLAS.layout.columns as usize;
+        let duration = std::time::Duration::from_micros(DEFAULT_STEP.0.get() as u64 * 1000 / 4);
+        let mut frames = [Frame {
+            content: first,
+            duration,
+        }; 4];
+        let mut i = 0;
+        while i < frames.len() {
+            frames[i].content += i;
+            i += 1;
+        }
+        Self { name, frames }
+    }
+
+    const fn clip(&'static self) -> Animation {
+        Animation {
+            name: self.name,
+            repeat: Repeat::Loop,
+            frames: Frames::Atlas {
+                atlas: HERO_ATLAS,
+                sequence: &self.frames,
+            },
+        }
+    }
+}
+
+pub(crate) struct HeroWalk {
+    pub(crate) down: WalkCycle,
+    left: WalkCycle,
+    right: WalkCycle,
+    up: WalkCycle,
+}
+
+impl HeroWalk {
+    pub(crate) fn get(&self, facing: Facing) -> &WalkCycle {
+        match facing {
+            Facing::Down => &self.down,
+            Facing::Left => &self.left,
+            Facing::Right => &self.right,
+            Facing::Up => &self.up,
+        }
+    }
+}
+
+pub(crate) static HERO_WALK: HeroWalk = HeroWalk {
+    down: WalkCycle::new("勇士向下行走", 0),
+    left: WalkCycle::new("勇士向左行走", 1),
+    right: WalkCycle::new("勇士向右行走", 2),
+    up: WalkCycle::new("勇士向上行走", 3),
+};
+
 /// 本塔的动画目录。
-pub const ANIMATIONS: &[Animation] = &[SLIME_IDLE, BAT_ATTACK, FLASH_STRIKE];
+pub const ANIMATIONS: &[Animation] = &[
+    SLIME_IDLE,
+    BAT_ATTACK,
+    FLASH_STRIKE,
+    HERO_WALK.down.clip(),
+    HERO_WALK.left.clip(),
+    HERO_WALK.right.clip(),
+    HERO_WALK.up.clip(),
+];

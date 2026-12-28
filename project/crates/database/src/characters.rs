@@ -1,4 +1,5 @@
 //! 角色对象。
+use crate::animations::{HERO_WALK, HeroWalk};
 use crate::atlases::HERO_ATLAS;
 use crate::attributes::{Attack, Defense, Experience, Gold, Health, Level, Shield};
 use bevy::prelude::*;
@@ -25,6 +26,8 @@ pub enum Facing {
     Right,
 }
 impl mota_map::PlacementMarker for Facing {}
+
+pub(crate) const DEFAULT_STEP: StepDuration = StepDuration(NonZeroU32::new(125).unwrap());
 
 /// 每走一格所需的毫秒数。
 #[derive(Component, Clone, Copy, Reflect)]
@@ -59,27 +62,22 @@ impl Hero {
         Self::DEFINITION.image
     }
 
-    /// 将行走进度映射到角色图集的一行，停下时取首帧。
-    pub fn walking(facing: Facing, progress: f32) -> usize {
-        let columns = HERO_ATLAS.layout.columns as usize;
-        let column = ((progress * columns as f32) as usize).min(columns - 1);
-        Self::standing(facing) + column
+    /// 将行走进度映射到等时长的四向行走序列。
+    pub fn sequence_index(progress: f32) -> usize {
+        let len = Self::DEFINITION.walk.down.frames.len();
+        ((progress * len as f32) as usize).min(len - 1)
     }
 
-    /// 按朝向取得地图站立帧。
-    pub fn standing(facing: Facing) -> usize {
-        match facing {
-            Facing::Down => 0,
-            Facing::Left => 4,
-            Facing::Right => 8,
-            Facing::Up => 12,
-        }
+    /// 按朝向和序列位置取出地图帧，停步时使用首帧。
+    pub fn frame(facing: Facing, index: usize) -> usize {
+        Self::DEFINITION.walk.get(facing).frames[index].content
     }
 }
 
 /// 角色的初始外观和属性。
 pub struct CharacterDefinition {
     pub(crate) image: ImageInfo,
+    pub(crate) walk: &'static HeroWalk,
     pub(crate) duration: StepDuration,
     pub(crate) level: Level,
     pub(crate) health: Health,
@@ -94,6 +92,7 @@ impl ObjectDefinition for CharacterDefinition {
     fn scene(self) -> impl Scene {
         let Self {
             image,
+            walk,
             duration,
             level,
             health,
@@ -113,7 +112,7 @@ impl ObjectDefinition for CharacterDefinition {
             template(move |_| Ok(shield))
             template(move |_| Ok(experience))
             template(move |_| Ok(gold))
-            template(move |_| Ok(Appearance(Source::Atlas(HERO_ATLAS.frame(Hero::standing(Facing::Down))))))
+            template(move |_| Ok(Appearance(Source::Atlas(HERO_ATLAS.frame(walk.down.frames[0].content)))))
             template(move |_| Ok(SpriteSize(Vec2::new(64.,66.))))
         }
     }
@@ -128,7 +127,8 @@ impl DatabaseObject for Hero {
     type Definition = CharacterDefinition;
     const DEFINITION: CharacterDefinition = CharacterDefinition {
         image: HERO,
-        duration: StepDuration(NonZeroU32::new(125).unwrap()),
+        walk: &HERO_WALK,
+        duration: DEFAULT_STEP,
         level: Level(1),
         health: Health(100),
         attack: Attack(10),

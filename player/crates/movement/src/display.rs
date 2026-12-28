@@ -12,7 +12,7 @@ pub(super) fn sync(
     };
     let progress = step.map_or(0., WalkStep::progress);
     let delta = facing.offset().as_vec2() * progress;
-    let frame = Hero::walking(facing, progress);
+    let frame = Hero::frame(facing, step.map_or(0, WalkStep::sequence_index));
     for child in children.iter() {
         let Ok((mut sprite, mut offset)) = sprites.get_mut(child) else {
             continue;

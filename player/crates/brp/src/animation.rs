@@ -19,8 +19,10 @@ pub(super) fn animations(
     _: In<Option<Value>>,
     objects: Query<&InstanceHandle>,
     animations: Query<(&ChildOf, &MapAnimation, &Sprite)>,
+    walkers: Query<(&InstanceHandle, &player_movement::WalkStep, &Children)>,
+    sprites: Query<&Sprite, With<mota_map_render::MapSprite>>,
 ) -> BrpResult {
-    let frames = animations
+    let mut frames = animations
         .iter()
         .filter_map(|(owner, clip, sprite)| {
             let handle = objects.get(owner.parent()).ok()?;
@@ -32,5 +34,15 @@ pub(super) fn animations(
             })
         })
         .collect::<Vec<_>>();
+    for (handle, step, children) in &walkers {
+        if let Some(sprite) = sprites.iter_many(children.iter()).flatten().next() {
+            frames.push(Frame {
+                map_id: handle.map.0,
+                ordinal: handle.ordinal,
+                sequence_index: step.sequence_index(),
+                atlas_index: sprite.texture_atlas.as_ref().map(|atlas| atlas.index),
+            });
+        }
+    }
     serde_json::to_value(frames).map_err(|err| BrpError::internal(err.to_string()))
 }

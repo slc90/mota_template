@@ -4867,6 +4867,7 @@ dependencies = [
  "player_keyboard",
  "player_lifecycle",
  "player_map_scene",
+ "player_movement",
  "schemars",
  "serde",
  "serde_json",
