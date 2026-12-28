@@ -4,4 +4,4 @@ mod index;
 mod instance;
 
 pub use index::{MapIndex, ObjectInfo};
-pub use instance::{InstanceHandle, MapId, spawn_map};
+pub use instance::{CurrentMap, InstanceHandle, MapId, spawn_map};

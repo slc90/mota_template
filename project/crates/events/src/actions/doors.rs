@@ -1,7 +1,7 @@
-use crate::{DoorOpened, Sourced, state::RemovedObjects};
-use bevy::prelude::*;
+use crate::{DoorOpened, Sourced};
+use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
-use mota_map_index::{InstanceHandle, MapIndex};
+use mota_map_index::InstanceHandle;
 use mota_project_database::terrains::YellowDoor;
 use mota_project_maps::roles::{DragonSealDoor, VaultDoor};
 
@@ -10,13 +10,13 @@ impl DoorTarget for DragonSealDoor {}
 impl DoorTarget for VaultDoor {}
 
 pub(crate) fn open(
-    state: &mut RemovedObjects,
+    commands: &mut Commands,
+    entity: Entity,
     id: InstanceHandle,
     writer: &mut MessageWriter<DoorOpened>,
 ) {
-    if state.0.insert(id) {
-        writer.write(DoorOpened(id));
-    }
+    commands.entity(entity).despawn();
+    writer.write(DoorOpened(id));
 }
 
 #[derive(Action)]
@@ -41,21 +41,17 @@ impl<T: DoorTarget> OpenDoor<T> {
 }
 impl<M: Sourced, T: DoorTarget> Action<M> for OpenDoor<T> {
     type Params = (
-        Res<'static, MapIndex>,
-        ResMut<'static, RemovedObjects>,
+        Commands<'static, 'static>,
+        Query<'static, 'static, (Entity, &'static InstanceHandle), (With<T>, With<YellowDoor>)>,
         MessageWriter<'static, DoorOpened>,
     );
     fn execute(
         &self,
         _: &M,
-        (maps, mut state, mut writer): (
-            Res<MapIndex>,
-            ResMut<RemovedObjects>,
-            MessageWriter<DoorOpened>,
-        ),
+        (mut commands, doors, mut writer): SystemParamItem<Self::Params>,
     ) -> Result {
-        for &door in self.selection.resolve(&maps)? {
-            open(&mut state, door, &mut writer);
+        for (entity, &id) in &doors {
+            open(&mut commands, entity, id, &mut writer);
         }
         Ok(())
     }

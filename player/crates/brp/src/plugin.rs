@@ -27,6 +27,7 @@ impl Plugin for PlayerBrpPlugin {
             .register_type::<mota_map::GridPosition>()
             .register_type::<mota_map_render::MapSprite>()
             .register_type::<mota_map_index::MapId>()
+            .register_type::<mota_map_index::CurrentMap>()
             .register_type::<mota_map_index::InstanceHandle>()
             .add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
         let read = app.world_mut().register_system(state);

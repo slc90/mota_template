@@ -1,9 +1,4 @@
-use super::{
-    actions::*,
-    checks::*,
-    messages::*,
-    state::{self, RemovedObjects},
-};
+use super::{actions::*, checks::*, messages::*};
 use bevy::prelude::*;
 use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
 use mota_project_maps::roles::*;
@@ -50,15 +45,19 @@ pub fn events() -> Result<EventRegistry> {
 }
 
 fn battle(f: &mut Flow<MonsterDefeated>) {
-    f.when("这是第一次击败这只怪物", Present, |f| {
-        f.act(GrantReward);
-        f.act(RemoveMonster);
-        f.when(
-            "勇士击败红龙时持有宝剑",
-            All((Source(SealGuardian), HasSword)),
-            |f| f.act(emit::<DragonSealReleased>()),
-        );
-    });
+    f.when(
+        "本层的这只怪物还没有被击败",
+        PresentMonster,
+        |f| {
+            f.act(GrantReward);
+            f.act(RemoveMonster);
+            f.when(
+                "勇士击败红龙时持有宝剑",
+                All((Source(SealGuardian), HasSword)),
+                |f| f.act(emit::<DragonSealReleased>()),
+            );
+        },
+    );
 }
 fn door(f: &mut Flow<DoorOpened>) {
     f.when("主塔中央的门打开了", Source(CentralGate), |f| {
@@ -69,6 +68,10 @@ fn door(f: &mut Flow<DoorOpened>) {
     });
 }
 fn interact(f: &mut Flow<Interact>) {
+    f.when("勇士与本层的对象交互", OnCurrentMap, interact_here);
+}
+
+fn interact_here(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
     f.when("勇士来到走廊的祭坛", Source(SwordAltar), |f| {
@@ -96,15 +99,8 @@ fn interact(f: &mut Flow<Interact>) {
     });
 }
 
-/// 注册事件调度。开始新游戏时再创建本局的 全局资源和地图场景。
+/// 注册本塔的事件调度。
 pub fn install_events(app: &mut App) -> Result {
-    app.add_systems(
-        // 在渲染系统为新精灵创建网格前，移除本局已消失的实例。
-        Update,
-        state::apply_changes
-            .after(mota_event::AdvanceEvents)
-            .run_if(resource_exists::<RemovedObjects>),
-    );
     events()?.install(app);
     Ok(())
 }

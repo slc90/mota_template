@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use mota_map_index::InstanceHandle;
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 
 /// 当前占用勇士操作权的流程。落脚触发事件时，直接将操作权交给对应流程。
 #[derive(Component, Default, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,9 +50,6 @@ pub struct DialogueQueue(pub VecDeque<String>);
 #[reflect(Resource)]
 pub struct PendingTravel(pub Option<InstanceHandle>);
 
-#[derive(Resource, Default)]
-pub(super) struct RemovedObjects(pub HashSet<InstanceHandle>);
-
 /// 为新游戏建立勇士的操作状态、背包和各项全局状态。
 pub fn begin_game(world: &mut World, hero: Entity) {
     world
@@ -61,17 +58,4 @@ pub fn begin_game(world: &mut World, hero: Entity) {
     world.insert_resource(MenuAccess::Allowed);
     world.insert_resource(DialogueQueue::default());
     world.insert_resource(PendingTravel::default());
-    world.insert_resource(RemovedObjects::default());
-}
-
-pub(super) fn apply_changes(
-    removed: Res<RemovedObjects>,
-    objects: Query<(Entity, Ref<InstanceHandle>)>,
-    mut commands: Commands,
-) {
-    for (entity, id) in &objects {
-        if (id.is_added() || removed.is_changed()) && removed.0.contains(&*id) {
-            commands.entity(entity).despawn();
-        }
-    }
 }

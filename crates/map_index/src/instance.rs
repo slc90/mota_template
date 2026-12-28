@@ -6,11 +6,16 @@ use mota_map::{MapDefinition, MapSize};
 #[reflect(Component, Hash, PartialEq)]
 pub struct MapId(pub usize);
 
+/// 本局当前楼层的根实体。沿其 Children 访问楼层中的游戏对象。
+#[derive(Resource, Reflect, Clone, Copy)]
+#[reflect(Resource)]
+pub struct CurrentMap(pub Entity);
+
 /// 在同一份工程中跨场景重建保留的实例身份，不能跨工程版本持久化。
 #[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[reflect(Component, Hash, PartialEq)]
 pub struct InstanceHandle {
-    /// 所属地图。
+    /// 实例在工程定义中首次放置的地图。运行中的归属由 ChildOf 决定。
     pub map: MapId,
     /// 布局展开后在地图根的子对象中的位置。
     pub ordinal: usize,

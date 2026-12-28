@@ -6,6 +6,7 @@ pub(super) use attributes::sync as sync_attributes;
 
 use bevy::{prelude::*, text::FontSize};
 use mota_map::MapSize;
+use mota_map_index::CurrentMap;
 use mota_project::Hero;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
@@ -87,13 +88,17 @@ fn label(text: &str, color: Color) -> impl Bundle {
 }
 
 pub(super) fn sync(
-    floor: Single<Ref<Name>, With<MapSize>>,
+    current: Res<CurrentMap>,
+    floors: Query<Ref<Name>, With<MapSize>>,
     hero: Single<&Children, With<Hero>>,
     sprites: Query<Ref<Sprite>, With<mota_map_render::MapSprite>>,
     mut label: Single<&mut Text, With<FloorName>>,
     mut portrait: Single<&mut ImageNode, With<Portrait>>,
 ) {
-    if floor.is_changed() || label.is_added() {
+    let Ok(floor) = floors.get(current.0) else {
+        return;
+    };
+    if current.is_changed() || floor.is_changed() || label.is_added() {
         label.0 = floor.as_str().to_owned();
     }
     let Some(hero) = sprites.iter_many(hero.iter()).flatten().next() else {

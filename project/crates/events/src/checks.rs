@@ -1,7 +1,8 @@
-use crate::{DialogueQueue, Inventory, Sourced, state::RemovedObjects};
+use crate::{DialogueQueue, Inventory, Sourced};
 use bevy::prelude::*;
 use mota_event::{Condition, EventTarget, Predicate, Target};
-use mota_map_index::MapIndex;
+use mota_map_index::{CurrentMap, InstanceHandle, MapIndex};
+use mota_project_database::monsters::Monster;
 use mota_project_database::{attributes::Health, characters::Hero};
 
 fn hero_component<T: Component>(world: &World) -> Option<&T> {
@@ -45,10 +46,25 @@ impl<M: Sourced> Condition<M> for DialogueClosed {
     }
 }
 
-pub(super) struct Present;
-impl<M: Sourced> Condition<M> for Present {
-    fn check(&self, msg: &M, w: &World) -> bool {
-        !w.resource::<RemovedObjects>().0.contains(&msg.source())
+// 只在当前楼层的直接子对象中确认交互来源。被移除的对象不能再次结算。
+fn current_object(world: &World, id: InstanceHandle) -> Option<Entity> {
+    let children = world.get::<Children>(world.resource::<CurrentMap>().0)?;
+    children
+        .iter()
+        .find(|&entity| world.get::<InstanceHandle>(entity) == Some(&id))
+}
+
+pub(super) struct OnCurrentMap;
+impl Condition<crate::Interact> for OnCurrentMap {
+    fn check(&self, msg: &crate::Interact, world: &World) -> bool {
+        current_object(world, msg.0).is_some()
+    }
+}
+
+pub(super) struct PresentMonster;
+impl Condition<crate::MonsterDefeated> for PresentMonster {
+    fn check(&self, msg: &crate::MonsterDefeated, world: &World) -> bool {
+        current_object(world, msg.0).is_some_and(|entity| world.get::<Monster>(entity).is_some())
     }
 }
 

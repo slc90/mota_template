@@ -1,6 +1,6 @@
 use crate::{camera, status};
 use bevy::{prelude::*, transform::TransformSystems, ui::UiSystems};
-use mota_map_index::MapIndex;
+use mota_map_index::CurrentMap;
 
 /// 为本局创建一次地图相机和状态栏，切换楼层时复用。
 pub struct PlayViewPlugin;
@@ -10,14 +10,14 @@ impl Plugin for PlayViewPlugin {
         app.add_systems(
             PostUpdate,
             (
-                (camera::spawn, status::spawn).run_if(resource_added::<MapIndex>),
+                (camera::spawn, status::spawn).run_if(resource_added::<CurrentMap>),
                 (
                     camera::position,
                     status::sync,
                     status::sync_attributes,
                     status::sync_ailments,
                 )
-                    .run_if(resource_exists::<MapIndex>),
+                    .run_if(resource_exists::<CurrentMap>),
             )
                 .chain()
                 .before(TransformSystems::Propagate)

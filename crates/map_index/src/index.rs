@@ -20,7 +20,7 @@ struct MapInfo {
     size: MapSize,
 }
 
-/// 供游戏和查看器共用的静态地图目录，无需保留各层场景实体。
+/// 游戏与查看器共用的静态地图目录。对象被移除后仍可按句柄查阅其初始定义。
 #[derive(Resource, Default)]
 pub struct MapIndex {
     maps: Vec<MapInfo>,
@@ -29,18 +29,39 @@ pub struct MapIndex {
 }
 
 impl MapIndex {
-    /// 图片加载后逐张解析 BSN，记录对象类型和地图标记，每张读取完立即释放。
+    /// 逐张解析 BSN，记录对象类型和地图标记，供查看器查询。
     pub fn build(world: &mut World, maps: &MapGroup) -> Result<Self> {
         let mut index = Self::default();
-        index.collect(world, maps, "")?;
+        index.collect(world, maps, "", &mut |world, root| {
+            world.despawn(root);
+        })?;
         Ok(index)
     }
 
-    fn collect(&mut self, world: &mut World, group: &MapGroup, parent: &str) -> Result {
+    /// 为一局游戏创建所有楼层，同时建立静态索引。返回的根实体按 MapId 排列。
+    pub fn spawn_all(world: &mut World, maps: &MapGroup) -> Result<(Self, Vec<Entity>)> {
+        let mut index = Self::default();
+        let mut roots = Vec::new();
+        if let Err(error) = index.collect(world, maps, "", &mut |_, root| roots.push(root)) {
+            for root in roots {
+                world.despawn(root);
+            }
+            return Err(error);
+        }
+        Ok((index, roots))
+    }
+
+    fn collect(
+        &mut self,
+        world: &mut World,
+        group: &MapGroup,
+        parent: &str,
+        on_map: &mut impl FnMut(&mut World, Entity),
+    ) -> Result {
         for entry in &group.entries {
             match entry {
                 GroupEntry::Group(child) => {
-                    self.collect(world, child, &format!("{parent}{} / ", child.name))?
+                    self.collect(world, child, &format!("{parent}{} / ", child.name), on_map)?
                 }
                 GroupEntry::Item(def) => {
                     let map = MapId(self.maps.len());
@@ -51,7 +72,7 @@ impl MapIndex {
                         size: world.get::<MapSize>(root).ok_or("地图缺少尺寸")?.clone(),
                     });
                     let result = self.record(world, root);
-                    world.despawn(root);
+                    on_map(world, root);
                     result?;
                 }
             }

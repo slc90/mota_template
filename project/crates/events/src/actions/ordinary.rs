@@ -1,17 +1,33 @@
 use super::doors;
-use crate::{
-    DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel, state::RemovedObjects,
-};
+use crate::{DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
-use mota_map_index::{InstanceHandle, MapIndex};
+use mota_map_index::{CurrentMap, InstanceHandle, MapIndex};
 use mota_project_database::{
     attributes::{Defense, Experience, Gold, Health},
     characters::Hero,
     items::{Effect, ItemEffect},
-    monsters::Reward,
+    monsters::{Monster, Reward},
     terrains::YellowDoor,
 };
+
+/// 交互只接受当前楼层仍然存在的对象。
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct FloorObjects<'w, 's> {
+    current: Res<'w, CurrentMap>,
+    children: Query<'w, 's, &'static Children>,
+    objects: Query<'w, 's, (Entity, &'static InstanceHandle)>,
+}
+
+impl FloorObjects<'_, '_> {
+    fn find(&self, source: InstanceHandle) -> Option<Entity> {
+        let children = self.children.get(self.current.0).ok()?;
+        self.objects
+            .iter_many(children.iter())
+            .flatten()
+            .find_map(|(entity, id)| (*id == source).then_some(entity))
+    }
+}
 
 #[derive(Action)]
 #[viewer("发放战斗奖励")]
@@ -19,14 +35,17 @@ pub(crate) struct GrantReward;
 impl Action<MonsterDefeated> for GrantReward {
     type Params = (
         Single<'static, 'static, (&'static mut Gold, &'static mut Experience), With<Hero>>,
-        Query<'static, 'static, (&'static InstanceHandle, &'static Reward)>,
+        FloorObjects<'static, 'static>,
+        Query<'static, 'static, &'static Reward, With<Monster>>,
     );
     fn execute(
         &self,
         msg: &MonsterDefeated,
-        (hero, rewards): SystemParamItem<Self::Params>,
+        (hero, floor, rewards): SystemParamItem<Self::Params>,
     ) -> Result {
-        if let Some((_, reward)) = rewards.iter().find(|(id, _)| **id == msg.0) {
+        if let Some(entity) = floor.find(msg.0)
+            && let Ok(reward) = rewards.get(entity)
+        {
             let (mut gold, mut experience) = hero.into_inner();
             gold.0 += reward.gold;
             experience.0 += reward.experience;
@@ -39,9 +58,15 @@ impl Action<MonsterDefeated> for GrantReward {
 #[viewer("移除怪物")]
 pub(crate) struct RemoveMonster;
 impl Action<MonsterDefeated> for RemoveMonster {
-    type Params = ResMut<'static, RemovedObjects>;
-    fn execute(&self, msg: &MonsterDefeated, mut state: ResMut<RemovedObjects>) -> Result {
-        state.0.insert(msg.0);
+    type Params = (Commands<'static, 'static>, FloorObjects<'static, 'static>);
+    fn execute(
+        &self,
+        msg: &MonsterDefeated,
+        (mut commands, floor): SystemParamItem<Self::Params>,
+    ) -> Result {
+        if let Some(entity) = floor.find(msg.0) {
+            commands.entity(entity).despawn();
+        }
         Ok(())
     }
 }
@@ -51,7 +76,8 @@ impl Action<MonsterDefeated> for RemoveMonster {
 pub(crate) struct Collect;
 impl Action<Interact> for Collect {
     type Params = (
-        ResMut<'static, RemovedObjects>,
+        Commands<'static, 'static>,
+        FloorObjects<'static, 'static>,
         Single<
             'static,
             'static,
@@ -62,16 +88,17 @@ impl Action<Interact> for Collect {
             ),
             With<Hero>,
         >,
-        Query<'static, 'static, (&'static InstanceHandle, &'static ItemEffect)>,
+        Query<'static, 'static, &'static ItemEffect>,
     );
     fn execute(
         &self,
         msg: &Interact,
-        (mut state, hero, items): SystemParamItem<Self::Params>,
+        (mut commands, floor, hero, items): SystemParamItem<Self::Params>,
     ) -> Result {
-        if let Some((_, effect)) = items.iter().find(|(id, _)| **id == msg.0)
-            && state.0.insert(msg.0)
+        if let Some(entity) = floor.find(msg.0)
+            && let Ok(effect) = items.get(entity)
         {
+            commands.entity(entity).despawn();
             let (mut health, mut defense, mut inventory) = hero.into_inner();
             match effect.0 {
                 Effect::UnlockYellowDoor => inventory.yellow_keys += 1,
@@ -88,22 +115,23 @@ impl Action<Interact> for Collect {
 pub(crate) struct Unlock;
 impl Action<Interact> for Unlock {
     type Params = (
-        Res<'static, MapIndex>,
+        Query<'static, 'static, (), With<YellowDoor>>,
         Single<'static, 'static, &'static mut Inventory, With<Hero>>,
-        ResMut<'static, RemovedObjects>,
+        Commands<'static, 'static>,
+        FloorObjects<'static, 'static>,
         MessageWriter<'static, DoorOpened>,
     );
     fn execute(
         &self,
         msg: &Interact,
-        (maps, mut inventory, mut state, mut writer): SystemParamItem<Self::Params>,
+        (doors, mut inventory, mut commands, floor, mut writer): SystemParamItem<Self::Params>,
     ) -> Result {
-        if maps.with::<YellowDoor>().contains(&msg.0)
-            && inventory.yellow_keys > 0
-            && !state.0.contains(&msg.0)
+        if inventory.yellow_keys > 0
+            && let Some(entity) = floor.find(msg.0)
+            && doors.contains(entity)
         {
             inventory.yellow_keys -= 1;
-            doors::open(&mut state, msg.0, &mut writer);
+            doors::open(&mut commands, entity, msg.0, &mut writer);
         }
         Ok(())
     }
