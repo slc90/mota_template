@@ -1,3 +1,9 @@
+mod ailments;
+mod attributes;
+
+pub(super) use ailments::sync as sync_ailments;
+pub(super) use attributes::sync as sync_attributes;
+
 use bevy::{prelude::*, text::FontSize};
 use mota_map::MapSize;
 use mota_project::Hero;
@@ -64,6 +70,20 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
         },
         TextColor(gold),
     ));
+    attributes::spawn(&mut commands, bar);
+    ailments::spawn(&mut commands, bar);
+}
+
+fn label(text: &str, color: Color) -> impl Bundle {
+    (
+        Pickable::IGNORE,
+        Text::new(text),
+        TextFont {
+            font_size: FontSize::Px(26.),
+            ..default()
+        },
+        TextColor(color),
+    )
 }
 
 pub(super) fn sync(

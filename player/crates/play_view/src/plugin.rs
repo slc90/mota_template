@@ -11,7 +11,13 @@ impl Plugin for PlayViewPlugin {
             PostUpdate,
             (
                 (camera::spawn, status::spawn).run_if(resource_added::<MapIndex>),
-                (camera::position, status::sync).run_if(resource_exists::<MapIndex>),
+                (
+                    camera::position,
+                    status::sync,
+                    status::sync_attributes,
+                    status::sync_ailments,
+                )
+                    .run_if(resource_exists::<MapIndex>),
             )
                 .chain()
                 .before(TransformSystems::Propagate)
