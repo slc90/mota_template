@@ -11,4 +11,4 @@ pub use actions::SetMenuAccess;
 pub use ailments::{Poison, SetStacks, Weakness};
 pub use catalog::{events, install_events};
 pub use messages::*;
-pub use state::{Adventure, HeroControl, MenuAccess};
+pub use state::{DialogueQueue, HeroControl, Inventory, MenuAccess, PendingTravel, begin_game};

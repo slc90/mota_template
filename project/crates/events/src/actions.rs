@@ -1,11 +1,12 @@
 mod doors;
 mod ordinary;
 
-use crate::{Adventure, MenuAccess, Sourced};
+use crate::{DialogueQueue, Inventory, MenuAccess, Sourced};
 use bevy::prelude::*;
 pub(super) use doors::OpenDoor;
 use mota_event::{Action, Describe, Emission};
 use mota_map_index::InstanceHandle;
+use mota_project_database::characters::Hero;
 pub(super) use ordinary::*;
 use std::marker::PhantomData;
 
@@ -23,10 +24,10 @@ impl Describe for SetMenuAccess {
 }
 
 impl<M: mota_event::GameEvent> Action<M> for SetMenuAccess {
-    type Params = ResMut<'static, Adventure>;
+    type Params = ResMut<'static, MenuAccess>;
 
-    fn execute(&self, _: &M, mut state: ResMut<Adventure>) -> Result {
-        state.menu_access = self.0;
+    fn execute(&self, _: &M, mut state: ResMut<MenuAccess>) -> Result {
+        *state = self.0;
         Ok(())
     }
 }
@@ -55,9 +56,9 @@ impl<M: Sourced, T: Sourced + From<InstanceHandle>> Action<M> for SendEvent<T> {
 #[viewer("显示对话「{0}」")]
 pub(super) struct Say(pub &'static str);
 impl<M: Sourced> Action<M> for Say {
-    type Params = ResMut<'static, Adventure>;
-    fn execute(&self, _: &M, mut state: ResMut<Adventure>) -> Result {
-        state.dialogue.push_back(self.0);
+    type Params = ResMut<'static, DialogueQueue>;
+    fn execute(&self, _: &M, mut state: ResMut<DialogueQueue>) -> Result {
+        state.0.push_back(self.0.to_owned());
         Ok(())
     }
 }
@@ -66,9 +67,9 @@ impl<M: Sourced> Action<M> for Say {
 #[viewer("获得宝剑")]
 pub(super) struct GiveSword;
 impl<M: Sourced> Action<M> for GiveSword {
-    type Params = ResMut<'static, Adventure>;
-    fn execute(&self, _: &M, mut state: ResMut<Adventure>) -> Result {
-        state.sword = true;
+    type Params = Single<'static, 'static, &'static mut Inventory, With<Hero>>;
+    fn execute(&self, _: &M, mut inventory: Single<&mut Inventory, With<Hero>>) -> Result {
+        inventory.sword = true;
         Ok(())
     }
 }

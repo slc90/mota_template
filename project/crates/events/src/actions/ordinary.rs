@@ -1,5 +1,7 @@
 use super::doors;
-use crate::{Adventure, DoorOpened, Interact, MonsterDefeated};
+use crate::{
+    DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel, state::RemovedObjects,
+};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_map_index::{InstanceHandle, MapIndex};
@@ -37,9 +39,9 @@ impl Action<MonsterDefeated> for GrantReward {
 #[viewer("移除怪物")]
 pub(crate) struct RemoveMonster;
 impl Action<MonsterDefeated> for RemoveMonster {
-    type Params = ResMut<'static, Adventure>;
-    fn execute(&self, msg: &MonsterDefeated, mut state: ResMut<Adventure>) -> Result {
-        state.removed.insert(msg.0);
+    type Params = ResMut<'static, RemovedObjects>;
+    fn execute(&self, msg: &MonsterDefeated, mut state: ResMut<RemovedObjects>) -> Result {
+        state.0.insert(msg.0);
         Ok(())
     }
 }
@@ -49,8 +51,17 @@ impl Action<MonsterDefeated> for RemoveMonster {
 pub(crate) struct Collect;
 impl Action<Interact> for Collect {
     type Params = (
-        ResMut<'static, Adventure>,
-        Single<'static, 'static, (&'static mut Health, &'static mut Defense), With<Hero>>,
+        ResMut<'static, RemovedObjects>,
+        Single<
+            'static,
+            'static,
+            (
+                &'static mut Health,
+                &'static mut Defense,
+                &'static mut Inventory,
+            ),
+            With<Hero>,
+        >,
         Query<'static, 'static, (&'static InstanceHandle, &'static ItemEffect)>,
     );
     fn execute(
@@ -59,11 +70,11 @@ impl Action<Interact> for Collect {
         (mut state, hero, items): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some((_, effect)) = items.iter().find(|(id, _)| **id == msg.0)
-            && state.removed.insert(msg.0)
+            && state.0.insert(msg.0)
         {
-            let (mut health, mut defense) = hero.into_inner();
+            let (mut health, mut defense, mut inventory) = hero.into_inner();
             match effect.0 {
-                Effect::UnlockYellowDoor => state.keys += 1,
+                Effect::UnlockYellowDoor => inventory.yellow_keys += 1,
                 Effect::Health(n) => health.0 += n,
                 Effect::Defense(n) => defense.0 += n,
             }
@@ -78,19 +89,20 @@ pub(crate) struct Unlock;
 impl Action<Interact> for Unlock {
     type Params = (
         Res<'static, MapIndex>,
-        ResMut<'static, Adventure>,
+        Single<'static, 'static, &'static mut Inventory, With<Hero>>,
+        ResMut<'static, RemovedObjects>,
         MessageWriter<'static, DoorOpened>,
     );
     fn execute(
         &self,
         msg: &Interact,
-        (maps, mut state, mut writer): SystemParamItem<Self::Params>,
+        (maps, mut inventory, mut state, mut writer): SystemParamItem<Self::Params>,
     ) -> Result {
         if maps.with::<YellowDoor>().contains(&msg.0)
-            && state.keys > 0
-            && !state.removed.contains(&msg.0)
+            && inventory.yellow_keys > 0
+            && !state.0.contains(&msg.0)
         {
-            state.keys -= 1;
+            inventory.yellow_keys -= 1;
             doors::open(&mut state, msg.0, &mut writer);
         }
         Ok(())
@@ -104,9 +116,9 @@ impl Action<Interact> for Unlock {
 #[viewer("前往{0}")]
 pub(crate) struct Travel<T: EventTarget>(pub T);
 impl<T: EventTarget> Action<Interact> for Travel<T> {
-    type Params = (Res<'static, MapIndex>, ResMut<'static, Adventure>);
+    type Params = (Res<'static, MapIndex>, ResMut<'static, PendingTravel>);
     fn execute(&self, _: &Interact, (maps, mut state): SystemParamItem<Self::Params>) -> Result {
-        state.destination = Target::one::<T>().resolve(&maps)?.first().copied();
+        state.0 = Target::one::<T>().resolve(&maps)?.first().copied();
         Ok(())
     }
     fn targets(&self) -> Vec<Target> {

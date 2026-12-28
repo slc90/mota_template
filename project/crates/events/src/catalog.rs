@@ -2,7 +2,7 @@ use super::{
     actions::*,
     checks::*,
     messages::*,
-    state::{self, Adventure},
+    state::{self, RemovedObjects},
 };
 use bevy::prelude::*;
 use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
@@ -96,14 +96,14 @@ fn interact(f: &mut Flow<Interact>) {
     });
 }
 
-/// 注册事件调度。开始新游戏时再创建本局的 Adventure、MapIndex 和地图场景。
+/// 注册事件调度。开始新游戏时再创建本局的 全局资源和地图场景。
 pub fn install_events(app: &mut App) -> Result {
     app.add_systems(
         // 在渲染系统为新精灵创建网格前，移除本局已消失的实例。
         Update,
         state::apply_changes
             .after(mota_event::AdvanceEvents)
-            .run_if(resource_exists::<Adventure>),
+            .run_if(resource_exists::<RemovedObjects>),
     );
     events()?.install(app);
     Ok(())

@@ -1,5 +1,8 @@
 use bevy::prelude::*;
-use mota_project::game::Adventure;
+use mota_project::{
+    Hero,
+    game::{DialogueQueue, HeroControl, MenuAccess, PendingTravel},
+};
 use player_keyboard::{HandleInput, MenuAction, ReadKeyboard};
 use player_lifecycle::{MapActivity, Screen};
 
@@ -17,7 +20,10 @@ impl Plugin for ActionRouterPlugin {
 fn dispatch(
     mut actions: MessageReader<MenuAction>,
     mut screen: ResMut<Screen>,
-    adventure: Option<Res<Adventure>>,
+    hero: Query<&HeroControl, With<Hero>>,
+    access: Option<Res<MenuAccess>>,
+    dialogue: Option<Res<DialogueQueue>>,
+    travel: Option<Res<PendingTravel>>,
     mut commands: Commands,
 ) {
     for &action in actions.read() {
@@ -25,7 +31,10 @@ fn dispatch(
             Screen::Title(choice) => player_title_screen::navigate(choice, action, &mut commands),
             Screen::Playing => {
                 if !matches!(action, MenuAction::ToggleMenu)
-                    || !adventure.as_deref().is_some_and(Adventure::can_open_menu)
+                    || hero.single().ok() != Some(&HeroControl::Free)
+                    || access.as_deref() != Some(&MenuAccess::Allowed)
+                    || !dialogue.as_deref().is_some_and(|queue| queue.0.is_empty())
+                    || !travel.as_deref().is_some_and(|pending| pending.0.is_none())
                 {
                     continue;
                 }

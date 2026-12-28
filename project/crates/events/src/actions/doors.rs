@@ -1,4 +1,4 @@
-use crate::{Adventure, DoorOpened, Sourced};
+use crate::{DoorOpened, Sourced, state::RemovedObjects};
 use bevy::prelude::*;
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_map_index::{InstanceHandle, MapIndex};
@@ -10,11 +10,11 @@ impl DoorTarget for DragonSealDoor {}
 impl DoorTarget for VaultDoor {}
 
 pub(crate) fn open(
-    state: &mut Adventure,
+    state: &mut RemovedObjects,
     id: InstanceHandle,
     writer: &mut MessageWriter<DoorOpened>,
 ) {
-    if state.removed.insert(id) {
+    if state.0.insert(id) {
         writer.write(DoorOpened(id));
     }
 }
@@ -42,7 +42,7 @@ impl<T: DoorTarget> OpenDoor<T> {
 impl<M: Sourced, T: DoorTarget> Action<M> for OpenDoor<T> {
     type Params = (
         Res<'static, MapIndex>,
-        ResMut<'static, Adventure>,
+        ResMut<'static, RemovedObjects>,
         MessageWriter<'static, DoorOpened>,
     );
     fn execute(
@@ -50,7 +50,7 @@ impl<M: Sourced, T: DoorTarget> Action<M> for OpenDoor<T> {
         _: &M,
         (maps, mut state, mut writer): (
             Res<MapIndex>,
-            ResMut<Adventure>,
+            ResMut<RemovedObjects>,
             MessageWriter<DoorOpened>,
         ),
     ) -> Result {
