@@ -50,6 +50,7 @@ pub struct MovementPlugin;
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<MoveInput>()
+            .add_observer(walk::on_placement)
             .add_systems(HandleInput, walk::handle.in_set(HandleMovement))
             .add_systems(
                 Update,

@@ -266,3 +266,27 @@ pub(super) fn finish(
         floor.commands.entity(id).remove::<HeldDirection>();
     }
 }
+
+// 直接放置勇士会重新插入坐标；正常行走在落脚时原地修改坐标。
+// 只在新落点实际生效后终止旧步子，保留传送或剧情已经接管的操作权。
+pub(super) fn on_placement(
+    placed: On<Insert<GridPosition>>,
+    mut heroes: Query<
+        &mut HeroControl,
+        (
+            With<Hero>,
+            Or<(With<WalkStep>, With<HeldDirection>, With<StepInteractions>)>,
+        ),
+    >,
+    mut commands: Commands,
+) {
+    let Ok(mut control) = heroes.get_mut(placed.entity) else {
+        return;
+    };
+    commands
+        .entity(placed.entity)
+        .remove::<(WalkStep, HeldDirection, StepInteractions)>();
+    if matches!(*control, HeroControl::Moving | HeroControl::Interacting) {
+        *control = HeroControl::Free;
+    }
+}
