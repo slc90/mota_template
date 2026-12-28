@@ -66,11 +66,17 @@ fn run() -> Result<AppExit> {
     #[cfg(all(feature = "dev", debug_assertions))]
     if config.brp_enabled {
         use bevy::ecs::reflect::ReflectMessage;
-        use mota_project::game::{Adventure, Interact};
+        use mota_project::game::{Adventure, Interact, MonsterDefeated, Poison, Weakness};
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
         app.register_type::<mota_project::Facing>()
+            .register_type::<mota_project::Hero>()
+            .register_type::<mota_project::HeroAttributes>()
+            .register_type::<Poison>()
+            .register_type::<Weakness>()
             .register_type::<Adventure>()
+            .register_type::<MonsterDefeated>()
+            .register_type_data::<MonsterDefeated, ReflectMessage>()
             .register_type::<Interact>()
             .register_type_data::<Interact, ReflectMessage>();
         app.add_plugins(player_brp::PlayerBrpPlugin {
