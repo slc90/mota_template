@@ -45,12 +45,17 @@ pub fn open_start(
 
 /// 直接将勇士放到指定楼层的方格，不触发移动和地图交互。
 pub fn place_hero(world: &mut World, map: MapId, position: GridPosition) -> Result {
-    let old = world.resource::<CurrentMap>().0;
     let root = world
         .query_filtered::<(Entity, &MapId), With<MapSize>>()
         .iter(world)
         .find_map(|(root, id)| (*id == map).then_some(root))
         .ok_or("找不到目标地图")?;
+    place_on(world, root, position)
+}
+
+pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) -> Result {
+    let old = world.resource::<CurrentMap>().0;
+    let map = *world.get::<MapId>(root).ok_or("传送目标不属于地图")?;
     let name = world.get::<Name>(root).ok_or("目标地图缺少名称")?.clone();
     let size = world.get::<MapSize>(root).ok_or("目标地图缺少尺寸")?;
     if position.x >= size.width || position.y >= size.height {

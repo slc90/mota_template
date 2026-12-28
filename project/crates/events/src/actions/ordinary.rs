@@ -2,7 +2,7 @@ use super::doors;
 use crate::{DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
-use mota_map_index::{CurrentMap, InstanceHandle, MapIndex};
+use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_project_database::{
     attributes::{Defense, Experience, Gold, Health},
     characters::Hero,
@@ -144,9 +144,20 @@ impl Action<Interact> for Unlock {
 #[viewer("前往{0}")]
 pub(crate) struct Travel<T: EventTarget>(pub T);
 impl<T: EventTarget> Action<Interact> for Travel<T> {
-    type Params = (Res<'static, MapIndex>, ResMut<'static, PendingTravel>);
-    fn execute(&self, _: &Interact, (maps, mut state): SystemParamItem<Self::Params>) -> Result {
-        state.0 = Target::one::<T>().resolve(&maps)?.first().copied();
+    type Params = (
+        Query<'static, 'static, Entity, With<T>>,
+        ResMut<'static, PendingTravel>,
+    );
+    fn execute(
+        &self,
+        _: &Interact,
+        (targets, mut pending): SystemParamItem<Self::Params>,
+    ) -> Result {
+        pending.0 = Some(
+            targets
+                .single()
+                .map_err(|_| format!("找不到唯一的传送目标「{}」", self.0))?,
+        );
         Ok(())
     }
     fn targets(&self) -> Vec<Target> {

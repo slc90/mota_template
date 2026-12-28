@@ -1,5 +1,4 @@
 use bevy::prelude::*;
-use mota_map_index::InstanceHandle;
 use std::collections::VecDeque;
 
 /// 当前占用勇士操作权的流程。落脚触发事件时，直接将操作权交给对应流程。
@@ -48,7 +47,7 @@ pub struct DialogueQueue(pub VecDeque<String>);
 /// 等待场景切换系统处理的落脚对象。
 #[derive(Resource, Default, Reflect)]
 #[reflect(Resource)]
-pub struct PendingTravel(pub Option<InstanceHandle>);
+pub struct PendingTravel(pub Option<Entity>);
 
 /// 为新游戏建立勇士的操作状态、背包和各项全局状态。
 pub fn begin_game(world: &mut World, hero: Entity) {

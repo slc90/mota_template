@@ -3966,6 +3966,7 @@ name = "mota_player"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_event",
  "mota_image",
  "mota_map_render",
  "mota_project",
@@ -3975,6 +3976,7 @@ dependencies = [
  "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
+ "player_map_scene",
  "player_new_game",
  "player_play_view",
  "player_title_screen",

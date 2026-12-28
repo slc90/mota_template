@@ -62,6 +62,14 @@ fn run() -> Result<AppExit> {
         mota_map_render::AnimateMap.in_set(player_lifecycle::MapActivity),
     );
     mota_project::install_events(&mut app)?;
+    app.add_systems(
+        Update,
+        player_map_scene::travel
+            .in_set(player_lifecycle::MapActivity)
+            .after(mota_event::AdvanceEvents)
+            .before(mota_map_render::AnimateMap)
+            .run_if(player_map_scene::travel_pending),
+    );
     app.add_systems(StartGame, player_new_game::start.pipe(finish_start));
     #[cfg(all(feature = "dev", debug_assertions))]
     if config.brp_enabled {
