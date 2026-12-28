@@ -15,7 +15,11 @@ pub(super) struct Portrait;
 #[derive(Component)]
 pub(super) struct FloorName;
 
-pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
+pub(super) fn spawn(
+    mut commands: Commands,
+    canvas: Res<GameCanvas>,
+    images: Res<mota_image::LoadedImages>,
+) -> Result {
     let gold = Color::srgb_u8(255, 214, 129);
     let bar = commands
         .spawn((
@@ -53,7 +57,12 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
         ChildOf(header),
         Portrait,
         Pickable::IGNORE,
-        ImageNode::default(),
+        ImageNode::new(
+            images
+                .image(Hero::portrait())
+                .ok_or("勇士状态栏图片未加载")?
+                .clone(),
+        ),
         Node {
             width: px(64),
             flex_shrink: 0.,
@@ -73,6 +82,7 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
     ));
     attributes::spawn(&mut commands, bar);
     ailments::spawn(&mut commands, bar);
+    Ok(())
 }
 
 fn label(text: &str, color: Color) -> impl Bundle {
@@ -90,29 +100,12 @@ fn label(text: &str, color: Color) -> impl Bundle {
 pub(super) fn sync(
     current: Res<CurrentMap>,
     floors: Query<Ref<Name>, With<MapSize>>,
-    hero: Single<&Children, With<Hero>>,
-    sprites: Query<Ref<Sprite>, With<mota_map_render::MapSprite>>,
     mut label: Single<&mut Text, With<FloorName>>,
-    mut portrait: Single<&mut ImageNode, With<Portrait>>,
 ) {
     let Ok(floor) = floors.get(current.0) else {
         return;
     };
     if current.is_changed() || floor.is_changed() || label.is_added() {
         label.0 = floor.as_str().to_owned();
-    }
-    let Some(hero) = sprites.iter_many(hero.iter()).flatten().next() else {
-        return;
-    };
-    if hero.is_changed() || portrait.is_added() {
-        **portrait = ImageNode {
-            image: hero.image.clone(),
-            texture_atlas: hero.texture_atlas.clone(),
-            rect: hero.rect,
-            flip_x: hero.flip_x,
-            flip_y: hero.flip_y,
-            color: hero.color,
-            ..default()
-        };
     }
 }

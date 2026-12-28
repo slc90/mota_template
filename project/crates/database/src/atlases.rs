@@ -1,9 +1,20 @@
-//! 怪物和特效图集的切分规则。
+//! 角色、怪物和特效图集的切分规则。
 
 use bevy::prelude::*;
 use mota_atlas::{AtlasInfo, AtlasLayout, AtlasPlugin};
 use mota_project_images::effects::ATTACK_1;
 use mota_project_images::monsters::{BAT, DRAGON, GREEN_SLIME};
+
+/// 四行依次朝下、左、右、上，每行四帧。
+pub const HERO_ATLAS: AtlasInfo = AtlasInfo {
+    image: mota_project_images::characters::HERO_WALK,
+    layout: AtlasLayout {
+        frame_width: 32,
+        frame_height: 33,
+        columns: 4,
+        rows: 4,
+    },
+};
 
 /// 绿头怪图集。
 pub const GREEN_SLIME_ATLAS: AtlasInfo = AtlasInfo {
@@ -50,7 +61,13 @@ pub const ATTACK_ATLAS: AtlasInfo = AtlasInfo {
 };
 
 /// 供布局加载和数据库浏览共用的图集目录。
-pub const ATLASES: &[AtlasInfo] = &[GREEN_SLIME_ATLAS, BAT_ATLAS, DRAGON_ATLAS, ATTACK_ATLAS];
+pub const ATLASES: &[AtlasInfo] = &[
+    GREEN_SLIME_ATLAS,
+    BAT_ATLAS,
+    DRAGON_ATLAS,
+    ATTACK_ATLAS,
+    HERO_ATLAS,
+];
 
 /// 在地图场景实例化之前准备本塔的图集。
 pub struct ProjectAtlasPlugin;

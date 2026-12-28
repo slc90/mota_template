@@ -1,6 +1,6 @@
 use crate::animation::{Frame, animations};
 use crate::maps::{Floor, Landing, maps, place_hero};
-use crate::methods::{PressKey, State, press_key, state};
+use crate::methods::{PressKey, State, key_down, key_up, press_key, state};
 use bevy::prelude::*;
 use bevy_brp_extras::{AgentTool, AppAgentToolExt};
 use bevy_brp_runtime::BrpRuntimePlugin;
@@ -10,6 +10,8 @@ const ANIMATIONS: &str = "player/animations";
 const MAPS: &str = "player/maps";
 const PLACE_HERO: &str = "player/place_hero";
 const STATE: &str = "player/state";
+const KEY_DOWN: &str = "player/key_down";
+const KEY_UP: &str = "player/key_up";
 const PRESS_KEY: &str = "player/press_key";
 
 /// 启动两路 BRP，并发布 Player 操作和状态查询。
@@ -31,6 +33,8 @@ impl Plugin for PlayerBrpPlugin {
             .register_type::<mota_map_index::InstanceHandle>()
             .add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
         let read = app.world_mut().register_system(state);
+        let down = app.world_mut().register_system(key_down);
+        let up = app.world_mut().register_system(key_up);
         let press = app.world_mut().register_system(press_key);
         let list = app.world_mut().register_system(maps);
         let place = app.world_mut().register_system(place_hero);
@@ -40,8 +44,20 @@ impl Plugin for PlayerBrpPlugin {
         methods.insert(MAPS, RemoteMethodSystemId::Instant(list));
         methods.insert(PLACE_HERO, RemoteMethodSystemId::Instant(place));
         methods.insert(STATE, RemoteMethodSystemId::Instant(read));
+        methods.insert(KEY_DOWN, RemoteMethodSystemId::Instant(down));
+        methods.insert(KEY_UP, RemoteMethodSystemId::Instant(up));
         methods.insert(PRESS_KEY, RemoteMethodSystemId::Instant(press));
 
+        for (name, method, desc) in [
+            ("player_key_down", KEY_DOWN, "按下指定键，保持到松开。"),
+            ("player_key_up", KEY_UP, "松开指定键。"),
+        ] {
+            app.register_agent_tool(
+                AgentTool::new(name, method, desc)
+                    .params_schema_for::<PressKey>()
+                    .result_schema_for::<State>(),
+            );
+        }
         app.register_agent_tool(
             AgentTool::new("player_maps", MAPS, "查询本局的地图编号和分组路径")
                 .result_schema_for::<Vec<Floor>>(),
@@ -75,7 +91,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_press_key",
                 PRESS_KEY,
-                "按一次键并返回新状态。Escape 或 KeyX 开关游戏内菜单，上下键选择，Enter 确认。确认退出会直接结束进程。",
+                "点按一次并返回新状态。KeyZ 原地转向。Escape 或 KeyX 开关游戏内菜单，上下键选择，Enter 确认。确认退出会直接结束进程。",
             )
             .params_schema_for::<PressKey>()
             .result_schema_for::<State>(),

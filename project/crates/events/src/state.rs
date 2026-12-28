@@ -58,3 +58,10 @@ pub fn begin_game(world: &mut World, hero: Entity) {
     world.insert_resource(DialogueQueue::default());
     world.insert_resource(PendingTravel::default());
 }
+
+impl HeroControl {
+    /// 地图输入需要等待对话和传送交还操作权。
+    pub fn can_act(&self, dialogue: &DialogueQueue, travel: &PendingTravel) -> bool {
+        *self == Self::Free && dialogue.0.is_empty() && travel.0.is_none()
+    }
+}

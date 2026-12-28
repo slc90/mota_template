@@ -14,3 +14,4 @@ player_game_menu = { path = "../game_menu" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_title_screen = { path = "../title_screen" }
+player_movement = { path = "../movement" }

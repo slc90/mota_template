@@ -2,4 +2,4 @@
 
 mod keyboard;
 
-pub use keyboard::{HandleInput, KeyboardPlugin, MenuAction, ReadKeyboard, press_key};
+pub use keyboard::{HandleInput, KeyChange, KeyboardPlugin, MenuAction, ReadKeyboard, change_key};

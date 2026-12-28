@@ -14,6 +14,15 @@ pub struct ReadKeyboard;
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct HandleInput;
 
+/// 一次按下或松开，交给当前界面解释。
+#[derive(Message, Clone, Copy)]
+pub struct KeyChange {
+    /// 键盘物理按键。
+    pub key: KeyCode,
+    /// 按下为真，松开为假。
+    pub pressed: bool,
+}
+
 /// 菜单操作。由当前界面决定选中项和确认后的行为。
 #[derive(Message, Clone, Copy, Debug)]
 pub enum MenuAction {
@@ -29,7 +38,7 @@ pub enum MenuAction {
 
 impl Plugin for KeyboardPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<MenuAction>()
+        app.add_message::<KeyChange>()
             .init_schedule(HandleInput)
             .add_systems(Update, keyboard.in_set(ReadKeyboard));
     }
@@ -42,29 +51,24 @@ fn keyboard(
     mut commands: Commands,
 ) {
     for event in events.read() {
-        if !event.state.is_pressed() || event.repeat {
+        if event.repeat {
             continue;
         }
         let key = event.key_code;
-        if key == KeyCode::F4 && keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight]) {
+        let pressed = event.state.is_pressed();
+        if pressed && key == KeyCode::F4 && keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight])
+        {
             close.write(WindowCloseRequested {
                 window: event.window,
             });
         } else {
-            commands.queue(move |world: &mut World| press_key(world, key));
+            commands.queue(move |world: &mut World| change_key(world, key, pressed));
         }
     }
 }
 
-/// 实体键盘和 BRP 共用的单键入口。返回时，操作消息及其引发的开局流程已处理完毕。
-pub fn press_key(world: &mut World, key: KeyCode) {
-    let action = match key {
-        KeyCode::ArrowUp => MenuAction::Previous,
-        KeyCode::ArrowDown => MenuAction::Next,
-        KeyCode::Enter => MenuAction::Confirm,
-        KeyCode::Escape | KeyCode::KeyX => MenuAction::ToggleMenu,
-        _ => return,
-    };
-    world.write_message(action);
+/// 实体键盘和 BRP 逐键分派，先完成本次操作再接收下一次。
+pub fn change_key(world: &mut World, key: KeyCode, pressed: bool) {
+    world.write_message(KeyChange { key, pressed });
     world.run_schedule(HandleInput);
 }

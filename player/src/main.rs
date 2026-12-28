@@ -53,6 +53,7 @@ fn run() -> Result<AppExit> {
         player_keyboard::KeyboardPlugin,
         player_lifecycle::LifecyclePlugin,
         player_action_router::ActionRouterPlugin,
+        player_movement::MovementPlugin,
         player_title_screen::TitleScreenPlugin,
         player_game_menu::GameMenuPlugin,
         player_play_view::PlayViewPlugin,

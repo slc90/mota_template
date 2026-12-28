@@ -1,0 +1,14 @@
+[package]
+name = "player_movement"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_project = { path = "../../../project" }
+player_keyboard = { path = "../keyboard" }
+mota_map_render = { path = "../../../crates/map_render" }

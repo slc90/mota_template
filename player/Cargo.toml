@@ -28,6 +28,7 @@ player_game_menu = { path = "crates/game_menu" }
 player_keyboard = { path = "crates/keyboard" }
 player_lifecycle = { path = "crates/lifecycle" }
 player_map_scene = { path = "crates/map_scene" }
+player_movement = { path = "crates/movement" }
 player_new_game = { path = "crates/new_game" }
 player_play_view = { path = "crates/play_view" }
 player_title_screen = { path = "crates/title_screen" }

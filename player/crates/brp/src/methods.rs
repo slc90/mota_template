@@ -49,6 +49,9 @@ pub(super) struct PressKey {
 
 #[derive(Deserialize, JsonSchema)]
 enum Key {
+    ArrowLeft,
+    ArrowRight,
+    KeyZ,
     ArrowUp,
     ArrowDown,
     Enter,
@@ -57,6 +60,15 @@ enum Key {
 }
 
 pub(super) fn press_key(In(params): In<Option<Value>>, world: &mut World) -> BrpResult {
+    change(params, world, &[true, false])
+}
+pub(super) fn key_down(In(params): In<Option<Value>>, world: &mut World) -> BrpResult {
+    change(params, world, &[true])
+}
+pub(super) fn key_up(In(params): In<Option<Value>>, world: &mut World) -> BrpResult {
+    change(params, world, &[false])
+}
+fn change(params: Option<Value>, world: &mut World, states: &[bool]) -> BrpResult {
     let PressKey { key } =
         serde_json::from_value(params.unwrap_or_default()).map_err(|error| BrpError {
             code: INVALID_PARAMS,
@@ -64,12 +76,17 @@ pub(super) fn press_key(In(params): In<Option<Value>>, world: &mut World) -> Brp
             data: None,
         })?;
     let code = match key {
+        Key::ArrowLeft => KeyCode::ArrowLeft,
+        Key::ArrowRight => KeyCode::ArrowRight,
+        Key::KeyZ => KeyCode::KeyZ,
         Key::ArrowUp => KeyCode::ArrowUp,
         Key::ArrowDown => KeyCode::ArrowDown,
         Key::Enter => KeyCode::Enter,
         Key::Escape => KeyCode::Escape,
         Key::KeyX => KeyCode::KeyX,
     };
-    player_keyboard::press_key(world, code);
+    for &pressed in states {
+        player_keyboard::change_key(world, code, pressed);
+    }
     snapshot(*world.resource::<Screen>())
 }

@@ -7,6 +7,10 @@ use mota_image::LoadedImages;
 #[derive(Component)]
 pub struct Appearance(pub Source);
 
+/// 指定地图上的显示宽高，省略时使用素材帧的原始尺寸。
+#[derive(Component)]
+pub struct SpriteSize(pub Vec2);
+
 /// 播放进度由当前画面的渲染子实体持有。
 #[derive(Component)]
 pub struct IdleAnimation(pub Animation);
@@ -31,14 +35,20 @@ pub(super) fn sprite(source: Source, world: &World) -> Result<Sprite> {
 
 /// 为地图的直接子对象创建画面。先解析整层素材，任一对象失败时不挂载部分画面。
 pub fn show_map(world: &mut World, root: Entity) -> Result {
-    let mut objects = world.query::<(Entity, &Appearance, Option<&IdleAnimation>)>();
+    let mut objects = world.query::<(
+        Entity,
+        &Appearance,
+        Option<&IdleAnimation>,
+        Option<&SpriteSize>,
+    )>();
     let children = world
         .get::<Children>(root)
         .into_iter()
         .flat_map(|list| list.iter());
     let mut prepared = Vec::new();
-    for (entity, appearance, idle) in objects.iter_many(world, children).flatten() {
-        let sprite = sprite(appearance.0, world)?;
+    for (entity, appearance, idle, size) in objects.iter_many(world, children).flatten() {
+        let mut sprite = sprite(appearance.0, world)?;
+        sprite.custom_size = size.map(|size| size.0);
         let animation = idle
             .map(|idle| MapAnimation::new(idle.0, world))
             .transpose()?;

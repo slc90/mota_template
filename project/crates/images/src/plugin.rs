@@ -27,7 +27,7 @@ impl Plugin for ProjectImagePlugin {
                 .into(),
                 ImageGroup {
                     name: "角色",
-                    entries: vec![HERO.into()],
+                    entries: vec![HERO.into(), HERO_WALK.into()],
                 }
                 .into(),
                 ImageGroup {
