@@ -2,7 +2,7 @@ use crate::menu::ITEMS;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 use player_lifecycle::{GameMenuChoice, Screen};
-use player_window::GameCanvas;
+use player_window::{GameCanvas, MAP_SIDE, SIDEBAR_WIDTH};
 
 /// 根据 Player 的界面状态挂载菜单，复用 Widgetry 列表的主题色。
 pub struct GameMenuPlugin;
@@ -46,6 +46,7 @@ fn mount(
         .spawn((
             MenuRoot,
             Name::new("GameMenu"),
+            ZIndex(1),
             ChildOf(canvas.root),
             Pickable::IGNORE,
             Node {
@@ -56,8 +57,8 @@ fn mount(
             },
         ))
         .id();
-    let left = panel(&mut commands, root, 25.);
-    panel(&mut commands, root, 75.);
+    let left = panel(&mut commands, root, SIDEBAR_WIDTH);
+    panel(&mut commands, root, MAP_SIDE);
     if ITEMS.is_empty() {
         row(&mut commands, left, None, "Esc / X 返回游戏");
     } else {
@@ -74,7 +75,7 @@ fn panel(commands: &mut Commands, parent: Entity, width: f32) -> Entity {
             ChildOf(parent),
             Pickable::IGNORE,
             Node {
-                width: percent(width),
+                width: px(width),
                 height: percent(100),
                 min_width: px(0),
                 flex_direction: FlexDirection::Column,

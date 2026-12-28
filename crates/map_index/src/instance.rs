@@ -26,7 +26,9 @@ pub fn spawn_map(world: &mut World, map: MapId, definition: MapDefinition) -> Re
         world.despawn(root);
         return Err(format!("地图「{}」缺少地图尺寸", definition.name).into());
     }
-    world.entity_mut(root).insert(map);
+    world
+        .entity_mut(root)
+        .insert((map, Name::new(definition.name)));
     let objects: Vec<_> = world
         .get::<Children>(root)
         .into_iter()

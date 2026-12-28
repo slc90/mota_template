@@ -25,6 +25,7 @@ members = [
   "player/crates/keyboard",
   "player/crates/lifecycle",
   "player/crates/new_game",
+  "player/crates/play_view",
   "player/crates/title_screen",
   "player/crates/window",
   "project",

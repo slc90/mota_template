@@ -3,10 +3,9 @@ use bevy::prelude::*;
 use player_window::GameCanvas;
 
 pub(super) fn spawn(world: &mut World) {
-    let camera = world.resource::<GameCanvas>().camera(
-        Vec2::splat(720.),
-        ClearColorConfig::Custom(Color::srgb_u8(17, 24, 48)),
-    );
+    let camera = world
+        .resource::<GameCanvas>()
+        .background_camera(Color::srgb_u8(17, 24, 48));
     let root = world.spawn((TitleRoot, camera, Visibility::default())).id();
     let mut rect = |x, y, z, width, height, color| {
         world.spawn((
@@ -25,7 +24,7 @@ pub(super) fn spawn(world: &mut World) {
     .into_iter()
     .enumerate()
     {
-        rect(0., 304. - row as f32 * 9., -4., width as f32 * 9., 9., gold);
+        rect(0., 384. - row as f32 * 9., -4., width as f32 * 9., 9., gold);
     }
     for (x, y) in [
         (116., 228.),
@@ -33,6 +32,8 @@ pub(super) fn spawn(world: &mut World) {
         (220., 165.),
         (285., 252.),
         (313., 89.),
+        (430., 329.),
+        (557., 195.),
     ] {
         for side in [-1., 1.] {
             rect(x * side, y, -3., 3., 15., gold);
@@ -41,13 +42,15 @@ pub(super) fn spawn(world: &mut World) {
     }
     // 城垛、塔身和亮着灯的窄窗。
     for (x, top) in [
-        (-260., 40.),
+        (-520., 94.),
+        (-350., 40.),
         (-84., 160.),
         (0., 232.),
         (84., 160.),
-        (260., 40.),
+        (350., 40.),
+        (520., 94.),
     ] {
-        let height = top + 360.;
+        let height = top + 480.;
         rect(x, top - height * 0.5, -2., 70., height, stone);
         rect(x, top - 5., -1., 82., 10., rim);
         for dx in [-34., 0., 34.] {

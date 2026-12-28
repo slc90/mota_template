@@ -2,4 +2,4 @@
 
 mod window;
 
-pub use window::{GameCanvas, install};
+pub use window::{GameCanvas, MAP_SIDE, SIDEBAR_WIDTH, install};

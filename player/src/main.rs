@@ -55,6 +55,7 @@ fn run() -> Result<AppExit> {
         player_action_router::ActionRouterPlugin,
         player_title_screen::TitleScreenPlugin,
         player_game_menu::GameMenuPlugin,
+        player_play_view::PlayViewPlugin,
     ));
     app.configure_sets(
         Update,
