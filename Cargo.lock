@@ -3990,12 +3990,20 @@ dependencies = [
 name = "mota_project"
 version = "0.1.0"
 dependencies = [
+ "mota_project_battle",
  "mota_project_database",
  "mota_project_events",
  "mota_project_images",
  "mota_project_maps",
  "mota_project_music",
  "mota_project_sounds",
+]
+
+[[package]]
+name = "mota_project_battle"
+version = "0.1.0"
+dependencies = [
+ "mota_project_database",
 ]
 
 [[package]]

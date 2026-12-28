@@ -1,5 +1,6 @@
 //! 这座魔塔的具体内容和特有行为。
 
+pub use mota_project_battle as battle;
 pub use mota_project_database::Passage;
 pub use mota_project_database::atlases::{ATLASES, ProjectAtlasPlugin};
 pub use mota_project_database::attributes;

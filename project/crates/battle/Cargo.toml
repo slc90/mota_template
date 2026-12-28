@@ -1,0 +1,11 @@
+[package]
+name = "mota_project_battle"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_project_database = { path = "../database" }
