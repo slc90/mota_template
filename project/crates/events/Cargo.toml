@@ -11,5 +11,6 @@ workspace = true
 bevy.workspace = true
 mota_event = { path = "../../../crates/event" }
 mota_map_index = { path = "../../../crates/map_index" }
+mota_project_battle = { path = "../battle" }
 mota_project_database = { path = "../database" }
 mota_project_maps = { path = "../maps" }

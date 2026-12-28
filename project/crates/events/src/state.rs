@@ -104,13 +104,15 @@ impl DirectionKeys {
     }
 }
 
-/// 开门后要等门的后续流程决定是否进入剧情。
+/// 接触目标后，等待对应的后续流程决定是否进入剧情。
 #[derive(Reflect, PartialEq, Eq)]
 pub enum StepTarget {
     /// 正在接触该对象。
     Contact(mota_map_index::InstanceHandle),
     /// 门已经打开，等待对应的开门事件。
     Opened(mota_map_index::InstanceHandle),
+    /// 已经获胜，等待怪物的击败事件。
+    Victory(mota_map_index::InstanceHandle),
     /// 本目标已处理完。
     Done,
 }

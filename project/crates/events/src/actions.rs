@@ -1,7 +1,9 @@
+mod battle;
 mod doors;
 mod ordinary;
 
 use crate::{DialogueQueue, Inventory, MenuAccess, Sourced};
+pub(super) use battle::ResolveBattle;
 use bevy::prelude::*;
 pub(super) use doors::OpenDoor;
 use mota_event::{Action, Describe, Emission};

@@ -4028,6 +4028,7 @@ dependencies = [
  "bevy",
  "mota_event",
  "mota_map_index",
+ "mota_project_battle",
  "mota_project_database",
  "mota_project_maps",
 ]

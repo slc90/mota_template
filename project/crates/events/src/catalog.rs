@@ -7,7 +7,7 @@ use mota_project_maps::roles::*;
 pub fn events() -> Result<EventRegistry> {
     let mut registry = EventRegistry::default();
     registry.define::<Interact>(&[], interact)?;
-    registry.define::<MonsterDefeated>(&[], battle)?;
+    registry.define::<MonsterDefeated>(&[], victory)?;
     registry.define::<DoorOpened>(&[], door)?;
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
@@ -29,6 +29,7 @@ pub fn events() -> Result<EventRegistry> {
             |f| f.act(Say("红龙的封印消散了。")),
         );
         f.wait("对话结束", DialogueClosed);
+        f.act(EndStory);
     })?;
     registry.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {
         f.act(Say("门后传来遥远的回声。"));
@@ -50,7 +51,7 @@ pub fn events() -> Result<EventRegistry> {
     Ok(registry)
 }
 
-fn battle(f: &mut Flow<MonsterDefeated>) {
+fn victory(f: &mut Flow<MonsterDefeated>) {
     f.when(
         "本层的这只怪物还没有被击败",
         PresentMonster,
@@ -60,10 +61,14 @@ fn battle(f: &mut Flow<MonsterDefeated>) {
             f.when(
                 "勇士击败红龙时持有宝剑",
                 All((Source(SealGuardian), HasSword)),
-                |f| f.act(emit::<DragonSealReleased>()),
+                |f| {
+                    f.act(BeginStory);
+                    f.act(emit::<DragonSealReleased>())
+                },
             );
         },
     );
+    f.act(FinishInteraction);
 }
 fn door(f: &mut Flow<DoorOpened>) {
     f.when("主塔中央的门打开了", Source(CentralGate), |f| {
@@ -85,7 +90,7 @@ fn interact_here(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
     f.when("前方的怪物还在本层", PresentMonster, |f| {
-        f.act(RequestBattle)
+        f.act(ResolveBattle)
     });
     f.when(
         "勇士来到走廊的祭坛，还没有宝剑",
@@ -119,7 +124,6 @@ fn interact_here(f: &mut Flow<Interact>) {
 
 /// 注册本塔的事件调度。
 pub fn install_events(app: &mut App) -> Result {
-    app.add_message::<BattleRequested>();
     events()?.install(app);
     Ok(())
 }

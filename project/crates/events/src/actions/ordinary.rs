@@ -22,7 +22,7 @@ pub(crate) struct FloorObjects<'w, 's> {
 }
 
 impl FloorObjects<'_, '_> {
-    fn find(&self, source: InstanceHandle) -> Option<Entity> {
+    pub(super) fn find(&self, source: InstanceHandle) -> Option<Entity> {
         let children = self.children.get(self.current.0).ok()?;
         self.objects
             .iter_many(children.iter())
@@ -198,18 +198,14 @@ impl Action<Interact> for FinishInteraction {
     }
 }
 
-#[derive(Action)]
-#[viewer("向怪物发起战斗")]
-pub(crate) struct RequestBattle;
-impl Action<Interact> for RequestBattle {
-    type Params = MessageWriter<'static, crate::BattleRequested>;
-    fn execute(&self, msg: &Interact, mut requests: SystemParamItem<Self::Params>) -> Result {
-        requests.write(crate::BattleRequested(msg.0));
-        bevy::log::debug!(
-            map_id = msg.0.map.0,
-            ordinal = msg.0.ordinal,
-            "勇士向怪物发起战斗"
-        );
+impl Action<MonsterDefeated> for FinishInteraction {
+    type Params = Query<'static, 'static, &'static mut StepInteractions, With<Hero>>;
+    fn execute(&self, msg: &MonsterDefeated, mut hero: SystemParamItem<Self::Params>) -> Result {
+        if let Ok(mut step) = hero.single_mut()
+            && step.current == StepTarget::Victory(msg.0)
+        {
+            step.current = StepTarget::Done;
+        }
         Ok(())
     }
 }
