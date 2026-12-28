@@ -1,6 +1,7 @@
 # 工程导航
 
 - [项目架构](docs/design/项目架构.md)
+- [Player 的 Bevy ECS 设计](docs/design/游戏世界与ECS.md)
 - [魔塔工程、Viewer 与 Player 需求](docs/features/README.md)
 
 ## 工程规则
