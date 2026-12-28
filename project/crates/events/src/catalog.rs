@@ -75,6 +75,9 @@ fn interact(f: &mut Flow<Interact>) {
 fn interact_here(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
+    f.when("前方的怪物还在本层", PresentMonster, |f| {
+        f.act(RequestBattle)
+    });
     f.when("勇士来到走廊的祭坛", Source(SwordAltar), |f| {
         f.act(emit::<SwordFound>())
     });
@@ -102,6 +105,7 @@ fn interact_here(f: &mut Flow<Interact>) {
 
 /// 注册本塔的事件调度。
 pub fn install_events(app: &mut App) -> Result {
+    app.add_message::<BattleRequested>();
     events()?.install(app);
     Ok(())
 }

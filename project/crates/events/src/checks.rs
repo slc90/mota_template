@@ -62,9 +62,10 @@ impl Condition<crate::Interact> for OnCurrentMap {
 }
 
 pub(super) struct PresentMonster;
-impl Condition<crate::MonsterDefeated> for PresentMonster {
-    fn check(&self, msg: &crate::MonsterDefeated, world: &World) -> bool {
-        current_object(world, msg.0).is_some_and(|entity| world.get::<Monster>(entity).is_some())
+impl<M: Sourced> Condition<M> for PresentMonster {
+    fn check(&self, msg: &M, world: &World) -> bool {
+        current_object(world, msg.source())
+            .is_some_and(|entity| world.get::<Monster>(entity).is_some())
     }
 }
 

@@ -34,3 +34,7 @@ message!(SwordFound, "勇士踏入走廊祭坛。", "祭坛上的宝剑");
 message!(GateWarning, "主塔中央门打开。", "守卫的警告");
 message!(SealEcho, "二楼的封印门打开。", "封印门的回响");
 message!(VaultReleased, "地下封印解除。", "开启宝库");
+
+/// 向战斗系统请求与当前接触的怪物交战，消息本身不改变胜负。
+#[derive(Message, Clone, Copy, Reflect)]
+pub struct BattleRequested(pub InstanceHandle);

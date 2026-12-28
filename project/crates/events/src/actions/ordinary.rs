@@ -187,3 +187,19 @@ impl Action<Interact> for FinishInteraction {
         Ok(())
     }
 }
+
+#[derive(Action)]
+#[viewer("向怪物发起战斗")]
+pub(crate) struct RequestBattle;
+impl Action<Interact> for RequestBattle {
+    type Params = MessageWriter<'static, crate::BattleRequested>;
+    fn execute(&self, msg: &Interact, mut requests: SystemParamItem<Self::Params>) -> Result {
+        requests.write(crate::BattleRequested(msg.0));
+        bevy::log::debug!(
+            map_id = msg.0.map.0,
+            ordinal = msg.0.ordinal,
+            "勇士向怪物发起战斗"
+        );
+        Ok(())
+    }
+}
