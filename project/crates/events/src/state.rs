@@ -29,21 +29,15 @@ pub enum MenuAccess {
 }
 
 /// 一局中的勇士和跨楼层变化。场景重建只应用结果，不重复触发事件。
-#[derive(Resource, Reflect, Default)]
+#[derive(Resource, Reflect)]
 #[reflect(Resource)]
 pub struct Adventure {
+    /// 开局后跨楼层保留的勇士实体。
+    pub hero: Entity,
     /// 勇士的操作状态。
     pub control: HeroControl,
     /// 本局的菜单许可。
     pub menu_access: MenuAccess,
-    /// 勇士生命。
-    pub health: u32,
-    /// 勇士防御。
-    pub defense: u32,
-    /// 金币。
-    pub gold: u32,
-    /// 经验。
-    pub experience: u32,
     /// 未消耗的黄钥匙。
     pub keys: u32,
     /// 勇士是否持有宝剑。
@@ -57,14 +51,17 @@ pub struct Adventure {
 }
 
 impl Adventure {
-    /// 从起始地图上的勇士取得本局的初值。
-    pub fn new(stats: mota_project_database::characters::InitialStats) -> Self {
+    /// 关联起始地图上的勇士，建立本局记录。
+    pub fn new(hero: Entity) -> Self {
         Self {
-            health: stats.health,
-            defense: stats.defense,
-            experience: stats.experience,
-            gold: stats.gold,
-            ..default()
+            hero,
+            control: HeroControl::Free,
+            menu_access: MenuAccess::Allowed,
+            keys: 0,
+            sword: false,
+            removed: HashSet::new(),
+            destination: None,
+            dialogue: VecDeque::new(),
         }
     }
 

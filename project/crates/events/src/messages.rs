@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_event::GameEvent;
 use mota_map_index::InstanceHandle;
 
-/// 当前事件的来源对象。勇士属性由本局唯一的冒险状态保存。
+/// 当前事件的来源对象。
 pub trait Sourced: GameEvent {
     /// 返回场景销毁后仍可查询的来源。
     fn source(&self) -> InstanceHandle;

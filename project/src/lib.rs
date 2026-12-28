@@ -1,7 +1,7 @@
 //! 这座魔塔的具体内容和特有行为。
 
 pub use mota_project_database::atlases::{ATLASES, ProjectAtlasPlugin};
-pub use mota_project_database::characters::{Facing, Hero, InitialStats};
+pub use mota_project_database::characters::{Facing, Hero, HeroAttributes};
 pub use mota_project_database::database;
 pub use mota_project_events as game;
 pub use mota_project_events::{events, install_events};

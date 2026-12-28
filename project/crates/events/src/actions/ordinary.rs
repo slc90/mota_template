@@ -4,6 +4,7 @@ use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_map_index::{InstanceHandle, MapIndex};
 use mota_project_database::{
+    characters::{Hero, HeroAttributes},
     items::{Effect, ItemEffect},
     monsters::Reward,
     terrains::YellowDoor,
@@ -14,17 +15,17 @@ use mota_project_database::{
 pub(crate) struct GrantReward;
 impl Action<MonsterDefeated> for GrantReward {
     type Params = (
-        ResMut<'static, Adventure>,
+        Single<'static, 'static, &'static mut HeroAttributes, With<Hero>>,
         Query<'static, 'static, (&'static InstanceHandle, &'static Reward)>,
     );
     fn execute(
         &self,
         msg: &MonsterDefeated,
-        (mut state, rewards): SystemParamItem<Self::Params>,
+        (mut hero, rewards): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some((_, reward)) = rewards.iter().find(|(id, _)| **id == msg.0) {
-            state.gold += reward.gold;
-            state.experience += reward.experience;
+            hero.gold += reward.gold;
+            hero.experience += reward.experience;
         }
         Ok(())
     }
@@ -47,16 +48,21 @@ pub(crate) struct Collect;
 impl Action<Interact> for Collect {
     type Params = (
         ResMut<'static, Adventure>,
+        Single<'static, 'static, &'static mut HeroAttributes, With<Hero>>,
         Query<'static, 'static, (&'static InstanceHandle, &'static ItemEffect)>,
     );
-    fn execute(&self, msg: &Interact, (mut state, items): SystemParamItem<Self::Params>) -> Result {
+    fn execute(
+        &self,
+        msg: &Interact,
+        (mut state, mut hero, items): SystemParamItem<Self::Params>,
+    ) -> Result {
         if let Some((_, effect)) = items.iter().find(|(id, _)| **id == msg.0)
             && state.removed.insert(msg.0)
         {
             match effect.0 {
                 Effect::UnlockYellowDoor => state.keys += 1,
-                Effect::Health(n) => state.health += n,
-                Effect::Defense(n) => state.defense += n,
+                Effect::Health(n) => hero.health += n,
+                Effect::Defense(n) => hero.defense += n,
             }
         }
         Ok(())

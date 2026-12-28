@@ -1,14 +1,14 @@
 use bevy::prelude::*;
 use mota_map::{GridPosition, MapDefinition, MapSize};
 use mota_map_index::{MapId, MapIndex, spawn_map};
-use mota_project::{Hero, InitialStats};
+use mota_project::{Hero, HeroAttributes};
 
-/// 只在指定的起始地图上查找勇士，取出本局使用的初始属性。
+/// 打开起始地图，返回本局唯一且具有属性的勇士。
 pub fn open_start(
     world: &mut World,
     index: &MapIndex,
     start: &'static MapDefinition,
-) -> Result<InitialStats> {
+) -> Result<Entity> {
     let id = index
         .id(start)
         .ok_or_else(|| format!("起始地图「{}」未登记", start.name))?;
@@ -18,12 +18,12 @@ pub fn open_start(
         world.despawn(root);
         return Err(format!("起始地图「{}」应放置一名勇士", start.name).into());
     };
-    let Some(stats) = world.entity_mut(*hero).take::<InitialStats>() else {
+    if world.get::<HeroAttributes>(*hero).is_none() {
         world.despawn(root);
         return Err("起始地图的勇士缺少初始属性".into());
-    };
+    }
     tracing::info!(map_id = id.0, map_name = start.name, "已进入起始地图");
-    Ok(stats)
+    Ok(*hero)
 }
 
 fn heroes_on(world: &World, root: Entity) -> impl Iterator<Item = Entity> + '_ {
