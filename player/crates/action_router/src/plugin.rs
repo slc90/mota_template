@@ -26,7 +26,7 @@ fn dispatch(
     mut screen: ResMut<Screen>,
     hero: Query<&HeroControl, With<Hero>>,
     access: Option<Res<MenuAccess>>,
-    dialogue: Option<Res<DialogueQueue>>,
+    mut dialogue: Option<ResMut<DialogueQueue>>,
     travel: Option<Res<PendingTravel>>,
     mut commands: Commands,
 ) {
@@ -47,6 +47,13 @@ fn dispatch(
         let next = match *screen {
             Screen::Title(choice) => player_title_screen::navigate(choice, action, &mut commands),
             Screen::Playing => {
+                if matches!(action, MenuAction::Confirm)
+                    && let Some(queue) = dialogue.as_deref_mut()
+                    && !queue.0.is_empty()
+                {
+                    queue.0.pop_front();
+                    continue;
+                }
                 let (Ok(control), Some(dialogue), Some(travel)) =
                     (hero.single(), dialogue.as_deref(), travel.as_deref())
                 else {

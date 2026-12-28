@@ -4,7 +4,10 @@ use mota_map::{GridPosition, GridSize, MapSize};
 use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_project::{
     Facing, Hero, Passage, StepDuration,
-    game::{DialogueQueue, HeldDirection, HeroControl, Interact, PendingTravel, StepInteractions},
+    game::{
+        DialogueQueue, HeldDirection, HeroControl, Interact, PendingTravel, StepInteractions,
+        StepTarget,
+    },
 };
 use std::collections::VecDeque;
 use std::time::Duration;
@@ -86,7 +89,7 @@ impl Floor<'_, '_> {
         if let Some(target) = targets.pop_front() {
             *control = HeroControl::Interacting;
             self.commands.entity(id).insert(StepInteractions {
-                current: Some(target),
+                current: StepTarget::Contact(target),
                 remaining: targets,
             });
             self.contacts.write(Interact(target));
@@ -244,11 +247,11 @@ pub(super) fn finish(
             .remove::<(StepInteractions, HeldDirection)>();
         return;
     }
-    if interactions.current.is_some() {
+    if interactions.current != StepTarget::Done {
         return;
     }
     if let Some(target) = interactions.remaining.pop_front() {
-        interactions.current = Some(target);
+        interactions.current = StepTarget::Contact(target);
         floor.contacts.write(Interact(target));
         return;
     }

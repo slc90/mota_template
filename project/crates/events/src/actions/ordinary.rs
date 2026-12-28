@@ -1,5 +1,7 @@
 use super::doors;
-use crate::{DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel};
+use crate::{
+    DoorOpened, Interact, Inventory, MonsterDefeated, PendingTravel, StepInteractions, StepTarget,
+};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_map_index::{CurrentMap, InstanceHandle};
@@ -120,17 +122,25 @@ impl Action<Interact> for Unlock {
         Commands<'static, 'static>,
         FloorObjects<'static, 'static>,
         MessageWriter<'static, DoorOpened>,
+        Query<'static, 'static, &'static mut StepInteractions, With<Hero>>,
     );
     fn execute(
         &self,
         msg: &Interact,
-        (doors, mut inventory, mut commands, floor, mut writer): SystemParamItem<Self::Params>,
+        (doors, mut inventory, mut commands, floor, mut writer, mut interactions): SystemParamItem<
+            Self::Params,
+        >,
     ) -> Result {
         if inventory.yellow_keys > 0
             && let Some(entity) = floor.find(msg.0)
             && doors.contains(entity)
         {
             inventory.yellow_keys -= 1;
+            if let Ok(mut step) = interactions.single_mut()
+                && step.current == StepTarget::Contact(msg.0)
+            {
+                step.current = StepTarget::Opened(msg.0);
+            }
             doors::open(&mut commands, entity, msg.0, &mut writer);
         }
         Ok(())
@@ -180,9 +190,9 @@ impl Action<Interact> for FinishInteraction {
     type Params = Query<'static, 'static, &'static mut crate::StepInteractions, With<Hero>>;
     fn execute(&self, msg: &Interact, mut hero: SystemParamItem<Self::Params>) -> Result {
         if let Ok(mut step) = hero.single_mut()
-            && step.current == Some(msg.0)
+            && step.current == StepTarget::Contact(msg.0)
         {
-            step.current = None;
+            step.current = StepTarget::Done;
         }
         Ok(())
     }
@@ -200,6 +210,18 @@ impl Action<Interact> for RequestBattle {
             ordinal = msg.0.ordinal,
             "勇士向怪物发起战斗"
         );
+        Ok(())
+    }
+}
+
+impl Action<DoorOpened> for FinishInteraction {
+    type Params = Query<'static, 'static, &'static mut StepInteractions, With<Hero>>;
+    fn execute(&self, msg: &DoorOpened, mut hero: SystemParamItem<Self::Params>) -> Result {
+        if let Ok(mut step) = hero.single_mut()
+            && step.current == StepTarget::Opened(msg.0)
+        {
+            step.current = StepTarget::Done;
+        }
         Ok(())
     }
 }

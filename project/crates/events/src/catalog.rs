@@ -15,9 +15,14 @@ pub fn events() -> Result<EventRegistry> {
             f.wait("对话结束", DialogueClosed);
             f.act(GiveSword);
         });
+        f.act(EndStory);
     })?;
     // 未分组的事件从一楼中央门进入。
-    registry.define::<GateWarning>(&[], |f| f.act(Say("前方是红龙的领地。")))?;
+    registry.define::<GateWarning>(&[], |f| {
+        f.act(Say("前方是红龙的领地。"));
+        f.wait("对话结束", DialogueClosed);
+        f.act(EndStory);
+    })?;
     registry.define::<DragonSealReleased>(&["红龙封印"], |f| {
         f.parallel(
             |f| f.act(OpenDoor::one(DragonSealDoor)),
@@ -37,6 +42,7 @@ pub fn events() -> Result<EventRegistry> {
             All((HasSword, Any((HealthAbove(threshold), HasKey)))),
             |f| f.act(emit::<VaultReleased>()),
         );
+        f.act(EndStory);
     })?;
     registry.define::<VaultReleased>(&["地下机关"], |f| {
         f.act(OpenDoor::all(VaultDoor));
@@ -61,11 +67,14 @@ fn battle(f: &mut Flow<MonsterDefeated>) {
 }
 fn door(f: &mut Flow<DoorOpened>) {
     f.when("主塔中央的门打开了", Source(CentralGate), |f| {
+        f.act(BeginStory);
         f.act(emit::<GateWarning>())
     });
     f.when("红龙封印之门打开了", Source(DragonSealDoor), |f| {
+        f.act(BeginStory);
         f.act(emit::<SealEcho>())
     });
+    f.act(FinishInteraction);
 }
 fn interact(f: &mut Flow<Interact>) {
     f.when("勇士与本层的对象交互", OnCurrentMap, interact_here);
@@ -78,9 +87,14 @@ fn interact_here(f: &mut Flow<Interact>) {
     f.when("前方的怪物还在本层", PresentMonster, |f| {
         f.act(RequestBattle)
     });
-    f.when("勇士来到走廊的祭坛", Source(SwordAltar), |f| {
-        f.act(emit::<SwordFound>())
-    });
+    f.when(
+        "勇士来到走廊的祭坛，还没有宝剑",
+        All((Source(SwordAltar), Not(HasSword))),
+        |f| {
+            f.act(BeginStory);
+            f.act(emit::<SwordFound>())
+        },
+    );
     f.when("勇士走上一楼的楼梯", Source(TowerExit), |f| {
         f.act(Travel(TowerEntry))
     });

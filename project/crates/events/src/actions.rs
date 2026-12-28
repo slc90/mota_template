@@ -73,3 +73,44 @@ impl<M: Sourced> Action<M> for GiveSword {
         Ok(())
     }
 }
+
+#[derive(Action)]
+#[viewer("进入剧情")]
+pub(super) struct BeginStory;
+impl<M: Sourced> Action<M> for BeginStory {
+    type Params = (
+        Single<'static, 'static, (Entity, &'static mut crate::HeroControl), With<Hero>>,
+        Commands<'static, 'static>,
+    );
+    fn execute(
+        &self,
+        _: &M,
+        (hero, mut commands): bevy::ecs::system::SystemParamItem<Self::Params>,
+    ) -> Result {
+        let (id, mut control) = hero.into_inner();
+        if matches!(
+            *control,
+            crate::HeroControl::Free | crate::HeroControl::Interacting
+        ) {
+            *control = crate::HeroControl::Story;
+            commands
+                .entity(id)
+                .remove::<(crate::HeldDirection, crate::StepInteractions)>();
+        }
+        Ok(())
+    }
+}
+
+#[derive(Action)]
+#[viewer("勇士恢复行动")]
+pub(super) struct EndStory;
+impl<M: Sourced> Action<M> for EndStory {
+    type Params = Single<'static, 'static, &'static mut crate::HeroControl, With<Hero>>;
+    fn execute(&self, _: &M, hero: Single<&mut crate::HeroControl, With<Hero>>) -> Result {
+        let mut control = hero.into_inner();
+        if *control == crate::HeroControl::Story {
+            *control = crate::HeroControl::Free;
+        }
+        Ok(())
+    }
+}
