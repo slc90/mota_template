@@ -12,6 +12,7 @@ use std::fmt;
 
 /// 道具提供的效果。
 #[derive(Component, Clone, Copy, ViewerDetails)]
+#[require(crate::Passage = crate::Passage::OnEnter)]
 pub struct ItemEffect(#[viewer("作用")] pub Effect);
 
 /// 这座塔中的道具效果及其数值。

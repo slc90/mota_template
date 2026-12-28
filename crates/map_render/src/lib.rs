@@ -11,7 +11,7 @@ mod order;
 mod plugin;
 mod visual;
 
-pub use alignment::CellSize;
+pub use alignment::{CellSize, SpriteOffset, UpdateOffsets};
 pub use animation::{AnimateMap, MapAnimation};
 pub use dx12::prepare_sprite_shader;
 pub use order::RenderOrder;

@@ -1,8 +1,9 @@
 //! 这座魔塔的具体内容和特有行为。
 
+pub use mota_project_database::Passage;
 pub use mota_project_database::atlases::{ATLASES, ProjectAtlasPlugin};
 pub use mota_project_database::attributes;
-pub use mota_project_database::characters::{Facing, Hero};
+pub use mota_project_database::characters::{Facing, Hero, StepDuration};
 pub use mota_project_database::database;
 pub use mota_project_database::monsters::Monster;
 pub use mota_project_events as game;

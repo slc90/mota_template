@@ -12,7 +12,7 @@ impl Plugin for PlayViewPlugin {
             (
                 (camera::spawn, status::spawn).run_if(resource_added::<CurrentMap>),
                 (
-                    camera::position,
+                    camera::position.after(mota_map_render::UpdateOffsets),
                     status::sync,
                     status::sync_attributes,
                     status::sync_ailments,

@@ -19,25 +19,36 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>, cell: Res<C
 }
 
 // 按轴计算视野中心，半格留白只体现在相机上。
-fn center(length: u32, hero: u32) -> f32 {
+fn center(length: u32, hero: f32) -> f32 {
     let length = length as f32;
     if length <= CELLS {
         length * 0.5
     } else {
-        (hero as f32 + 0.5).clamp(CELLS * 0.5, length - CELLS * 0.5)
+        (hero + 0.5).clamp(CELLS * 0.5, length - CELLS * 0.5)
     }
 }
 
 pub(super) fn position(
     current: Res<CurrentMap>,
-    maps: Query<Ref<MapSize>>,
-    hero: Single<Ref<GridPosition>, With<Hero>>,
+    maps: Query<&MapSize>,
+    hero: Single<(&GridPosition, &Children), With<Hero>>,
+    offsets: Query<&mota_map_render::SpriteOffset>,
     cell: Res<CellSize>,
     mut camera: Single<&mut Transform, With<MapCamera>>,
 ) {
     let Ok(map) = maps.get(current.0) else { return };
-    if current.is_changed() || map.is_changed() || hero.is_changed() || camera.is_added() {
-        camera.translation =
-            (Vec2::new(center(map.width, hero.x), center(map.height, hero.y)) * cell.0).extend(0.);
+    let (position, children) = *hero;
+    let offset = offsets
+        .iter_many(children.iter())
+        .flatten()
+        .next()
+        .map_or(Vec2::ZERO, |v| v.0);
+    let xy = Vec2::new(
+        center(map.width, position.x as f32 + offset.x),
+        center(map.height, position.y as f32 + offset.y),
+    );
+    let translation = (xy * cell.0).extend(0.);
+    if camera.translation != translation {
+        camera.translation = translation;
     }
 }

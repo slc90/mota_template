@@ -12,3 +12,6 @@ bevy.workspace = true
 mota_project = { path = "../../../project" }
 player_keyboard = { path = "../keyboard" }
 mota_map_render = { path = "../../../crates/map_render" }
+mota_map = { path = "../../../crates/map" }
+mota_map_index = { path = "../../../crates/map_index" }
+player_lifecycle = { path = "../lifecycle" }

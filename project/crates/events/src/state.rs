@@ -65,3 +65,8 @@ impl HeroControl {
         *self == Self::Free && dialogue.0.is_empty() && travel.0.is_none()
     }
 }
+
+/// 开始本次连续行走的按键方向。
+#[derive(Component, Reflect)]
+#[reflect(Component)]
+pub struct HeldDirection(pub mota_project_database::characters::Facing);

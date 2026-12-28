@@ -10,3 +10,5 @@ pub mod monsters;
 pub mod terrains;
 
 pub use catalog::database;
+mod passage;
+pub use passage::Passage;

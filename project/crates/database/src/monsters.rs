@@ -15,6 +15,7 @@ use mota_map_render::{Appearance, IdleAnimation};
 /// 参与怪物规则的地图对象。
 #[derive(Component, Default, Clone, Copy, Reflect)]
 #[reflect(Component)]
+#[require(crate::Passage = crate::Passage::OnBump)]
 pub struct Monster;
 
 /// 击败怪物所得的奖励。

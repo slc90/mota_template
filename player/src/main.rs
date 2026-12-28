@@ -83,6 +83,11 @@ fn run() -> Result<AppExit> {
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
         app.register_type::<mota_project::Facing>()
+            .register_type::<mota_project::Passage>()
+            .register_type::<mota_project::StepDuration>()
+            .register_type::<mota_project::game::HeldDirection>()
+            .register_type::<player_movement::WalkStep>()
+            .register_type::<mota_map_render::SpriteOffset>()
             .register_type::<mota_project::Hero>()
             .register_type::<mota_project::Monster>()
             .register_type::<Level>()

@@ -18,6 +18,7 @@ pub struct IdleAnimation(pub Animation);
 /// 游戏对象的主精灵，组合动画的各层挂在它下面。
 #[derive(Component, Reflect)]
 #[reflect(Component)]
+#[require(crate::SpriteOffset)]
 pub struct MapSprite;
 
 pub(super) fn sprite(source: Source, world: &World) -> Result<Sprite> {

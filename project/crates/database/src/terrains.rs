@@ -61,6 +61,7 @@ impl DatabaseObject for Floor {
 
 /// 石墙。
 #[derive(Component, Default, Clone, Copy)]
+#[require(crate::Passage = crate::Passage::Blocked)]
 pub struct Wall;
 
 impl DatabaseObject for Wall {
@@ -70,6 +71,7 @@ impl DatabaseObject for Wall {
 
 /// 上楼梯。
 #[derive(Component, Default, Clone, Copy)]
+#[require(crate::Passage = crate::Passage::OnEnter)]
 pub struct Stairs;
 
 impl DatabaseObject for Stairs {
@@ -80,6 +82,7 @@ impl DatabaseObject for Stairs {
 
 /// 黄门。
 #[derive(Component, Default, Clone, Copy)]
+#[require(crate::Passage = crate::Passage::OnBump)]
 pub struct YellowDoor;
 
 impl DatabaseObject for YellowDoor {
@@ -90,6 +93,7 @@ impl DatabaseObject for YellowDoor {
 
 /// 剧情触发点。
 #[derive(Component, Default, Clone, Copy)]
+#[require(crate::Passage = crate::Passage::OnEnter)]
 pub struct StoryTrigger;
 
 impl DatabaseObject for StoryTrigger {

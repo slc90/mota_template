@@ -40,6 +40,7 @@ pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
 
 pub(super) fn character(d: &CharacterDefinition) -> Vec<Detail> {
     let mut details = pictures::original(d.image);
+    details.push(Detail::Field("每格耗时", format!("{} 毫秒", d.duration.0)));
     details.extend(fields(&d.level));
     details.extend(fields(&d.health));
     details.extend(fields(&d.attack));

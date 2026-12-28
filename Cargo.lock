@@ -4926,9 +4926,12 @@ name = "player_movement"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_map",
+ "mota_map_index",
  "mota_map_render",
  "mota_project",
  "player_keyboard",
+ "player_lifecycle",
 ]
 
 [[package]]

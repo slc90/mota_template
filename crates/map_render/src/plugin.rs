@@ -19,7 +19,11 @@ impl Plugin for MapRenderPlugin {
             .add_systems(Update, advance.in_set(AnimateMap))
             .add_systems(
                 PostUpdate,
-                (align_sprites, sort_sprites, order_layers)
+                (
+                    align_sprites.after(crate::UpdateOffsets),
+                    sort_sprites,
+                    order_layers,
+                )
                     .chain()
                     .before(TransformSystems::Propagate),
             );
