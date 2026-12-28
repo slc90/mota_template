@@ -9,6 +9,10 @@ use std::{
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct EventSchedule(pub TypeId);
 
+/// 接收游戏消息，允许输入和移动在当帧将消息送入流程。
+#[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct ReceiveEvents;
+
 /// 推进已接收的事件。暂停此集合时，消息接收器仍将新事件存入队列。
 #[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct AdvanceEvents;
@@ -52,14 +56,15 @@ pub(crate) fn install<M: GameEvent>(app: &mut App, count: usize) {
         .add_systems(
             Update,
             (
-                move |mut incoming: MessageReader<M>, mut active: ResMut<Active<M>>| {
+                (move |mut incoming: MessageReader<M>, mut active: ResMut<Active<M>>| {
                     active
                         .0
                         .extend(incoming.read().cloned().map(|message| Invocation {
                             message,
                             state: (0..count).map(|_| AtomicU8::new(PENDING)).collect(),
                         }));
-                },
+                })
+                .in_set(ReceiveEvents),
                 advance::<M>.in_set(AdvanceEvents),
             )
                 .chain(),

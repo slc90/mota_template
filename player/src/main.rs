@@ -68,6 +68,7 @@ fn run() -> Result<AppExit> {
         player_map_scene::travel
             .in_set(player_lifecycle::MapActivity)
             .after(mota_event::AdvanceEvents)
+            .before(player_movement::FinishMovement)
             .before(mota_map_render::AnimateMap)
             .run_if(player_map_scene::travel_pending),
     );
@@ -86,6 +87,7 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_project::Passage>()
             .register_type::<mota_project::StepDuration>()
             .register_type::<mota_project::game::HeldDirection>()
+            .register_type::<mota_project::game::StepInteractions>()
             .register_type::<player_movement::WalkStep>()
             .register_type::<mota_map_render::SpriteOffset>()
             .register_type::<mota_project::Hero>()

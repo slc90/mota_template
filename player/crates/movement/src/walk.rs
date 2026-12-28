@@ -1,11 +1,12 @@
 use super::MoveInput;
 use bevy::{ecs::system::SystemParam, input::keyboard::KeyboardFocusLost, prelude::*};
 use mota_map::{GridPosition, GridSize, MapSize};
-use mota_map_index::CurrentMap;
+use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_project::{
     Facing, Hero, Passage, StepDuration,
-    game::{DialogueQueue, HeldDirection, HeroControl, PendingTravel},
+    game::{DialogueQueue, HeldDirection, HeroControl, Interact, PendingTravel, StepInteractions},
 };
+use std::collections::VecDeque;
 use std::time::Duration;
 
 /// 一步尚未走完时，逻辑坐标仍停在起点。
@@ -27,31 +28,86 @@ impl WalkStep {
 pub(super) struct Floor<'w, 's> {
     current: Option<Res<'w, CurrentMap>>,
     maps: Query<'w, 's, (&'static MapSize, &'static Children)>,
-    objects:
-        Query<'w, 's, (&'static GridPosition, &'static GridSize, &'static Passage), Without<Hero>>,
+    objects: Query<
+        'w,
+        's,
+        (
+            &'static GridPosition,
+            &'static GridSize,
+            &'static Passage,
+            &'static InstanceHandle,
+        ),
+        Without<Hero>,
+    >,
+    contacts: MessageWriter<'w, Interact>,
+    commands: Commands<'w, 's>,
 }
 
 impl Floor<'_, '_> {
-    fn step(
-        &self,
-        from: &GridPosition,
-        direction: Facing,
-        duration: &StepDuration,
-    ) -> Option<WalkStep> {
-        let (size, children) = self.maps.get(self.current.as_ref()?.0).ok()?;
+    fn adjacent(&self, from: &GridPosition, direction: Facing) -> Option<GridPosition> {
+        let (size, _) = self.maps.get(self.current.as_ref()?.0).ok()?;
         let delta = direction.offset();
         let target = GridPosition {
             x: from.x.checked_add_signed(delta.x)?,
             y: from.y.checked_add_signed(delta.y)?,
         };
-        if target.x >= size.width || target.y >= size.height {
-            return None;
-        }
-        for (position, area, passage) in self.objects.iter_many(children.iter()).flatten() {
-            if *passage != Passage::OnEnter && area.contains(position, &target) {
-                return None;
+        (target.x < size.width && target.y < size.height).then_some(target)
+    }
+
+    // 只保留本次接触的对象，绘制顺序和 Viewer 图层不参与通行判定。
+    fn inspect(&self, cell: &GridPosition, mode: Passage) -> (bool, VecDeque<InstanceHandle>) {
+        let mut targets = VecDeque::new();
+        let Some((_, children)) = self
+            .current
+            .as_ref()
+            .and_then(|root| self.maps.get(root.0).ok())
+        else {
+            return (true, targets);
+        };
+        let mut blocked = false;
+        for (position, area, &passage, &handle) in self.objects.iter_many(children.iter()).flatten()
+        {
+            if area.contains(position, cell) {
+                blocked |= passage != Passage::OnEnter;
+                if passage == mode {
+                    targets.push_back(handle);
+                }
             }
         }
+        (blocked, targets)
+    }
+
+    fn interact(
+        &mut self,
+        id: Entity,
+        control: &mut HeroControl,
+        mut targets: VecDeque<InstanceHandle>,
+    ) {
+        if let Some(target) = targets.pop_front() {
+            *control = HeroControl::Interacting;
+            self.commands.entity(id).insert(StepInteractions {
+                current: Some(target),
+                remaining: targets,
+            });
+            self.contacts.write(Interact(target));
+        }
+    }
+
+    fn step(
+        &mut self,
+        id: Entity,
+        control: &mut HeroControl,
+        from: &GridPosition,
+        direction: Facing,
+        duration: &StepDuration,
+    ) -> Option<WalkStep> {
+        let target = self.adjacent(from, direction)?;
+        let (blocked, targets) = self.inspect(&target, Passage::OnBump);
+        if blocked {
+            self.interact(id, control, targets);
+            return None;
+        }
+        *control = HeroControl::Moving;
         Some(WalkStep {
             target,
             duration: Duration::from_millis(duration.0.get().into()),
@@ -75,8 +131,7 @@ pub(super) fn handle(
     >,
     dialogue: Option<Res<DialogueQueue>>,
     travel: Option<Res<PendingTravel>>,
-    floor: Floor,
-    mut commands: Commands,
+    mut floor: Floor,
 ) {
     for input in inputs.read() {
         let (
@@ -90,16 +145,18 @@ pub(super) fn handle(
         match *input {
             MoveInput::Release(direction) => {
                 if held.is_some_and(|held| held.0 == direction) {
-                    commands.entity(id).remove::<HeldDirection>();
+                    floor.commands.entity(id).remove::<HeldDirection>();
                 }
             }
             _ if !control.can_act(dialogue, travel) => continue,
             MoveInput::Turn => *facing = facing.clockwise(),
             MoveInput::Start(direction) => {
                 *facing = direction;
-                if let Some(step) = floor.step(position, direction, duration) {
-                    *control = HeroControl::Moving;
-                    commands.entity(id).insert((step, HeldDirection(direction)));
+                if let Some(step) = floor.step(id, &mut control, position, direction, duration) {
+                    floor
+                        .commands
+                        .entity(id)
+                        .insert((step, HeldDirection(direction)));
                 }
             }
         }
@@ -131,27 +188,78 @@ pub(super) fn advance(
         With<Hero>,
     >,
     time: Res<Time>,
-    floor: Floor,
+    mut floor: Floor,
     dialogue: Res<DialogueQueue>,
     travel: Res<PendingTravel>,
-    mut commands: Commands,
 ) {
     let (id, mut position, mut control, mut step, duration, held) = hero.into_inner();
     step.elapsed += time.delta();
     while step.elapsed >= step.duration {
         let rest = step.elapsed - step.duration;
         *position = step.target.clone();
+        let (_, targets) = floor.inspect(&position, Passage::OnEnter);
+        if !targets.is_empty() {
+            floor.commands.entity(id).remove::<WalkStep>();
+            floor.interact(id, &mut control, targets);
+            return;
+        }
         *control = HeroControl::Free;
         if control.can_act(&dialogue, &travel)
             && let Some(held) = held
-            && let Some(mut next) = floor.step(&position, held.0, duration)
+            && let Some(mut next) = floor.step(id, &mut control, &position, held.0, duration)
         {
             next.elapsed = rest;
             *step = next;
-            *control = HeroControl::Moving;
         } else {
-            commands.entity(id).remove::<(WalkStep, HeldDirection)>();
-            break;
+            floor
+                .commands
+                .entity(id)
+                .remove::<(WalkStep, HeldDirection)>();
+            return;
         }
+    }
+}
+
+pub(super) fn finish(
+    hero: Single<
+        (
+            Entity,
+            &GridPosition,
+            &mut HeroControl,
+            &mut StepInteractions,
+            &StepDuration,
+            Option<&HeldDirection>,
+        ),
+        With<Hero>,
+    >,
+    mut floor: Floor,
+    dialogue: Res<DialogueQueue>,
+    travel: Res<PendingTravel>,
+) {
+    let (id, position, mut control, mut interactions, duration, held) = hero.into_inner();
+    if *control != HeroControl::Interacting {
+        floor
+            .commands
+            .entity(id)
+            .remove::<(StepInteractions, HeldDirection)>();
+        return;
+    }
+    if interactions.current.is_some() {
+        return;
+    }
+    if let Some(target) = interactions.remaining.pop_front() {
+        interactions.current = Some(target);
+        floor.contacts.write(Interact(target));
+        return;
+    }
+    floor.commands.entity(id).remove::<StepInteractions>();
+    *control = HeroControl::Free;
+    if control.can_act(&dialogue, &travel)
+        && let Some(held) = held
+        && let Some(next) = floor.step(id, &mut control, position, held.0, duration)
+    {
+        floor.commands.entity(id).insert(next);
+    } else {
+        floor.commands.entity(id).remove::<HeldDirection>();
     }
 }

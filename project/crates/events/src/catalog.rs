@@ -69,6 +69,7 @@ fn door(f: &mut Flow<DoorOpened>) {
 }
 fn interact(f: &mut Flow<Interact>) {
     f.when("勇士与本层的对象交互", OnCurrentMap, interact_here);
+    f.act(FinishInteraction);
 }
 
 fn interact_here(f: &mut Flow<Interact>) {

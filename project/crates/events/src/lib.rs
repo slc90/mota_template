@@ -12,5 +12,6 @@ pub use ailments::{Poison, SetStacks, Weakness};
 pub use catalog::{events, install_events};
 pub use messages::*;
 pub use state::{
-    DialogueQueue, HeldDirection, HeroControl, Inventory, MenuAccess, PendingTravel, begin_game,
+    DialogueQueue, HeldDirection, HeroControl, Inventory, MenuAccess, PendingTravel,
+    StepInteractions, begin_game,
 };

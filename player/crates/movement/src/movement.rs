@@ -41,6 +41,10 @@ pub fn route(change: KeyChange, writer: &mut MessageWriter<MoveInput>) -> bool {
     true
 }
 
+/// 本帧事件和场景切换结束后再决定能否继续走。
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FinishMovement;
+
 /// 安装地图操作和勇士外观更新。
 pub struct MovementPlugin;
 impl Plugin for MovementPlugin {
@@ -51,6 +55,14 @@ impl Plugin for MovementPlugin {
                 Update,
                 (walk::release_focus, walk::advance)
                     .chain()
+                    .before(mota_event::ReceiveEvents)
+                    .in_set(player_lifecycle::MapActivity),
+            )
+            .add_systems(
+                Update,
+                walk::finish
+                    .after(mota_event::AdvanceEvents)
+                    .in_set(FinishMovement)
                     .in_set(player_lifecycle::MapActivity),
             )
             .add_systems(

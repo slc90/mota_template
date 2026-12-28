@@ -2,5 +2,5 @@
 mod display;
 mod movement;
 mod walk;
-pub use movement::{HandleMovement, MoveInput, MovementPlugin, route};
+pub use movement::{FinishMovement, HandleMovement, MoveInput, MovementPlugin, route};
 pub use walk::WalkStep;

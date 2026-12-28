@@ -147,20 +147,43 @@ impl<T: EventTarget> Action<Interact> for Travel<T> {
     type Params = (
         Query<'static, 'static, Entity, With<T>>,
         ResMut<'static, PendingTravel>,
+        Single<'static, 'static, (Entity, &'static mut crate::HeroControl), With<Hero>>,
+        Commands<'static, 'static>,
     );
     fn execute(
         &self,
         _: &Interact,
-        (targets, mut pending): SystemParamItem<Self::Params>,
+        (targets, mut pending, hero, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
         pending.0 = Some(
             targets
                 .single()
                 .map_err(|_| format!("找不到唯一的传送目标「{}」", self.0))?,
         );
+        let (id, mut control) = hero.into_inner();
+        *control = crate::HeroControl::Travel;
+        commands
+            .entity(id)
+            .remove::<(crate::StepInteractions, crate::HeldDirection)>();
         Ok(())
     }
     fn targets(&self) -> Vec<Target> {
         vec![Target::one::<T>()]
+    }
+}
+
+/// 仅结束当前步正在等待的目标，也允许直接发起与移动无关的交互。
+#[derive(Action)]
+#[viewer("完成本次交互")]
+pub(crate) struct FinishInteraction;
+impl Action<Interact> for FinishInteraction {
+    type Params = Query<'static, 'static, &'static mut crate::StepInteractions, With<Hero>>;
+    fn execute(&self, msg: &Interact, mut hero: SystemParamItem<Self::Params>) -> Result {
+        if let Ok(mut step) = hero.single_mut()
+            && step.current == Some(msg.0)
+        {
+            step.current = None;
+        }
+        Ok(())
     }
 }

@@ -10,6 +10,8 @@ pub enum HeroControl {
     Free,
     /// 还未完成移动和落脚结算。
     Moving,
+    /// 等待本次接触或落脚触发的交互。
+    Interacting,
     /// 正在执行剧情。
     Story,
     /// 正在战斗。
@@ -70,3 +72,13 @@ impl HeroControl {
 #[derive(Component, Reflect)]
 #[reflect(Component)]
 pub struct HeldDirection(pub mota_project_database::characters::Facing);
+
+/// 按本层对象顺序处理同一步触发的交互。
+#[derive(Component, Reflect)]
+#[reflect(Component)]
+pub struct StepInteractions {
+    /// 已发出、尚未处理完的交互目标。
+    pub current: Option<mota_map_index::InstanceHandle>,
+    /// 其余目标，在前一个交互结束后依次取出。
+    pub remaining: VecDeque<mota_map_index::InstanceHandle>,
+}

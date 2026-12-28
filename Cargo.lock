@@ -4926,6 +4926,7 @@ name = "player_movement"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_event",
  "mota_map",
  "mota_map_index",
  "mota_map_render",

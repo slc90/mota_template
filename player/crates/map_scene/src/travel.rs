@@ -1,7 +1,10 @@
 use crate::scene::place_on;
 use bevy::prelude::*;
 use mota_map::GridPosition;
-use mota_project::game::PendingTravel;
+use mota_project::{
+    Hero,
+    game::{HeroControl, PendingTravel},
+};
 
 /// 只有事件指定落脚对象后，才需要独占世界切换场景。
 pub fn travel_pending(pending: Option<Res<PendingTravel>>) -> bool {
@@ -15,6 +18,13 @@ pub fn travel(world: &mut World) {
     };
     if let Err(error) = arrive(world, target) {
         tracing::error!(?target, error = %error, "无法前往事件指定的落点");
+    }
+    if let Ok(mut control) = world
+        .query_filtered::<&mut HeroControl, With<Hero>>()
+        .single_mut(world)
+        && *control == HeroControl::Travel
+    {
+        *control = HeroControl::Free;
     }
 }
 
