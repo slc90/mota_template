@@ -1,9 +1,10 @@
 //! 地面、墙壁、门、楼梯和独立触发位置。
 use bevy::prelude::*;
+use mota_animation::Source;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_image::ImageInfo;
 use mota_map::{EventLayer, InteractiveLayer, StaticLayer};
-use mota_map_render::RenderOrder;
+use mota_map_render::{Appearance, RenderOrder};
 use mota_project_images::terrains::*;
 
 /// 地形的外观和常规图层。
@@ -32,7 +33,11 @@ impl TerrainDefinition {
 impl ObjectDefinition for TerrainDefinition {
     fn scene(self) -> impl Scene {
         let name = self.name();
-        let image = self.image();
+        let appearance = self.image().map(|image| {
+            bsn! {
+                template(move |_| Ok(Appearance(Source::Image(image))))
+            }
+        });
         let order = match self {
             Self::Static(_, order) | Self::Interactive(_, order) => order,
             Self::Trigger => RenderOrder::default(),
@@ -40,7 +45,7 @@ impl ObjectDefinition for TerrainDefinition {
         let background = matches!(self, Self::Static(..)).then(|| bsn! {StaticLayer});
         let action = matches!(self, Self::Interactive(..)).then(|| bsn! {InteractiveLayer});
         let trigger = matches!(self, Self::Trigger).then(|| bsn! {EventLayer});
-        bsn! { Name(name) @{background} @{action} @{trigger} template(move |_|Ok(order)) @{image} }
+        bsn! { Name(name) @{background} @{action} @{trigger} template(move |_|Ok(order)) @{appearance} }
     }
 }
 

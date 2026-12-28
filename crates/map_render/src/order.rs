@@ -1,5 +1,6 @@
 //! 地图对象的绘制顺序。
 
+use crate::MapSprite;
 use bevy::prelude::*;
 use mota_map::{GridPosition, MapSize};
 use std::cmp::Reverse;
@@ -38,10 +39,17 @@ impl RenderOrder {
 }
 
 pub(super) fn sort_sprites(
-    maps: Query<(Ref<MapSize>, Ref<Children>)>,
-    objects: Query<(&GridPosition, Option<&RenderOrder>), With<Sprite>>,
-    mut transforms: Query<&mut Transform, With<Sprite>>,
-    changed: Query<(), Or<(Added<Sprite>, Changed<GridPosition>, Changed<RenderOrder>)>>,
+    maps: Query<(Ref<MapSize>, Ref<Children>), With<Visibility>>,
+    objects: Query<(&GridPosition, Option<&RenderOrder>, &Children)>,
+    mut transforms: Query<&mut Transform, With<MapSprite>>,
+    changed: Query<
+        (),
+        Or<(
+            Changed<Children>,
+            Changed<GridPosition>,
+            Changed<RenderOrder>,
+        )>,
+    >,
     mut removed: RemovedComponents<RenderOrder>,
     mut sorted: Local<Vec<(Entity, DrawKey)>>,
 ) {
@@ -57,11 +65,13 @@ pub(super) fn sort_sprites(
         }
         sorted.clear();
         for child in children.iter() {
-            let Ok((position, order)) = objects.get(child) else {
+            let Ok((position, order, visuals)) = objects.get(child) else {
                 continue;
             };
             let order = order.copied().unwrap_or_default();
-            sorted.push((child, order.sort_key(position.y)));
+            for sprite in visuals.iter().filter(|id| transforms.contains(*id)) {
+                sorted.push((sprite, order.sort_key(position.y)));
+            }
         }
         // 同键保留地图子实体顺序。将名次映射到 [0, 1)，避免直接把行号和优先级
         // 拼入浮点 Z 导致精度损失，也不随地图规模扩大相机所需的深度范围。

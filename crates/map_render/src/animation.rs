@@ -2,7 +2,6 @@
 
 use bevy::{prelude::*, sprite::Anchor};
 use mota_animation::{Animation, Frames, Playback, Source};
-use mota_image::LoadedImages;
 
 /// 由使用方控制地图动画何时推进。
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -44,18 +43,7 @@ impl MapAnimation {
                 for frame in sequence {
                     let mut layers = Vec::new();
                     for layer in frame.content {
-                        let sprite = match layer.source {
-                            Source::Atlas(frame) => frame.sprite(world)?,
-                            Source::Image(info) => Sprite::from_image(
-                                world
-                                    .resource::<LoadedImages>()
-                                    .image(info)
-                                    .ok_or_else(|| {
-                                        format!("动画「{}」缺少图片「{}」", clip.name, info.name)
-                                    })?
-                                    .clone(),
-                            ),
-                        };
+                        let sprite = crate::visual::sprite(layer.source, world)?;
                         layers.push((sprite, layer.offset.as_vec2()));
                     }
                     frames.push(layers);
@@ -94,7 +82,7 @@ impl MapAnimation {
                 }
             }
             Visuals::Composite(frames) => {
-                // 父实体保留占地、对齐点和排序位置，各帧复用已有的子精灵。
+                // 主精灵保留对齐点和排序位置，各帧复用已有的子精灵。
                 sprite.color = Color::NONE;
                 sprite.texture_atlas = None;
                 let frame = &frames[self.index()];
@@ -144,12 +132,16 @@ pub(super) fn advance(
 
 // 图层只占当前对象与下一对象之间的深度，换帧和地图对象增减后仍按原顺序叠放。
 pub(super) fn order_layers(
+    owners: Query<&ChildOf, With<mota_map::GridPosition>>,
     maps: Query<&Children, With<mota_map::MapSize>>,
     animations: Query<(&ChildOf, &MapAnimation), With<Children>>,
     mut transforms: Query<&mut Transform, Without<MapAnimation>>,
 ) {
     for (parent, animation) in &animations {
-        let Ok(objects) = maps.get(parent.parent()) else {
+        let Ok(owner) = owners.get(parent.parent()) else {
+            continue;
+        };
+        let Ok(objects) = maps.get(owner.parent()) else {
             continue;
         };
         let step = 1. / (objects.len() as f32 * (animation.layers.len() + 1) as f32);

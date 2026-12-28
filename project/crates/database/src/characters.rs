@@ -1,10 +1,11 @@
 //! 角色对象。
 use crate::attributes::{Attack, Defense, Experience, Gold, Health, Level, Shield};
 use bevy::prelude::*;
+use mota_animation::Source;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_image::ImageInfo;
 use mota_map::InteractiveLayer;
-use mota_map_render::RenderOrder;
+use mota_map_render::{Appearance, RenderOrder};
 use mota_project_images::characters::HERO;
 
 /// 角色在地图上的朝向。
@@ -56,7 +57,7 @@ impl ObjectDefinition for CharacterDefinition {
             template(move |_| Ok(shield))
             template(move |_| Ok(experience))
             template(move |_| Ok(gold))
-            @{image}
+            template(move |_| Ok(Appearance(Source::Image(image))))
         }
     }
 }

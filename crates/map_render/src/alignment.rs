@@ -1,7 +1,8 @@
 //! 地图方格尺寸和图片对齐。
 
+use crate::MapSprite;
 use bevy::{prelude::*, sprite::Anchor};
-use mota_map::{GridPosition, GridSize, MapSize};
+use mota_map::{GridPosition, GridSize};
 
 /// 整座塔共用的方格边长，默认每格 64 个世界单位。
 #[derive(Resource)]
@@ -27,22 +28,14 @@ impl CellSize {
 
 pub(super) fn align_sprites(
     cell: Res<CellSize>,
-    maps: Query<Ref<MapSize>>,
-    mut objects: Query<(
-        Ref<ChildOf>,
-        Ref<GridPosition>,
-        Ref<GridSize>,
-        Ref<Sprite>,
-        &mut Anchor,
-        &mut Transform,
-    )>,
+    objects: Query<(Ref<GridPosition>, Ref<GridSize>)>,
+    mut sprites: Query<(Ref<ChildOf>, &mut Anchor, &mut Transform), With<MapSprite>>,
 ) {
-    for (parent, position, size, sprite, mut anchor, mut transform) in &mut objects {
-        let Ok(map) = maps.get(parent.parent()) else {
+    for (parent, mut anchor, mut transform) in &mut sprites {
+        let Ok((position, size)) = objects.get(parent.parent()) else {
             continue;
         };
-        let added =
-            map.is_added() || parent.is_changed() || transform.is_added() || sprite.is_added();
+        let added = parent.is_changed() || transform.is_added();
         if added || anchor.is_added() {
             anchor.set_if_neq(Anchor::BOTTOM_CENTER);
         }

@@ -16,6 +16,10 @@ pub(super) fn open_selected(world: &mut World) -> Result {
     let definition = world.get::<MapNode>(node).ok_or("所选地图节点已失效")?.0;
     let id = *world.get::<MapId>(node).ok_or("缺少地图索引")?;
     let root = spawn_map(world, id, definition)?;
+    if let Err(error) = mota_map_render::show_map(world, root) {
+        world.despawn(root);
+        return Err(error);
+    }
     if let Some(previous) = world.remove_resource::<OpenMap>() {
         world.despawn(previous.root);
     }

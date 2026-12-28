@@ -17,15 +17,19 @@ pub(super) struct Frame {
 
 pub(super) fn animations(
     _: In<Option<Value>>,
-    objects: Query<(&InstanceHandle, &MapAnimation, &Sprite)>,
+    objects: Query<&InstanceHandle>,
+    animations: Query<(&ChildOf, &MapAnimation, &Sprite)>,
 ) -> BrpResult {
-    let frames = objects
+    let frames = animations
         .iter()
-        .map(|(handle, clip, sprite)| Frame {
-            map_id: handle.map.0,
-            ordinal: handle.ordinal,
-            sequence_index: clip.index(),
-            atlas_index: sprite.texture_atlas.as_ref().map(|atlas| atlas.index),
+        .filter_map(|(owner, clip, sprite)| {
+            let handle = objects.get(owner.parent()).ok()?;
+            Some(Frame {
+                map_id: handle.map.0,
+                ordinal: handle.ordinal,
+                sequence_index: clip.index(),
+                atlas_index: sprite.texture_atlas.as_ref().map(|atlas| atlas.index),
+            })
         })
         .collect::<Vec<_>>();
     serde_json::to_value(frames).map_err(|err| BrpError::internal(err.to_string()))

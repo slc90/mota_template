@@ -4,12 +4,13 @@ use crate::attributes::{Attack, Defense, Health};
 use crate::{animations::SLIME_IDLE, atlases::*};
 use bevy::prelude::*;
 use mota_animation::Animation;
+use mota_animation::Source;
 use mota_atlas::AtlasFrame;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
 use mota_map::{GridSize, InteractiveLayer};
-use mota_map_render::MapAnimation;
 use mota_map_render::RenderOrder;
+use mota_map_render::{Appearance, IdleAnimation};
 
 /// 参与怪物规则的地图对象。
 #[derive(Component, Default, Clone, Copy, Reflect)]
@@ -53,7 +54,7 @@ impl ObjectDefinition for MonsterDefinition {
         } = self;
         let animation = idle.map(|clip| {
             bsn! {
-                template(move |ctx| MapAnimation::new(clip,ctx.entity.world()))
+                template(move |_| Ok(IdleAnimation(clip)))
             }
         });
         bsn! {
@@ -63,7 +64,7 @@ impl ObjectDefinition for MonsterDefinition {
             template(move |_| Ok(defense))
             template(move |_| Ok(reward.clone()))
             template(move |_| Ok(size))
-            @{appearance}
+            template(move |_| Ok(Appearance(Source::Atlas(appearance))))
             @{animation}
         }
     }

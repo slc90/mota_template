@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 use mota_map::{GridPosition, MapDefinition, MapSize};
 use mota_map_index::{MapId, MapIndex, spawn_map};
+use mota_map_render::show_map;
 use mota_project::{Hero, attributes::*};
 
 /// 打开起始地图，返回本局唯一且具有属性的勇士。
@@ -33,6 +34,10 @@ pub fn open_start(
     {
         world.despawn(root);
         return Err("起始地图的勇士缺少初始属性".into());
+    }
+    if let Err(error) = show_map(world, root) {
+        world.despawn(root);
+        return Err(error);
     }
     tracing::info!(map_id = id.0, map_name = start.name, "已进入起始地图");
     Ok(*hero)
@@ -68,6 +73,10 @@ pub fn place_hero(world: &mut World, map: MapId, position: GridPosition) -> Resu
         // 重访起始楼层时，布局里的初始勇士由本局勇士替代。
         for initial in heroes_on(world, root).collect::<Vec<_>>() {
             world.despawn(initial);
+        }
+        if let Err(error) = show_map(world, root) {
+            world.despawn(root);
+            return Err(error);
         }
         world.entity_mut(hero).insert(ChildOf(root));
         world.despawn(old);

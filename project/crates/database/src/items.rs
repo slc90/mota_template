@@ -1,11 +1,12 @@
 //! 道具对象。
 
 use bevy::prelude::*;
+use mota_animation::Source;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
 use mota_image::ImageInfo;
 use mota_map::InteractiveLayer;
-use mota_map_render::RenderOrder;
+use mota_map_render::{Appearance, RenderOrder};
 use mota_project_images::items::*;
 use std::fmt;
 
@@ -46,7 +47,7 @@ impl ObjectDefinition for ItemDefinition {
         bsn! {
             Name({image.name}) InteractiveLayer RenderOrder::Normal(10)
             template(move |_| Ok(effect))
-            @{image}
+            template(move |_| Ok(Appearance(Source::Image(image))))
         }
     }
 }

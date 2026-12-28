@@ -73,15 +73,14 @@ pub(super) fn apply(
     layer: Res<Layer>,
     map: Option<Res<OpenMap>>,
     children: Query<&Children>,
-    mut objects: Query<(
+    objects: Query<(
         &GridPosition,
         &GridSize,
         Has<StaticLayer>,
         Has<InteractiveLayer>,
         Has<EventLayer>,
-        Option<&mut Sprite>,
-        Option<&OriginalColor>,
     )>,
+    mut sprites: Query<(&mut Sprite, Option<&OriginalColor>), With<mota_map_render::MapSprite>>,
     markers: Single<Entity, With<outline::Markers>>,
     mut commands: Commands,
 ) {
@@ -90,36 +89,41 @@ pub(super) fn apply(
         return;
     }
     commands.entity(*markers).despawn_children();
-    let Ok(children) = children.get(map.root) else {
+    let Ok(objects_on_map) = children.get(map.root) else {
         return;
     };
-    for entity in children.iter() {
-        let Ok((cell, size, terrain, interactive, event, sprite, original)) =
-            objects.get_mut(entity)
-        else {
+    for entity in objects_on_map.iter() {
+        let Ok((cell, size, terrain, interactive, event)) = objects.get(entity) else {
             continue;
         };
         if *layer == Layer::Event && event {
             outline::mark(&mut commands, *markers, cell, *size);
         }
-        let Some(mut sprite) = sprite else { continue };
-        let focused = match *layer {
-            Layer::All => true,
-            Layer::Static => terrain,
-            Layer::Interactive => interactive,
-            Layer::Event => event,
+        let Ok(visuals) = children.get(entity) else {
+            continue;
         };
-        let color = original.map_or(sprite.color, |original| original.0);
-        if !focused && original.is_none() {
-            commands.entity(entity).insert(OriginalColor(color));
-        }
-        let target = if focused {
-            color
-        } else {
-            color.with_alpha(color.alpha() * 0.26)
-        };
-        if sprite.color != target {
-            sprite.color = target;
+        for visual in visuals.iter() {
+            let Ok((mut sprite, original)) = sprites.get_mut(visual) else {
+                continue;
+            };
+            let focused = match *layer {
+                Layer::All => true,
+                Layer::Static => terrain,
+                Layer::Interactive => interactive,
+                Layer::Event => event,
+            };
+            let color = original.map_or(sprite.color, |original| original.0);
+            if !focused && original.is_none() {
+                commands.entity(visual).insert(OriginalColor(color));
+            }
+            let target = if focused {
+                color
+            } else {
+                color.with_alpha(color.alpha() * 0.26)
+            };
+            if sprite.color != target {
+                sprite.color = target;
+            }
         }
     }
 }

@@ -4912,6 +4912,7 @@ dependencies = [
  "bevy",
  "mota_map",
  "mota_map_index",
+ "mota_map_render",
  "mota_project",
  "tracing",
 ]

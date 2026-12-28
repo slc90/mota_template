@@ -88,13 +88,17 @@ fn label(text: &str, color: Color) -> impl Bundle {
 
 pub(super) fn sync(
     floor: Single<Ref<Name>, With<MapSize>>,
-    hero: Single<Ref<Sprite>, With<Hero>>,
+    hero: Single<&Children, With<Hero>>,
+    sprites: Query<Ref<Sprite>, With<mota_map_render::MapSprite>>,
     mut label: Single<&mut Text, With<FloorName>>,
     mut portrait: Single<&mut ImageNode, With<Portrait>>,
 ) {
     if floor.is_changed() || label.is_added() {
         label.0 = floor.as_str().to_owned();
     }
+    let Some(hero) = sprites.iter_many(hero.iter()).flatten().next() else {
+        return;
+    };
     if hero.is_changed() || portrait.is_added() {
         **portrait = ImageNode {
             image: hero.image.clone(),

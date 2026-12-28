@@ -25,6 +25,7 @@ impl Plugin for PlayerBrpPlugin {
         // 允许通过 world.query 核对实际创建的楼层及其实体身份。
         app.register_type::<mota_map::MapSize>()
             .register_type::<mota_map::GridPosition>()
+            .register_type::<mota_map_render::MapSprite>()
             .register_type::<mota_map_index::MapId>()
             .register_type::<mota_map_index::InstanceHandle>()
             .add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
