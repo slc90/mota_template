@@ -69,7 +69,8 @@ fn run() -> Result<AppExit> {
         use mota_project::game::{Adventure, Interact};
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
-        app.register_type::<Adventure>()
+        app.register_type::<mota_project::Facing>()
+            .register_type::<Adventure>()
             .register_type::<Interact>()
             .register_type_data::<Interact, ReflectMessage>();
         app.add_plugins(player_brp::PlayerBrpPlugin {
