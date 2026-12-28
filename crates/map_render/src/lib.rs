@@ -5,11 +5,13 @@
 //! 插件只绘制带 [`Sprite`](bevy::prelude::Sprite) 的对象，相机由使用方管理。
 
 mod alignment;
+mod animation;
 mod dx12;
 mod order;
 mod plugin;
 
 pub use alignment::CellSize;
+pub use animation::{AnimateMap, MapAnimation};
 pub use dx12::prepare_sprite_shader;
 pub use order::RenderOrder;
 pub use plugin::MapRenderPlugin;

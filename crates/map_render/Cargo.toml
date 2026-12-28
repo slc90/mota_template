@@ -11,3 +11,5 @@ workspace = true
 bevy.workspace = true
 tracing = "0.1"
 mota_map = { path = "../map" }
+mota_animation = { path = "../animation" }
+mota_image = { path = "../image" }

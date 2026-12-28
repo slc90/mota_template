@@ -23,6 +23,9 @@ pub(super) fn terrain(d: &TerrainDefinition) -> Vec<Detail> {
 
 pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
     let mut details = pictures::frame(d.appearance);
+    if let Some(clip) = d.idle {
+        details.push(Detail::Field("待机动画", clip.name.into()));
+    }
     details.push(Detail::Group("战斗属性".into(), fields(&d.stats)));
     details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
     details

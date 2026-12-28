@@ -2,6 +2,7 @@
 
 use crate::{
     alignment::{CellSize, align_sprites},
+    animation::{AnimateMap, advance, order_layers},
     order::sort_sprites,
 };
 use bevy::{prelude::*, transform::TransformSystems};
@@ -18,9 +19,10 @@ impl Plugin for MapRenderPlugin {
         app.init_resource::<CellSize>()
             .register_required_components::<MapSize, Transform>()
             .register_required_components::<MapSize, Visibility>()
+            .add_systems(Update, advance.in_set(AnimateMap))
             .add_systems(
                 PostUpdate,
-                (align_sprites, sort_sprites)
+                (align_sprites, sort_sprites, order_layers)
                     .chain()
                     .before(TransformSystems::Propagate),
             );

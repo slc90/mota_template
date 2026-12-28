@@ -56,6 +56,10 @@ fn run() -> Result<AppExit> {
         player_title_screen::TitleScreenPlugin,
         player_game_menu::GameMenuPlugin,
     ));
+    app.configure_sets(
+        Update,
+        mota_map_render::AnimateMap.in_set(player_lifecycle::MapActivity),
+    );
     mota_project::install_events(&mut app)?;
     app.add_systems(StartGame, player_new_game::start.pipe(finish_start));
     #[cfg(all(feature = "dev", debug_assertions))]

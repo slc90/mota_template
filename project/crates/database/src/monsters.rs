@@ -1,11 +1,13 @@
 //! 怪物对象。
 
-use crate::atlases::*;
+use crate::{animations::SLIME_IDLE, atlases::*};
 use bevy::prelude::*;
+use mota_animation::Animation;
 use mota_atlas::AtlasFrame;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
 use mota_map::{GridSize, InteractiveLayer};
+use mota_map_render::MapAnimation;
 use mota_map_render::RenderOrder;
 
 /// 怪物的基础战斗属性。
@@ -38,6 +40,7 @@ pub struct MonsterDefinition {
     pub(crate) name: &'static str,
     pub(crate) stats: MonsterStats,
     pub(crate) reward: Reward,
+    pub(crate) idle: Option<Animation>,
     pub(crate) appearance: AtlasFrame,
     pub(crate) size: GridSize,
 }
@@ -49,14 +52,21 @@ impl ObjectDefinition for MonsterDefinition {
             stats,
             reward,
             appearance,
+            idle,
             size,
         } = self;
+        let animation = idle.map(|clip| {
+            bsn! {
+                template(move |ctx| MapAnimation::new(clip,ctx.entity.world()))
+            }
+        });
         bsn! {
             Name(name) InteractiveLayer RenderOrder::Normal(20)
             template(move |_| Ok(stats.clone()))
             template(move |_| Ok(reward.clone()))
             template(move |_| Ok(size))
             @{appearance}
+            @{animation}
         }
     }
 }
@@ -64,6 +74,7 @@ impl ObjectDefinition for MonsterDefinition {
 const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
     MonsterDefinition {
         name,
+        idle: Some(SLIME_IDLE),
         appearance: GREEN_SLIME_ATLAS.frame(0),
         stats: MonsterStats {
             health,
@@ -107,6 +118,7 @@ impl DatabaseObject for Bat {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: BAT_ATLAS.image.name,
+        idle: None,
         appearance: BAT_ATLAS.frame(0),
         stats: MonsterStats {
             health: 80,
@@ -132,6 +144,7 @@ impl DatabaseObject for Dragon {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: DRAGON_ATLAS.image.name,
+        idle: None,
         appearance: DRAGON_ATLAS.frame(0),
         stats: MonsterStats {
             health: 1200,

@@ -3955,6 +3955,8 @@ name = "mota_map_render"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_animation",
+ "mota_image",
  "mota_map",
  "tracing",
 ]
