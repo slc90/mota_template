@@ -4903,13 +4903,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "player_map_scene"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_map_index",
+ "mota_project",
+ "tracing",
+]
+
+[[package]]
 name = "player_new_game"
 version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_map_index",
  "mota_project",
- "tracing",
+ "player_map_scene",
 ]
 
 [[package]]

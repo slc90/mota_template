@@ -3,7 +3,7 @@ use mota_map::{MapDefinition, MapSize};
 
 /// 地图在工程目录深度优先遍历中的位置，与显示名称无关。
 #[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[reflect(Hash, PartialEq)]
+#[reflect(Component, Hash, PartialEq)]
 pub struct MapId(pub usize);
 
 /// 在同一份工程中跨场景重建保留的实例身份，不能跨工程版本持久化。
@@ -17,7 +17,7 @@ pub struct InstanceHandle {
 }
 
 /// 创建地图并在任何游戏状态被应用前绑定实例句柄。
-pub fn spawn_map(world: &mut World, map: MapId, definition: MapDefinition) -> Result<Entity> {
+pub fn spawn_map(world: &mut World, map: MapId, definition: &MapDefinition) -> Result<Entity> {
     let root = world
         .spawn_scene((definition.scene)())
         .map_err(|e| format!("无法打开地图「{}」：{e}", definition.name))?

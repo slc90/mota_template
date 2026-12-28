@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_map::{GridPosition, MapDefinition};
 
 #[derive(Component)]
-pub(crate) struct MapNode(pub MapDefinition);
+pub(crate) struct MapNode(pub &'static MapDefinition);
 
 // 目录选择可能因场景加载失败而与当前打开的地图不同。
 #[derive(Resource, Default)]

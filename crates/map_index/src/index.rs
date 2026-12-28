@@ -1,7 +1,7 @@
 use crate::{InstanceHandle, MapId, spawn_map};
 use bevy::prelude::*;
 use mota_group::GroupEntry;
-use mota_map::{GridPosition, GridSize, MapGroup};
+use mota_map::{GridPosition, GridSize, MapDefinition, MapGroup, MapSize};
 use std::{any::TypeId, collections::HashMap};
 
 /// 同一对象占用多格时只有一份记录。
@@ -14,10 +14,16 @@ pub struct ObjectInfo {
     pub size: GridSize,
 }
 
+struct MapInfo {
+    definition: &'static MapDefinition,
+    path: String,
+    size: MapSize,
+}
+
 /// 供游戏和查看器共用的静态地图目录，无需保留各层场景实体。
 #[derive(Resource, Default)]
 pub struct MapIndex {
-    paths: Vec<String>,
+    maps: Vec<MapInfo>,
     objects: HashMap<InstanceHandle, ObjectInfo>,
     types: HashMap<TypeId, Vec<InstanceHandle>>,
 }
@@ -37,9 +43,13 @@ impl MapIndex {
                     self.collect(world, child, &format!("{parent}{} / ", child.name))?
                 }
                 GroupEntry::Item(def) => {
-                    let map = MapId(self.paths.len());
-                    self.paths.push(format!("{parent}{}", def.name));
-                    let root = spawn_map(world, map, *def)?;
+                    let map = MapId(self.maps.len());
+                    let root = spawn_map(world, map, def)?;
+                    self.maps.push(MapInfo {
+                        definition: def,
+                        path: format!("{parent}{}", def.name),
+                        size: world.get::<MapSize>(root).ok_or("地图缺少尺寸")?.clone(),
+                    });
                     let result = self.record(world, root);
                     world.despawn(root);
                     result?;
@@ -82,7 +92,28 @@ impl MapIndex {
 
     /// 包含分组名称的地图路径。
     pub fn path(&self, id: MapId) -> Option<&str> {
-        self.paths.get(id.0).map(String::as_str)
+        self.maps.get(id.0).map(|entry| entry.path.as_str())
+    }
+
+    /// 按工程目录顺序列出编号和完整路径。
+    pub fn paths(&self) -> impl Iterator<Item = (MapId, &str)> {
+        self.maps
+            .iter()
+            .enumerate()
+            .map(|(id, map)| (MapId(id), map.path.as_str()))
+    }
+
+    /// 按静态定义的身份查找地图，同名地图和目录调整都不影响引用。
+    pub fn id(&self, definition: &'static MapDefinition) -> Option<MapId> {
+        self.maps
+            .iter()
+            .position(|entry| std::ptr::eq(entry.definition, definition))
+            .map(MapId)
+    }
+
+    /// 取得对应楼层的定义和布局尺寸，无需先创建场景。
+    pub fn map(&self, id: MapId) -> Option<(&'static MapDefinition, &MapSize)> {
+        self.maps.get(id.0).map(|map| (map.definition, &map.size))
     }
 
     /// 按实例句柄读取静态信息。

@@ -5,4 +5,4 @@ mod main_tower;
 pub mod roles;
 mod underground;
 
-pub use catalog::maps;
+pub use catalog::{START_MAP, maps};

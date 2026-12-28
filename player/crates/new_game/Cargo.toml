@@ -11,4 +11,4 @@ workspace = true
 bevy.workspace = true
 mota_map_index = { path = "../../../crates/map_index" }
 mota_project = { path = "../../../project" }
-tracing = "0.1"
+player_map_scene = { path = "../map_scene" }

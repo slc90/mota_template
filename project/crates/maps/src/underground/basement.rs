@@ -2,7 +2,7 @@ use crate::roles::*;
 use mota_map::{MapDefinition, map};
 use mota_project_database::{items::*, monsters::*, terrains::*};
 
-pub(super) const MAP: MapDefinition = MapDefinition {
+pub(crate) static MAP: MapDefinition = MapDefinition {
     name: "地下一层",
     scene: || {
         map! {

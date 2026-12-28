@@ -6,6 +6,6 @@ pub use mota_project_database::database;
 pub use mota_project_events as game;
 pub use mota_project_events::{events, install_events};
 pub use mota_project_images::ProjectImagePlugin;
-pub use mota_project_maps::maps;
+pub use mota_project_maps::{START_MAP, maps};
 pub use mota_project_music::music;
 pub use mota_project_sounds::sounds;

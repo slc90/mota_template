@@ -1,19 +1,13 @@
 use bevy::prelude::*;
-use mota_map_index::{MapIndex, spawn_map};
+use mota_map_index::MapIndex;
+use mota_project::{START_MAP, game::Adventure};
 
-/// 创建新的一局，按勇士所在位置打开初始楼层。
+/// 从工程指定的起始地图创建新的一局。
 pub fn start(world: &mut World) -> Result {
-    let maps = mota_project::maps();
-    let index = MapIndex::build(world, &maps)?;
-    let [hero] = index.with::<mota_project::Hero>() else {
-        return Err("无法确定起始楼层，整座塔应放置一名勇士".into());
-    };
-    let map = hero.map;
-    let definition = maps.items().nth(map.0).ok_or("找不到勇士所在的地图")?;
-    spawn_map(world, map, *definition)?;
-    world.insert_resource(mota_project::game::Adventure::default());
+    let index = MapIndex::build(world, &mota_project::maps())?;
+    let stats = player_map_scene::open_start(world, &index, START_MAP)?;
+    let adventure = Adventure::new(stats);
+    world.insert_resource(adventure);
     world.insert_resource(index);
-    world.insert_resource(maps);
-    tracing::info!(map_id = map.0, "已开始新游戏");
     Ok(())
 }
