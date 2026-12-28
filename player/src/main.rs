@@ -86,7 +86,7 @@ fn run() -> Result<AppExit> {
         app.register_type::<mota_project::Facing>()
             .register_type::<mota_project::Passage>()
             .register_type::<mota_project::StepDuration>()
-            .register_type::<mota_project::game::HeldDirection>()
+            .register_type::<mota_project::game::DirectionKeys>()
             .register_type::<mota_project::game::StepInteractions>()
             .register_type::<player_movement::WalkStep>()
             .register_type::<mota_map_render::SpriteOffset>()

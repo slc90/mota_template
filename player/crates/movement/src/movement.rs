@@ -12,9 +12,9 @@ pub struct HandleMovement;
 pub enum MoveInput {
     /// 原地顺时针转向。
     Turn,
-    /// 尝试向指定方向迈步。
+    /// 按下方向键，起步或指定下一步。
     Start(Facing),
-    /// 松开发起行走的方向键。
+    /// 松开指定的方向键。
     Release(Facing),
 }
 

@@ -5,7 +5,7 @@ use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_project::{
     Facing, Hero, Passage, StepDuration,
     game::{
-        DialogueQueue, HeldDirection, HeroControl, Interact, PendingTravel, StepInteractions,
+        DialogueQueue, DirectionKeys, HeroControl, Interact, PendingTravel, StepInteractions,
         StepTarget,
     },
 };
@@ -101,6 +101,20 @@ impl Floor<'_, '_> {
         }
     }
 
+    // 普通落脚和拾取后的续步都在这里选方向，受阻时也保留新的朝向。
+    fn resume(
+        &mut self,
+        id: Entity,
+        control: &mut HeroControl,
+        position: &GridPosition,
+        facing: &mut Facing,
+        keys: Option<&mut DirectionKeys>,
+        duration: &StepDuration,
+    ) -> Option<WalkStep> {
+        *facing = keys?.take_next()?;
+        self.step(id, control, position, *facing, duration)
+    }
+
     fn step(
         &mut self,
         id: Entity,
@@ -133,7 +147,7 @@ pub(super) fn handle(
             &mut HeroControl,
             &GridPosition,
             &StepDuration,
-            Option<&HeldDirection>,
+            Option<&mut DirectionKeys>,
         ),
         With<Hero>,
     >,
@@ -143,7 +157,7 @@ pub(super) fn handle(
 ) {
     for input in inputs.read() {
         let (
-            Ok((id, mut facing, mut control, position, duration, held)),
+            Ok((id, mut facing, mut control, position, duration, keys)),
             Some(dialogue),
             Some(travel),
         ) = (hero.single_mut(), dialogue.as_deref(), travel.as_deref())
@@ -152,8 +166,18 @@ pub(super) fn handle(
         };
         match *input {
             MoveInput::Release(direction) => {
-                if held.is_some_and(|held| held.0 == direction) {
-                    floor.commands.entity(id).remove::<HeldDirection>();
+                if let Some(mut keys) = keys {
+                    keys.release(direction);
+                }
+            }
+            MoveInput::Start(direction) if *control == HeroControl::Moving => {
+                if let Some(mut keys) = keys {
+                    keys.press(direction);
+                } else {
+                    // 窗口重新获得焦点后，允许用新的按键接续未走完的步子。
+                    let mut keys = DirectionKeys::default();
+                    keys.press(direction);
+                    floor.commands.entity(id).insert(keys);
                 }
             }
             _ if !control.can_act(dialogue, travel) => continue,
@@ -164,7 +188,7 @@ pub(super) fn handle(
                     floor
                         .commands
                         .entity(id)
-                        .insert((step, HeldDirection(direction)));
+                        .insert((step, DirectionKeys::starting(direction)));
                 }
             }
         }
@@ -173,13 +197,13 @@ pub(super) fn handle(
 
 pub(super) fn release_focus(
     mut lost: MessageReader<KeyboardFocusLost>,
-    held: Query<Entity, (With<Hero>, With<HeldDirection>)>,
+    held: Query<Entity, (With<Hero>, With<DirectionKeys>)>,
     mut commands: Commands,
 ) {
     if lost.read().next().is_some()
         && let Ok(id) = held.single()
     {
-        commands.entity(id).remove::<HeldDirection>();
+        commands.entity(id).remove::<DirectionKeys>();
     }
 }
 
@@ -188,10 +212,11 @@ pub(super) fn advance(
         (
             Entity,
             &mut GridPosition,
+            &mut Facing,
             &mut HeroControl,
             &mut WalkStep,
             &StepDuration,
-            Option<&HeldDirection>,
+            Option<&mut DirectionKeys>,
         ),
         With<Hero>,
     >,
@@ -200,7 +225,8 @@ pub(super) fn advance(
     dialogue: Res<DialogueQueue>,
     travel: Res<PendingTravel>,
 ) {
-    let (id, mut position, mut control, mut step, duration, held) = hero.into_inner();
+    let (id, mut position, mut facing, mut control, mut step, duration, mut keys) =
+        hero.into_inner();
     step.elapsed += time.delta();
     while step.elapsed >= step.duration {
         let rest = step.elapsed - step.duration;
@@ -213,8 +239,14 @@ pub(super) fn advance(
         }
         *control = HeroControl::Free;
         if control.can_act(&dialogue, &travel)
-            && let Some(held) = held
-            && let Some(mut next) = floor.step(id, &mut control, &position, held.0, duration)
+            && let Some(mut next) = floor.resume(
+                id,
+                &mut control,
+                &position,
+                &mut facing,
+                keys.as_deref_mut(),
+                duration,
+            )
         {
             next.elapsed = rest;
             *step = next;
@@ -222,7 +254,7 @@ pub(super) fn advance(
             floor
                 .commands
                 .entity(id)
-                .remove::<(WalkStep, HeldDirection)>();
+                .remove::<(WalkStep, DirectionKeys)>();
             return;
         }
     }
@@ -233,10 +265,11 @@ pub(super) fn finish(
         (
             Entity,
             &GridPosition,
+            &mut Facing,
             &mut HeroControl,
             &mut StepInteractions,
             &StepDuration,
-            Option<&HeldDirection>,
+            Option<&mut DirectionKeys>,
         ),
         With<Hero>,
     >,
@@ -244,12 +277,13 @@ pub(super) fn finish(
     dialogue: Res<DialogueQueue>,
     travel: Res<PendingTravel>,
 ) {
-    let (id, position, mut control, mut interactions, duration, held) = hero.into_inner();
+    let (id, position, mut facing, mut control, mut interactions, duration, mut keys) =
+        hero.into_inner();
     if *control != HeroControl::Interacting {
         floor
             .commands
             .entity(id)
-            .remove::<(StepInteractions, HeldDirection)>();
+            .remove::<(StepInteractions, DirectionKeys)>();
         return;
     }
     if interactions.current != StepTarget::Done {
@@ -263,12 +297,18 @@ pub(super) fn finish(
     floor.commands.entity(id).remove::<StepInteractions>();
     *control = HeroControl::Free;
     if control.can_act(&dialogue, &travel)
-        && let Some(held) = held
-        && let Some(next) = floor.step(id, &mut control, position, held.0, duration)
+        && let Some(next) = floor.resume(
+            id,
+            &mut control,
+            position,
+            &mut facing,
+            keys.as_deref_mut(),
+            duration,
+        )
     {
         floor.commands.entity(id).insert(next);
     } else {
-        floor.commands.entity(id).remove::<HeldDirection>();
+        floor.commands.entity(id).remove::<DirectionKeys>();
     }
 }
 
@@ -280,7 +320,7 @@ pub(super) fn on_placement(
         &mut HeroControl,
         (
             With<Hero>,
-            Or<(With<WalkStep>, With<HeldDirection>, With<StepInteractions>)>,
+            Or<(With<WalkStep>, With<DirectionKeys>, With<StepInteractions>)>,
         ),
     >,
     mut commands: Commands,
@@ -290,7 +330,7 @@ pub(super) fn on_placement(
     };
     commands
         .entity(placed.entity)
-        .remove::<(WalkStep, HeldDirection, StepInteractions)>();
+        .remove::<(WalkStep, DirectionKeys, StepInteractions)>();
     if matches!(*control, HeroControl::Moving | HeroControl::Interacting) {
         *control = HeroControl::Free;
     }

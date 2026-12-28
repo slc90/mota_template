@@ -174,7 +174,7 @@ impl<T: EventTarget> Action<Interact> for Travel<T> {
         *control = crate::HeroControl::Travel;
         commands
             .entity(id)
-            .remove::<(crate::StepInteractions, crate::HeldDirection)>();
+            .remove::<(crate::StepInteractions, crate::DirectionKeys)>();
         Ok(())
     }
     fn targets(&self) -> Vec<Target> {

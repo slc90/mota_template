@@ -95,7 +95,7 @@ impl<M: Sourced> Action<M> for BeginStory {
             *control = crate::HeroControl::Story;
             commands
                 .entity(id)
-                .remove::<(crate::HeldDirection, crate::StepInteractions)>();
+                .remove::<(crate::DirectionKeys, crate::StepInteractions)>();
         }
         Ok(())
     }
