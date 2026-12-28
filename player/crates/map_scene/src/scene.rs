@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use mota_map::{GridPosition, MapDefinition, MapSize};
 use mota_map_index::{MapId, MapIndex, spawn_map};
-use mota_project::{Hero, HeroAttributes};
+use mota_project::{Hero, attributes::*};
 
 /// 打开起始地图，返回本局唯一且具有属性的勇士。
 pub fn open_start(
@@ -18,7 +18,19 @@ pub fn open_start(
         world.despawn(root);
         return Err(format!("起始地图「{}」应放置一名勇士", start.name).into());
     };
-    if world.get::<HeroAttributes>(*hero).is_none() {
+    if world
+        .query::<(
+            &Level,
+            &Health,
+            &Attack,
+            &Defense,
+            &Shield,
+            &Experience,
+            &Gold,
+        )>()
+        .get(world, *hero)
+        .is_err()
+    {
         world.despawn(root);
         return Err("起始地图的勇士缺少初始属性".into());
     }

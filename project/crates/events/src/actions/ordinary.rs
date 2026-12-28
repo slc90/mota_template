@@ -4,7 +4,8 @@ use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_map_index::{InstanceHandle, MapIndex};
 use mota_project_database::{
-    characters::{Hero, HeroAttributes},
+    attributes::{Defense, Experience, Gold, Health},
+    characters::Hero,
     items::{Effect, ItemEffect},
     monsters::Reward,
     terrains::YellowDoor,
@@ -15,17 +16,18 @@ use mota_project_database::{
 pub(crate) struct GrantReward;
 impl Action<MonsterDefeated> for GrantReward {
     type Params = (
-        Single<'static, 'static, &'static mut HeroAttributes, With<Hero>>,
+        Single<'static, 'static, (&'static mut Gold, &'static mut Experience), With<Hero>>,
         Query<'static, 'static, (&'static InstanceHandle, &'static Reward)>,
     );
     fn execute(
         &self,
         msg: &MonsterDefeated,
-        (mut hero, rewards): SystemParamItem<Self::Params>,
+        (hero, rewards): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some((_, reward)) = rewards.iter().find(|(id, _)| **id == msg.0) {
-            hero.gold += reward.gold;
-            hero.experience += reward.experience;
+            let (mut gold, mut experience) = hero.into_inner();
+            gold.0 += reward.gold;
+            experience.0 += reward.experience;
         }
         Ok(())
     }
@@ -48,21 +50,22 @@ pub(crate) struct Collect;
 impl Action<Interact> for Collect {
     type Params = (
         ResMut<'static, Adventure>,
-        Single<'static, 'static, &'static mut HeroAttributes, With<Hero>>,
+        Single<'static, 'static, (&'static mut Health, &'static mut Defense), With<Hero>>,
         Query<'static, 'static, (&'static InstanceHandle, &'static ItemEffect)>,
     );
     fn execute(
         &self,
         msg: &Interact,
-        (mut state, mut hero, items): SystemParamItem<Self::Params>,
+        (mut state, hero, items): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some((_, effect)) = items.iter().find(|(id, _)| **id == msg.0)
             && state.removed.insert(msg.0)
         {
+            let (mut health, mut defense) = hero.into_inner();
             match effect.0 {
                 Effect::UnlockYellowDoor => state.keys += 1,
-                Effect::Health(n) => hero.health += n,
-                Effect::Defense(n) => hero.defense += n,
+                Effect::Health(n) => health.0 += n,
+                Effect::Defense(n) => defense.0 += n,
             }
         }
         Ok(())

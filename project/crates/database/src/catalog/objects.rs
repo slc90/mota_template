@@ -26,14 +26,27 @@ pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
     if let Some(clip) = d.idle {
         details.push(Detail::Field("待机动画", clip.name.into()));
     }
-    details.push(Detail::Group("战斗属性".into(), fields(&d.stats)));
+    details.push(Detail::Group(
+        "战斗属性".into(),
+        fields(&d.health)
+            .into_iter()
+            .chain(fields(&d.attack))
+            .chain(fields(&d.defense))
+            .collect(),
+    ));
     details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
     details
 }
 
 pub(super) fn character(d: &CharacterDefinition) -> Vec<Detail> {
     let mut details = pictures::original(d.image);
-    details.extend(fields(&d.stats));
+    details.extend(fields(&d.level));
+    details.extend(fields(&d.health));
+    details.extend(fields(&d.attack));
+    details.extend(fields(&d.defense));
+    details.extend(fields(&d.shield));
+    details.extend(fields(&d.experience));
+    details.extend(fields(&d.gold));
     details
 }
 

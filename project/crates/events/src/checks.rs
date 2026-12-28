@@ -2,7 +2,7 @@ use crate::{Adventure, Sourced};
 use bevy::prelude::*;
 use mota_event::{Condition, EventTarget, Predicate, Target};
 use mota_map_index::MapIndex;
-use mota_project_database::characters::HeroAttributes;
+use mota_project_database::attributes::Health;
 
 pub(super) struct Source<T: EventTarget>(pub T);
 impl<M: Sourced, T: EventTarget> Condition<M> for Source<T> {
@@ -27,8 +27,8 @@ impl<M: Sourced> Condition<M> for HasSword {
 pub(super) struct HealthAbove(pub u32);
 impl<M: Sourced> Condition<M> for HealthAbove {
     fn check(&self, _: &M, w: &World) -> bool {
-        w.get::<HeroAttributes>(w.resource::<Adventure>().hero)
-            .is_some_and(|hero| hero.health > self.0)
+        w.get::<Health>(w.resource::<Adventure>().hero)
+            .is_some_and(|hero| hero.0 > self.0)
     }
 }
 

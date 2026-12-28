@@ -1,5 +1,6 @@
 //! 怪物对象。
 
+use crate::attributes::{Attack, Defense, Health};
 use crate::{animations::SLIME_IDLE, atlases::*};
 use bevy::prelude::*;
 use mota_animation::Animation;
@@ -10,19 +11,10 @@ use mota_map::{GridSize, InteractiveLayer};
 use mota_map_render::MapAnimation;
 use mota_map_render::RenderOrder;
 
-/// 怪物的基础战斗属性。
-#[derive(Component, Default, Clone, FromTemplate, ViewerDetails)]
-pub struct MonsterStats {
-    /// 初始生命值。
-    #[viewer("生命")]
-    pub health: u32,
-    /// 攻击力。
-    #[viewer("攻击")]
-    pub attack: u32,
-    /// 防御力。
-    #[viewer("防御")]
-    pub defense: u32,
-}
+/// 参与怪物规则的地图对象。
+#[derive(Component, Default, Clone, Copy, Reflect)]
+#[reflect(Component)]
+pub struct Monster;
 
 /// 击败怪物所得的奖励。
 #[derive(Component, Default, Clone, FromTemplate, ViewerDetails)]
@@ -38,7 +30,9 @@ pub struct Reward {
 /// 战斗结算、地图外观和数据库条目共用的怪物定义。
 pub struct MonsterDefinition {
     pub(crate) name: &'static str,
-    pub(crate) stats: MonsterStats,
+    pub(crate) health: Health,
+    pub(crate) attack: Attack,
+    pub(crate) defense: Defense,
     pub(crate) reward: Reward,
     pub(crate) idle: Option<Animation>,
     pub(crate) appearance: AtlasFrame,
@@ -49,7 +43,9 @@ impl ObjectDefinition for MonsterDefinition {
     fn scene(self) -> impl Scene {
         let Self {
             name,
-            stats,
+            health,
+            attack,
+            defense,
             reward,
             appearance,
             idle,
@@ -61,8 +57,10 @@ impl ObjectDefinition for MonsterDefinition {
             }
         });
         bsn! {
-            Name(name) InteractiveLayer RenderOrder::Normal(20)
-            template(move |_| Ok(stats.clone()))
+            Name(name) Monster InteractiveLayer RenderOrder::Normal(20)
+            template(move |_| Ok(health))
+            template(move |_| Ok(attack))
+            template(move |_| Ok(defense))
             template(move |_| Ok(reward.clone()))
             template(move |_| Ok(size))
             @{appearance}
@@ -76,11 +74,9 @@ const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
         name,
         idle: Some(SLIME_IDLE),
         appearance: GREEN_SLIME_ATLAS.frame(0),
-        stats: MonsterStats {
-            health,
-            attack: 20,
-            defense: 5,
-        },
+        health: Health(health),
+        attack: Attack(20),
+        defense: Defense(5),
         reward: Reward {
             gold: 1,
             experience: 1,
@@ -120,11 +116,9 @@ impl DatabaseObject for Bat {
         name: BAT_ATLAS.image.name,
         idle: None,
         appearance: BAT_ATLAS.frame(0),
-        stats: MonsterStats {
-            health: 80,
-            attack: 32,
-            defense: 8,
-        },
+        health: Health(80),
+        attack: Attack(32),
+        defense: Defense(8),
         reward: Reward {
             gold: 3,
             experience: 2,
@@ -146,11 +140,9 @@ impl DatabaseObject for Dragon {
         name: DRAGON_ATLAS.image.name,
         idle: None,
         appearance: DRAGON_ATLAS.frame(0),
-        stats: MonsterStats {
-            health: 1200,
-            attack: 150,
-            defense: 80,
-        },
+        health: Health(1200),
+        attack: Attack(150),
+        defense: Defense(80),
         reward: Reward {
             gold: 100,
             experience: 80,

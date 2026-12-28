@@ -2,6 +2,7 @@
 
 pub mod animations;
 pub mod atlases;
+pub mod attributes;
 mod catalog;
 pub mod characters;
 pub mod items;

@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use mota_project::{Hero, HeroAttributes, game::Weakness};
+use mota_project::{Hero, attributes::*, game::Weakness};
 
 const VALUE: Color = Color::srgb_u8(255, 247, 221);
 const WEAKENED: Color = Color::srgb_u8(255, 91, 91);
@@ -13,20 +13,6 @@ pub(crate) enum StatKind {
     Shield,
     Experience,
     Gold,
-}
-
-impl StatKind {
-    fn value(self, hero: &HeroAttributes) -> u32 {
-        match self {
-            Self::Level => hero.level,
-            Self::Health => hero.health,
-            Self::Attack => hero.attack,
-            Self::Defense => hero.defense,
-            Self::Shield => hero.shield,
-            Self::Experience => hero.experience,
-            Self::Gold => hero.gold,
-        }
-    }
 }
 
 pub(super) fn spawn(commands: &mut Commands, bar: Entity) {
@@ -58,13 +44,34 @@ pub(super) fn spawn(commands: &mut Commands, bar: Entity) {
 }
 
 pub(crate) fn sync(
-    hero: Single<(Ref<HeroAttributes>, Has<Weakness>), With<Hero>>,
+    hero: Single<
+        (
+            Ref<Level>,
+            Ref<Health>,
+            Ref<Attack>,
+            Ref<Defense>,
+            Ref<Shield>,
+            Ref<Experience>,
+            Ref<Gold>,
+            Has<Weakness>,
+        ),
+        With<Hero>,
+    >,
     mut rows: Query<(Ref<StatKind>, &mut Text, &mut TextColor)>,
 ) {
-    let (attributes, weakened) = hero.into_inner();
+    let (level, health, attack, defense, shield, experience, gold, weakened) = hero.into_inner();
     for (kind, mut text, mut color) in &mut rows {
-        if attributes.is_changed() || kind.is_added() {
-            text.set_if_neq(Text::new(kind.value(&attributes).to_string()));
+        let (value, changed) = match *kind {
+            StatKind::Level => (level.0, level.is_changed()),
+            StatKind::Health => (health.0, health.is_changed()),
+            StatKind::Attack => (attack.0, attack.is_changed()),
+            StatKind::Defense => (defense.0, defense.is_changed()),
+            StatKind::Shield => (shield.0, shield.is_changed()),
+            StatKind::Experience => (experience.0, experience.is_changed()),
+            StatKind::Gold => (gold.0, gold.is_changed()),
+        };
+        if changed || kind.is_added() {
+            text.set_if_neq(Text::new(value.to_string()));
         }
         // 解除衰弱也要恢复颜色，即使本帧没有属性变化。
         if matches!(*kind, StatKind::Attack | StatKind::Defense) {
