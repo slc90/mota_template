@@ -3,7 +3,7 @@ use bevy::{ecs::system::SystemParam, input::keyboard::KeyboardFocusLost, prelude
 use mota_map::{GridPosition, GridSize, MapSize};
 use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_project::{
-    Facing, Hero, Passage, StepDuration,
+    Facing, Hero, Monster, Passage, StepDuration,
     game::{
         DialogueQueue, DirectionKeys, HeroControl, Interact, PendingTravel, StepInteractions,
         StepTarget,
@@ -44,6 +44,7 @@ pub(super) struct Floor<'w, 's> {
             &'static GridSize,
             &'static Passage,
             &'static InstanceHandle,
+            Option<&'static Monster>,
         ),
         Without<Hero>,
     >,
@@ -73,11 +74,12 @@ impl Floor<'_, '_> {
             return (true, targets);
         };
         let mut blocked = false;
-        for (position, area, &passage, &handle) in self.objects.iter_many(children.iter()).flatten()
+        for (position, area, &passage, &handle, monster) in
+            self.objects.iter_many(children.iter()).flatten()
         {
             if area.contains(position, cell) {
                 blocked |= passage != Passage::OnEnter;
-                if passage == mode {
+                if passage == mode && monster.is_none_or(|m| m.triggers_at(position, cell)) {
                     targets.push_back(handle);
                 }
             }

@@ -8,7 +8,7 @@ use mota_animation::Source;
 use mota_atlas::AtlasFrame;
 use mota_database::{DatabaseObject, ObjectDefinition};
 use mota_details::ViewerDetails;
-use mota_map::{GridSize, InteractiveLayer};
+use mota_map::{GridPosition, GridSize, InteractiveLayer};
 use mota_map_render::RenderOrder;
 use mota_map_render::{Appearance, IdleAnimation};
 
@@ -16,7 +16,38 @@ use mota_map_render::{Appearance, IdleAnimation};
 #[derive(Component, Default, Clone, Copy, Reflect)]
 #[reflect(Component)]
 #[require(crate::Passage = crate::Passage::OnBump)]
-pub struct Monster;
+pub struct Monster {
+    /// 唯一可触发战斗的方格相对于怪物左下角的偏移。
+    pub battle_cell: UVec2,
+}
+
+impl Monster {
+    /// 仅在目标格与指定格重合时发起战斗。
+    pub fn triggers_at(&self, origin: &GridPosition, target: &GridPosition) -> bool {
+        origin.x.checked_add(self.battle_cell.x) == Some(target.x)
+            && origin.y.checked_add(self.battle_cell.y) == Some(target.y)
+    }
+}
+
+struct Footprint {
+    size: GridSize,
+    monster: Monster,
+}
+
+impl Footprint {
+    const SINGLE: Self = Self::new(1, 1, UVec2::ZERO);
+
+    const fn new(width: u32, height: u32, battle_cell: UVec2) -> Self {
+        assert!(
+            battle_cell.x < width && battle_cell.y < height,
+            "战斗触发格超出怪物范围"
+        );
+        Self {
+            size: GridSize { width, height },
+            monster: Monster { battle_cell },
+        }
+    }
+}
 
 /// 击败怪物所得的奖励。
 #[derive(Component, Default, Clone, FromTemplate, ViewerDetails)]
@@ -38,7 +69,7 @@ pub struct MonsterDefinition {
     pub(crate) reward: Reward,
     pub(crate) idle: Option<Animation>,
     pub(crate) appearance: AtlasFrame,
-    pub(crate) size: GridSize,
+    footprint: Footprint,
 }
 
 impl ObjectDefinition for MonsterDefinition {
@@ -51,7 +82,7 @@ impl ObjectDefinition for MonsterDefinition {
             reward,
             appearance,
             idle,
-            size,
+            footprint: Footprint { size, monster },
         } = self;
         let animation = idle.map(|clip| {
             bsn! {
@@ -59,7 +90,8 @@ impl ObjectDefinition for MonsterDefinition {
             }
         });
         bsn! {
-            Name(name) Monster InteractiveLayer RenderOrder::Normal(20)
+            Name(name) InteractiveLayer RenderOrder::Normal(20)
+            template(move |_| Ok(monster))
             template(move |_| Ok(health))
             template(move |_| Ok(attack))
             template(move |_| Ok(defense))
@@ -83,10 +115,7 @@ const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
             gold: 1,
             experience: 1,
         },
-        size: GridSize {
-            width: 1,
-            height: 1,
-        },
+        footprint: Footprint::SINGLE,
     }
 }
 
@@ -125,10 +154,7 @@ impl DatabaseObject for Bat {
             gold: 3,
             experience: 2,
         },
-        size: GridSize {
-            width: 1,
-            height: 1,
-        },
+        footprint: Footprint::SINGLE,
     };
 }
 
@@ -149,9 +175,6 @@ impl DatabaseObject for Dragon {
             gold: 100,
             experience: 80,
         },
-        size: GridSize {
-            width: 3,
-            height: 3,
-        },
+        footprint: Footprint::new(3, 3, UVec2::new(1, 0)),
     };
 }
