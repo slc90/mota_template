@@ -166,11 +166,10 @@ impl<T: EventTarget> Action<Interact> for Travel<T> {
         _: &Interact,
         (targets, mut pending, hero, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
-        pending.0 = Some(
-            targets
-                .single()
-                .map_err(|_| format!("找不到唯一的传送目标「{}」", self.0))?,
-        );
+        let target = targets
+            .single()
+            .map_err(|_| format!("找不到唯一的传送目标「{}」", self.0))?;
+        pending.0 = Some(crate::TravelTarget::Object(target));
         let (id, mut control) = hero.into_inner();
         *control = crate::HeroControl::Travel;
         commands

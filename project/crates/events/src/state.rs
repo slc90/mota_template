@@ -51,10 +51,19 @@ pub struct Inventory {
 #[reflect(Resource)]
 pub struct DialogueQueue(pub VecDeque<String>);
 
-/// 等待场景切换系统处理的落脚对象。
+/// 换层事件确定的落脚目标。
+#[derive(Reflect, Clone, Copy, Debug)]
+pub enum TravelTarget {
+    /// 楼梯等对象所在的方格。
+    Object(Entity),
+    /// 楼层传送器在目标地图上的固定落脚点。
+    Floor(Entity),
+}
+
+/// 等待场景切换系统处理的落脚目标。
 #[derive(Resource, Default, Reflect)]
 #[reflect(Resource)]
-pub struct PendingTravel(pub Option<Entity>);
+pub struct PendingTravel(pub Option<TravelTarget>);
 
 /// 为新游戏建立勇士的操作状态、背包和各项全局状态。
 pub fn begin_game(world: &mut World, hero: Entity) {

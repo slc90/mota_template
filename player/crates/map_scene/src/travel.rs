@@ -3,15 +3,15 @@ use bevy::prelude::*;
 use mota_map::GridPosition;
 use mota_project::{
     Hero,
-    game::{HeroControl, PendingTravel},
+    game::{HeroControl, PendingTravel, TravelTarget},
 };
 
-/// 只有事件指定落脚对象后，才需要独占世界切换场景。
+/// 只有事件指定落脚目标后，才需要独占世界切换场景。
 pub fn travel_pending(pending: Option<Res<PendingTravel>>) -> bool {
     pending.is_some_and(|request| request.0.is_some())
 }
 
-/// 消费一次事件请求，直接落在目标对象的当前方格，不再触发落点的楼梯。
+/// 消费一次事件请求，直接落在事件指定的方格，不再触发落点的楼梯。
 pub fn travel(world: &mut World) {
     let Some(target) = world.resource_mut::<PendingTravel>().0.take() else {
         return;
@@ -28,7 +28,18 @@ pub fn travel(world: &mut World) {
     }
 }
 
-fn arrive(world: &mut World, target: Entity) -> Result {
+fn arrive(world: &mut World, target: TravelTarget) -> Result {
+    let target = match target {
+        TravelTarget::Floor(root) => {
+            let landing = world
+                .get::<mota_project::Destination>(root)
+                .ok_or("目标楼层没有传送落脚点")?
+                .landing
+                .clone();
+            return place_on(world, root, landing);
+        }
+        TravelTarget::Object(entity) => entity,
+    };
     let map = world
         .get::<ChildOf>(target)
         .ok_or("传送目标缺少所属地图")?

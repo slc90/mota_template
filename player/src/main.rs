@@ -111,6 +111,8 @@ fn run() -> Result<AppExit> {
             .register_type::<Poison>()
             .register_type::<Weakness>()
             .register_type::<Inventory>()
+            .register_type::<mota_project::Destination>()
+            .register_type::<mota_project::game::Visited>()
             .register_type::<HeroControl>()
             .register_type::<MenuAccess>()
             .register_type::<DialogueQueue>()

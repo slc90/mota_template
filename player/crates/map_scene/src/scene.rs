@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_map::{GridPosition, MapDefinition, MapSize};
 use mota_map_index::{CurrentMap, MapId, MapIndex};
 use mota_map_render::{hide_map, show_map};
-use mota_project::{Hero, attributes::*};
+use mota_project::{Hero, attributes::*, game::Visited};
 
 /// 校验全塔唯一的勇士并显示起始楼层。
 pub fn open_start(
@@ -38,6 +38,7 @@ pub fn open_start(
         return Err("起始地图的勇士缺少初始属性".into());
     }
     show_map(world, root)?;
+    world.entity_mut(root).insert(Visited);
     world.insert_resource(CurrentMap(root));
     tracing::info!(map_id = id.0, map_name = start.name, "已进入起始地图");
     Ok(hero)
@@ -71,6 +72,7 @@ pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) 
             show_map(world, old)?;
             return Err(error);
         }
+        world.entity_mut(root).insert(Visited);
         world.resource_mut::<CurrentMap>().0 = root;
         tracing::info!(
             map_id = map.0,

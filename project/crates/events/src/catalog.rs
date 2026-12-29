@@ -7,6 +7,7 @@ use mota_project_maps::roles::*;
 /// 组装这座塔的流程，只在要展示的事件上声明分组。
 pub fn events() -> Result<EventRegistry> {
     let mut registry = EventRegistry::default();
+    registry.define::<crate::Teleport>(&[], |f| f.act(crate::teleport::UseTeleporter))?;
     registry.define::<Interact>(&[], interact)?;
     registry.define::<MonsterDefeated>(&[], victory)?;
     registry.define::<DoorOpened>(&[], door)?;

@@ -7,6 +7,8 @@ mod checks;
 mod messages;
 mod shop;
 mod state;
+mod teleport;
+pub use teleport::{Destinations, Teleport, Visited};
 
 pub use actions::SetMenuAccess;
 pub use ailments::{Poison, SetStacks, Weakness};
@@ -15,5 +17,5 @@ pub use messages::*;
 pub use shop::{ShopPurchases, ShopVisit};
 pub use state::{
     DialogueQueue, DirectionKeys, HeroControl, Inventory, MenuAccess, PendingTravel,
-    StepInteractions, StepTarget, begin_game,
+    StepInteractions, StepTarget, TravelTarget, begin_game,
 };
