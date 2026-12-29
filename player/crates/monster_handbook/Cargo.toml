@@ -1,0 +1,18 @@
+[package]
+name = "player_monster_handbook"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+bevy_widgetry.workspace = true
+mota_map = { path = "../../../crates/map" }
+mota_map_index = { path = "../../../crates/map_index" }
+mota_map_render = { path = "../../../crates/map_render" }
+mota_project = { path = "../../../project" }
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }

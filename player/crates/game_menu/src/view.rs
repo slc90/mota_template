@@ -20,7 +20,11 @@ impl Plugin for GameMenuPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            (mount.run_if(resource_changed::<Screen>), paint)
+            (
+                mount.run_if(resource_changed::<Screen>),
+                paint,
+                player_monster_handbook::show,
+            )
                 .chain()
                 .before(bevy::ui::UiSystems::Prepare),
         );
@@ -33,7 +37,7 @@ fn mount(
     roots: Query<Entity, With<MenuRoot>>,
     mut commands: Commands,
 ) {
-    if !matches!(*screen, Screen::GameMenu(_)) {
+    if !matches!(*screen, Screen::GameMenu(_) | Screen::MonsterHandbook(_)) {
         for root in &roots {
             commands.entity(root).despawn();
         }
@@ -58,7 +62,10 @@ fn mount(
         ))
         .id();
     let left = panel(&mut commands, root, SIDEBAR_WIDTH);
-    panel(&mut commands, root, MAP_SIDE);
+    let right = panel(&mut commands, root, MAP_SIDE);
+    commands
+        .entity(right)
+        .insert(player_monster_handbook::HandbookPanel);
     if ITEMS.is_empty() {
         row(&mut commands, left, None, "Esc / X 返回游戏");
     } else {
@@ -113,8 +120,10 @@ fn paint(
     mut panels: Query<(&mut BackgroundColor, &mut BorderColor), With<Panel>>,
     mut rows: Query<(&Row, &mut BackgroundColor, &mut TextColor), Without<Panel>>,
 ) {
-    let Screen::GameMenu(selected) = *screen else {
-        return;
+    let selected = match *screen {
+        Screen::GameMenu(selected) => selected,
+        Screen::MonsterHandbook(_) => Some(GameMenuChoice::MonsterHandbook),
+        _ => return,
     };
     if !screen.is_changed() && !theme.is_changed() {
         return;

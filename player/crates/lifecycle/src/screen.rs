@@ -17,7 +17,10 @@ pub enum TitleChoice {
 /// 游戏内可选择的功能。返回提示不属于菜单项。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
-pub enum GameMenuChoice {}
+pub enum GameMenuChoice {
+    /// 查看本层怪物和战斗损失。
+    MonsterHandbook,
+}
 
 /// 当前接收操作的画面及其选中项。
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +31,8 @@ pub enum Screen {
     Playing,
     /// 游戏内菜单，空列表没有选中项。
     GameMenu(Option<GameMenuChoice>),
+    /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
+    MonsterHandbook(usize),
     /// 本局结束，保留最后的地图和状态栏。
     GameOver,
     /// 已请求退出。

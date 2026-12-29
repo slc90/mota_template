@@ -1,15 +1,17 @@
-use bevy::prelude::*;
 use player_keyboard::MenuAction;
 use player_lifecycle::{GameMenuChoice, Screen};
+use player_monster_handbook::Handbook;
 
 // 同一份有序定义供导航和绘制使用，提示文字不占菜单项。
 pub(super) struct Item {
     pub choice: GameMenuChoice,
     pub label: &'static str,
-    confirm: fn(&mut Commands),
 }
 
-pub(super) const ITEMS: &[Item] = &[];
+pub(super) const ITEMS: &[Item] = &[Item {
+    choice: GameMenuChoice::MonsterHandbook,
+    label: "怪物手册",
+}];
 
 /// 每次打开菜单都从第一项开始。
 pub fn open() -> Screen {
@@ -20,7 +22,7 @@ pub fn open() -> Screen {
 pub fn navigate(
     selected: Option<GameMenuChoice>,
     action: MenuAction,
-    commands: &mut Commands,
+    handbook: &Handbook,
 ) -> Screen {
     let current = ITEMS.iter().position(|item| Some(item.choice) == selected);
     let next = match (action, current) {
@@ -29,8 +31,9 @@ pub fn navigate(
         (MenuAction::Previous, Some(i)) => ITEMS[..i].last().or_else(|| ITEMS.last()),
         (MenuAction::Next, Some(i)) => ITEMS.get(i + 1).or_else(|| ITEMS.first()),
         (MenuAction::Confirm, Some(i)) => {
-            (ITEMS[i].confirm)(commands);
-            return Screen::GameMenu(selected);
+            return match ITEMS[i].choice {
+                GameMenuChoice::MonsterHandbook => handbook.open(),
+            };
         }
     };
     Screen::GameMenu(next.map(|item| item.choice))

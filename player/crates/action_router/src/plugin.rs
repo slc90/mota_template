@@ -24,6 +24,7 @@ fn dispatch(
     mut actions: MessageReader<KeyChange>,
     mut movement: MessageWriter<player_movement::MoveInput>,
     mut screen: ResMut<Screen>,
+    handbook: player_monster_handbook::Handbook,
     hero: Query<&HeroControl, With<Hero>>,
     access: Option<Res<MenuAccess>>,
     mut dialogue: Option<ResMut<DialogueQueue>>,
@@ -67,7 +68,8 @@ fn dispatch(
                 }
                 player_game_menu::open()
             }
-            Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &mut commands),
+            Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &handbook),
+            Screen::MonsterHandbook(index) => handbook.navigate(index, action),
             Screen::GameOver if matches!(action, MenuAction::Confirm) => Screen::Exiting,
             Screen::GameOver | Screen::Exiting => continue,
         };

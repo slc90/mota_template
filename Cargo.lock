@@ -4858,6 +4858,7 @@ dependencies = [
  "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
+ "player_monster_handbook",
  "player_movement",
  "player_title_screen",
 ]
@@ -4898,6 +4899,7 @@ dependencies = [
  "bevy_widgetry",
  "player_keyboard",
  "player_lifecycle",
+ "player_monster_handbook",
  "player_window",
 ]
 
@@ -4929,6 +4931,20 @@ dependencies = [
  "mota_map_render",
  "mota_project",
  "tracing",
+]
+
+[[package]]
+name = "player_monster_handbook"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
+ "mota_map",
+ "mota_map_index",
+ "mota_map_render",
+ "mota_project",
+ "player_keyboard",
+ "player_lifecycle",
 ]
 
 [[package]]

@@ -12,4 +12,5 @@ bevy.workspace = true
 bevy_widgetry.workspace = true
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
+player_monster_handbook = { path = "../monster_handbook" }
 player_window = { path = "../window" }

@@ -83,7 +83,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_state",
                 STATE,
-                "读取 Player 当前界面和菜单选中项",
+                "读取当前界面和选中项。浏览怪物手册时，selected 为从零开始的条目序号。",
             )
             .result_schema_for::<State>(),
         )
@@ -91,7 +91,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_press_key",
                 PRESS_KEY,
-                "点按一次并返回新状态。KeyZ 原地转向。Escape 或 KeyX 开关游戏内菜单，上下键选择，Enter 确认。确认退出会直接结束进程。",
+                "点按一次并返回新状态。KeyZ 原地转向。Escape 或 KeyX 开关游戏内菜单，上下键选择，Enter 确认。浏览怪物手册时按 Enter 回到左栏。确认退出会直接结束进程。",
             )
             .params_schema_for::<PressKey>()
             .result_schema_for::<State>(),

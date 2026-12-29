@@ -13,5 +13,6 @@ mota_project = { path = "../../../project" }
 player_game_menu = { path = "../game_menu" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
+player_monster_handbook = { path = "../monster_handbook" }
 player_title_screen = { path = "../title_screen" }
 player_movement = { path = "../movement" }
