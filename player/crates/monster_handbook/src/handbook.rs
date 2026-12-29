@@ -90,11 +90,11 @@ impl Handbook<'_, '_> {
         }
     }
 
-    /// 在手册中循环选择，确认回到左栏，关闭菜单直接返回地图。
+    /// 在手册中循环选择，确认查看详情，取消回到左栏。
     pub fn navigate(&self, index: usize, action: MenuAction) -> Screen {
         match action {
-            MenuAction::ToggleMenu => Screen::Playing,
-            MenuAction::Confirm => MENU,
+            MenuAction::ToggleMenu => MENU,
+            MenuAction::Confirm => Screen::MonsterDetail(index),
             MenuAction::Previous | MenuAction::Next => {
                 let len = self.entries().len();
                 if len == 0 {

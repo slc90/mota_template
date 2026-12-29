@@ -70,6 +70,10 @@ fn dispatch(
             }
             Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &handbook),
             Screen::MonsterHandbook(index) => handbook.navigate(index, action),
+            Screen::MonsterDetail(index) => match action {
+                MenuAction::ToggleMenu => Screen::MonsterHandbook(index),
+                _ => continue,
+            },
             Screen::GameOver if matches!(action, MenuAction::Confirm) => Screen::Exiting,
             Screen::GameOver | Screen::Exiting => continue,
         };

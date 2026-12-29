@@ -33,6 +33,8 @@ pub enum Screen {
     GameMenu(Option<GameMenuChoice>),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
     MonsterHandbook(usize),
+    /// 全屏查看同一条目的详情，返回时恢复列表选择。
+    MonsterDetail(usize),
     /// 本局结束，保留最后的地图和状态栏。
     GameOver,
     /// 已请求退出。

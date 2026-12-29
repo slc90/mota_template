@@ -2,7 +2,7 @@ use crate::menu::ITEMS;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 use player_lifecycle::{GameMenuChoice, Screen};
-use player_window::{GameCanvas, MAP_SIDE, SIDEBAR_WIDTH};
+use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
 /// 根据 Player 的界面状态挂载菜单，复用 Widgetry 列表的主题色。
 pub struct GameMenuPlugin;
@@ -12,6 +12,9 @@ struct MenuRoot;
 
 #[derive(Component)]
 struct Panel;
+
+#[derive(Component)]
+struct Sidebar;
 
 #[derive(Component)]
 struct Row(Option<GameMenuChoice>);
@@ -37,7 +40,10 @@ fn mount(
     roots: Query<Entity, With<MenuRoot>>,
     mut commands: Commands,
 ) {
-    if !matches!(*screen, Screen::GameMenu(_) | Screen::MonsterHandbook(_)) {
+    if !matches!(
+        *screen,
+        Screen::GameMenu(_) | Screen::MonsterHandbook(_) | Screen::MonsterDetail(_)
+    ) {
         for root in &roots {
             commands.entity(root).despawn();
         }
@@ -61,11 +67,12 @@ fn mount(
             },
         ))
         .id();
-    let left = panel(&mut commands, root, SIDEBAR_WIDTH);
-    let right = panel(&mut commands, root, MAP_SIDE);
+    let left = panel(&mut commands, root, false);
+    commands.entity(left).insert(Sidebar);
+    let right = panel(&mut commands, root, true);
     commands
         .entity(right)
-        .insert(player_monster_handbook::HandbookPanel);
+        .insert(player_monster_handbook::HandbookPanel::default());
     if ITEMS.is_empty() {
         row(&mut commands, left, None, "Esc / X 返回游戏");
     } else {
@@ -75,14 +82,15 @@ fn mount(
     }
 }
 
-fn panel(commands: &mut Commands, parent: Entity, width: f32) -> Entity {
+fn panel(commands: &mut Commands, parent: Entity, expand: bool) -> Entity {
     commands
         .spawn((
             Panel,
             ChildOf(parent),
             Pickable::IGNORE,
             Node {
-                width: px(width),
+                width: if expand { px(0) } else { px(SIDEBAR_WIDTH) },
+                flex_grow: if expand { 1. } else { 0. },
                 height: percent(100),
                 min_width: px(0),
                 flex_direction: FlexDirection::Column,
@@ -117,16 +125,27 @@ fn row(commands: &mut Commands, parent: Entity, choice: Option<GameMenuChoice>, 
 fn paint(
     screen: Res<Screen>,
     theme: Res<WidgetryTheme>,
+    mut sidebar: Query<&mut Node, With<Sidebar>>,
     mut panels: Query<(&mut BackgroundColor, &mut BorderColor), With<Panel>>,
     mut rows: Query<(&Row, &mut BackgroundColor, &mut TextColor), Without<Panel>>,
 ) {
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
-        Screen::MonsterHandbook(_) => Some(GameMenuChoice::MonsterHandbook),
+        Screen::MonsterHandbook(_) | Screen::MonsterDetail(_) => {
+            Some(GameMenuChoice::MonsterHandbook)
+        }
         _ => return,
     };
     if !screen.is_changed() && !theme.is_changed() {
         return;
+    }
+    // 详情页铺满画布，保留右栏的列表滚动位置。
+    for mut node in &mut sidebar {
+        node.display = if matches!(*screen, Screen::MonsterDetail(_)) {
+            Display::None
+        } else {
+            Display::Flex
+        };
     }
     let colors = &theme.list_view;
     let panel = colors.container.normal;

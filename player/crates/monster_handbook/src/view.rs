@@ -1,4 +1,7 @@
-use crate::handbook::{Entry, Handbook};
+mod detail;
+mod list;
+
+use crate::handbook::Handbook;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_map_render::MapSprite;
@@ -9,18 +12,22 @@ use mota_project::{
 };
 use player_lifecycle::{GameMenuChoice, Screen};
 
-const PAGE_SIZE: usize = 5;
+const GOLD: Color = Color::srgb_u8(255, 239, 136);
+const GREEN: Color = Color::srgb_u8(128, 255, 128);
+const CYAN: Color = Color::srgb_u8(128, 255, 255);
 
-/// 游戏内菜单为手册预留的右栏。
-#[derive(Component)]
-pub struct HandbookPanel;
+/// 菜单右栏只记录首个可见条目，进入详情时保留滚动位置。
+#[derive(Component, Default)]
+pub struct HandbookPanel {
+    first: usize,
+}
 
 /// 菜单暂停地图活动，打开菜单和切换条目时从实体重新读取当前数据。
 pub fn show(
     mut commands: Commands,
     screen: Res<Screen>,
     theme: Res<WidgetryTheme>,
-    panel: Query<Entity, With<HandbookPanel>>,
+    mut panel: Query<(Entity, &mut HandbookPanel)>,
     handbook: Handbook,
     hero: Query<(&Health, &Attack, &Defense, &Shield), With<Hero>>,
     children: Query<&Children>,
@@ -29,242 +36,145 @@ pub fn show(
     if !screen.is_changed() && !theme.is_changed() {
         return Ok(());
     }
-    let Ok(panel) = panel.single() else {
+    let Ok((root, mut panel)) = panel.single_mut() else {
         return Ok(());
     };
     let selected = match *screen {
         Screen::GameMenu(Some(GameMenuChoice::MonsterHandbook)) => None,
-        Screen::MonsterHandbook(index) => Some(index),
+        Screen::MonsterHandbook(index) | Screen::MonsterDetail(index) => Some(index),
         _ => return Ok(()),
     };
-    commands.entity(panel).despawn_children();
+    commands.entity(root).despawn_children();
+    let entries = handbook.entries();
     let (&health, &attack, &defense, &shield) = hero.single()?;
     let hero = Combatant {
         health,
         attack,
         defense,
     };
-    let entries = handbook.entries();
-    let page = selected.unwrap_or_default() / PAGE_SIZE;
-    let pages = entries.len().div_ceil(PAGE_SIZE);
-    let colors = &theme.list_view;
-    let ink = colors.container.normal.foreground;
-    let muted = ink.with_alpha(0.75);
-    let line = ink.with_alpha(0.18);
-    let body = commands
-        .spawn((
-            ChildOf(panel),
-            Pickable::IGNORE,
-            Node {
-                flex_direction: FlexDirection::Column,
-                padding: UiRect::axes(px(28), px(18)),
-                height: percent(100),
-                ..default()
-            },
-        ))
-        .id();
-
+    // 只借用本层精灵的纹理和图集帧，手册不推进动画。
+    let portrait = |entity| {
+        let list = children.get(entity).ok()?;
+        let sprite = sprites.iter_many(list.iter()).flatten().next()?;
+        Some(ImageNode {
+            image: sprite.image.clone(),
+            texture_atlas: sprite.texture_atlas.clone(),
+            ..default()
+        })
+    };
+    if let Screen::MonsterDetail(index) = *screen {
+        if let Some(entry) = entries.get(index) {
+            let loss = estimate_loss(&hero, &entry.stats, shield);
+            detail::draw(&mut commands, root, entry, portrait(entry.entity), loss);
+        }
+        return Ok(());
+    }
+    let body = container(
+        &mut commands,
+        root,
+        Node {
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::axes(px(24), px(30)),
+            ..default()
+        },
+    );
     if entries.is_empty() {
-        let empty = band(&mut commands, body, 100., Color::NONE);
-        label(&mut commands, empty, "本层没有怪物", 24., ink);
-    } else {
-        let heading = band(&mut commands, body, 60., line);
-        columns(
-            &mut commands,
-            heading,
-            ["怪物", "数量", "生命", "攻击", "防御", "预计损失"],
-            19.,
-            muted,
-        );
-    }
-
-    let start = page * PAGE_SIZE;
-    for (i, entry) in entries.iter().enumerate().skip(start).take(PAGE_SIZE) {
-        let row = band(&mut commands, body, 92., line);
-        let color = if Some(i) == selected {
-            commands
-                .entity(row)
-                .insert(BackgroundColor(colors.item.selected.background));
-            colors.item.selected.foreground
-        } else {
-            ink
-        };
-        // 只借用本层精灵的纹理和图集帧，手册不推进动画。
-        let icon = children
-            .get(entry.entity)
-            .ok()
-            .and_then(|list| sprites.iter_many(list.iter()).flatten().next());
-        let loss = estimate_loss(&hero, &entry.stats, shield);
-        monster_row(&mut commands, row, entry, icon, loss, color);
-    }
-    if pages > 1 {
         commands.spawn((
             ChildOf(body),
-            Pickable::IGNORE,
-            Node {
-                align_self: AlignSelf::FlexEnd,
-                margin: UiRect::top(px(12)),
-                ..default()
-            },
-            text(&format!("第 {} / {pages} 页", page + 1), 19., muted),
+            text(
+                "本层没有怪物",
+                26.,
+                theme.list_view.container.normal.foreground,
+            ),
         ));
-    }
-    if let Some(index) = selected
-        && let Some(entry) = entries.get(index)
-    {
-        details(&mut commands, body, entry, ink);
+        return Ok(());
     }
 
+    // 选中项越过窗口边缘时，只滚动到刚好能看见它的位置。
+    let index = selected.unwrap_or_default();
+    panel.first = panel
+        .first
+        .clamp(index.saturating_sub(list::ROWS - 1), index);
+    for (i, entry) in entries
+        .iter()
+        .enumerate()
+        .skip(panel.first)
+        .take(list::ROWS)
+    {
+        let loss = estimate_loss(&hero, &entry.stats, shield);
+        let background = if selected == Some(i) {
+            theme.list_view.item.selected.background
+        } else {
+            Color::NONE
+        };
+        list::row(
+            &mut commands,
+            body,
+            entry,
+            portrait(entry.entity),
+            loss,
+            health,
+            i,
+            background,
+        );
+    }
     Ok(())
 }
 
-fn band(commands: &mut Commands, parent: Entity, height: f32, line: Color) -> Entity {
+fn container(commands: &mut Commands, parent: Entity, node: Node) -> Entity {
     commands
-        .spawn((
-            ChildOf(parent),
-            Pickable::IGNORE,
-            Node {
-                height: px(height),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::SpaceBetween,
-                border: UiRect::bottom(px(1)),
-                ..default()
-            },
-            BorderColor::all(line),
-        ))
+        .spawn((ChildOf(parent), Pickable::IGNORE, node))
         .id()
 }
 
-fn monster_row(
-    commands: &mut Commands,
-    row: Entity,
-    entry: &Entry,
-    icon: Option<&Sprite>,
-    loss: Loss,
-    color: Color,
-) {
-    if let Some(sprite) = icon {
-        commands.spawn((
-            ChildOf(row),
-            Pickable::IGNORE,
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(12),
-                width: px(64),
-                height: px(64),
-                ..default()
-            },
-            ImageNode {
-                image: sprite.image.clone(),
-                texture_atlas: sprite.texture_atlas.clone(),
-                ..default()
-            },
-        ));
-    }
-    let stats = &entry.stats;
-    let loss = match loss {
-        Loss::Finite(value) => value.to_string(),
-        Loss::Infinite => "∞".to_owned(),
-    };
-    columns(
-        commands,
-        row,
-        [
-            entry.name,
-            &entry.count.to_string(),
-            &stats.health.0.to_string(),
-            &stats.attack.0.to_string(),
-            &stats.defense.0.to_string(),
-            &loss,
-        ],
-        23.,
-        color,
-    );
-}
-
-fn columns(commands: &mut Commands, row: Entity, values: [&str; 6], size: f32, color: Color) {
-    for (i, (value, width)) in values
-        .into_iter()
-        .zip([240., 76., 126., 126., 126., 190.])
-        .enumerate()
-    {
-        let name = i == 0;
-        // 为较大的属性和超过勇士生命的损失预留完整的数字宽度。
-        let size = if name || !value.is_ascii() {
-            size
-        } else {
-            size.min((width - 12.) / (value.len() as f32 * 0.65))
-        };
-        commands.spawn((
-            ChildOf(row),
-            Pickable::IGNORE,
-            Node {
-                width: px(width),
-                padding: if name {
-                    UiRect::left(px(88))
-                } else {
-                    UiRect::right(px(10))
-                },
-                ..default()
-            },
-            text(value, size, color),
-            TextLayout::justify(if name { Justify::Left } else { Justify::Right }),
-        ));
-    }
-}
-
-fn details(commands: &mut Commands, body: Entity, entry: &Entry, ink: Color) {
-    let header = band(commands, body, 86., Color::NONE);
-    label(commands, header, entry.name, 26., ink);
-    let reward = entry.reward;
-    label(
-        commands,
-        header,
-        &format!(
-            "击败奖励    金币 {}    经验 {}",
-            reward.gold, reward.experience
-        ),
-        21.,
-        ink,
-    );
-    if let Some(info) = entry.info {
-        let notes = commands
-            .spawn((
-                ChildOf(body),
-                Pickable::IGNORE,
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    row_gap: px(12),
-                    ..default()
-                },
-            ))
-            .id();
-        for special in info.specials {
-            label(
-                commands,
-                notes,
-                &format!("{}    {}", special.name, special.effect),
-                21.,
-                ink,
-            );
-        }
-        if let Some(description) = info.description {
-            label(commands, notes, description, 21., ink);
-        }
-    }
-}
-
-fn label(commands: &mut Commands, parent: Entity, value: &str, size: f32, color: Color) {
-    commands.spawn((ChildOf(parent), Pickable::IGNORE, text(value, size, color)));
-}
-
-fn text(value: &str, size: f32, color: Color) -> impl Bundle {
+fn text(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
     (
-        Text::new(value),
+        Pickable::IGNORE,
+        Text::new(value.into()),
         TextFont {
             font_size: FontSize::Px(size),
             ..default()
         },
         TextColor(color),
     )
+}
+
+fn loss_text(loss: Loss) -> String {
+    match loss {
+        Loss::Finite(value) => value.to_string(),
+        Loss::Infinite => "∞".to_owned(),
+    }
+}
+
+// 单次战斗的预计损失可能有二十位，数字较长时在原栏内缩小显示。
+fn stat(
+    commands: &mut Commands,
+    parent: Entity,
+    label: &str,
+    value: String,
+    tint: Color,
+    color: Color,
+    width: f32,
+) {
+    let row = container(
+        commands,
+        parent,
+        Node {
+            width: px(width),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween,
+            ..default()
+        },
+    );
+    let size = 28_f32.min((width - 66.) / (value.chars().count() as f32 * 0.62));
+    commands.spawn((ChildOf(row), text(label, 26., tint)));
+    commands.spawn((
+        ChildOf(row),
+        Node {
+            width: px(width - 66.),
+            ..default()
+        },
+        TextLayout::justify(Justify::Center),
+        text(value, size, color),
+    ));
 }
