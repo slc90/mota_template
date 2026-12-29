@@ -27,6 +27,7 @@ player_config = { path = "crates/config" }
 player_game_menu = { path = "crates/game_menu" }
 player_keyboard = { path = "crates/keyboard" }
 player_lifecycle = { path = "crates/lifecycle" }
+player_map_damage = { path = "crates/map_damage" }
 player_map_scene = { path = "crates/map_scene" }
 player_movement = { path = "crates/movement" }
 player_new_game = { path = "crates/new_game" }

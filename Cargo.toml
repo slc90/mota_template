@@ -24,6 +24,7 @@ members = [
   "player/crates/game_menu",
   "player/crates/keyboard",
   "player/crates/lifecycle",
+  "player/crates/map_damage",
   "player/crates/map_scene",
   "player/crates/monster_handbook",
   "player/crates/movement",

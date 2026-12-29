@@ -3976,6 +3976,7 @@ dependencies = [
  "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
+ "player_map_damage",
  "player_map_scene",
  "player_movement",
  "player_new_game",
@@ -4919,6 +4920,17 @@ dependencies = [
  "schemars",
  "serde",
  "tracing",
+]
+
+[[package]]
+name = "player_map_damage"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_map",
+ "mota_map_index",
+ "mota_map_render",
+ "mota_project",
 ]
 
 [[package]]

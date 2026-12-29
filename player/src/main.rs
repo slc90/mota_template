@@ -57,6 +57,7 @@ fn run() -> Result<AppExit> {
         player_title_screen::TitleScreenPlugin,
         player_game_menu::GameMenuPlugin,
         player_play_view::PlayViewPlugin,
+        player_map_damage::MapDamagePlugin,
     ));
     app.configure_sets(
         Update,
