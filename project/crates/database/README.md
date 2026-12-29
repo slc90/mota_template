@@ -8,6 +8,7 @@ src/
 ├── characters.rs  # 定义角色类型和外观
 ├── items.rs       # 定义道具类型和使用效果
 ├── monsters.rs    # 定义怪物类型、战斗属性和击败奖励
+├── shops.rs       # 定义金币商店的价格和属性增量
 ├── terrains.rs    # 定义地形类型和剧情触发点
 ├── catalog.rs     # 安排浏览顺序，指定各分类的读取函数
 └── catalog/

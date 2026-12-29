@@ -7,6 +7,7 @@ mod catalog;
 pub mod characters;
 pub mod items;
 pub mod monsters;
+pub mod shops;
 pub mod terrains;
 
 pub use catalog::database;

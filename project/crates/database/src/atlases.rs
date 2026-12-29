@@ -16,6 +16,17 @@ pub const HERO_ATLAS: AtlasInfo = AtlasInfo {
     },
 };
 
+/// 神像与人物图集。
+pub const STATUE_ATLAS: AtlasInfo = AtlasInfo {
+    image: mota_project_images::characters::STATUES,
+    layout: AtlasLayout {
+        frame_width: 32,
+        frame_height: 32,
+        columns: 4,
+        rows: 4,
+    },
+};
+
 /// 绿头怪图集。
 pub const GREEN_SLIME_ATLAS: AtlasInfo = AtlasInfo {
     image: GREEN_SLIME,
@@ -67,6 +78,7 @@ pub const ATLASES: &[AtlasInfo] = &[
     DRAGON_ATLAS,
     ATTACK_ATLAS,
     HERO_ATLAS,
+    STATUE_ATLAS,
 ];
 
 /// 在地图场景实例化之前准备本塔的图集。

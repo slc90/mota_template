@@ -7,6 +7,7 @@ pub use mota_project_database::attributes;
 pub use mota_project_database::characters::{Facing, Hero, StepDuration};
 pub use mota_project_database::database;
 pub use mota_project_database::monsters::{Monster, MonsterInfo, Reward, SpecialAttribute};
+pub use mota_project_database::shops::GoldShop;
 pub use mota_project_events as game;
 pub use mota_project_events::{events, install_events};
 pub use mota_project_images::ProjectImagePlugin;

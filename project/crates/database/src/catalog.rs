@@ -3,7 +3,8 @@ mod objects;
 mod pictures;
 
 use crate::{
-    animations::ANIMATIONS, atlases::ATLASES, characters::Hero, items::*, monsters::*, terrains::*,
+    animations::ANIMATIONS, atlases::ATLASES, characters::Hero, items::*, monsters::*,
+    shops::GoldShop, terrains::*,
 };
 use mota_database::{Category, Database};
 
@@ -31,6 +32,9 @@ pub fn database() -> Database {
         Category::new("角色", [])
             .object::<Hero>()
             .browse(|d| d.image.name.into(), objects::character),
+        Category::new("商店", [])
+            .object::<GoldShop>()
+            .browse(|d| d.name.into(), objects::shop),
         Category::new("图集", ATLASES.iter().copied())
             .browse(pictures::atlas_name, pictures::atlas),
         Category::new("动画", ANIMATIONS.iter().copied())

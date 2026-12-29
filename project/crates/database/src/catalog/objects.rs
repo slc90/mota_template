@@ -1,7 +1,7 @@
 use super::pictures;
 use crate::{
     characters::CharacterDefinition, items::ItemDefinition, monsters::MonsterDefinition,
-    terrains::TerrainDefinition,
+    shops::ShopDefinition, terrains::TerrainDefinition,
 };
 use mota_database::Detail;
 use mota_details::{Details, ViewerDetails};
@@ -62,5 +62,18 @@ pub(super) fn character(d: &CharacterDefinition) -> Vec<Detail> {
 pub(super) fn item(d: &ItemDefinition) -> Vec<Detail> {
     let mut details = pictures::original(d.image);
     details.extend(fields(&d.effect));
+    details
+}
+
+pub(super) fn shop(d: &ShopDefinition) -> Vec<Detail> {
+    let mut details = pictures::frame(d.appearance);
+    details.extend([
+        Detail::Field("首次购买", format!("{} 金币", d.first_price)),
+        Detail::Field("每次购买后", format!("全塔涨价 {} 金币", d.price_step)),
+    ]);
+    details.extend(
+        d.offers
+            .map(|offer| Detail::Field("可选提升", offer.to_string())),
+    );
     details
 }
