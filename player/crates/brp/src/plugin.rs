@@ -83,7 +83,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_state",
                 STATE,
-                "读取当前界面和选中项。手册和物品的 selected 为从零开始的序号，楼传为预览地图的实体编号。",
+                "读取当前界面和选中项。手册返回条目序号，物品返回分类和分类内序号，楼传为预览地图的实体编号。",
             )
             .result_schema_for::<State>(),
         )

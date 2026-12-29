@@ -1,116 +1,79 @@
-use bevy::{prelude::*, text::FontSize};
-use bevy_widgetry::theme::WidgetryTheme;
-use mota_project::{
-    Hero, TELEPORTER, YELLOW_KEY,
-    game::{Inventory, Possession},
-};
-use player_lifecycle::{GameMenuChoice, Screen};
+mod view;
 
-pub(super) fn show(
-    mut commands: Commands,
-    screen: Res<Screen>,
-    theme: Res<WidgetryTheme>,
-    panel: Query<Entity, With<crate::view::RightPanel>>,
-    bag: Query<Ref<Inventory>, With<Hero>>,
-    images: Res<mota_image::LoadedImages>,
-) -> Result {
-    let selected = match *screen {
-        Screen::GameMenu(Some(GameMenuChoice::Items)) => None,
-        Screen::Items(index) => Some(index),
-        _ => return Ok(()),
-    };
-    let bag = bag.single()?;
-    if !screen.is_changed() && !theme.is_changed() && !bag.is_changed() {
-        return Ok(());
-    }
-    let root = panel.single()?;
-    commands.entity(root).despawn_children();
-    let list = &theme.list_view;
-    let body = commands
-        .spawn((
-            ChildOf(root),
-            Node {
-                flex_direction: FlexDirection::Column,
-                padding: UiRect::all(px(24)),
-                row_gap: px(6),
-                ..default()
-            },
-        ))
-        .id();
-    if bag.items().next().is_none() {
-        commands.spawn((
-            ChildOf(body),
-            label("暂无物品", 26., list.container.normal.foreground),
-        ));
-    }
-    for (index, item) in bag.items().enumerate() {
-        let (image, title, usage) = match item {
-            Possession::Teleporter => (
-                Some(TELEPORTER),
-                TELEPORTER.name.to_owned(),
-                "在去过的楼层之间传送　快捷键 G",
-            ),
-            Possession::YellowKeys(n) => (
-                Some(YELLOW_KEY),
-                format!("{} × {n}", YELLOW_KEY.name),
-                "开黄门时自动使用",
-            ),
-            Possession::Sword => (None, "宝剑".to_owned(), "解除红龙封印的信物"),
-        };
-        let style = if selected == Some(index) {
-            list.item.selected
-        } else {
-            list.item.normal
-        };
-        let row = commands
-            .spawn((
-                ChildOf(body),
-                Node {
-                    height: px(84),
-                    padding: UiRect::horizontal(px(18)),
-                    column_gap: px(18),
-                    align_items: AlignItems::Center,
-                    ..default()
-                },
-                BackgroundColor(style.background),
-            ))
-            .id();
-        let icon = commands
-            .spawn((
-                ChildOf(row),
-                Node {
-                    width: px(48),
-                    height: px(48),
-                    ..default()
-                },
-            ))
-            .id();
-        if let Some(info) = image {
-            commands.entity(icon).insert(ImageNode::new(
-                images.image(info).ok_or("物品图片未加载")?.clone(),
-            ));
-        }
-        commands.spawn((
-            ChildOf(row),
-            Node {
-                flex_grow: 1.,
-                ..default()
-            },
-            label(title, 26., style.foreground),
-        ));
-        commands.spawn((ChildOf(row), label(usage, 21., style.foreground)));
-    }
-    Ok(())
+use bevy::prelude::KeyCode;
+use mota_project::game::{Inventory, Possession};
+use player_lifecycle::{GameMenuChoice, Screen};
+pub(super) use view::show;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Category {
+    All,
+    Treasure,
+    Keys,
+    Story,
 }
 
-fn label(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
-    (
-        Text::new(value.into()),
-        TextFont {
-            font_size: FontSize::Px(size),
-            ..default()
-        },
-        TextColor(color),
-        Pickable::IGNORE,
-    )
+impl Category {
+    fn title(self) -> &'static str {
+        match self {
+            Self::All => "全部",
+            Self::Treasure => "宝物",
+            Self::Keys => "钥匙",
+            Self::Story => "剧情物品",
+        }
+    }
+
+    fn includes(self, item: Possession) -> bool {
+        self == Self::All
+            || self
+                == match item {
+                    Possession::Teleporter => Self::Treasure,
+                    Possession::YellowKeys(_) => Self::Keys,
+                    Possession::Sword => Self::Story,
+                }
+    }
+}
+
+// 分类和物品均从当前背包筛选，导航与画面使用相同的顺序。
+fn categories(bag: &Inventory) -> impl Iterator<Item = Category> {
+    [
+        Category::All,
+        Category::Treasure,
+        Category::Keys,
+        Category::Story,
+    ]
+    .into_iter()
+    .filter(|category| bag.items().any(|item| category.includes(item)))
+}
+
+fn entries(bag: &Inventory, category: Category) -> impl Iterator<Item = Possession> {
+    bag.items().filter(move |&item| category.includes(item))
+}
+
+/// 左右切换分类，上下选择物品，只有选中楼层传送器时才能发起楼传。
+pub fn browse_items(
+    category: usize,
+    index: usize,
+    key: KeyCode,
+    bag: &Inventory,
+    open_teleporter: impl FnOnce() -> Option<Screen>,
+) -> Screen {
+    let back = Screen::GameMenu(Some(GameMenuChoice::Items));
+    let Some(group) = categories(bag).nth(category) else {
+        return back;
+    };
+    let groups = categories(bag).count();
+    let count = entries(bag, group).count();
+    let (category, index) = match key {
+        KeyCode::Escape | KeyCode::KeyX => return back,
+        KeyCode::ArrowLeft => ((category + groups - 1) % groups, 0),
+        KeyCode::ArrowRight => ((category + 1) % groups, 0),
+        KeyCode::ArrowUp => (category, (index + count - 1) % count),
+        KeyCode::ArrowDown => (category, (index + 1) % count),
+        KeyCode::Enter if entries(bag, group).nth(index) == Some(Possession::Teleporter) => {
+            return open_teleporter().unwrap_or(back);
+        }
+        _ => (category, index),
+    };
+    Screen::Items { category, index }
 }

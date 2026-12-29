@@ -30,6 +30,7 @@ enum Selection {
     Title(TitleChoice),
     GameMenu(GameMenuChoice),
     Entry(usize),
+    Item { category: usize, index: usize },
     MapEntity(u64),
 }
 
@@ -40,7 +41,9 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
         Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
         Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Entry(index))),
-        Screen::Items(index) => (Page::Items, Some(Selection::Entry(index))),
+        Screen::Items { category, index } => {
+            (Page::Items, Some(Selection::Item { category, index }))
+        }
         Screen::FloorSelect(root) => (
             Page::FloorSelect,
             Some(Selection::MapEntity(root.to_bits())),

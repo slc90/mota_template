@@ -47,7 +47,7 @@ fn mount(
     if !matches!(
         *screen,
         Screen::GameMenu(_)
-            | Screen::Items(_)
+            | Screen::Items { .. }
             | Screen::MonsterHandbook(_)
             | Screen::MonsterDetail(_)
     ) {
@@ -139,7 +139,7 @@ fn paint(
 ) {
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
-        Screen::Items(_) => Some(GameMenuChoice::Items),
+        Screen::Items { .. } => Some(GameMenuChoice::Items),
         Screen::MonsterHandbook(_) | Screen::MonsterDetail(_) => {
             Some(GameMenuChoice::MonsterHandbook)
         }
@@ -148,9 +148,9 @@ fn paint(
     if !screen.is_changed() && !theme.is_changed() {
         return;
     }
-    // 详情页铺满画布，保留右栏的列表滚动位置。
+    // 物品页和怪物详情页使用整个画布。
     for mut node in &mut sidebar {
-        node.display = if matches!(*screen, Screen::MonsterDetail(_)) {
+        node.display = if matches!(*screen, Screen::MonsterDetail(_) | Screen::Items { .. }) {
             Display::None
         } else {
             Display::Flex

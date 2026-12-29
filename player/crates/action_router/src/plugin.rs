@@ -74,6 +74,16 @@ fn dispatch(
             }
             continue;
         }
+        if let Screen::Items { category, index } = *screen {
+            if let Ok(inventory) = bag.single() {
+                let next =
+                    player_game_menu::browse_items(category, index, change.key, inventory, || {
+                        floors.open()
+                    });
+                screen.set_if_neq(next);
+            }
+            continue;
+        }
         let Some(action) = menu_action(change.key) else {
             continue;
         };
@@ -106,27 +116,15 @@ fn dispatch(
                 };
                 player_game_menu::navigate(choice, action, &handbook, inventory)
             }
-            Screen::Items(index) => {
-                let Ok(inventory) = bag.single() else {
-                    continue;
-                };
-                if matches!(action, MenuAction::Confirm)
-                    && inventory.items().nth(index)
-                        == Some(mota_project::game::Possession::Teleporter)
-                    && let Some(next) = floors.open()
-                {
-                    next
-                } else {
-                    player_game_menu::browse_items(index, action, inventory)
-                }
-            }
             Screen::MonsterHandbook(index) => handbook.navigate(index, action),
             Screen::MonsterDetail(index) => match action {
                 MenuAction::ToggleMenu => Screen::MonsterHandbook(index),
                 _ => continue,
             },
             Screen::GameOver if matches!(action, MenuAction::Confirm) => Screen::Exiting,
-            Screen::FloorSelect(_) | Screen::GameOver | Screen::Exiting => continue,
+            Screen::Items { .. } | Screen::FloorSelect(_) | Screen::GameOver | Screen::Exiting => {
+                continue;
+            }
         };
         screen.set_if_neq(next);
     }

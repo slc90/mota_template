@@ -41,23 +41,13 @@ pub fn navigate(
         (MenuAction::Confirm, Some(i)) => {
             return match ITEMS[i].choice {
                 GameMenuChoice::MonsterHandbook => handbook.open(),
-                GameMenuChoice::Items if inventory.items().next().is_some() => Screen::Items(0),
+                GameMenuChoice::Items if inventory.items().next().is_some() => Screen::Items {
+                    category: 0,
+                    index: 0,
+                },
                 GameMenuChoice::Items => Screen::GameMenu(selected),
             };
         }
     };
     Screen::GameMenu(next.map(|item| item.choice))
-}
-
-/// 浏览物品，返回时保留左栏选择。
-pub fn browse_items(index: usize, action: MenuAction, inventory: &Inventory) -> Screen {
-    let count = inventory.items().count();
-    if count == 0 || matches!(action, MenuAction::ToggleMenu) {
-        return Screen::GameMenu(Some(GameMenuChoice::Items));
-    }
-    Screen::Items(match action {
-        MenuAction::Previous => (index + count - 1) % count,
-        MenuAction::Next => (index + 1) % count,
-        _ => index,
-    })
 }
