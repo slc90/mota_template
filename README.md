@@ -1,0 +1,40 @@
+# 魔塔工程
+
+```text
+mota_template/
+├── Cargo.toml      # Rust 工作区成员、依赖和构建配置
+├── Cargo.lock      # 工作区依赖版本
+├── assets/         # 本地素材，需在编译前准备
+│   ├── images/     # 图片
+│   ├── music/      # 音乐
+│   └── sounds/     # 音效
+├── crates/         # 工程定义、游戏规则和共用库
+├── player/         # 用键盘游玩和调试游戏
+├── viewer/         # 只读查看地图、事件、数据库和素材
+├── docs/           # 工程文档
+│   ├── features/   # 功能需求
+│   └── design/     # 架构和功能设计
+├── AGENTS.md       # 工程导航与开发约定
+├── rules/          # 常用命令、crate 划分、日志和提交规则
+├── .cargo/         # Windows 链接器配置
+├── .githooks/      # 提交前检查
+├── .gitattributes  # Git 文件属性
+├── .gitignore      # 本地素材与构建产物等忽略项
+└── rustfmt.toml    # Rust 格式化配置
+```
+
+[Player](player/README.md) · [Viewer](viewer/README.md) · [游戏定义与规则](crates/README.md)
+
+## 运行
+
+本地素材不随 Git 提交。按上面的目录准备素材，Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。在工作区根目录用 PowerShell 运行所需程序。
+
+```powershell
+# 游玩
+cargo run --bin Player
+
+# 查看工程
+cargo run --bin Viewer
+```
+
+[功能需求](docs/features/README.md) · [项目架构](docs/design/项目架构.md) · [常用命令](rules/common-commands.md)

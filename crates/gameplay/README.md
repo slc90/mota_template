@@ -1,0 +1,16 @@
+# 玩法规则
+
+```text
+gameplay/
+├── ailments/     # 异常状态
+├── battle/       # 普通战斗
+├── control/      # 勇士操作权
+├── dialogue/     # 剧情对话
+├── doors/        # 开门规则
+├── interaction/  # 地图交互
+├── inventory/    # 勇士背包
+├── items/        # 道具拾取
+├── movement/     # 移动规则
+├── shops/        # 金币商店交易
+└── travel/       # 楼梯与楼层传送
+```

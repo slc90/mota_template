@@ -1,5 +1,16 @@
 # 魔塔数据库
 
-`object` 定义对象与初始数据的关联、查看图层和通行规则。`attributes` 提供可组合的属性。`atlases`、`animations` 和 `appearance` 分别定义图集、动画和对象外观。
-
-按游戏概念在 `characters`、`monsters`、`items`、`shops`、`terrains` 中声明具体类型。由 `catalog` 组织各类定义和条目顺序，详情展示由 `viewer_database_view` 负责。
+```text
+database/
+├── animations/  # 动画定义
+├── appearance/  # 精灵尺寸、待机动画与绘制顺序
+├── atlases/     # 规则图集
+├── attributes/  # 勇士和怪物共用的属性组件
+├── catalog/     # 数据库目录
+├── characters/  # 角色定义
+├── items/       # 道具定义
+├── monsters/    # 怪物定义
+├── object/      # 对象初始定义、查看图层与通行规则
+├── shops/       # 商店定义
+└── terrains/    # 地形定义
+```

@@ -2,12 +2,17 @@
 
 ```text
 src/
-├── lib.rs        # 导出视图插件和挂载入口
-├── browser.rs    # 从工程目录挂载三栏，按分类建立条目列表
-├── selection.rs  # 切换分类、保留条目选择并更新高亮
-├── pane.rs       # 创建滚动区域，恢复可见视口的位置
-├── animation.rs  # 播放控制、帧选择与高亮
-├── animation/
-│   └── stage.rs  # 对齐并叠放预览画面中的图层
-└── details.rs    # 展示条目字段、图片和分组
+├── lib.rs            # 导出视图插件和挂载入口
+├── browser.rs        # 从工程目录挂载三栏，按分类建立条目列表
+├── selection.rs      # 切换分类、保留条目选择并更新高亮
+├── pane.rs           # 创建滚动区域，恢复可见视口的位置
+├── animation.rs      # 播放控制、帧选择与高亮
+├── animation/        # 动画预览
+│   └── stage.rs      # 对齐并叠放预览画面中的图层
+├── details.rs        # 展示条目字段、图片和分组
+├── catalog.rs        # 将数据库分类转换为可浏览的条目和详情
+└── catalog/          # 各类条目的详情生成
+    ├── animation.rs  # 解析动画图层和帧信息
+    ├── objects.rs    # 收集地形、怪物、角色、道具和商店的字段
+    └── pictures.rs   # 生成原图、图集和单帧的预览信息
 ```

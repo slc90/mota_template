@@ -1,3 +1,5 @@
+# player_config · Player 本机配置
+
 ```text
 src/
 ├── lib.rs     # 导出 PlayerConfig
