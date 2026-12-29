@@ -1,11 +1,12 @@
 use crate::roles::*;
+use crate::teleport::{Tower, destination};
 use mota_map::{EventLayer, MapDefinition, map};
 use mota_project_database::{characters::*, items::*, monsters::*, shops::GoldShop, terrains::*};
 
 pub(crate) static MAP: MapDefinition = MapDefinition {
     name: "一楼",
     scene: || {
-        map! {
+        let layout = map! {
             size: (15, 15),
             fill Floor;
             border Wall;
@@ -37,6 +38,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Dragon at (6, 10) { SealGuardian EventLayer };
             Stairs at (7, 13) { TowerExit };
             StoryTrigger at (7, 5) { SwordAltar };
-        }
+        };
+        Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },
 };

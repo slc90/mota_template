@@ -1,11 +1,12 @@
 use crate::roles::*;
+use crate::teleport::{Tower, destination};
 use mota_map::{EventLayer, MapDefinition, map};
 use mota_project_database::{items::*, monsters::*, shops::GoldShop, terrains::*};
 
 pub(crate) static MAP: MapDefinition = MapDefinition {
     name: "二楼",
     scene: || {
-        map! {
+        let layout = map! {
             size: (21, 13),
             fill Floor;
             border Wall;
@@ -24,6 +25,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             GreenSlime at [(2,5), (8,6), (12,6), (18,3)];
             BlueGem at [(8,10), (18,2)];
             RedPotion at [(6,1), (13,10)];
-        }
+        };
+        Box::new((layout, destination(Tower::Main, 2, 2, 1)))
     },
 };

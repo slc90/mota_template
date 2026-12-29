@@ -1,11 +1,12 @@
 use crate::roles::*;
+use crate::teleport::{Tower, destination};
 use mota_map::{MapDefinition, map};
 use mota_project_database::{items::*, monsters::*, terrains::*};
 
 pub(crate) static MAP: MapDefinition = MapDefinition {
     name: "地下一层",
     scene: || {
-        map! {
+        let layout = map! {
             size: (11, 17),
             fill Floor;
             border Wall;
@@ -19,6 +20,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             RedPotion at [(1,11), (9,6)];
             Stairs at (1,1) { PassageEntry };
             Stairs at (9,15) { VaultExit };
-        }
+        };
+        Box::new((layout, destination(Tower::Underground, 1, 2, 1)))
     },
 };

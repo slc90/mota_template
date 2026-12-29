@@ -4,6 +4,8 @@ mod annex;
 mod catalog;
 mod main_tower;
 pub mod roles;
+mod teleport;
 mod underground;
+pub use teleport::{Destination, Tower};
 
 pub use catalog::{START_MAP, maps};

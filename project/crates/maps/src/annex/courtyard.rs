@@ -1,10 +1,11 @@
+use crate::teleport::{Tower, destination};
 use mota_map::{MapDefinition, map};
 use mota_project_database::{items::*, monsters::*, terrains::*};
 
 pub(super) static MAP: MapDefinition = MapDefinition {
     name: "庭院",
     scene: || {
-        map! {
+        let layout = map! {
             size: (25, 21),
             fill Floor;
             border Wall;
@@ -27,6 +28,7 @@ pub(super) static MAP: MapDefinition = MapDefinition {
             Dragon at (20,17);
             GreenSlime at [(6,7), (18,13), (12,14)];
             Bat at [(6,13), (18,7)];
-        }
+        };
+        Box::new((layout, destination(Tower::Annex, 1, 12, 10)))
     },
 };
