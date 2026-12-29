@@ -19,6 +19,7 @@ enum Page {
     MonsterHandbook,
     MonsterDetail,
     Items,
+    FloorSelect,
     GameOver,
     Exiting,
 }
@@ -29,6 +30,7 @@ enum Selection {
     Title(TitleChoice),
     GameMenu(GameMenuChoice),
     Entry(usize),
+    MapEntity(u64),
 }
 
 fn snapshot(screen: Screen) -> BrpResult {
@@ -39,6 +41,10 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
         Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Entry(index))),
         Screen::Items(index) => (Page::Items, Some(Selection::Entry(index))),
+        Screen::FloorSelect(root) => (
+            Page::FloorSelect,
+            Some(Selection::MapEntity(root.to_bits())),
+        ),
         Screen::GameOver => (Page::GameOver, None),
         Screen::Exiting => (Page::Exiting, None),
     };
@@ -61,6 +67,9 @@ enum Key {
     ArrowLeft,
     ArrowRight,
     KeyZ,
+    KeyG,
+    KeyQ,
+    KeyE,
     ArrowUp,
     ArrowDown,
     Enter,
@@ -87,6 +96,9 @@ fn change(params: Option<Value>, world: &mut World, states: &[bool]) -> BrpResul
     let code = match key {
         Key::ArrowLeft => KeyCode::ArrowLeft,
         Key::ArrowRight => KeyCode::ArrowRight,
+        Key::KeyG => KeyCode::KeyG,
+        Key::KeyQ => KeyCode::KeyQ,
+        Key::KeyE => KeyCode::KeyE,
         Key::KeyZ => KeyCode::KeyZ,
         Key::ArrowUp => KeyCode::ArrowUp,
         Key::ArrowDown => KeyCode::ArrowDown,

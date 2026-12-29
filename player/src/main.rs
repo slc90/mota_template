@@ -56,6 +56,7 @@ fn run() -> Result<AppExit> {
         player_movement::MovementPlugin,
         player_title_screen::TitleScreenPlugin,
         player_game_menu::GameMenuPlugin,
+        player_floor_travel::FloorTravelPlugin,
         player_play_view::PlayViewPlugin,
         player_map_damage::MapDamagePlugin,
     ));

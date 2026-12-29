@@ -37,6 +37,8 @@ pub enum Screen {
     MonsterHandbook(usize),
     /// 在菜单右栏选择物品。
     Items(usize),
+    /// 楼层选择界面正在预览的地图根实体。
+    FloorSelect(Entity),
     /// 全屏查看同一条目的详情，返回时恢复列表选择。
     MonsterDetail(usize),
     /// 本局结束，保留最后的地图和状态栏。
@@ -48,3 +50,13 @@ pub enum Screen {
 /// 需要在游戏内菜单打开时暂停的地图系统。
 #[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct MapActivity;
+
+impl Screen {
+    /// 地图画面跟随预览选择，游戏规则仍以勇士所在楼层为准。
+    pub fn displayed_map(self, current: Entity) -> Entity {
+        match self {
+            Self::FloorSelect(root) => root,
+            _ => current,
+        }
+    }
+}

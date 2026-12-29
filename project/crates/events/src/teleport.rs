@@ -21,8 +21,13 @@ pub struct Destinations<'w, 's> {
 
 impl Destinations<'_, '_> {
     /// 勇士是否持有楼层传送器。
-    pub fn unlocked(&self) -> bool {
+    fn unlocked(&self) -> bool {
         self.inventory.single().is_ok_and(|bag| bag.teleporter)
+    }
+
+    /// 打开楼传和确认传送时检查同一份访问记录。
+    pub fn contains(&self, root: Entity) -> bool {
+        self.unlocked() && self.floors.contains(root)
     }
 
     /// 按塔和楼层排列可供选择的目标。
@@ -56,7 +61,7 @@ impl Action<Teleport> for UseTeleporter {
         (choices, mut pending, mut control): SystemParamItem<Self::Params>,
     ) -> Result {
         if **control == HeroControl::Travel && pending.0.is_none() {
-            if choices.unlocked() && choices.floors.contains(event.0) {
+            if choices.contains(event.0) {
                 pending.0 = Some(TravelTarget::Floor(event.0));
             } else {
                 **control = HeroControl::Free;

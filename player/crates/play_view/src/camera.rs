@@ -30,19 +30,31 @@ fn center(length: u32, hero: f32) -> f32 {
 
 pub(super) fn position(
     current: Res<CurrentMap>,
-    maps: Query<&MapSize>,
+    maps: Query<(&MapSize, Option<&mota_project::Destination>)>,
+    screen: Res<player_lifecycle::Screen>,
     hero: Single<(&GridPosition, &Children), With<Hero>>,
     offsets: Query<&mota_map_render::SpriteOffset>,
     cell: Res<CellSize>,
     mut camera: Single<&mut Transform, With<MapCamera>>,
 ) {
-    let Ok(map) = maps.get(current.0) else { return };
-    let (position, children) = *hero;
-    let offset = offsets
-        .iter_many(children.iter())
-        .flatten()
-        .next()
-        .map_or(Vec2::ZERO, |v| v.0);
+    let displayed = screen.displayed_map(current.0);
+    let Ok((map, destination)) = maps.get(displayed) else {
+        return;
+    };
+    // 只有预览其他楼层时才需要传送落点，普通地图仍然跟随勇士。
+    let (position, offset) = if displayed != current.0
+        && let Some(destination) = destination
+    {
+        (&destination.landing, Vec2::ZERO)
+    } else {
+        let (position, children) = *hero;
+        let offset = offsets
+            .iter_many(children.iter())
+            .flatten()
+            .next()
+            .map_or(Vec2::ZERO, |v| v.0);
+        (position, offset)
+    };
     let xy = Vec2::new(
         center(map.width, position.x as f32 + offset.x),
         center(map.height, position.y as f32 + offset.y),

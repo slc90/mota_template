@@ -1,0 +1,17 @@
+[package]
+name = "player_floor_travel"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_image = { path = "../../../crates/image" }
+mota_map_index = { path = "../../../crates/map_index" }
+mota_map_render = { path = "../../../crates/map_render" }
+mota_project = { path = "../../../project" }
+player_lifecycle = { path = "../lifecycle" }
+player_window = { path = "../window" }

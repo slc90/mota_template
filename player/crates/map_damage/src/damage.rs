@@ -28,6 +28,7 @@ pub(super) struct DamageLayer {
 // 文字跟随精灵一起显示和移除。四个方向的黑字叠在彩色数字下方形成描边。
 pub(super) fn spawn(
     mut commands: Commands,
+    screen: Res<player_lifecycle::Screen>,
     current: Res<CurrentMap>,
     sprites: Query<(Entity, &ChildOf), Added<MapSprite>>,
     monsters: Query<(&ChildOf, &Monster, &GridSize)>,
@@ -37,7 +38,7 @@ pub(super) fn spawn(
         let Ok((floor, monster, size)) = monsters.get(parent.parent()) else {
             continue;
         };
-        if floor.parent() != current.0 {
+        if floor.parent() != screen.displayed_map(current.0) {
             continue;
         }
         // 精灵原点位于占用区域底边中点，战斗格从左下角算起。
@@ -69,6 +70,7 @@ pub(super) fn spawn(
 }
 
 pub(super) fn sync(
+    screen: Res<player_lifecycle::Screen>,
     current: Res<CurrentMap>,
     floors: Query<&Children>,
     cell: Res<CellSize>,
@@ -77,7 +79,7 @@ pub(super) fn sync(
     sprites: Query<(Ref<MapSprite>, &Children)>,
     mut labels: Query<(&DamageLayer, &mut Text2d, &mut TextFont, &mut TextColor)>,
 ) {
-    let Ok(objects) = floors.get(current.0) else {
+    let Ok(objects) = floors.get(screen.displayed_map(current.0)) else {
         return;
     };
     let (hp, atk, def, shield) = hero.into_inner();

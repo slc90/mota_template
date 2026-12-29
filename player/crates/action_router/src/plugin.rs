@@ -13,7 +13,12 @@ impl Plugin for ActionRouterPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             HandleInput,
-            dispatch.before(player_movement::HandleMovement),
+            (
+                dispatch,
+                player_floor_travel::sync_preview.run_if(resource_changed::<Screen>),
+            )
+                .chain()
+                .before(player_movement::HandleMovement),
         )
         .configure_sets(Update, MapActivity.after(ReadKeyboard));
     }
@@ -30,6 +35,7 @@ fn dispatch(
     access: Option<Res<MenuAccess>>,
     mut dialogue: Option<ResMut<DialogueQueue>>,
     travel: Option<Res<PendingTravel>>,
+    mut floors: player_floor_travel::FloorTravel,
     mut commands: Commands,
 ) {
     for &change in actions.read() {
@@ -50,6 +56,22 @@ fn dispatch(
             }
         }
         if !change.pressed {
+            continue;
+        }
+        if let Screen::FloorSelect(selected) = *screen {
+            if let Ok(mut control) = hero.single_mut() {
+                screen.set_if_neq(floors.navigate(selected, change.key, &mut control));
+            }
+            continue;
+        }
+        if *screen == Screen::Playing && change.key == KeyCode::KeyG {
+            if let (Ok(control), Some(queue), Some(pending)) =
+                (hero.single(), dialogue.as_deref(), travel.as_deref())
+                && control.can_act(queue, pending)
+                && let Some(next) = floors.open()
+            {
+                *screen = next;
+            }
             continue;
         }
         let Some(action) = menu_action(change.key) else {
@@ -88,7 +110,15 @@ fn dispatch(
                 let Ok(inventory) = bag.single() else {
                     continue;
                 };
-                player_game_menu::browse_items(index, action, inventory)
+                if matches!(action, MenuAction::Confirm)
+                    && inventory.items().nth(index)
+                        == Some(mota_project::game::Possession::Teleporter)
+                    && let Some(next) = floors.open()
+                {
+                    next
+                } else {
+                    player_game_menu::browse_items(index, action, inventory)
+                }
             }
             Screen::MonsterHandbook(index) => handbook.navigate(index, action),
             Screen::MonsterDetail(index) => match action {
@@ -96,7 +126,7 @@ fn dispatch(
                 _ => continue,
             },
             Screen::GameOver if matches!(action, MenuAction::Confirm) => Screen::Exiting,
-            Screen::GameOver | Screen::Exiting => continue,
+            Screen::FloorSelect(_) | Screen::GameOver | Screen::Exiting => continue,
         };
         screen.set_if_neq(next);
     }

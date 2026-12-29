@@ -3973,6 +3973,7 @@ dependencies = [
  "player_action_router",
  "player_brp",
  "player_config",
+ "player_floor_travel",
  "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
@@ -4856,6 +4857,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_project",
+ "player_floor_travel",
  "player_game_menu",
  "player_keyboard",
  "player_lifecycle",
@@ -4890,6 +4892,19 @@ version = "0.1.0"
 dependencies = [
  "mota_config",
  "serde",
+]
+
+[[package]]
+name = "player_floor_travel"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_image",
+ "mota_map_index",
+ "mota_map_render",
+ "mota_project",
+ "player_lifecycle",
+ "player_window",
 ]
 
 [[package]]
@@ -4933,6 +4948,7 @@ dependencies = [
  "mota_map_index",
  "mota_map_render",
  "mota_project",
+ "player_lifecycle",
 ]
 
 [[package]]

@@ -83,7 +83,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_state",
                 STATE,
-                "读取当前界面和选中项。浏览怪物手册时，selected 为从零开始的条目序号。",
+                "读取当前界面和选中项。手册和物品的 selected 为从零开始的序号，楼传为预览地图的实体编号。",
             )
             .result_schema_for::<State>(),
         )
@@ -91,7 +91,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_press_key",
                 PRESS_KEY,
-                "点按一次并返回新状态。KeyZ 原地转向。Escape 或 KeyX 打开菜单或逐层返回，上下键选择，Enter 确认或查看怪物详情。确认退出会直接结束进程。",
+                "点按一次并返回新状态。KeyZ 原地转向，KeyG 使用楼传，KeyQ 和 KeyE 切换塔。Escape 或 KeyX 打开菜单或逐层返回，上下键选择，Enter 确认或查看怪物详情。确认退出会直接结束进程。",
             )
             .params_schema_for::<PressKey>()
             .result_schema_for::<State>(),
