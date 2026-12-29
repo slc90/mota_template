@@ -54,9 +54,8 @@ pub(super) fn row(
             ..default()
         },
     );
-    let name = format!("{} ×{}", entry.name, entry.count);
-    let size = 26_f32.min(182. / name.chars().count() as f32);
-    commands.spawn((ChildOf(identity), text(name, size, Color::WHITE)));
+    let size = 26_f32.min(182. / entry.name.chars().count() as f32);
+    commands.spawn((ChildOf(identity), text(entry.name, size, Color::WHITE)));
     let specials = entry.info.map_or(&[][..], |info| info.specials);
     let (summary, color) = match specials {
         [] => ("普通".to_owned(), Color::WHITE),

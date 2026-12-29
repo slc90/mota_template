@@ -8,7 +8,7 @@ use mota_project::{
 };
 use player_keyboard::MenuAction;
 use player_lifecycle::{GameMenuChoice, Screen};
-use std::collections::HashMap;
+use std::collections::HashSet;
 
 /// 按当前楼层的父子关系读取怪物。标题画面还没有当前地图。
 #[derive(SystemParam)]
@@ -39,7 +39,6 @@ pub(super) struct Entry<'a> {
     pub stats: Combatant,
     pub reward: &'a Reward,
     pub info: Option<&'a MonsterInfo>,
-    pub count: usize,
 }
 
 const MENU: Screen = Screen::GameMenu(Some(GameMenuChoice::MonsterHandbook));
@@ -54,14 +53,14 @@ impl Handbook<'_, '_> {
             return Vec::new();
         };
         // 首次出现的顺序决定条目顺序，坐标和机关角色不参与分组。
-        let mut indices = HashMap::new();
-        let mut entries: Vec<Entry> = Vec::new();
+        let mut seen = HashSet::new();
+        let mut entries = Vec::new();
         for (entity, kind, name, &health, &attack, &defense, reward, info) in
             self.monsters.iter_many(children.iter()).flatten()
         {
             let name = name.as_str();
             let key = (kind, name, health.0, attack.0, defense.0, reward, info);
-            let index = indices.entry(key).or_insert_with(|| {
+            if seen.insert(key) {
                 entries.push(Entry {
                     entity,
                     name,
@@ -72,11 +71,8 @@ impl Handbook<'_, '_> {
                     },
                     reward,
                     info,
-                    count: 0,
                 });
-                entries.len() - 1
-            });
-            entries[*index].count += 1;
+            }
         }
         entries
     }
