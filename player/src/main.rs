@@ -86,7 +86,7 @@ fn run() -> Result<AppExit> {
         use mota_project::attributes::*;
         use mota_project::game::{
             DialogueQueue, HeroControl, Interact, Inventory, MenuAccess, MonsterDefeated,
-            PendingTravel, Poison, Weakness,
+            PendingTravel, Poison, ShopPurchases, Weakness,
         };
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
@@ -99,6 +99,8 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_map_render::SpriteOffset>()
             .register_type::<mota_project::Hero>()
             .register_type::<mota_project::Monster>()
+            .register_type::<mota_project::GoldShop>()
+            .register_type::<ShopPurchases>()
             .register_type::<Level>()
             .register_type::<Health>()
             .register_type::<Attack>()

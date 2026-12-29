@@ -15,6 +15,7 @@ impl Plugin for PlayViewPlugin {
                 (
                     camera::position.after(mota_map_render::UpdateOffsets),
                     crate::dialogue::sync,
+                    crate::shop::sync,
                     status::sync,
                     status::sync_attributes,
                     status::sync_ailments,

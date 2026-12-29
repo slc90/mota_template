@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use mota_project::{
-    Hero,
-    game::{DialogueQueue, HeroControl, MenuAccess, PendingTravel},
+    GOLD_SHOP, Hero,
+    game::{DialogueQueue, HeroControl, MenuAccess, PendingTravel, ShopVisit},
 };
 use player_keyboard::{HandleInput, KeyChange, MenuAction, ReadKeyboard};
 use player_lifecycle::{MapActivity, Screen};
@@ -25,25 +25,34 @@ fn dispatch(
     mut movement: MessageWriter<player_movement::MoveInput>,
     mut screen: ResMut<Screen>,
     handbook: player_monster_handbook::Handbook,
-    hero: Query<&HeroControl, With<Hero>>,
+    mut hero: Query<&mut HeroControl, With<Hero>>,
     access: Option<Res<MenuAccess>>,
     mut dialogue: Option<ResMut<DialogueQueue>>,
     travel: Option<Res<PendingTravel>>,
     mut commands: Commands,
 ) {
     for &change in actions.read() {
-        if *screen == Screen::Playing && player_movement::route(change, &mut movement) {
-            continue;
+        if *screen == Screen::Playing {
+            // 商店仍在地图上显示，先让它接收方向键，避免选择时触发行走。
+            if let Ok(mut control) = hero.single_mut()
+                && let HeroControl::Shopping(visit) = *control
+            {
+                if change.pressed
+                    && let Some(action) = menu_action(change.key)
+                {
+                    control.set_if_neq(HeroControl::Shopping(shop_action(visit, action)));
+                }
+                continue;
+            }
+            if player_movement::route(change, &mut movement) {
+                continue;
+            }
         }
         if !change.pressed {
             continue;
         }
-        let action = match change.key {
-            KeyCode::ArrowUp => MenuAction::Previous,
-            KeyCode::ArrowDown => MenuAction::Next,
-            KeyCode::Enter => MenuAction::Confirm,
-            KeyCode::Escape | KeyCode::KeyX => MenuAction::ToggleMenu,
-            _ => continue,
+        let Some(action) = menu_action(change.key) else {
+            continue;
         };
         let next = match *screen {
             Screen::Title(choice) => player_title_screen::navigate(choice, action, &mut commands),
@@ -78,5 +87,27 @@ fn dispatch(
             Screen::GameOver | Screen::Exiting => continue,
         };
         screen.set_if_neq(next);
+    }
+}
+
+fn menu_action(key: KeyCode) -> Option<MenuAction> {
+    match key {
+        KeyCode::ArrowUp => Some(MenuAction::Previous),
+        KeyCode::ArrowDown => Some(MenuAction::Next),
+        KeyCode::Enter => Some(MenuAction::Confirm),
+        KeyCode::Escape | KeyCode::KeyX => Some(MenuAction::ToggleMenu),
+        _ => None,
+    }
+}
+
+fn shop_action(visit: ShopVisit, action: MenuAction) -> ShopVisit {
+    use ShopVisit::*;
+    let count = GOLD_SHOP.offers.len();
+    match (visit, action) {
+        (Choosing(i), MenuAction::Previous) => Choosing((i + count - 1) % count),
+        (Choosing(i), MenuAction::Next) => Choosing((i + 1) % count),
+        (Choosing(i), MenuAction::Confirm) => Buy(i),
+        (Choosing(_), MenuAction::ToggleMenu) | (Insufficient, MenuAction::Confirm) => Leave,
+        _ => visit,
     }
 }
