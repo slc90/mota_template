@@ -10,7 +10,7 @@ use mota_project::{
 
 const FONT_SIZE: f32 = 18.;
 const INFINITY_SIZE: f32 = 34.;
-const ROW_SPACING: f32 = 28.;
+const ROW_SPACING: f32 = 22.;
 const INSET: f32 = 3.;
 
 #[derive(Clone, Copy)]
