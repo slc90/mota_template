@@ -1,0 +1,8 @@
+//! 常规交互、机关和剧情的流程编排。
+
+mod actions;
+mod catalog;
+mod conditions;
+mod messages;
+pub use catalog::{events, install_events};
+pub use messages::*;

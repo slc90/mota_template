@@ -8,11 +8,11 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-bevy.workspace = true
-mota_project = { path = "../../../project" }
+mota_characters = { path = "../../../crates/database/characters" }
+mota_control = { path = "../../../crates/gameplay/control" }
+mota_event = { path = "../../../crates/event_system/runtime" }
+mota_map_render = { path = "../../../crates/map_system/render" }
+mota_movement = { path = "../../../crates/gameplay/movement" }
 player_keyboard = { path = "../keyboard" }
-mota_map_render = { path = "../../../crates/map_render" }
-mota_map = { path = "../../../crates/map" }
-mota_map_index = { path = "../../../crates/map_index" }
 player_lifecycle = { path = "../lifecycle" }
-mota_event = { path = "../../../crates/event" }
+bevy.workspace = true

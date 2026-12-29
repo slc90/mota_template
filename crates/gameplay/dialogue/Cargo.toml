@@ -1,0 +1,13 @@
+[package]
+name = "mota_dialogue"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_event = { path = "../../event_system/runtime" }
+mota_interaction = { path = "../interaction" }
+bevy.workspace = true

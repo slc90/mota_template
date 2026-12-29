@@ -1,0 +1,18 @@
+[package]
+name = "mota_doors"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../database/characters" }
+mota_event = { path = "../../event_system/runtime" }
+mota_interaction = { path = "../interaction" }
+mota_inventory = { path = "../inventory" }
+mota_map_index = { path = "../../map_system/index" }
+mota_maps = { path = "../../maps" }
+mota_terrains = { path = "../../database/terrains" }
+bevy.workspace = true

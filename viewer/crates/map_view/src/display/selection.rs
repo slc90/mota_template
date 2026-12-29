@@ -4,7 +4,8 @@ use super::{
 };
 use crate::state::{OpenMap, SelectedCell};
 use bevy::{prelude::*, window::PrimaryWindow};
-use mota_map::{GridPosition, MapSize};
+use mota_grid::GridPosition;
+use mota_grid::MapSize;
 use mota_map_render::CellSize;
 
 pub(super) fn click(

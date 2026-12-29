@@ -1,0 +1,160 @@
+//! 角色对象。
+use bevy::prelude::*;
+use mota_animation::HeroWalk;
+use mota_animation::Source;
+use mota_appearance::{Appearance, RenderOrder, SpriteSize};
+use mota_atlas::HERO_ATLAS;
+use mota_attributes::{Attack, Defense, Experience, Gold, Health, Level, Shield};
+use mota_image::ImageInfo;
+use mota_image::characters::HERO;
+use mota_object::InteractiveLayer;
+use mota_object::{DatabaseObject, ObjectDefinition};
+use std::num::NonZeroU32;
+
+/// 角色在地图上的朝向。
+#[derive(Component, Default, Clone, Copy, Reflect, PartialEq, Eq, Debug)]
+#[reflect(Component)]
+pub enum Facing {
+    /// 朝下。
+    #[default]
+    Down,
+    /// 朝左。
+    Left,
+    /// 朝上。
+    Up,
+    /// 朝右。
+    Right,
+}
+
+impl mota_object::PlacementMarker for Facing {}
+
+const DEFAULT_STEP: StepDuration = StepDuration(NonZeroU32::new(125).unwrap());
+
+/// 每走一格所需的毫秒数。
+#[derive(Component, Clone, Copy, Reflect)]
+#[reflect(Component)]
+pub struct StepDuration(pub NonZeroU32);
+
+impl Facing {
+    /// 以地图左下角为原点的单位方向。
+    pub fn offset(self) -> IVec2 {
+        match self {
+            Self::Down => IVec2::NEG_Y,
+            Self::Left => IVec2::NEG_X,
+            Self::Right => IVec2::X,
+            Self::Up => IVec2::Y,
+        }
+    }
+
+    /// 顺时针转过直角。
+    pub fn clockwise(self) -> Self {
+        match self {
+            Self::Down => Self::Left,
+            Self::Left => Self::Up,
+            Self::Up => Self::Right,
+            Self::Right => Self::Down,
+        }
+    }
+}
+
+impl Hero {
+    /// 状态栏固定使用的正面图。
+    pub fn portrait() -> ImageInfo {
+        Self::DEFINITION.image
+    }
+
+    /// 将行走进度映射到等时长的四向行走序列。
+    pub fn sequence_index(progress: f32) -> usize {
+        let len = Self::DEFINITION.walk.down.frames.len();
+        ((progress * len as f32) as usize).min(len - 1)
+    }
+
+    /// 按朝向和序列位置取出地图帧，停步时使用首帧。
+    pub fn frame(facing: Facing, index: usize) -> usize {
+        let walk = Self::DEFINITION.walk;
+        let cycle = match facing {
+            Facing::Down => &walk.down,
+            Facing::Left => &walk.left,
+            Facing::Right => &walk.right,
+            Facing::Up => &walk.up,
+        };
+        cycle.frames[index].content
+    }
+}
+
+/// 勇士的行走动画与每格耗时共用同一参数。
+pub static HERO_WALK: HeroWalk = mota_animation::hero_walk(DEFAULT_STEP.0.get());
+
+/// 角色的初始外观和属性。
+pub struct CharacterDefinition {
+    /// 原始图片。
+    pub image: ImageInfo,
+    walk: &'static HeroWalk,
+    /// 每格耗时。
+    pub duration: StepDuration,
+    /// 初始等级。
+    pub level: Level,
+    /// 初始生命。
+    pub health: Health,
+    /// 初始攻击。
+    pub attack: Attack,
+    /// 初始防御。
+    pub defense: Defense,
+    /// 初始护盾。
+    pub shield: Shield,
+    /// 初始经验。
+    pub experience: Experience,
+    /// 初始金币。
+    pub gold: Gold,
+}
+
+impl ObjectDefinition for CharacterDefinition {
+    fn scene(self) -> impl Scene {
+        let Self {
+            image,
+            walk,
+            duration,
+            level,
+            health,
+            attack,
+            defense,
+            shield,
+            experience,
+            gold,
+        } = self;
+        bsn! {
+            Name({image.name}) InteractiveLayer RenderOrder::Normal(30)
+            template(move |_| Ok(duration))
+            template(move |_| Ok(level))
+            template(move |_| Ok(health))
+            template(move |_| Ok(attack))
+            template(move |_| Ok(defense))
+            template(move |_| Ok(shield))
+            template(move |_| Ok(experience))
+            template(move |_| Ok(gold))
+            template(move |_| Ok(Appearance(Source::Atlas(HERO_ATLAS.frame(walk.down.frames[0].content)))))
+            template(move |_| Ok(SpriteSize(Vec2::new(64.,66.))))
+        }
+    }
+}
+
+/// 勇士。
+#[derive(Component, Default, Clone, Copy, Reflect)]
+#[reflect(Component)]
+pub struct Hero;
+
+impl DatabaseObject for Hero {
+    type Definition = CharacterDefinition;
+    const DEFINITION: CharacterDefinition = CharacterDefinition {
+        image: HERO,
+        walk: &HERO_WALK,
+        duration: DEFAULT_STEP,
+        level: Level(1),
+        health: Health(100),
+        attack: Attack(10),
+        defense: Defense(0),
+        shield: Shield(0),
+        experience: Experience(0),
+        gold: Gold(0),
+    };
+}

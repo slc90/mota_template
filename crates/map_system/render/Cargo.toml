@@ -1,0 +1,16 @@
+[package]
+name = "mota_map_render"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_animation = { path = "../../database/animations" }
+mota_appearance = { path = "../../database/appearance" }
+mota_grid = { path = "../../grid" }
+mota_image = { path = "../../assets/image" }
+bevy.workspace = true
+tracing = "0.1"

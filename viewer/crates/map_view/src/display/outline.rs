@@ -1,7 +1,8 @@
 use super::{Canvas, camera::View};
 use crate::state::SelectedCell;
 use bevy::prelude::*;
-use mota_map::{GridPosition, GridSize};
+use mota_grid::GridPosition;
+use mota_grid::GridSize;
 use mota_map_render::CellSize;
 
 #[derive(Component)]

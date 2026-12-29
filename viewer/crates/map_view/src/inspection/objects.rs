@@ -1,6 +1,10 @@
 use bevy::prelude::*;
 use mota_details::{DetailRegistry, Details};
-use mota_map::{EventLayer, GridPosition, GridSize, InteractiveLayer, StaticLayer};
+use mota_grid::GridPosition;
+use mota_grid::GridSize;
+use mota_object::EventLayer;
+use mota_object::InteractiveLayer;
+use mota_object::StaticLayer;
 
 use mota_map_index::InstanceHandle;
 use viewer_event_catalog::{EventCatalog, ShowEvent};

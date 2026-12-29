@@ -1,20 +1,15 @@
-```text
-player/
-├── src/
-│   └── main.rs    # 装配启动流程，处理启动和开局失败
-└── crates/
-    ├── brp/           # 注册开发构建的远程方法和代理工具
-    ├── config/        # 加载并校验 Player 本机配置
-    ├── window/        # 创建固定尺寸的 Widgetry 窗口和游戏画布
-    ├── keyboard/      # 将按键和快捷键转换为操作消息
-    ├── action_router/ # 按当前界面分派键盘操作
-    ├── lifecycle/     # 管理界面状态、地图暂停与恢复、开局和退出请求
-    ├── title_screen/  # 绘制启动页面，响应菜单选择和确认
-    ├── game_menu/     # 游戏内菜单的分栏画面、物品列表与键盘导航
-    ├── floor_travel/  # 浏览已访问楼层，预览地图并发起传送
-    ├── map_damage/    # 在游玩和楼层预览时显示伤害与攻击临界
-    ├── movement/      # 控制勇士的朝向、行走和地图接触
-    ├── new_game/      # 创建全塔实体并建立索引，初始化本局状态
-    ├── map_scene/     # 在常驻地图之间移动勇士并切换渲染子树
-    └── play_view/     # 定位地图相机，显示状态栏、对话和金币商店
-```
+# Player
+
+`src/main.rs` 装配正常模式或无图形界面模式。运行方式见[常用命令](../rules/common-commands.md)。
+
+每次按键开始时，`keyboard` 记录当前界面和勇士的操作状态。各功能向 `HandleInput` 注册自己的按键处理系统。全部处理完毕后，`AfterInput` 同步楼层预览，下次按键读取新的状态。
+
+| crate | 职责 |
+| --- | --- |
+| config、window、lifecycle | 本机设置、窗口画布、界面状态及退出 |
+| brp、keyboard | 远程查询、按键输入和调度 |
+| map_scene、map_overlay | 地图画面和相机、伤害与攻击临界 |
+| movement | 方向键、转向和行走表现 |
+| status_bar、dialogue、shop | 状态栏、对话与金币商店 |
+| title_screen、game_over | 标题菜单与游戏结束 |
+| game_menu、monster_handbook、floor_travel | 游戏内菜单与物品栏、怪物手册、楼层选择与预览 |

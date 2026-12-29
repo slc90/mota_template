@@ -5,3 +5,6 @@ mod view;
 
 pub use handbook::Handbook;
 pub use view::{HandbookPanel, show};
+
+mod input;
+pub use input::install_input;

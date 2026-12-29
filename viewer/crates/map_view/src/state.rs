@@ -1,5 +1,6 @@
 use bevy::prelude::*;
-use mota_map::{GridPosition, MapDefinition};
+use mota_grid::GridPosition;
+use mota_map::MapDefinition;
 
 #[derive(Component)]
 pub(crate) struct MapNode(pub &'static MapDefinition);

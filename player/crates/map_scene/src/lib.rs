@@ -1,7 +1,5 @@
-//! 打开楼层并在换层时保留本局勇士。
+//! 地图画面与相机。
 
-mod scene;
-mod travel;
-
-pub use scene::{open_start, place_hero};
-pub use travel::{travel, travel_pending};
+mod camera;
+mod plugin;
+pub use plugin::MapScenePlugin;

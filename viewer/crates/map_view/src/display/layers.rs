@@ -5,7 +5,11 @@ use bevy_widgetry::{
     segmented::{WidgetrySegmented, WidgetrySegmentedColorOverrides, WidgetrySegmentedOption},
     text::WidgetryText,
 };
-use mota_map::{EventLayer, GridPosition, GridSize, InteractiveLayer, StaticLayer};
+use mota_grid::GridPosition;
+use mota_grid::GridSize;
+use mota_object::EventLayer;
+use mota_object::InteractiveLayer;
+use mota_object::StaticLayer;
 
 #[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Layer {

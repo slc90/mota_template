@@ -1,0 +1,50 @@
+use bevy::prelude::*;
+use mota_characters::Hero;
+use player_keyboard::{HandleInput, KeyChange, MenuAction};
+use player_lifecycle::Screen;
+
+/// 注册当前功能的按键处理。
+pub fn install_input(app: &mut App) {
+    app.add_systems(
+        HandleInput,
+        handle.run_if(|key: Res<KeyChange>| {
+            key.pressed
+                && (matches!(key.screen, Screen::Items { .. } | Screen::GameMenu(_))
+                    || (key.screen == Screen::Playing
+                        && !matches!(key.control, Some(mota_control::HeroControl::Shopping))
+                        && matches!(key.menu(), Some(MenuAction::ToggleMenu))))
+        }),
+    );
+}
+
+fn handle(
+    key: Res<KeyChange>,
+    mut screen: ResMut<Screen>,
+    handbook: player_monster_handbook::Handbook,
+    inventory: Single<&mota_inventory::Inventory, With<Hero>>,
+    floors: player_floor_travel::FloorTravel,
+    control: Single<&mota_control::HeroControl, With<Hero>>,
+    access: Res<mota_control::MenuAccess>,
+    dialogue: Res<mota_dialogue::DialogueQueue>,
+    travel: Res<mota_travel::PendingTravel>,
+) {
+    let next = match key.screen {
+        Screen::Items { category, index } => {
+            crate::browse_items(category, index, key.key, *inventory, || floors.open())
+        }
+        Screen::GameMenu(choice) => {
+            let Some(action) = key.menu() else {
+                return;
+            };
+            crate::navigate(choice, action, &handbook, *inventory)
+        }
+        Screen::Playing
+            if *access == mota_control::MenuAccess::Allowed
+                && mota_movement::can_act(**control, &dialogue, &travel) =>
+        {
+            crate::open()
+        }
+        _ => return,
+    };
+    screen.set_if_neq(next);
+}

@@ -1,0 +1,25 @@
+use bevy::prelude::*;
+use std::collections::VecDeque;
+
+/// 接触目标后，等待对应的后续流程决定是否进入剧情。
+#[derive(Reflect, PartialEq, Eq)]
+pub enum StepTarget {
+    /// 正在接触该对象。
+    Contact(mota_map_index::InstanceHandle),
+    /// 门已经打开，等待对应的开门事件。
+    Opened(mota_map_index::InstanceHandle),
+    /// 已经获胜，等待怪物的击败事件。
+    Victory(mota_map_index::InstanceHandle),
+    /// 本目标已处理完。
+    Done,
+}
+
+/// 按本层对象顺序处理同一步触发的交互。
+#[derive(Component, Reflect)]
+#[reflect(Component)]
+pub struct StepInteractions {
+    /// 已发出、尚未处理完的交互目标。
+    pub current: StepTarget,
+    /// 其余目标，在前一个交互结束后依次取出。
+    pub remaining: VecDeque<mota_map_index::InstanceHandle>,
+}

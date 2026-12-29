@@ -125,3 +125,13 @@ git config --local core.hooksPath .githooks
 ## 使用原则
 
 根据修改范围选择必要的构建和检查命令。提交前遵循 [Git 提交规则](git.md)。
+
+## 无图形界面运行 Player
+
+开发构建启用 BRP 后可在工作区根目录运行。
+
+```powershell
+cargo run --bin Player -- --headless
+```
+
+通过主世界端口（默认 15704）调用 `player/press_key`、`player/state` 和 `world.query` 操作游戏和检查状态。核对画面时退出无窗口进程，再用相同配置启动正常模式。

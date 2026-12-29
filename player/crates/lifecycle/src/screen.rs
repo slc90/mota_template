@@ -65,3 +65,7 @@ impl Screen {
         }
     }
 }
+
+/// 在无窗口主循环中使用同一套操作和游戏规则。
+#[derive(Resource)]
+pub struct Headless;

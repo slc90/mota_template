@@ -3837,12 +3837,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_ailments"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_event",
+]
+
+[[package]]
 name = "mota_animation"
 version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_atlas",
  "mota_image",
+]
+
+[[package]]
+name = "mota_appearance"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
 ]
 
 [[package]]
@@ -3855,11 +3872,61 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_attributes"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_details",
+]
+
+[[package]]
 name = "mota_audio"
 version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_group",
+]
+
+[[package]]
+name = "mota_battle"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_attributes",
+ "mota_characters",
+ "mota_control",
+ "mota_event",
+ "mota_interaction",
+ "mota_monsters",
+ "tracing",
+]
+
+[[package]]
+name = "mota_catalog"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_atlas",
+ "mota_characters",
+ "mota_items",
+ "mota_monsters",
+ "mota_object",
+ "mota_shops",
+ "mota_terrains",
+]
+
+[[package]]
+name = "mota_characters"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_appearance",
+ "mota_atlas",
+ "mota_attributes",
+ "mota_image",
+ "mota_object",
 ]
 
 [[package]]
@@ -3871,12 +3938,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "mota_database"
+name = "mota_control"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "mota_animation",
- "mota_image",
+ "mota_event",
 ]
 
 [[package]]
@@ -3895,6 +3961,29 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "mota_dialogue"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_event",
+ "mota_interaction",
+]
+
+[[package]]
+name = "mota_doors"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_event",
+ "mota_interaction",
+ "mota_inventory",
+ "mota_map_index",
+ "mota_maps",
+ "mota_terrains",
 ]
 
 [[package]]
@@ -3917,6 +4006,54 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_game_flows"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_battle",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
+ "mota_doors",
+ "mota_event",
+ "mota_interaction",
+ "mota_inventory",
+ "mota_map_index",
+ "mota_maps",
+ "mota_movement",
+ "mota_pickup",
+ "mota_shop_rules",
+ "mota_travel",
+ "tracing",
+]
+
+[[package]]
+name = "mota_game_world"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_attributes",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
+ "mota_grid",
+ "mota_inventory",
+ "mota_map",
+ "mota_map_index",
+ "mota_maps",
+ "mota_shop_rules",
+ "mota_travel",
+ "tracing",
+]
+
+[[package]]
+name = "mota_grid"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
 name = "mota_group"
 version = "0.1.0"
 dependencies = [
@@ -3933,12 +4070,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_interaction"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_event",
+ "mota_map_index",
+]
+
+[[package]]
+name = "mota_inventory"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_event",
+ "mota_interaction",
+]
+
+[[package]]
+name = "mota_items"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_appearance",
+ "mota_details",
+ "mota_image",
+ "mota_object",
+]
+
+[[package]]
 name = "mota_map"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "mota_database",
+ "mota_grid",
  "mota_group",
+ "mota_object",
 ]
 
 [[package]]
@@ -3946,6 +4116,7 @@ name = "mota_map_index"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_grid",
  "mota_group",
  "mota_map",
 ]
@@ -3956,9 +4127,85 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_animation",
+ "mota_appearance",
+ "mota_grid",
  "mota_image",
- "mota_map",
  "tracing",
+]
+
+[[package]]
+name = "mota_maps"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_event",
+ "mota_grid",
+ "mota_items",
+ "mota_map",
+ "mota_monsters",
+ "mota_object",
+ "mota_shops",
+ "mota_terrains",
+]
+
+[[package]]
+name = "mota_monsters"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_appearance",
+ "mota_atlas",
+ "mota_attributes",
+ "mota_details",
+ "mota_grid",
+ "mota_object",
+]
+
+[[package]]
+name = "mota_movement"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
+ "mota_grid",
+ "mota_interaction",
+ "mota_map_index",
+ "mota_monsters",
+ "mota_object",
+ "mota_travel",
+]
+
+[[package]]
+name = "mota_music"
+version = "0.1.0"
+dependencies = [
+ "mota_audio",
+ "mota_group",
+]
+
+[[package]]
+name = "mota_object"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_grid",
+]
+
+[[package]]
+name = "mota_pickup"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_attributes",
+ "mota_characters",
+ "mota_event",
+ "mota_interaction",
+ "mota_inventory",
+ "mota_items",
 ]
 
 [[package]]
@@ -3966,107 +4213,46 @@ name = "mota_player"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_ailments",
+ "mota_atlas",
+ "mota_attributes",
+ "mota_battle",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
  "mota_event",
+ "mota_game_flows",
+ "mota_game_world",
  "mota_image",
+ "mota_interaction",
+ "mota_inventory",
+ "mota_map_index",
  "mota_map_render",
- "mota_project",
- "player_action_router",
+ "mota_maps",
+ "mota_monsters",
+ "mota_movement",
+ "mota_object",
+ "mota_shop_rules",
+ "mota_shops",
+ "mota_travel",
  "player_brp",
  "player_config",
+ "player_dialogue",
  "player_floor_travel",
  "player_game_menu",
+ "player_game_over",
  "player_keyboard",
  "player_lifecycle",
- "player_map_damage",
+ "player_map_overlay",
  "player_map_scene",
+ "player_monster_handbook",
  "player_movement",
- "player_new_game",
- "player_play_view",
+ "player_shop",
+ "player_status_bar",
  "player_title_screen",
  "player_window",
  "rfd",
  "tracing",
-]
-
-[[package]]
-name = "mota_project"
-version = "0.1.0"
-dependencies = [
- "mota_project_battle",
- "mota_project_database",
- "mota_project_events",
- "mota_project_images",
- "mota_project_maps",
- "mota_project_music",
- "mota_project_sounds",
-]
-
-[[package]]
-name = "mota_project_battle"
-version = "0.1.0"
-dependencies = [
- "mota_project_database",
-]
-
-[[package]]
-name = "mota_project_database"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "mota_animation",
- "mota_atlas",
- "mota_database",
- "mota_details",
- "mota_image",
- "mota_map",
- "mota_map_render",
- "mota_project_images",
-]
-
-[[package]]
-name = "mota_project_events"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "mota_event",
- "mota_map_index",
- "mota_project_battle",
- "mota_project_database",
- "mota_project_maps",
-]
-
-[[package]]
-name = "mota_project_images"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "mota_image",
-]
-
-[[package]]
-name = "mota_project_maps"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "mota_event",
- "mota_map",
- "mota_project_database",
-]
-
-[[package]]
-name = "mota_project_music"
-version = "0.1.0"
-dependencies = [
- "mota_audio",
- "mota_group",
-]
-
-[[package]]
-name = "mota_project_sounds"
-version = "0.1.0"
-dependencies = [
- "mota_audio",
- "mota_group",
 ]
 
 [[package]]
@@ -4078,17 +4264,81 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_shop_rules"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_attributes",
+ "mota_characters",
+ "mota_control",
+ "mota_event",
+ "mota_interaction",
+ "mota_shops",
+ "tracing",
+]
+
+[[package]]
+name = "mota_shops"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_appearance",
+ "mota_atlas",
+ "mota_object",
+]
+
+[[package]]
+name = "mota_sounds"
+version = "0.1.0"
+dependencies = [
+ "mota_audio",
+ "mota_group",
+]
+
+[[package]]
+name = "mota_terrains"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_animation",
+ "mota_appearance",
+ "mota_image",
+ "mota_object",
+]
+
+[[package]]
+name = "mota_travel"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_characters",
+ "mota_control",
+ "mota_event",
+ "mota_grid",
+ "mota_interaction",
+ "mota_inventory",
+ "mota_map_index",
+ "mota_maps",
+ "tracing",
+]
+
+[[package]]
 name = "mota_viewer"
 version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_brp_runtime",
  "bevy_widgetry",
+ "mota_atlas",
+ "mota_game_flows",
  "mota_image",
  "mota_map_index",
  "mota_map_render",
- "mota_project",
+ "mota_maps",
+ "mota_music",
  "mota_runtime",
+ "mota_sounds",
  "rfd",
  "tracing",
  "viewer_asset_view",
@@ -4852,21 +5102,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
-name = "player_action_router"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "mota_project",
- "player_floor_travel",
- "player_game_menu",
- "player_keyboard",
- "player_lifecycle",
- "player_monster_handbook",
- "player_movement",
- "player_title_screen",
-]
-
-[[package]]
 name = "player_brp"
 version = "0.1.0"
 dependencies = [
@@ -4874,13 +5109,13 @@ dependencies = [
  "bevy_brp_extras",
  "bevy_brp_runtime",
  "bevy_remote",
- "mota_map",
+ "mota_grid",
  "mota_map_index",
  "mota_map_render",
+ "mota_movement",
+ "mota_travel",
  "player_keyboard",
  "player_lifecycle",
- "player_map_scene",
- "player_movement",
  "schemars",
  "serde",
  "serde_json",
@@ -4895,14 +5130,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "player_dialogue"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_control",
+ "mota_dialogue",
+ "mota_map_index",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
+]
+
+[[package]]
 name = "player_floor_travel"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
  "mota_image",
  "mota_map_index",
  "mota_map_render",
- "mota_project",
+ "mota_movement",
+ "mota_travel",
+ "player_keyboard",
  "player_lifecycle",
  "player_window",
 ]
@@ -4913,11 +5166,27 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_characters",
+ "mota_control",
+ "mota_dialogue",
  "mota_image",
- "mota_project",
+ "mota_inventory",
+ "mota_movement",
+ "mota_travel",
+ "player_floor_travel",
  "player_keyboard",
  "player_lifecycle",
  "player_monster_handbook",
+ "player_window",
+]
+
+[[package]]
+name = "player_game_over"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "player_keyboard",
+ "player_lifecycle",
  "player_window",
 ]
 
@@ -4926,6 +5195,9 @@ name = "player_keyboard"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_characters",
+ "mota_control",
+ "player_lifecycle",
 ]
 
 [[package]]
@@ -4940,14 +5212,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "player_map_damage"
+name = "player_map_overlay"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "mota_map",
+ "mota_attributes",
+ "mota_battle",
+ "mota_characters",
+ "mota_grid",
  "mota_map_index",
  "mota_map_render",
- "mota_project",
+ "mota_monsters",
  "player_lifecycle",
 ]
 
@@ -4956,11 +5231,14 @@ name = "player_map_scene"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "mota_map",
+ "mota_characters",
+ "mota_grid",
  "mota_map_index",
  "mota_map_render",
- "mota_project",
- "tracing",
+ "mota_maps",
+ "mota_travel",
+ "player_lifecycle",
+ "player_window",
 ]
 
 [[package]]
@@ -4969,10 +5247,13 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_attributes",
+ "mota_battle",
+ "mota_characters",
  "mota_map",
  "mota_map_index",
  "mota_map_render",
- "mota_project",
+ "mota_monsters",
  "player_keyboard",
  "player_lifecycle",
 ]
@@ -4982,36 +5263,42 @@ name = "player_movement"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_characters",
+ "mota_control",
  "mota_event",
- "mota_map",
- "mota_map_index",
  "mota_map_render",
- "mota_project",
+ "mota_movement",
  "player_keyboard",
  "player_lifecycle",
 ]
 
 [[package]]
-name = "player_new_game"
+name = "player_shop"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_characters",
+ "mota_control",
  "mota_map_index",
- "mota_project",
- "player_map_scene",
+ "mota_shop_rules",
+ "mota_shops",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
 ]
 
 [[package]]
-name = "player_play_view"
+name = "player_status_bar"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "bevy_widgetry",
+ "mota_ailments",
+ "mota_attributes",
+ "mota_characters",
+ "mota_grid",
  "mota_image",
- "mota_map",
  "mota_map_index",
- "mota_map_render",
- "mota_project",
- "player_lifecycle",
  "player_window",
 ]
 
@@ -6449,8 +6736,15 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
  "mota_animation",
- "mota_database",
+ "mota_atlas",
+ "mota_catalog",
+ "mota_characters",
+ "mota_details",
  "mota_image",
+ "mota_items",
+ "mota_monsters",
+ "mota_shops",
+ "mota_terrains",
  "viewer_widgets",
 ]
 
@@ -6481,10 +6775,12 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
  "mota_details",
+ "mota_grid",
  "mota_group",
  "mota_map",
  "mota_map_index",
  "mota_map_render",
+ "mota_object",
  "tracing",
  "viewer_event_catalog",
 ]

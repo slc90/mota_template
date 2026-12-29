@@ -1,0 +1,12 @@
+[package]
+name = "mota_audio"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_group = { path = "../../group" }
+bevy.workspace = true

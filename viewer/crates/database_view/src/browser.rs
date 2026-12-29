@@ -2,7 +2,7 @@ use crate::selection::{self, CategoryRow, EntryRow, Selection};
 use crate::{animation, details, pane};
 use bevy::{prelude::*, ui::UiSystems};
 use bevy_widgetry::scroll_area::WidgetryScrollAreaPlugin;
-use mota_database::Database;
+
 use viewer_widgets as ui;
 
 /// 数据库选择、条目详情与视口状态。
@@ -24,7 +24,7 @@ impl Plugin for DatabaseViewPlugin {
 }
 
 /// 为每个分类保留独立的条目列表，共用一个详情栏。
-pub fn mount(world: &mut World, parent: Entity, database: Database) -> Result {
+pub fn mount(world: &mut World, parent: Entity) -> Result {
     let page = world
         .spawn((
             Name::new("DatabaseBrowser"),
@@ -60,7 +60,7 @@ pub fn mount(world: &mut World, parent: Entity, database: Database) -> Result {
     )?;
     pane::heading(&mut world.commands(), &categories, "数据分类");
     let mut initial = Selection::default();
-    for category in database {
+    for category in crate::catalog::browse() {
         let list = pane::create(
             world,
             middle,

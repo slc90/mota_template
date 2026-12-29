@@ -4,12 +4,15 @@ mod list;
 use crate::handbook::Handbook;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
+use mota_attributes::Attack;
+use mota_attributes::Defense;
+use mota_attributes::Health;
+use mota_attributes::Shield;
+use mota_battle::Combatant;
+use mota_battle::estimate_loss;
+use mota_battle::forecast;
+use mota_characters::Hero;
 use mota_map_render::MapSprite;
-use mota_project::{
-    Hero,
-    attributes::{Attack, Defense, Health, Shield},
-    battle::{Combatant, estimate_loss, forecast},
-};
 use player_lifecycle::{GameMenuChoice, Screen};
 
 const GOLD: Color = Color::srgb_u8(255, 239, 136);

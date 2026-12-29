@@ -19,7 +19,7 @@ pub(super) fn animations(
     _: In<Option<Value>>,
     objects: Query<&InstanceHandle>,
     animations: Query<(&ChildOf, &MapAnimation, &Sprite)>,
-    walkers: Query<(&InstanceHandle, &player_movement::WalkStep, &Children)>,
+    walkers: Query<(&InstanceHandle, &mota_movement::WalkStep, &Children)>,
     sprites: Query<&Sprite, With<mota_map_render::MapSprite>>,
 ) -> BrpResult {
     let mut frames = animations

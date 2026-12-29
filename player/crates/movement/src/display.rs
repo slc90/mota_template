@@ -1,7 +1,7 @@
-use crate::WalkStep;
 use bevy::prelude::*;
+use mota_characters::{Facing, Hero};
 use mota_map_render::{MapSprite, SpriteOffset};
-use mota_project::{Facing, Hero};
+use mota_movement::WalkStep;
 
 pub(super) fn sync(
     hero: Query<(&Facing, &Children, Option<&WalkStep>), With<Hero>>,

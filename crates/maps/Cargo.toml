@@ -1,0 +1,20 @@
+[package]
+name = "mota_maps"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../database/characters" }
+mota_event = { path = "../event_system/runtime" }
+mota_grid = { path = "../grid" }
+mota_items = { path = "../database/items" }
+mota_map = { path = "../map_system/layout" }
+mota_monsters = { path = "../database/monsters" }
+mota_object = { path = "../database/object" }
+mota_shops = { path = "../database/shops" }
+mota_terrains = { path = "../database/terrains" }
+bevy = { workspace = true, features = ["bevy_scene"] }

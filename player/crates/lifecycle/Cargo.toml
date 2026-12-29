@@ -11,8 +11,8 @@ workspace = true
 schema = ["dep:serde", "dep:schemars"]
 
 [dependencies]
+mota_event = { path = "../../../crates/event_system/runtime" }
 bevy.workspace = true
-mota_event = { path = "../../../crates/event" }
 schemars = { version = "1", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 tracing = "0.1"

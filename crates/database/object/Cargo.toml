@@ -1,0 +1,14 @@
+[package]
+name = "mota_object"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_scene"] }
+
+[dev-dependencies]
+mota_grid = { path = "../../grid" }

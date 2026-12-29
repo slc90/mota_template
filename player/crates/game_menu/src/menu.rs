@@ -1,4 +1,4 @@
-use mota_project::game::Inventory;
+use mota_inventory::Inventory;
 use player_keyboard::MenuAction;
 use player_lifecycle::{GameMenuChoice, Screen};
 use player_monster_handbook::Handbook;

@@ -8,17 +8,17 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_grid = { path = "../../../crates/grid" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+mota_map_render = { path = "../../../crates/map_system/render" }
+mota_movement = { path = "../../../crates/gameplay/movement" }
+mota_travel = { path = "../../../crates/gameplay/travel" }
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle", features = ["schema"] }
 bevy.workspace = true
 bevy_brp_runtime.workspace = true
 bevy_brp_extras = { git = "https://github.com/slc90/bevy_brp" }
 bevy_remote = { version = "0.20.1", default-features = false }
-mota_map = { path = "../../../crates/map" }
-mota_map_index = { path = "../../../crates/map_index" }
-mota_map_render = { path = "../../../crates/map_render" }
-player_keyboard = { path = "../keyboard" }
-player_lifecycle = { path = "../lifecycle", features = ["schema"] }
-player_map_scene = { path = "../map_scene" }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-player_movement = { path = "../movement" }

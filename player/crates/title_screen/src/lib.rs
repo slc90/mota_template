@@ -6,3 +6,6 @@ mod plugin;
 
 pub use menu::navigate;
 pub use plugin::TitleScreenPlugin;
+
+mod input;
+pub use input::install_input;

@@ -1,0 +1,13 @@
+use mota_animation::{Animation, BAT_ATTACK, FLASH_STRIKE, SLIME_IDLE};
+use mota_characters::HERO_WALK;
+
+/// 本塔的动画目录。
+pub const ANIMATIONS: &[Animation] = &[
+    SLIME_IDLE,
+    BAT_ATTACK,
+    FLASH_STRIKE,
+    HERO_WALK.down.clip(),
+    HERO_WALK.left.clip(),
+    HERO_WALK.right.clip(),
+    HERO_WALK.up.clip(),
+];

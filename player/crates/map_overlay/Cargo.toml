@@ -1,0 +1,19 @@
+[package]
+name = "player_map_overlay"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_attributes = { path = "../../../crates/database/attributes" }
+mota_battle = { path = "../../../crates/gameplay/battle" }
+mota_characters = { path = "../../../crates/database/characters" }
+mota_grid = { path = "../../../crates/grid" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+mota_map_render = { path = "../../../crates/map_system/render" }
+mota_monsters = { path = "../../../crates/database/monsters" }
+player_lifecycle = { path = "../lifecycle" }
+bevy.workspace = true

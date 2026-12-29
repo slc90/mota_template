@@ -1,0 +1,19 @@
+[package]
+name = "player_shop"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../../crates/database/characters" }
+mota_control = { path = "../../../crates/gameplay/control" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+mota_shop_rules = { path = "../../../crates/gameplay/shops" }
+mota_shops = { path = "../../../crates/database/shops" }
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }
+player_window = { path = "../window" }
+bevy.workspace = true

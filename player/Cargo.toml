@@ -16,24 +16,44 @@ default = ["dev"]
 dev = ["dep:player_brp"]
 
 [dependencies]
-bevy.workspace = true
-mota_event = { path = "../crates/event" }
-mota_image = { path = "../crates/image" }
-mota_map_render = { path = "../crates/map_render" }
-mota_project = { path = "../project" }
-player_action_router = { path = "crates/action_router" }
+mota_ailments = { path = "../crates/gameplay/ailments" }
+mota_atlas = { path = "../crates/database/atlases" }
+mota_attributes = { path = "../crates/database/attributes" }
+mota_battle = { path = "../crates/gameplay/battle" }
+mota_characters = { path = "../crates/database/characters" }
+mota_control = { path = "../crates/gameplay/control" }
+mota_dialogue = { path = "../crates/gameplay/dialogue" }
+mota_event = { path = "../crates/event_system/runtime" }
+mota_game_flows = { path = "../crates/game_flows" }
+mota_game_world = { path = "../crates/game_world" }
+mota_image = { path = "../crates/assets/image" }
+mota_interaction = { path = "../crates/gameplay/interaction" }
+mota_inventory = { path = "../crates/gameplay/inventory" }
+mota_map_index = { path = "../crates/map_system/index" }
+mota_map_render = { path = "../crates/map_system/render" }
+mota_maps = { path = "../crates/maps" }
+mota_monsters = { path = "../crates/database/monsters" }
+mota_movement = { path = "../crates/gameplay/movement" }
+mota_object = { path = "../crates/database/object" }
+mota_shop_rules = { path = "../crates/gameplay/shops" }
+mota_shops = { path = "../crates/database/shops" }
+mota_travel = { path = "../crates/gameplay/travel" }
 player_brp = { path = "crates/brp", optional = true }
 player_config = { path = "crates/config" }
+player_dialogue = { path = "crates/dialogue" }
 player_floor_travel = { path = "crates/floor_travel" }
 player_game_menu = { path = "crates/game_menu" }
+player_game_over = { path = "crates/game_over" }
 player_keyboard = { path = "crates/keyboard" }
 player_lifecycle = { path = "crates/lifecycle" }
-player_map_damage = { path = "crates/map_damage" }
+player_map_overlay = { path = "crates/map_overlay" }
 player_map_scene = { path = "crates/map_scene" }
+player_monster_handbook = { path = "crates/monster_handbook" }
 player_movement = { path = "crates/movement" }
-player_new_game = { path = "crates/new_game" }
-player_play_view = { path = "crates/play_view" }
+player_shop = { path = "crates/shop" }
+player_status_bar = { path = "crates/status_bar" }
 player_title_screen = { path = "crates/title_screen" }
 player_window = { path = "crates/window" }
+bevy.workspace = true
 rfd = { version = "0.18", default-features = false }
 tracing = "0.1"

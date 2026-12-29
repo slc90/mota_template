@@ -1,0 +1,15 @@
+[package]
+name = "mota_shops"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_animation = { path = "../animations" }
+mota_appearance = { path = "../appearance" }
+mota_atlas = { path = "../atlases" }
+mota_object = { path = "../object" }
+bevy = { workspace = true, features = ["bevy_scene"] }

@@ -8,11 +8,17 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-bevy.workspace = true
-bevy_widgetry.workspace = true
+mota_characters = { path = "../../../crates/database/characters" }
+mota_control = { path = "../../../crates/gameplay/control" }
+mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
+mota_image = { path = "../../../crates/assets/image" }
+mota_inventory = { path = "../../../crates/gameplay/inventory" }
+mota_movement = { path = "../../../crates/gameplay/movement" }
+mota_travel = { path = "../../../crates/gameplay/travel" }
+player_floor_travel = { path = "../floor_travel" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_monster_handbook = { path = "../monster_handbook" }
 player_window = { path = "../window" }
-mota_project = { path = "../../../project" }
-mota_image = { path = "../../../crates/image" }
+bevy.workspace = true
+bevy_widgetry.workspace = true

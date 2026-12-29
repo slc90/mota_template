@@ -7,3 +7,5 @@ mod pane;
 mod selection;
 
 pub use browser::{DatabaseViewPlugin, mount};
+
+mod catalog;

@@ -8,9 +8,16 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_animation = { path = "../../../crates/database/animations" }
+mota_atlas = { path = "../../../crates/database/atlases" }
+mota_catalog = { path = "../../../crates/database/catalog" }
+mota_characters = { path = "../../../crates/database/characters" }
+mota_details = { path = "../../../crates/details" }
+mota_image = { path = "../../../crates/assets/image" }
+mota_items = { path = "../../../crates/database/items" }
+mota_monsters = { path = "../../../crates/database/monsters" }
+mota_shops = { path = "../../../crates/database/shops" }
+mota_terrains = { path = "../../../crates/database/terrains" }
+viewer_widgets = { path = "../widgets" }
 bevy = { workspace = true, features = ["bevy_scene"] }
 bevy_widgetry.workspace = true
-mota_database = { path = "../../../crates/database" }
-mota_animation = { path = "../../../crates/animation" }
-mota_image = { path = "../../../crates/image" }
-viewer_widgets = { path = "../widgets" }

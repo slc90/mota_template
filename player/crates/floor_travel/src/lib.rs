@@ -7,3 +7,6 @@ mod view;
 pub use navigation::FloorTravel;
 pub use preview::sync_preview;
 pub use view::FloorTravelPlugin;
+
+mod input;
+pub use input::install_input;

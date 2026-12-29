@@ -1,0 +1,14 @@
+[package]
+name = "mota_event"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_event_derive = { path = "../derive" }
+mota_map_index = { path = "../../map_system/index" }
+bevy.workspace = true
+inventory = "0.3"

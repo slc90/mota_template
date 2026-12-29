@@ -1,0 +1,26 @@
+[package]
+name = "mota_game_flows"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_battle = { path = "../gameplay/battle" }
+mota_characters = { path = "../database/characters" }
+mota_control = { path = "../gameplay/control" }
+mota_dialogue = { path = "../gameplay/dialogue" }
+mota_doors = { path = "../gameplay/doors" }
+mota_event = { path = "../event_system/runtime" }
+mota_interaction = { path = "../gameplay/interaction" }
+mota_inventory = { path = "../gameplay/inventory" }
+mota_map_index = { path = "../map_system/index" }
+mota_maps = { path = "../maps" }
+mota_movement = { path = "../gameplay/movement" }
+mota_pickup = { path = "../gameplay/items" }
+mota_shop_rules = { path = "../gameplay/shops" }
+mota_travel = { path = "../gameplay/travel" }
+bevy.workspace = true
+tracing = "0.1"

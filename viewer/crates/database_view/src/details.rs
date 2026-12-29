@@ -1,9 +1,9 @@
+use crate::catalog::Detail;
 use crate::{
     animation, pane,
     selection::{EntryRow, Selection},
 };
 use bevy::{prelude::*, ui::ScrollPosition};
-use mota_database::Detail;
 use mota_image::{ImageInfo, LoadedImages};
 use viewer_widgets as ui;
 

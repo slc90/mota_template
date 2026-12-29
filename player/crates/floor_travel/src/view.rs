@@ -1,6 +1,7 @@
 use bevy::{prelude::*, text::FontSize, ui::UiSystems};
 use mota_image::LoadedImages;
-use mota_project::{TELEPORTER, game::Destinations};
+use mota_image::items::TELEPORTER;
+use mota_travel::Destinations;
 use player_lifecycle::Screen;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
@@ -9,7 +10,11 @@ pub struct FloorTravelPlugin;
 
 impl Plugin for FloorTravelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PostUpdate, show.before(UiSystems::Prepare));
+        app.add_systems(
+            player_keyboard::AfterInput,
+            crate::sync_preview.run_if(resource_changed::<Screen>),
+        )
+        .add_systems(PostUpdate, show.before(UiSystems::Prepare));
     }
 }
 

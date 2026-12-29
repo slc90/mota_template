@@ -14,7 +14,7 @@ const KEY_DOWN: &str = "player/key_down";
 const KEY_UP: &str = "player/key_up";
 const PRESS_KEY: &str = "player/press_key";
 
-/// 启动两路 BRP，并发布 Player 操作和状态查询。
+/// 按运行模式启动 BRP，并发布 Player 操作和状态查询。
 pub struct PlayerBrpPlugin {
     /// 主世界监听端口。
     pub port: u16,
@@ -25,22 +25,40 @@ pub struct PlayerBrpPlugin {
 impl Plugin for PlayerBrpPlugin {
     fn build(&self, app: &mut App) {
         // 允许通过 world.query 核对实际创建的楼层及其实体身份。
-        app.register_type::<mota_map::MapSize>()
-            .register_type::<mota_map::GridPosition>()
+        app.register_type::<mota_grid::MapSize>()
+            .register_type::<mota_grid::GridPosition>()
             .register_type::<mota_map_render::MapSprite>()
             .register_type::<mota_map_index::MapId>()
             .register_type::<mota_map_index::CurrentMap>()
-            .register_type::<mota_map_index::InstanceHandle>()
-            .add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
+            .register_type::<mota_map_index::InstanceHandle>();
+        if app
+            .world()
+            .contains_resource::<player_lifecycle::Headless>()
+        {
+            // 无窗口主循环自行推进，不依赖 Winit 的唤醒代理。
+            app.add_plugins(bevy_brp_extras::BrpExtrasPlugin::with_port(self.port));
+        } else {
+            app.add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
+            let frames = app.world_mut().register_system(animations);
+            app.world_mut()
+                .resource_mut::<RemoteMethods>()
+                .insert(ANIMATIONS, RemoteMethodSystemId::Instant(frames));
+            app.register_agent_tool(
+                AgentTool::new(
+                    "player_animations",
+                    ANIMATIONS,
+                    "读取各地图动画的序列位置和图集帧",
+                )
+                .result_schema_for::<Vec<Frame>>(),
+            );
+        }
         let read = app.world_mut().register_system(state);
         let down = app.world_mut().register_system(key_down);
         let up = app.world_mut().register_system(key_up);
         let press = app.world_mut().register_system(press_key);
         let list = app.world_mut().register_system(maps);
         let place = app.world_mut().register_system(place_hero);
-        let frames = app.world_mut().register_system(animations);
         let mut methods = app.world_mut().resource_mut::<RemoteMethods>();
-        methods.insert(ANIMATIONS, RemoteMethodSystemId::Instant(frames));
         methods.insert(MAPS, RemoteMethodSystemId::Instant(list));
         methods.insert(PLACE_HERO, RemoteMethodSystemId::Instant(place));
         methods.insert(STATE, RemoteMethodSystemId::Instant(read));
@@ -70,14 +88,6 @@ impl Plugin for PlayerBrpPlugin {
             )
             .params_schema_for::<Landing>()
             .result_schema_for::<Landing>(),
-        );
-        app.register_agent_tool(
-            AgentTool::new(
-                "player_animations",
-                ANIMATIONS,
-                "读取各地图动画的序列位置和图集帧",
-            )
-            .result_schema_for::<Vec<Frame>>(),
         );
         app.register_agent_tool(
             AgentTool::new(

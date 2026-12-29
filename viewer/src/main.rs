@@ -66,8 +66,8 @@ fn run() -> Result<AppExit> {
     app.add_plugins((
         bevy_widgetry::window::WidgetryWindowPlugin,
         mota_image::ImagePlugin,
-        mota_project::ProjectImagePlugin,
-        mota_project::ProjectAtlasPlugin,
+        mota_image::ProjectImagePlugin,
+        mota_atlas::ProjectAtlasPlugin,
         viewer_map_view::MapViewPlugin,
         viewer_event_view::EventViewPlugin,
         viewer_asset_view::AssetViewPlugin,
@@ -82,9 +82,9 @@ fn run() -> Result<AppExit> {
 }
 
 fn open_viewer(world: &mut World) -> Result {
-    let maps = mota_project::maps();
+    let maps = mota_maps::maps();
     let index = mota_map_index::MapIndex::build(world, &maps)?;
-    let flows = mota_project::events()?.inspect(world)?;
+    let flows = mota_game_flows::events()?.inspect(world)?;
     let catalog = viewer_event_catalog::EventCatalog::new(flows, &index)?;
     world.insert_resource(maps);
     world.insert_resource(index);

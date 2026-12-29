@@ -1,0 +1,12 @@
+[package]
+name = "mota_sounds"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_audio = { path = "../audio" }
+mota_group = { path = "../../group" }

@@ -1,5 +1,5 @@
+use crate::catalog::Entry;
 use bevy::prelude::*;
-use mota_database::Entry;
 use viewer_widgets as ui;
 
 #[derive(Resource, Default, PartialEq, Clone, Copy)]

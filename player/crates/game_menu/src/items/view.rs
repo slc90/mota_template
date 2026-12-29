@@ -1,11 +1,12 @@
 use super::{categories, entries};
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
+use mota_characters::Hero;
+use mota_image::items::TELEPORTER;
+use mota_image::items::YELLOW_KEY;
 use mota_image::{ImageInfo, LoadedImages};
-use mota_project::{
-    Hero, TELEPORTER, YELLOW_KEY,
-    game::{Inventory, Possession},
-};
+use mota_inventory::Inventory;
+use mota_inventory::Possession;
 use player_lifecycle::{GameMenuChoice, Screen};
 
 struct Item {

@@ -1,0 +1,14 @@
+[package]
+name = "player_game_over"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }
+player_window = { path = "../window" }
+bevy.workspace = true

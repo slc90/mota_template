@@ -1,0 +1,12 @@
+[package]
+name = "mota_attributes"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_details = { path = "../../details" }
+bevy.workspace = true

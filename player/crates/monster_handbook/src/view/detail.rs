@@ -1,7 +1,7 @@
 use super::{CYAN, GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
-use mota_project::battle::Forecast;
+use mota_battle::Forecast;
 
 pub(super) fn draw(
     commands: &mut Commands,

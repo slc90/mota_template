@@ -1,0 +1,12 @@
+[package]
+name = "mota_control"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_event = { path = "../../event_system/runtime" }
+bevy.workspace = true

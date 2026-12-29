@@ -1,0 +1,19 @@
+[package]
+name = "player_status_bar"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_ailments = { path = "../../../crates/gameplay/ailments" }
+mota_attributes = { path = "../../../crates/database/attributes" }
+mota_characters = { path = "../../../crates/database/characters" }
+mota_grid = { path = "../../../crates/grid" }
+mota_image = { path = "../../../crates/assets/image" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+player_window = { path = "../window" }
+bevy.workspace = true
+bevy_widgetry.workspace = true

@@ -8,6 +8,6 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_details_derive = { path = "../details_derive" }
 bevy.workspace = true
 inventory = "0.3"
-mota_details_derive = { path = "../details_derive" }

@@ -1,0 +1,19 @@
+[package]
+name = "mota_catalog"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_animation = { path = "../animations" }
+mota_atlas = { path = "../atlases" }
+mota_characters = { path = "../characters" }
+mota_items = { path = "../items" }
+mota_monsters = { path = "../monsters" }
+mota_object = { path = "../object" }
+mota_shops = { path = "../shops" }
+mota_terrains = { path = "../terrains" }
+bevy.workspace = true

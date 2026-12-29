@@ -1,0 +1,14 @@
+[package]
+name = "mota_inventory"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../database/characters" }
+mota_event = { path = "../../event_system/runtime" }
+mota_interaction = { path = "../interaction" }
+bevy.workspace = true

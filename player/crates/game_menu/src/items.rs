@@ -1,7 +1,8 @@
 mod view;
 
 use bevy::prelude::KeyCode;
-use mota_project::game::{Inventory, Possession};
+use mota_inventory::Inventory;
+use mota_inventory::Possession;
 use player_lifecycle::{GameMenuChoice, Screen};
 pub(super) use view::show;
 

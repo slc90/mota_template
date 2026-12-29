@@ -1,0 +1,14 @@
+[package]
+name = "mota_map_index"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_grid = { path = "../../grid" }
+mota_group = { path = "../../group" }
+mota_map = { path = "../layout" }
+bevy = { workspace = true, features = ["bevy_scene"] }

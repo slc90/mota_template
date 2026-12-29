@@ -1,11 +1,13 @@
 use bevy::{ecs::system::SystemParam, prelude::*};
+use mota_attributes::Attack;
+use mota_attributes::Defense;
+use mota_attributes::Health;
+use mota_battle::Combatant;
 use mota_map::DatabaseType;
 use mota_map_index::CurrentMap;
-use mota_project::{
-    Monster, MonsterInfo, Reward,
-    attributes::{Attack, Defense, Health},
-    battle::Combatant,
-};
+use mota_monsters::Monster;
+use mota_monsters::MonsterInfo;
+use mota_monsters::Reward;
 use player_keyboard::MenuAction;
 use player_lifecycle::{GameMenuChoice, Screen};
 use std::collections::HashSet;

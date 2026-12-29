@@ -8,4 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_characters = { path = "../../../crates/database/characters" }
+mota_control = { path = "../../../crates/gameplay/control" }
+player_lifecycle = { path = "../lifecycle" }
+
 bevy = { workspace = true, features = ["keyboard"] }

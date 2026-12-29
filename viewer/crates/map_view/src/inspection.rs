@@ -10,7 +10,7 @@ use bevy_widgetry::{
     collapsible::WidgetryCollapsiblePlugin, scroll_area::WidgetryScrollArea, text::WidgetryText,
 };
 use mota_details::DetailRegistry;
-use mota_map::MapSize;
+use mota_grid::MapSize;
 
 #[derive(Component)]
 struct Body;

@@ -1,0 +1,20 @@
+[package]
+name = "mota_movement"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../database/characters" }
+mota_control = { path = "../control" }
+mota_dialogue = { path = "../dialogue" }
+mota_grid = { path = "../../grid" }
+mota_interaction = { path = "../interaction" }
+mota_map_index = { path = "../../map_system/index" }
+mota_monsters = { path = "../../database/monsters" }
+mota_object = { path = "../../database/object" }
+mota_travel = { path = "../travel" }
+bevy.workspace = true

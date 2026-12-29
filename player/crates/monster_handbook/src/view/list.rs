@@ -1,7 +1,8 @@
 use super::{CYAN, GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
-use mota_project::{attributes::Health, battle::Loss};
+use mota_attributes::Health;
+use mota_battle::Loss;
 
 pub(super) const ROWS: usize = 7;
 const DANGER: Color = Color::srgb_u8(255, 128, 128);

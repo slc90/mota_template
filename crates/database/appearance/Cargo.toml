@@ -1,0 +1,12 @@
+[package]
+name = "mota_appearance"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_animation = { path = "../animations" }
+bevy.workspace = true

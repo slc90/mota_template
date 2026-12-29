@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy_remote::{BrpError, BrpResult, error_codes::INVALID_PARAMS};
-use mota_map::GridPosition;
+use mota_grid::GridPosition;
 use mota_map_index::{MapId, MapIndex};
 use player_lifecycle::Screen;
 use schemars::JsonSchema;
@@ -49,6 +49,6 @@ pub(super) fn place_hero(In(params): In<Option<Value>>, world: &mut World) -> Br
     }
     let landing: Landing = serde_json::from_value(params.unwrap_or_default()).map_err(invalid)?;
     let Landing { map_id, x, y } = landing;
-    player_map_scene::place_hero(world, MapId(map_id), GridPosition { x, y }).map_err(invalid)?;
+    mota_travel::place_hero(world, MapId(map_id), GridPosition { x, y }).map_err(invalid)?;
     serde_json::to_value(landing).map_err(|err| BrpError::internal(err.to_string()))
 }

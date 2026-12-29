@@ -1,0 +1,14 @@
+[package]
+name = "mota_map"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_grid = { path = "../../grid" }
+mota_group = { path = "../../group" }
+mota_object = { path = "../../database/object" }
+bevy = { workspace = true, features = ["bevy_scene"] }

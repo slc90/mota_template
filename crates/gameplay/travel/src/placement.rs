@@ -1,0 +1,64 @@
+use crate::Visited;
+use bevy::prelude::*;
+use mota_characters::Hero;
+use mota_grid::{GridPosition, MapSize};
+use mota_map_index::{CurrentMap, MapId};
+
+/// 在改变位置和访问记录前通知观察者准备换层。准备失败时保留原层。
+#[derive(Event)]
+pub struct PrepareTravel {
+    /// 当前地图根实体。
+    pub from: Entity,
+    /// 目标地图根实体。
+    pub to: Entity,
+    /// 即将换层的勇士。
+    pub hero: Entity,
+    /// 观察者准备失败时写入错误。
+    pub result: Result,
+}
+
+/// 直接将勇士放到指定楼层的方格，不触发移动和地图交互。
+pub fn place_hero(world: &mut World, map: MapId, position: GridPosition) -> Result {
+    let root = world
+        .query_filtered::<(Entity, &MapId), With<MapSize>>()
+        .iter(world)
+        .find_map(|(root, id)| (*id == map).then_some(root))
+        .ok_or("找不到目标地图")?;
+    place_on(world, root, position)
+}
+
+pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) -> Result {
+    let old = world.resource::<CurrentMap>().0;
+    let map = *world.get::<MapId>(root).ok_or("传送目标不属于地图")?;
+    let name = world.get::<Name>(root).ok_or("目标地图缺少名称")?.clone();
+    let size = world.get::<MapSize>(root).ok_or("目标地图缺少尺寸")?;
+    if position.x >= size.width || position.y >= size.height {
+        return Err(format!("落点 ({}, {}) 超出「{}」范围", position.x, position.y, name).into());
+    }
+    let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+    if old != root {
+        let mut request = PrepareTravel {
+            from: old,
+            to: root,
+            hero,
+            result: Ok(()),
+        };
+        world.trigger_ref(&mut request);
+        request.result?;
+        // 观察者要在父子关系改变前释放原层的渲染子树。
+        world.flush();
+        world.entity_mut(hero).insert(ChildOf(root));
+        world.entity_mut(root).insert(Visited);
+        world.resource_mut::<CurrentMap>().0 = root;
+        tracing::info!(
+            map_id = map.0,
+            map_name = name.as_str(),
+            x = position.x,
+            y = position.y,
+            "已切换楼层"
+        );
+    }
+    world.entity_mut(hero).insert(position);
+
+    Ok(())
+}

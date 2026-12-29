@@ -7,7 +7,7 @@ use bevy::{
     render::render_resource::{Extent3d, TextureFormat},
     window::PrimaryWindow,
 };
-use mota_map::MapSize;
+use mota_grid::MapSize;
 use mota_map_render::CellSize;
 
 #[derive(Component)]

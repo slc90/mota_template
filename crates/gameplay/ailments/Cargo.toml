@@ -1,0 +1,13 @@
+[package]
+name = "mota_ailments"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../database/characters" }
+mota_event = { path = "../../event_system/runtime" }
+bevy.workspace = true

@@ -1,6 +1,8 @@
 use bevy::{ecs::system::SystemParam, prelude::*};
+use mota_control::HeroControl;
 use mota_map_index::CurrentMap;
-use mota_project::game::{Destinations, HeroControl, Teleport};
+use mota_travel::Destinations;
+use mota_travel::Teleport;
 use player_lifecycle::Screen;
 
 /// 菜单和 G 键共用的楼层传送操作。

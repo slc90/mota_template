@@ -1,0 +1,86 @@
+use crate::animations::ANIMATIONS;
+use mota_animation::Animation;
+use mota_atlas::{ATLASES, AtlasInfo};
+use mota_characters::{CharacterDefinition, Hero};
+use mota_items::*;
+use mota_monsters::*;
+use mota_object::DatabaseObject;
+use mota_shops::{GoldShop, ShopDefinition};
+use mota_terrains::*;
+
+/// 保留每个分类的定义类型和条目顺序。
+pub enum Section {
+    /// 地形。
+    Terrain(Category<TerrainDefinition>),
+    /// 怪物。
+    Monster(Category<MonsterDefinition>),
+    /// 道具。
+    Item(Category<ItemDefinition>),
+    /// 角色。
+    Character(Category<CharacterDefinition>),
+    /// 商店。
+    Shop(Category<ShopDefinition>),
+    /// 图集。
+    Atlas(Category<AtlasInfo>),
+    /// 动画。
+    Animation(Category<Animation>),
+}
+
+/// 工程按浏览顺序排列的分类。
+pub type Database = Vec<Section>;
+
+/// 一组可按相同方式读取的定义。
+pub struct Category<D> {
+    /// 分类名称。
+    pub name: &'static str,
+    /// 分类中的定义。
+    pub definitions: Vec<D>,
+}
+
+impl<D: Send + Sync + 'static> Category<D> {
+    /// 创建分类，保留传入的条目顺序。
+    pub fn new(name: &'static str, definitions: impl IntoIterator<Item = D>) -> Self {
+        Self {
+            name,
+            definitions: definitions.into_iter().collect(),
+        }
+    }
+
+    /// 添加一个与分类的定义类型相符的对象。
+    pub fn object<T: DatabaseObject<Definition = D>>(mut self) -> Self {
+        self.definitions.push(T::DEFINITION);
+        self
+    }
+}
+
+/// 按制作者指定的顺序提供所有分类，包括未在地图中使用的对象。
+pub fn database() -> Database {
+    vec![
+        Section::Terrain(
+            Category::new("地形", [])
+                .object::<Floor>()
+                .object::<Wall>()
+                .object::<Stairs>()
+                .object::<YellowDoor>()
+                .object::<StoryTrigger>(),
+        ),
+        Section::Monster(
+            Category::new("怪物", [])
+                .object::<GreenSlime>()
+                .object::<SturdyGreenSlime>()
+                .object::<Bat>()
+                .object::<Dragon>(),
+        ),
+        Section::Item(
+            Category::new("道具", [])
+                .object::<YellowKey>()
+                .object::<RedPotion>()
+                .object::<BlueGem>()
+                .object::<Teleporter>(),
+        ),
+        Section::Character(Category::new("角色", []).object::<Hero>()),
+        Section::Shop(Category::new("商店", []).object::<GoldShop>()),
+        Section::Atlas(Category::new("图集", ATLASES.iter().copied())),
+        Section::Animation(Category::new("动画", ANIMATIONS.iter().copied())),
+    ]
+}
