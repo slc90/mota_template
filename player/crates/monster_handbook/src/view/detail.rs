@@ -1,14 +1,14 @@
-use super::{GOLD, GREEN, container, stat, text};
+use super::{CYAN, GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
-use mota_project::battle::Loss;
+use mota_project::battle::Forecast;
 
 pub(super) fn draw(
     commands: &mut Commands,
     root: Entity,
     entry: &Entry,
     portrait: Option<ImageNode>,
-    loss: Loss,
+    prediction: Forecast,
 ) {
     let page = container(
         commands,
@@ -17,7 +17,7 @@ pub(super) fn draw(
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             padding: UiRect::axes(px(80), px(48)),
-            row_gap: px(30),
+            row_gap: px(22),
             ..default()
         },
     );
@@ -51,7 +51,13 @@ pub(super) fn draw(
             entry.reward.experience.to_string(),
             Color::WHITE,
         ),
-        ("金币", entry.reward.gold, "损失", loss.to_string(), GOLD),
+        (
+            "金币",
+            entry.reward.gold,
+            "损失",
+            prediction.loss.to_string(),
+            GOLD,
+        ),
     ] {
         let row = container(
             commands,
@@ -72,6 +78,31 @@ pub(super) fn draw(
         );
         stat(commands, row, right, amount, color, color, 258.);
     }
+
+    let gains = container(
+        commands,
+        page,
+        Node {
+            align_items: AlignItems::Center,
+            column_gap: px(20),
+            ..default()
+        },
+    );
+    let gain = |commands: &mut Commands, label, value: Option<u64>, color| {
+        stat(
+            commands,
+            gains,
+            label,
+            value.map_or_else(|| "—".into(), |n| n.to_string()),
+            color,
+            color,
+            182.,
+        );
+    };
+    gain(commands, "临界", prediction.critical, CYAN);
+    gain(commands, "减伤", prediction.attack_saving, CYAN);
+    commands.spawn((ChildOf(gains), text("防御 +1 →", 26., GREEN)));
+    gain(commands, "减伤", prediction.defense_saving, GREEN);
 
     let notes = container(
         commands,

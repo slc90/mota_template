@@ -8,7 +8,7 @@ use mota_map_render::MapSprite;
 use mota_project::{
     Hero,
     attributes::{Attack, Defense, Health, Shield},
-    battle::{Combatant, estimate_loss},
+    battle::{Combatant, estimate_loss, forecast},
 };
 use player_lifecycle::{GameMenuChoice, Screen};
 
@@ -64,8 +64,14 @@ pub fn show(
     };
     if let Screen::MonsterDetail(index) = *screen {
         if let Some(entry) = entries.get(index) {
-            let loss = estimate_loss(&hero, &entry.stats, shield);
-            detail::draw(&mut commands, root, entry, portrait(entry.entity), loss);
+            let prediction = forecast(&hero, &entry.stats, shield);
+            detail::draw(
+                &mut commands,
+                root,
+                entry,
+                portrait(entry.entity),
+                prediction,
+            );
         }
         return Ok(());
     }
