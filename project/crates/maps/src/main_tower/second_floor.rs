@@ -1,6 +1,6 @@
 use crate::roles::*;
 use mota_map::{EventLayer, MapDefinition, map};
-use mota_project_database::{items::*, monsters::*, terrains::*};
+use mota_project_database::{items::*, monsters::*, shops::GoldShop, terrains::*};
 
 pub(crate) static MAP: MapDefinition = MapDefinition {
     name: "二楼",
@@ -17,6 +17,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Wall at (10, 7..=11);
             Stairs at (1,1) { TowerEntry };
             Stairs at (19,11) { PassageExit };
+            GoldShop at (3,2);
             YellowKey at (2,10);
             YellowDoor at (10,6) { DragonSealDoor EventLayer };
             Bat at [(5,6), (15,6), (18,9)];
