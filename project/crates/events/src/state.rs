@@ -140,3 +140,27 @@ pub struct StepInteractions {
     /// 其余目标，在前一个交互结束后依次取出。
     pub remaining: VecDeque<mota_map_index::InstanceHandle>,
 }
+
+/// 勇士背包中供玩家查看的物品。
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Possession {
+    /// 楼层传送器。
+    Teleporter,
+    /// 黄钥匙及剩余数量。
+    YellowKeys(u32),
+    /// 祭坛的宝剑。
+    Sword,
+}
+
+impl Inventory {
+    /// 按物品栏顺序列出当前持有的物品。
+    pub fn items(&self) -> impl Iterator<Item = Possession> {
+        [
+            self.teleporter.then_some(Possession::Teleporter),
+            (self.yellow_keys > 0).then_some(Possession::YellowKeys(self.yellow_keys)),
+            self.sword.then_some(Possession::Sword),
+        ]
+        .into_iter()
+        .flatten()
+    }
+}

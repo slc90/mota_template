@@ -26,6 +26,7 @@ fn dispatch(
     mut screen: ResMut<Screen>,
     handbook: player_monster_handbook::Handbook,
     mut hero: Query<&mut HeroControl, With<Hero>>,
+    bag: Query<&mota_project::game::Inventory, With<Hero>>,
     access: Option<Res<MenuAccess>>,
     mut dialogue: Option<ResMut<DialogueQueue>>,
     travel: Option<Res<PendingTravel>>,
@@ -77,7 +78,18 @@ fn dispatch(
                 }
                 player_game_menu::open()
             }
-            Screen::GameMenu(choice) => player_game_menu::navigate(choice, action, &handbook),
+            Screen::GameMenu(choice) => {
+                let Ok(inventory) = bag.single() else {
+                    continue;
+                };
+                player_game_menu::navigate(choice, action, &handbook, inventory)
+            }
+            Screen::Items(index) => {
+                let Ok(inventory) = bag.single() else {
+                    continue;
+                };
+                player_game_menu::browse_items(index, action, inventory)
+            }
             Screen::MonsterHandbook(index) => handbook.navigate(index, action),
             Screen::MonsterDetail(index) => match action {
                 MenuAction::ToggleMenu => Screen::MonsterHandbook(index),

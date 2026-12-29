@@ -18,6 +18,7 @@ enum Page {
     GameMenu,
     MonsterHandbook,
     MonsterDetail,
+    Items,
     GameOver,
     Exiting,
 }
@@ -27,7 +28,7 @@ enum Page {
 enum Selection {
     Title(TitleChoice),
     GameMenu(GameMenuChoice),
-    Monster(usize),
+    Entry(usize),
 }
 
 fn snapshot(screen: Screen) -> BrpResult {
@@ -35,8 +36,9 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
         Screen::Playing => (Page::Playing, None),
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
-        Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Monster(index))),
-        Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Monster(index))),
+        Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
+        Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Entry(index))),
+        Screen::Items(index) => (Page::Items, Some(Selection::Entry(index))),
         Screen::GameOver => (Page::GameOver, None),
         Screen::Exiting => (Page::Exiting, None),
     };

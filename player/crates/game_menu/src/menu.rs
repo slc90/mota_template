@@ -1,3 +1,4 @@
+use mota_project::game::Inventory;
 use player_keyboard::MenuAction;
 use player_lifecycle::{GameMenuChoice, Screen};
 use player_monster_handbook::Handbook;
@@ -8,10 +9,16 @@ pub(super) struct Item {
     pub label: &'static str,
 }
 
-pub(super) const ITEMS: &[Item] = &[Item {
-    choice: GameMenuChoice::MonsterHandbook,
-    label: "怪物手册",
-}];
+pub(super) const ITEMS: &[Item] = &[
+    Item {
+        choice: GameMenuChoice::MonsterHandbook,
+        label: "怪物手册",
+    },
+    Item {
+        choice: GameMenuChoice::Items,
+        label: "物品",
+    },
+];
 
 /// 每次打开菜单都从第一项开始。
 pub fn open() -> Screen {
@@ -23,6 +30,7 @@ pub fn navigate(
     selected: Option<GameMenuChoice>,
     action: MenuAction,
     handbook: &Handbook,
+    inventory: &Inventory,
 ) -> Screen {
     let current = ITEMS.iter().position(|item| Some(item.choice) == selected);
     let next = match (action, current) {
@@ -33,8 +41,23 @@ pub fn navigate(
         (MenuAction::Confirm, Some(i)) => {
             return match ITEMS[i].choice {
                 GameMenuChoice::MonsterHandbook => handbook.open(),
+                GameMenuChoice::Items if inventory.items().next().is_some() => Screen::Items(0),
+                GameMenuChoice::Items => Screen::GameMenu(selected),
             };
         }
     };
     Screen::GameMenu(next.map(|item| item.choice))
+}
+
+/// 浏览物品，返回时保留左栏选择。
+pub fn browse_items(index: usize, action: MenuAction, inventory: &Inventory) -> Screen {
+    let count = inventory.items().count();
+    if count == 0 || matches!(action, MenuAction::ToggleMenu) {
+        return Screen::GameMenu(Some(GameMenuChoice::Items));
+    }
+    Screen::Items(match action {
+        MenuAction::Previous => (index + count - 1) % count,
+        MenuAction::Next => (index + 1) % count,
+        _ => index,
+    })
 }

@@ -20,6 +20,8 @@ pub enum TitleChoice {
 pub enum GameMenuChoice {
     /// 查看本层怪物和战斗损失。
     MonsterHandbook,
+    /// 查看勇士持有的物品。
+    Items,
 }
 
 /// 当前接收操作的画面及其选中项。
@@ -33,6 +35,8 @@ pub enum Screen {
     GameMenu(Option<GameMenuChoice>),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
     MonsterHandbook(usize),
+    /// 在菜单右栏选择物品。
+    Items(usize),
     /// 全屏查看同一条目的详情，返回时恢复列表选择。
     MonsterDetail(usize),
     /// 本局结束，保留最后的地图和状态栏。

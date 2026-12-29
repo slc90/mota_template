@@ -16,6 +16,6 @@ pub use catalog::{events, install_events};
 pub use messages::*;
 pub use shop::{ShopPurchases, ShopVisit};
 pub use state::{
-    DialogueQueue, DirectionKeys, HeroControl, Inventory, MenuAccess, PendingTravel,
+    DialogueQueue, DirectionKeys, HeroControl, Inventory, MenuAccess, PendingTravel, Possession,
     StepInteractions, StepTarget, TravelTarget, begin_game,
 };

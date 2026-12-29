@@ -17,6 +17,9 @@ struct Panel;
 struct Sidebar;
 
 #[derive(Component)]
+pub(super) struct RightPanel;
+
+#[derive(Component)]
 struct Row(Option<GameMenuChoice>);
 
 impl Plugin for GameMenuPlugin {
@@ -27,6 +30,7 @@ impl Plugin for GameMenuPlugin {
                 mount.run_if(resource_changed::<Screen>),
                 paint,
                 player_monster_handbook::show,
+                crate::items::show,
             )
                 .chain()
                 .before(bevy::ui::UiSystems::Prepare),
@@ -42,7 +46,10 @@ fn mount(
 ) {
     if !matches!(
         *screen,
-        Screen::GameMenu(_) | Screen::MonsterHandbook(_) | Screen::MonsterDetail(_)
+        Screen::GameMenu(_)
+            | Screen::Items(_)
+            | Screen::MonsterHandbook(_)
+            | Screen::MonsterDetail(_)
     ) {
         for root in &roots {
             commands.entity(root).despawn();
@@ -70,9 +77,10 @@ fn mount(
     let left = panel(&mut commands, root, false);
     commands.entity(left).insert(Sidebar);
     let right = panel(&mut commands, root, true);
-    commands
-        .entity(right)
-        .insert(player_monster_handbook::HandbookPanel::default());
+    commands.entity(right).insert((
+        RightPanel,
+        player_monster_handbook::HandbookPanel::default(),
+    ));
     if ITEMS.is_empty() {
         row(&mut commands, left, None, "Esc / X 返回游戏");
     } else {
@@ -131,6 +139,7 @@ fn paint(
 ) {
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
+        Screen::Items(_) => Some(GameMenuChoice::Items),
         Screen::MonsterHandbook(_) | Screen::MonsterDetail(_) => {
             Some(GameMenuChoice::MonsterHandbook)
         }
