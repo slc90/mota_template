@@ -14,7 +14,7 @@ use std::collections::HashMap;
 #[derive(SystemParam)]
 pub struct Handbook<'w, 's> {
     current: Option<Res<'w, CurrentMap>>,
-    floors: Query<'w, 's, (&'static Name, &'static Children)>,
+    floors: Query<'w, 's, &'static Children>,
     monsters: Query<
         'w,
         's,
@@ -45,13 +45,13 @@ pub(super) struct Entry<'a> {
 const MENU: Screen = Screen::GameMenu(Some(GameMenuChoice::MonsterHandbook));
 
 impl Handbook<'_, '_> {
-    pub(super) fn entries(&self) -> (&str, Vec<Entry<'_>>) {
-        let Some((floor, children)) = self
+    pub(super) fn entries(&self) -> Vec<Entry<'_>> {
+        let Some(children) = self
             .current
             .as_ref()
             .and_then(|map| self.floors.get(map.0).ok())
         else {
-            return ("", Vec::new());
+            return Vec::new();
         };
         // 首次出现的顺序决定条目顺序，坐标和机关角色不参与分组。
         let mut indices = HashMap::new();
@@ -78,12 +78,12 @@ impl Handbook<'_, '_> {
             });
             entries[*index].count += 1;
         }
-        (floor.as_str(), entries)
+        entries
     }
 
     /// 本层有怪物时，确认后将键盘焦点交给第一条。
     pub fn open(&self) -> Screen {
-        if self.entries().1.is_empty() {
+        if self.entries().is_empty() {
             MENU
         } else {
             Screen::MonsterHandbook(0)
@@ -96,7 +96,7 @@ impl Handbook<'_, '_> {
             MenuAction::ToggleMenu => Screen::Playing,
             MenuAction::Confirm => MENU,
             MenuAction::Previous | MenuAction::Next => {
-                let len = self.entries().1.len();
+                let len = self.entries().len();
                 if len == 0 {
                     return MENU;
                 }

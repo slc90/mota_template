@@ -44,8 +44,7 @@ pub fn show(
         attack,
         defense,
     };
-    let (floor, entries) = handbook.entries();
-    let total: usize = entries.iter().map(|entry| entry.count).sum();
+    let entries = handbook.entries();
     let page = selected.unwrap_or_default() / PAGE_SIZE;
     let pages = entries.len().div_ceil(PAGE_SIZE);
     let colors = &theme.list_view;
@@ -64,15 +63,6 @@ pub fn show(
             },
         ))
         .id();
-
-    let header = band(&mut commands, body, 76., line);
-    label(&mut commands, header, floor, 30., ink);
-    let count = if pages > 1 {
-        format!("共 {total} 只      第 {} / {pages} 页", page + 1)
-    } else {
-        format!("共 {total} 只")
-    };
-    label(&mut commands, header, &count, 21., muted);
 
     if entries.is_empty() {
         let empty = band(&mut commands, body, 100., Color::NONE);
@@ -107,29 +97,24 @@ pub fn show(
         let loss = estimate_loss(&hero, &entry.stats, shield);
         monster_row(&mut commands, row, entry, icon, loss, color);
     }
+    if pages > 1 {
+        commands.spawn((
+            ChildOf(body),
+            Pickable::IGNORE,
+            Node {
+                align_self: AlignSelf::FlexEnd,
+                margin: UiRect::top(px(12)),
+                ..default()
+            },
+            text(&format!("第 {} / {pages} 页", page + 1), 19., muted),
+        ));
+    }
     if let Some(index) = selected
         && let Some(entry) = entries.get(index)
     {
         details(&mut commands, body, entry, ink);
     }
 
-    let hint = match selected {
-        _ if entries.is_empty() => "Esc / X 返回游戏",
-        None => "Enter 查看详情        Esc / X 返回游戏",
-        Some(_) => "↑ ↓ 切换怪物        Enter 返回左栏        Esc / X 返回游戏",
-    };
-    commands.spawn((
-        ChildOf(body),
-        Pickable::IGNORE,
-        Node {
-            margin: UiRect::top(Val::Auto),
-            padding: UiRect::top(px(18)),
-            border: UiRect::top(px(1)),
-            ..default()
-        },
-        BorderColor::all(line),
-        text(hint, 19., muted),
-    ));
     Ok(())
 }
 
