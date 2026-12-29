@@ -2,4 +2,4 @@
 
 mod ordinary;
 
-pub use ordinary::{Combatant, Loss, Outcome, estimate_loss, resolve};
+pub use ordinary::{Combatant, Forecast, Loss, Outcome, estimate_loss, forecast, resolve};

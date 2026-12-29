@@ -34,17 +34,59 @@ impl fmt::Display for Loss {
     }
 }
 
+/// 普通战斗的预计损失和单独提升攻防的收益。
+pub struct Forecast {
+    /// 当前属性下的预计生命损失。
+    pub loss: Loss,
+    /// 降低损失或首次破防所需的最小攻击增量。无伤时没有临界。
+    pub critical: Option<u64>,
+    /// 达到临界后少损失的生命。尚未破防或已经无伤时没有此项。
+    pub attack_saving: Option<u64>,
+    /// 防御增加一点后少损失的生命。尚未破防时没有此项。
+    pub defense_saving: Option<u64>,
+}
+
 /// 按勇士先攻计算击败怪物前的反击次数，每场战斗只抵扣一次护盾。
 pub fn estimate_loss(hero: &Combatant, monster: &Combatant, shield: Shield) -> Loss {
+    forecast(hero, monster, shield).loss
+}
+
+/// 根据反击次数直接求出下一次攻击临界。
+pub fn forecast(hero: &Combatant, monster: &Combatant, shield: Shield) -> Forecast {
+    let unharmed = Forecast {
+        loss: Loss::Finite(0),
+        critical: None,
+        attack_saving: None,
+        defense_saving: Some(0),
+    };
     if monster.health.0 == 0 {
-        return Loss::Finite(0);
+        return unharmed;
     }
-    let Some(counters) = u64::from(monster.health.0 - 1).checked_div(hero.damage_to(monster))
-    else {
-        return Loss::Infinite;
+    let damage = hero.damage_to(monster);
+    let remaining = u64::from(monster.health.0 - 1);
+    let Some(counters) = remaining.checked_div(damage) else {
+        return Forecast {
+            loss: Loss::Infinite,
+            critical: Some(u64::from(monster.defense.0 - hero.attack.0) + 1),
+            attack_saving: None,
+            defense_saving: None,
+        };
     };
     // 反击次数和单次伤害都不超过 u32 的上限，乘积用 u64 保存。
-    Loss::Finite((counters * monster.damage_to(hero)).saturating_sub(u64::from(shield.0)))
+    let counter = monster.damage_to(hero);
+    let loss = (counters * counter).saturating_sub(u64::from(shield.0));
+    if loss == 0 {
+        return unharmed;
+    }
+    // 要减少反击，勇士须在当前反击次数内击败怪物。重新整除可计入一次跳过的多轮。
+    let next_damage = remaining / counters + 1;
+    let saved_counters = counters - remaining / next_damage;
+    Forecast {
+        loss: Loss::Finite(loss),
+        critical: Some(next_damage - damage),
+        attack_saving: Some(loss.min(saved_counters * counter)),
+        defense_saving: Some(loss.min(counters)),
+    }
 }
 
 /// 战斗结束时的胜负和幸存者的生命。
