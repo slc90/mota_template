@@ -16,6 +16,27 @@ impl Combatant {
     }
 }
 
+/// 击败怪物所需的生命损失，不以勇士当前生命为上限。
+pub enum Loss {
+    /// 护盾抵扣后的损失，包含无伤获胜。
+    Finite(u64),
+    /// 勇士无法伤害怪物，包括双方都无法造成伤害的情况。
+    Infinite,
+}
+
+/// 按勇士先攻计算击败怪物前的反击次数，每场战斗只抵扣一次护盾。
+pub fn estimate_loss(hero: &Combatant, monster: &Combatant, shield: Shield) -> Loss {
+    if monster.health.0 == 0 {
+        return Loss::Finite(0);
+    }
+    let Some(counters) = u64::from(monster.health.0 - 1).checked_div(hero.damage_to(monster))
+    else {
+        return Loss::Infinite;
+    };
+    // 反击次数和单次伤害都不超过 u32 的上限，乘积用 u64 保存。
+    Loss::Finite((counters * monster.damage_to(hero)).saturating_sub(u64::from(shield.0)))
+}
+
 /// 战斗结束时的胜负和幸存者的生命。
 pub enum Outcome {
     /// 怪物被击败。
@@ -39,33 +60,22 @@ pub fn resolve(hero: Combatant, monster: Combatant, shield: Shield) -> Outcome {
             monster_health: monster.health,
         };
     }
-    if monster.health.0 == 0 {
+    let hero_hp = u64::from(hero.health.0);
+    if let Loss::Finite(loss) = estimate_loss(&hero, &monster, shield)
+        && loss < hero_hp
+    {
         return Outcome::Victory {
-            hero_health: hero.health,
+            hero_health: Health((hero_hp - loss) as u32),
         };
     }
-    let strike = hero.damage_to(&monster);
     let counter = monster.damage_to(&hero);
-    let hero_hp = u64::from(hero.health.0);
-    let monster_hp = u64::from(monster.health.0);
-    let shield = u64::from(shield.0);
-
-    // 勇士能破防时，反击次数至多为怪物生命减一。用 u64 容纳总伤害和护盾。
-    if let Some(counters) = (monster_hp - 1).checked_div(strike) {
-        let loss = (counters * counter).saturating_sub(shield);
-        if loss < hero_hp {
-            return Outcome::Victory {
-                hero_health: Health((hero_hp - loss) as u32),
-            };
-        }
-    }
-
     if counter == 0 {
         return Outcome::Stalemate;
     }
     // 致命反击前勇士在该回合也攻击了一次，此时怪物尚未被击败。
-    let rounds = (hero_hp + shield).div_ceil(counter);
+    let rounds = (hero_hp + u64::from(shield.0)).div_ceil(counter);
+    let monster_hp = u64::from(monster.health.0);
     Outcome::Defeat {
-        monster_health: Health((monster_hp - rounds * strike) as u32),
+        monster_health: Health((monster_hp - rounds * hero.damage_to(&monster)) as u32),
     }
 }
