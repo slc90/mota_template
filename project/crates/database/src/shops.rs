@@ -35,6 +35,9 @@ impl fmt::Display for Upgrade {
 #[require(crate::Passage = crate::Passage::OnBump)]
 pub struct GoldShop;
 
+/// 全塔金币商店共用的购买选项和定价。
+pub const GOLD_SHOP: ShopDefinition = GoldShop::DEFINITION;
+
 /// 地图、商店界面和数据库目录共用的定义。
 pub struct ShopDefinition {
     /// 商店名称。

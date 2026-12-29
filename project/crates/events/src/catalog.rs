@@ -1,4 +1,5 @@
 use super::{actions::*, checks::*, messages::*};
+use crate::shop::{CloseShop, OpenShop};
 use bevy::prelude::*;
 use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
 use mota_project_maps::roles::*;
@@ -89,6 +90,11 @@ fn interact(f: &mut Flow<Interact>) {
 fn interact_here(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
+    f.when("勇士面对本层的金币商店", AtGoldShop, |f| {
+        f.act(OpenShop);
+        f.wait("勇士已选好要提升的属性或决定离开", ShopAnswered);
+        f.act(CloseShop);
+    });
     f.when("前方的怪物还在本层", PresentMonster, |f| {
         f.act(ResolveBattle)
     });

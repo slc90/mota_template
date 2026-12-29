@@ -13,6 +13,8 @@ pub enum HeroControl {
     Moving,
     /// 等待本次接触或落脚触发的交互。
     Interacting,
+    /// 在金币商店选择属性或等待本次交易结束。
+    Shopping(crate::ShopVisit),
     /// 正在执行剧情。
     Story,
     /// 战败后不再接受本局操作。
@@ -58,6 +60,7 @@ pub fn begin_game(world: &mut World, hero: Entity) {
         .entity_mut(hero)
         .insert((HeroControl::Free, Inventory::default()));
     world.insert_resource(MenuAccess::Allowed);
+    world.insert_resource(crate::ShopPurchases::default());
     world.insert_resource(DialogueQueue::default());
     world.insert_resource(PendingTravel::default());
 }

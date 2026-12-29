@@ -1,4 +1,4 @@
-use crate::{DialogueQueue, Inventory, Sourced};
+use crate::{DialogueQueue, HeroControl, Inventory, ShopVisit, Sourced};
 use bevy::prelude::*;
 use mota_event::{Condition, EventTarget, Predicate, Target};
 use mota_map_index::{CurrentMap, InstanceHandle, MapIndex};
@@ -66,6 +66,29 @@ impl<M: Sourced> Condition<M> for PresentMonster {
     fn check(&self, msg: &M, world: &World) -> bool {
         current_object(world, msg.source())
             .is_some_and(|entity| world.get::<Monster>(entity).is_some())
+    }
+}
+
+pub(super) struct AtGoldShop;
+impl Condition<crate::Interact> for AtGoldShop {
+    fn check(&self, msg: &crate::Interact, world: &World) -> bool {
+        current_object(world, msg.0).is_some_and(|entity| {
+            world
+                .get::<mota_project_database::shops::GoldShop>(entity)
+                .is_some()
+        })
+    }
+}
+
+pub(super) struct ShopAnswered;
+impl Condition<crate::Interact> for ShopAnswered {
+    fn check(&self, _: &crate::Interact, world: &World) -> bool {
+        !matches!(
+            hero_component::<HeroControl>(world),
+            Some(HeroControl::Shopping(
+                ShopVisit::Choosing(_) | ShopVisit::Insufficient
+            ))
+        )
     }
 }
 
