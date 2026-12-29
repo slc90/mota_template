@@ -1,6 +1,11 @@
 use crate::{EventLayer, GridPosition};
 use bevy::prelude::*;
 use mota_database::{DatabaseObject, ObjectDefinition};
+use std::any::TypeId;
+
+/// 地图对象对应的数据库类型。按类型归类时不依赖名称、外观或额外的机关标记。
+#[derive(Component, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct DatabaseType(TypeId);
 
 /// 放置时可附加的机关角色、楼梯出入口和查看图层标记。
 pub trait PlacementMarker: Component + Default {}
@@ -10,6 +15,7 @@ impl PlacementMarker for EventLayer {}
 pub fn object<T: DatabaseObject + Default>(x: u32, y: u32) -> impl Scene {
     bsn! {
         template(|_| Ok(T::default()))
+        template(|_| Ok(DatabaseType(TypeId::of::<T>())))
         @{T::DEFINITION.scene()}
         GridPosition {x: x, y: y}
     }
