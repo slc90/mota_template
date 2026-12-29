@@ -1,4 +1,4 @@
-use super::{GOLD, GREEN, container, loss_text, stat, text};
+use super::{GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
 use mota_project::battle::Loss;
@@ -51,7 +51,7 @@ pub(super) fn draw(
             entry.reward.experience.to_string(),
             Color::WHITE,
         ),
-        ("金币", entry.reward.gold, "损失", loss_text(loss), GOLD),
+        ("金币", entry.reward.gold, "损失", loss.to_string(), GOLD),
     ] {
         let row = container(
             commands,

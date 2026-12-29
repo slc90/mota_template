@@ -1,4 +1,5 @@
 use mota_project_database::attributes::{Attack, Defense, Health, Shield};
+use std::fmt;
 
 /// 参与本次战斗的当前属性。
 pub struct Combatant {
@@ -22,6 +23,15 @@ pub enum Loss {
     Finite(u64),
     /// 勇士无法伤害怪物，包括双方都无法造成伤害的情况。
     Infinite,
+}
+
+impl fmt::Display for Loss {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Finite(value) => value.fmt(f),
+            Self::Infinite => f.write_str("∞"),
+        }
+    }
 }
 
 /// 按勇士先攻计算击败怪物前的反击次数，每场战斗只抵扣一次护盾。

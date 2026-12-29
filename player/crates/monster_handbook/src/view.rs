@@ -8,7 +8,7 @@ use mota_map_render::MapSprite;
 use mota_project::{
     Hero,
     attributes::{Attack, Defense, Health, Shield},
-    battle::{Combatant, Loss, estimate_loss},
+    battle::{Combatant, estimate_loss},
 };
 use player_lifecycle::{GameMenuChoice, Screen};
 
@@ -137,13 +137,6 @@ fn text(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
         },
         TextColor(color),
     )
-}
-
-fn loss_text(loss: Loss) -> String {
-    match loss {
-        Loss::Finite(value) => value.to_string(),
-        Loss::Infinite => "∞".to_owned(),
-    }
 }
 
 // 单次战斗的预计损失可能有二十位，数字较长时在原栏内缩小显示。

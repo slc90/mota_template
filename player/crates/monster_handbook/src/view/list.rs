@@ -1,4 +1,4 @@
-use super::{CYAN, GOLD, GREEN, container, loss_text, stat, text};
+use super::{CYAN, GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
 use mota_project::{attributes::Health, battle::Loss};
@@ -88,7 +88,7 @@ pub(super) fn row(
             entry.reward.experience.to_string(),
             tint,
         ),
-        ("防御", stats.defense.0, "伤害", loss_text(loss), damage),
+        ("防御", stats.defense.0, "伤害", loss.to_string(), damage),
     ] {
         let pair = container(
             commands,
