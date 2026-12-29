@@ -28,6 +28,7 @@ pub fn database() -> Database {
             .object::<YellowKey>()
             .object::<RedPotion>()
             .object::<BlueGem>()
+            .object::<Teleporter>()
             .browse(|d| d.image.name.into(), objects::item),
         Category::new("角色", [])
             .object::<Hero>()

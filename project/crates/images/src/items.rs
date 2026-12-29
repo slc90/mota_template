@@ -20,3 +20,9 @@ pub const BLUE_GEM: ImageInfo = ImageInfo {
     name: "蓝宝石",
     image: embed_image!("items/blue_gem.png"),
 };
+
+/// 楼层传送器的地图和菜单图标。
+pub const TELEPORTER: ImageInfo = ImageInfo {
+    name: "楼层传送器",
+    image: embed_image!("items/teleporter.png"),
+};

@@ -24,6 +24,8 @@ pub enum Effect {
     Health(u32),
     /// 增加防御力。
     Defense(u32),
+    /// 获得楼层传送器。
+    Teleporter,
 }
 
 impl fmt::Display for Effect {
@@ -31,6 +33,7 @@ impl fmt::Display for Effect {
         match self {
             Self::UnlockYellowDoor => f.write_str("开启一扇黄门"),
             Self::Health(value) => write!(f, "生命 +{value}"),
+            Self::Teleporter => f.write_str("在去过的楼层之间传送"),
             Self::Defense(value) => write!(f, "防御 +{value}"),
         }
     }
@@ -86,5 +89,18 @@ impl DatabaseObject for BlueGem {
     const DEFINITION: ItemDefinition = ItemDefinition {
         image: BLUE_GEM,
         effect: ItemEffect(Effect::Defense(1)),
+    };
+}
+
+/// 可在物品菜单中反复使用的楼层传送器。
+#[derive(Component, Default, Clone, Copy)]
+#[require(mota_map_render::SpriteSize = mota_map_render::SpriteSize(Vec2::splat(64.)))]
+pub struct Teleporter;
+
+impl DatabaseObject for Teleporter {
+    type Definition = ItemDefinition;
+    const DEFINITION: ItemDefinition = ItemDefinition {
+        image: TELEPORTER,
+        effect: ItemEffect(Effect::Teleporter),
     };
 }

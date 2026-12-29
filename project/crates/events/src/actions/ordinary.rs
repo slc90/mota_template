@@ -103,6 +103,7 @@ impl Action<Interact> for Collect {
             commands.entity(entity).despawn();
             let (mut health, mut defense, mut inventory) = hero.into_inner();
             match effect.0 {
+                Effect::Teleporter => inventory.teleporter = true,
                 Effect::UnlockYellowDoor => inventory.yellow_keys += 1,
                 Effect::Health(n) => health.0 += n,
                 Effect::Defense(n) => defense.0 += n,

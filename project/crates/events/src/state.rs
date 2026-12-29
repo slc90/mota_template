@@ -42,6 +42,8 @@ pub struct Inventory {
     pub yellow_keys: u32,
     /// 是否已取得祭坛的宝剑。
     pub sword: bool,
+    /// 是否持有楼层传送器。
+    pub teleporter: bool,
 }
 
 /// 依次等待展示的对话，关闭当前对话时移除首条。

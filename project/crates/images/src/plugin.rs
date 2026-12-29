@@ -17,7 +17,12 @@ impl Plugin for ProjectImagePlugin {
                 .into(),
                 ImageGroup {
                     name: "道具",
-                    entries: vec![YELLOW_KEY.into(), RED_POTION.into(), BLUE_GEM.into()],
+                    entries: vec![
+                        YELLOW_KEY.into(),
+                        RED_POTION.into(),
+                        BLUE_GEM.into(),
+                        TELEPORTER.into(),
+                    ],
                 }
                 .into(),
                 ImageGroup {
