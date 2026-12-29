@@ -2,7 +2,7 @@ use crate::damage;
 use bevy::{prelude::*, transform::TransformSystems, ui::UiSystems};
 use mota_map_index::CurrentMap;
 
-/// 按当前楼层的怪物实例显示地图伤害。
+/// 按当前楼层的怪物实例显示地图伤害和攻击临界。
 pub struct MapDamagePlugin;
 
 impl Plugin for MapDamagePlugin {

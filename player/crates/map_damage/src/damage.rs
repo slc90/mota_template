@@ -5,16 +5,22 @@ use mota_map_render::{CellSize, MapSprite};
 use mota_project::{
     Hero, Monster,
     attributes::{Attack, Defense, Health, Shield},
-    battle::{Combatant, Loss, estimate_loss},
+    battle::{Combatant, Loss, forecast},
 };
 
 const FONT_SIZE: f32 = 18.;
 const INSET: f32 = 3.;
 
+#[derive(Clone, Copy)]
+enum Label {
+    Damage,
+    Critical,
+}
+
 #[derive(Component)]
-pub(super) enum DamageLayer {
-    Number,
-    Outline,
+pub(super) struct DamageLayer {
+    label: Label,
+    outline: bool,
 }
 
 // 文字跟随精灵一起显示和移除。四个方向的黑字叠在彩色数字下方形成描边。
@@ -34,24 +40,26 @@ pub(super) fn spawn(
         }
         // 精灵原点位于占用区域底边中点，战斗格从左下角算起。
         let offset = monster.battle_cell.as_vec2() - Vec2::X * (size.width as f32 * 0.5);
-        let origin = offset * cell.0 + Vec2::new(INSET, -INSET);
+        let bottom = offset * cell.0 + Vec2::X * INSET;
         commands.entity(entity).with_children(|parent| {
-            // 地图精灵的深度在 [0, 1) 内，描边和彩字依次叠在上方。
-            for (layer, x, y, z) in [
-                (DamageLayer::Outline, -1., -1., 1.),
-                (DamageLayer::Outline, -1., 1., 1.),
-                (DamageLayer::Outline, 1., -1., 1.),
-                (DamageLayer::Outline, 1., 1., 1.),
-                (DamageLayer::Number, 0., 0., 2.),
+            for (label, anchor, y) in [
+                (Label::Damage, Anchor::BOTTOM_LEFT, -INSET),
+                (Label::Critical, Anchor::TOP_LEFT, cell.0 + INSET),
             ] {
-                parent.spawn((
-                    layer,
-                    Text2d::default(),
-                    TextFont::from_font_weight(FontWeight::BOLD),
-                    TextColor(Color::BLACK),
-                    Anchor::BOTTOM_LEFT,
-                    Transform::from_translation((origin + Vec2::new(x, y)).extend(z)),
-                ));
+                let origin = bottom + Vec2::Y * y;
+                // 地图精灵的深度在 [0, 1) 内，描边和彩字依次叠在上方。
+                for (x, dy) in [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.), (0., 0.)] {
+                    let outline = x != 0.;
+                    let z = if outline { 1. } else { 2. };
+                    parent.spawn((
+                        DamageLayer { label, outline },
+                        Text2d::default(),
+                        TextFont::from_font_weight(FontWeight::BOLD),
+                        TextColor(Color::BLACK),
+                        anchor,
+                        Transform::from_translation((origin + Vec2::new(x, dy)).extend(z)),
+                    ));
+                }
             }
         });
     }
@@ -91,24 +99,32 @@ pub(super) fn sync(
                 attack: *attack,
                 defense: *defense,
             };
-            let loss = estimate_loss(&hero, &monster, *shield);
-            let color = damage_color(&loss, *hp);
+            let prediction = forecast(&hero, &monster, *shield);
+            let damage_color = damage_color(&prediction.loss, *hp);
             // 六位数的限制只影响地图文字，配色仍按实际损失计算。
-            let value = match loss {
+            let damage = match prediction.loss {
                 Loss::Finite(1_000_000..) => Loss::Infinite.to_string(),
-                _ => loss.to_string(),
+                loss => loss.to_string(),
             };
+            let critical = prediction
+                .critical
+                .map(|n| n.to_string())
+                .unwrap_or_default();
             let width = cell.0 - 2. * INSET;
-            let size = FONT_SIZE.min(width / (value.chars().count() as f32 * 0.62));
             for part in parts.iter() {
                 let Ok((layer, mut text, mut font, mut tint)) = labels.get_mut(part) else {
                     continue;
                 };
-                if text.0 != value {
-                    text.0.clone_from(&value);
-                    font.font_size = FontSize::Px(size);
+                let (value, color) = match layer.label {
+                    Label::Damage => (&damage, damage_color),
+                    Label::Critical => (&critical, Color::srgb_u8(0, 255, 255)),
+                };
+                if text.0 != *value {
+                    text.0.clone_from(value);
+                    let digits = value.chars().count().max(1) as f32;
+                    font.font_size = FontSize::Px(FONT_SIZE.min(width / (digits * 0.62)));
                 }
-                if matches!(layer, DamageLayer::Number) {
+                if !layer.outline {
                     tint.set_if_neq(TextColor(color));
                 }
             }
