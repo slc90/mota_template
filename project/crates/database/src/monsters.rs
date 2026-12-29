@@ -49,8 +49,26 @@ impl Footprint {
     }
 }
 
+/// 制作者为怪物编写的说明，供数据库和手册共同展示。
+#[derive(Component, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MonsterInfo {
+    /// 怪物描述。
+    pub description: Option<&'static str>,
+    /// 特殊属性及其效果说明。
+    pub specials: &'static [SpecialAttribute],
+}
+
+/// 特殊属性的展示文案，游戏规则仍由对象的能力组件决定。
+#[derive(PartialEq, Eq, Hash)]
+pub struct SpecialAttribute {
+    /// 属性名称。
+    pub name: &'static str,
+    /// 对玩家的影响。
+    pub effect: &'static str,
+}
+
 /// 击败怪物所得的奖励。
-#[derive(Component, Default, Clone, FromTemplate, ViewerDetails)]
+#[derive(Component, Default, Clone, PartialEq, Eq, Hash, FromTemplate, ViewerDetails)]
 pub struct Reward {
     /// 金币数量。
     #[viewer("金币")]
@@ -63,6 +81,7 @@ pub struct Reward {
 /// 战斗结算、地图外观和数据库条目共用的怪物定义。
 pub struct MonsterDefinition {
     pub(crate) name: &'static str,
+    pub(crate) info: Option<MonsterInfo>,
     pub(crate) health: Health,
     pub(crate) attack: Attack,
     pub(crate) defense: Defense,
@@ -76,6 +95,7 @@ impl ObjectDefinition for MonsterDefinition {
     fn scene(self) -> impl Scene {
         let Self {
             name,
+            info,
             health,
             attack,
             defense,
@@ -84,6 +104,7 @@ impl ObjectDefinition for MonsterDefinition {
             idle,
             footprint: Footprint { size, monster },
         } = self;
+        let info = info.map(|value| bsn! { template(move |_| Ok(value)) });
         let animation = idle.map(|clip| {
             bsn! {
                 template(move |_| Ok(IdleAnimation(clip)))
@@ -98,6 +119,7 @@ impl ObjectDefinition for MonsterDefinition {
             template(move |_| Ok(reward.clone()))
             template(move |_| Ok(size))
             template(move |_| Ok(Appearance(Source::Atlas(appearance))))
+            @{info}
             @{animation}
         }
     }
@@ -106,6 +128,7 @@ impl ObjectDefinition for MonsterDefinition {
 const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
     MonsterDefinition {
         name,
+        info: None,
         idle: Some(SLIME_IDLE),
         appearance: GREEN_SLIME_ATLAS.frame(0),
         health: Health(health),
@@ -145,6 +168,7 @@ impl DatabaseObject for Bat {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: BAT_ATLAS.image.name,
+        info: None,
         idle: None,
         appearance: BAT_ATLAS.frame(0),
         health: Health(80),
@@ -166,6 +190,13 @@ impl DatabaseObject for Dragon {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: DRAGON_ATLAS.image.name,
+        info: Some(MonsterInfo {
+            description: Some("红龙的身躯占据九格。"),
+            specials: &[SpecialAttribute {
+                name: "多格阻挡",
+                effect: "只有触碰指定方格才会触发战斗，其余方格只阻挡通行。",
+            }],
+        }),
         idle: None,
         appearance: DRAGON_ATLAS.frame(0),
         health: Health(1200),

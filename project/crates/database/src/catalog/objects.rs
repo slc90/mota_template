@@ -35,6 +35,14 @@ pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
             .collect(),
     ));
     details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
+    if let Some(info) = d.info {
+        for special in info.specials {
+            details.push(Detail::Field(special.name, special.effect.into()));
+        }
+        if let Some(description) = info.description {
+            details.push(Detail::Field("描述", description.into()));
+        }
+    }
     details
 }
 
