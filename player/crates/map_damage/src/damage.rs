@@ -9,6 +9,8 @@ use mota_project::{
 };
 
 const FONT_SIZE: f32 = 18.;
+const INFINITY_SIZE: f32 = 34.;
+const ROW_SPACING: f32 = 28.;
 const INSET: f32 = 3.;
 
 #[derive(Clone, Copy)]
@@ -40,13 +42,14 @@ pub(super) fn spawn(
         }
         // 精灵原点位于占用区域底边中点，战斗格从左下角算起。
         let offset = monster.battle_cell.as_vec2() - Vec2::X * (size.width as f32 * 0.5);
-        let bottom = offset * cell.0 + Vec2::X * INSET;
+        let left = offset * cell.0 + Vec2::new(INSET, cell.0 * 0.5);
         commands.entity(entity).with_children(|parent| {
-            for (label, anchor, y) in [
-                (Label::Damage, Anchor::BOTTOM_LEFT, -INSET),
-                (Label::Critical, Anchor::TOP_LEFT, cell.0 + INSET),
+            // 两行围绕战斗格中线排列，放大无穷符号时保持行中心不变。
+            for (label, y) in [
+                (Label::Damage, -ROW_SPACING * 0.5),
+                (Label::Critical, ROW_SPACING * 0.5),
             ] {
-                let origin = bottom + Vec2::Y * y;
+                let origin = left + Vec2::Y * y;
                 // 地图精灵的深度在 [0, 1) 内，描边和彩字依次叠在上方。
                 for (x, dy) in [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.), (0., 0.)] {
                     let outline = x != 0.;
@@ -56,7 +59,7 @@ pub(super) fn spawn(
                         Text2d::default(),
                         TextFont::from_font_weight(FontWeight::BOLD),
                         TextColor(Color::BLACK),
-                        anchor,
+                        Anchor::CENTER_LEFT,
                         Transform::from_translation((origin + Vec2::new(x, dy)).extend(z)),
                     ));
                 }
@@ -102,9 +105,11 @@ pub(super) fn sync(
             let prediction = forecast(&hero, &monster, *shield);
             let damage_color = damage_color(&prediction.loss, *hp);
             // 六位数的限制只影响地图文字，配色仍按实际损失计算。
-            let damage = match prediction.loss {
-                Loss::Finite(1_000_000..) => Loss::Infinite.to_string(),
-                loss => loss.to_string(),
+            let (damage, damage_size) = match prediction.loss {
+                Loss::Infinite | Loss::Finite(1_000_000..) => {
+                    (Loss::Infinite.to_string(), INFINITY_SIZE)
+                }
+                loss => (loss.to_string(), FONT_SIZE),
             };
             let critical = prediction
                 .critical
@@ -115,14 +120,14 @@ pub(super) fn sync(
                 let Ok((layer, mut text, mut font, mut tint)) = labels.get_mut(part) else {
                     continue;
                 };
-                let (value, color) = match layer.label {
-                    Label::Damage => (&damage, damage_color),
-                    Label::Critical => (&critical, Color::srgb_u8(0, 255, 255)),
+                let (value, color, size) = match layer.label {
+                    Label::Damage => (&damage, damage_color, damage_size),
+                    Label::Critical => (&critical, Color::srgb_u8(0, 255, 255), FONT_SIZE),
                 };
                 if text.0 != *value {
                     text.0.clone_from(value);
                     let digits = value.chars().count().max(1) as f32;
-                    font.font_size = FontSize::Px(FONT_SIZE.min(width / (digits * 0.62)));
+                    font.font_size = FontSize::Px(size.min(width / (digits * 0.62)));
                 }
                 if !layer.outline {
                     tint.set_if_neq(TextColor(color));
