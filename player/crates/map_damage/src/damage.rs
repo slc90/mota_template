@@ -9,7 +9,6 @@ use mota_project::{
 };
 
 const FONT_SIZE: f32 = 18.;
-const MIN_FONT_SIZE: f32 = 12.;
 const INSET: f32 = 3.;
 
 #[derive(Component)]
@@ -65,13 +64,7 @@ pub(super) fn sync(
     hero: Single<(Ref<Health>, Ref<Attack>, Ref<Defense>, Ref<Shield>), With<Hero>>,
     monsters: Query<(&Children, Ref<Health>, Ref<Attack>, Ref<Defense>), With<Monster>>,
     sprites: Query<(Ref<MapSprite>, &Children)>,
-    mut labels: Query<(
-        &DamageLayer,
-        &mut Text2d,
-        &mut TextFont,
-        &mut TextColor,
-        &mut Transform,
-    )>,
+    mut labels: Query<(&DamageLayer, &mut Text2d, &mut TextFont, &mut TextColor)>,
 ) {
     let Ok(objects) = floors.get(current.0) else {
         return;
@@ -100,19 +93,20 @@ pub(super) fn sync(
             };
             let loss = estimate_loss(&hero, &monster, *shield);
             let color = damage_color(&loss, *hp);
-            let value = loss.to_string();
-            // 长数字先缩小字号，达到下限后只压缩宽度，保留笔画高度。
+            // 六位数的限制只影响地图文字，配色仍按实际损失计算。
+            let value = match loss {
+                Loss::Finite(1_000_000..) => Loss::Infinite.to_string(),
+                _ => loss.to_string(),
+            };
             let width = cell.0 - 2. * INSET;
             let size = FONT_SIZE.min(width / (value.chars().count() as f32 * 0.62));
             for part in parts.iter() {
-                let Ok((layer, mut text, mut font, mut tint, mut transform)) = labels.get_mut(part)
-                else {
+                let Ok((layer, mut text, mut font, mut tint)) = labels.get_mut(part) else {
                     continue;
                 };
                 if text.0 != value {
                     text.0.clone_from(&value);
-                    font.font_size = FontSize::Px(size.max(MIN_FONT_SIZE));
-                    transform.scale.x = (size / MIN_FONT_SIZE).min(1.);
+                    font.font_size = FontSize::Px(size);
                 }
                 if matches!(layer, DamageLayer::Number) {
                     tint.set_if_neq(TextColor(color));
