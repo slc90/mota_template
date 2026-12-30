@@ -12,15 +12,18 @@ impl DatabaseObject for Dragon {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: DRAGON_ATLAS.image.name,
-        info: Some(MonsterInfo {
-            description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
-            specials: &[],
-        }),
-        idle: None,
-        appearance: DRAGON_ATLAS.frame(0),
-        health: Health(1200),
-        attack: Attack(150),
-        defense: Defense(80),
+        following: &[],
+        first: MonsterPhase {
+            info: Some(MonsterInfo {
+                description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
+                specials: &[],
+            }),
+            idle: None,
+            appearance: DRAGON_ATLAS.frame(0),
+            health: Health(1200),
+            attack: Attack(150),
+            defense: Defense(80),
+        },
         reward: Reward {
             gold: 100,
             experience: 80,

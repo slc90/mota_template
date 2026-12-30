@@ -91,11 +91,12 @@ macro_rules! map {
     };
     (@points [$($p:expr),* $(,)?]) => { [$($p),*] };
     (@points $p:tt) => { $crate::positions($p) };
+    (@marker $name:ident($($arg:expr),*)) => { $crate::marker_value($name($($arg),*)) };
     (@marker $name:ident) => { $crate::marker::<$name>() };
     (@marker $name:ident::$variant:ident) => { $crate::marker_value($name::$variant) };
-    (@batch $l:ident, $name:ident, $points:expr, {$($marker:ident $(::$variant:ident)?)*}) => {{
+    (@batch $l:ident, $name:ident, $points:expr, {$($marker:ident $(::$variant:ident)? $(($($arg:expr),*))?)*}) => {{
         $l.place($points, |(x, y)| {
-            ($crate::object::<$name>(x,y), $($crate::map!(@marker $marker $(::$variant)?),)*)
+            ($crate::object::<$name>(x,y), $($crate::map!(@marker $marker $(::$variant)? $(($($arg),*))?),)*)
         });
     }};
 }

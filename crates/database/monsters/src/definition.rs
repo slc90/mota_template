@@ -76,6 +76,18 @@ pub struct Reward {
 pub struct MonsterDefinition {
     /// 名称。
     pub name: &'static str,
+    /// 普通怪物的战斗属性或多阶段怪物的第一阶段。
+    pub first: MonsterPhase,
+    /// 按挑战顺序排列的后续阶段。
+    pub following: &'static [MonsterPhase],
+    /// 击败整只怪物的奖励。
+    pub reward: Reward,
+    pub(crate) footprint: Footprint,
+}
+
+/// 同一只怪物在一个阶段使用的属性与外观。
+#[derive(Clone, Copy)]
+pub struct MonsterPhase {
     /// 说明与特殊属性。
     pub info: Option<MonsterInfo>,
     /// 初始生命。
@@ -84,28 +96,61 @@ pub struct MonsterDefinition {
     pub attack: Attack,
     /// 初始防御。
     pub defense: Defense,
-    /// 击败奖励。
-    pub reward: Reward,
     /// 待机动画。
     pub idle: Option<Animation>,
     /// 默认外观。
     pub appearance: AtlasFrame,
-    pub(crate) footprint: Footprint,
 }
+
+impl MonsterPhase {
+    /// 切换当前阶段，保留地图身份、占地、触发格和奖励。
+    pub fn apply(self, entity: &mut EntityWorldMut) {
+        entity.remove::<(IdleAnimation, MonsterInfo)>().insert((
+            self.health,
+            self.attack,
+            self.defense,
+            Appearance(Source::Atlas(self.appearance)),
+        ));
+        if let Some(info) = self.info {
+            entity.insert(info);
+        }
+        if let Some(clip) = self.idle {
+            entity.insert(IdleAnimation(clip));
+        }
+    }
+}
+
+/// 按通过的阶段数索引下一阶段，仅多阶段怪物持有。
+#[derive(Component, Clone, Copy)]
+pub struct FollowingPhases(pub &'static [MonsterPhase]);
+
+/// 分段血条中心所在的地图格坐标。
+#[derive(Component, Clone, Copy, Default)]
+pub struct PhaseBar(pub u32, pub u32);
+impl mota_object::PlacementMarker for PhaseBar {}
 
 impl ObjectDefinition for MonsterDefinition {
     fn scene(self) -> impl Scene {
         let Self {
             name,
-            info,
-            health,
-            attack,
-            defense,
+            first:
+                MonsterPhase {
+                    info,
+                    health,
+                    attack,
+                    defense,
+                    appearance,
+                    idle,
+                },
+            following,
             reward,
-            appearance,
-            idle,
             footprint: Footprint { size, monster },
         } = self;
+        let phases = (!following.is_empty()).then_some({
+            bsn! {
+                template(move |_| Ok(FollowingPhases(following)))
+            }
+        });
         let info = info.map(|value| bsn! { template(move |_| Ok(value)) });
         let animation = idle.map(|clip| {
             bsn! {
@@ -121,6 +166,7 @@ impl ObjectDefinition for MonsterDefinition {
             template(move |_| Ok(reward.clone()))
             template(move |_| Ok(size))
             template(move |_| Ok(Appearance(Source::Atlas(appearance))))
+            @{phases}
             @{info}
             @{animation}
         }
@@ -143,21 +189,15 @@ impl<T: mota_object::DatabaseObject<Definition = MonsterDefinition> + Default> M
     fn apply(&self, entity: &mut EntityWorldMut) {
         mota_object::DatabaseType::replace::<T>(entity);
         let d = T::DEFINITION;
-        entity.remove::<(IdleAnimation, MonsterInfo)>().insert((
+        entity.remove::<FollowingPhases>().insert((
             Name::new(d.name),
-            d.health,
-            d.attack,
-            d.defense,
             d.reward,
             d.footprint.size,
             d.footprint.monster,
-            Appearance(Source::Atlas(d.appearance)),
         ));
-        if let Some(info) = d.info {
-            entity.insert(info);
+        if !d.following.is_empty() {
+            entity.insert(FollowingPhases(d.following));
         }
-        if let Some(clip) = d.idle {
-            entity.insert(IdleAnimation(clip));
-        }
+        d.first.apply(entity);
     }
 }

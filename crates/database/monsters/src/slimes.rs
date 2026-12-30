@@ -9,12 +9,15 @@ use mota_object::DatabaseObject;
 const fn slime(name: &'static str, health: u32) -> MonsterDefinition {
     MonsterDefinition {
         name,
-        info: None,
-        idle: Some(SLIME_IDLE),
-        appearance: GREEN_SLIME_ATLAS.frame(0),
-        health: Health(health),
-        attack: Attack(20),
-        defense: Defense(5),
+        following: &[],
+        first: MonsterPhase {
+            info: None,
+            idle: Some(SLIME_IDLE),
+            appearance: GREEN_SLIME_ATLAS.frame(0),
+            health: Health(health),
+            attack: Attack(20),
+            defense: Defense(5),
+        },
         reward: Reward {
             gold: 1,
             experience: 1,
@@ -49,9 +52,12 @@ macro_rules! variant {
         impl DatabaseObject for $kind {
             type Definition = MonsterDefinition;
             const DEFINITION: MonsterDefinition = MonsterDefinition {
+                first: MonsterPhase {
                 info: Some(MonsterInfo { description: None, specials: &[$(&$special),+] }),
                 attack: Attack($atk),
                 defense: Defense($def),
+                ..slime($name, $hp).first
+                },
                 ..slime($name, $hp)
             };
         }

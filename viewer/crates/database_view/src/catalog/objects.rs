@@ -3,7 +3,7 @@ use super::pictures;
 use mota_characters::CharacterDefinition;
 use mota_details::{Details, ViewerDetails};
 use mota_items::ItemDefinition;
-use mota_monsters::MonsterDefinition;
+use mota_monsters::{MonsterDefinition, MonsterPhase};
 use mota_shops::ShopDefinition;
 use mota_terrains::TerrainDefinition;
 
@@ -23,6 +23,20 @@ pub(super) fn terrain(d: &TerrainDefinition) -> Vec<Detail> {
 }
 
 pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
+    let mut details = if d.following.is_empty() {
+        phase(&d.first)
+    } else {
+        std::iter::once(&d.first)
+            .chain(d.following)
+            .enumerate()
+            .map(|(i, value)| Detail::Group(format!("第 {} 阶段", i + 1), phase(value)))
+            .collect()
+    };
+    details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
+    details
+}
+
+fn phase(d: &MonsterPhase) -> Vec<Detail> {
     let mut details = pictures::frame(d.appearance);
     if let Some(clip) = d.idle {
         details.push(Detail::Field("待机动画", clip.name.into()));
@@ -35,7 +49,6 @@ pub(super) fn monster(d: &MonsterDefinition) -> Vec<Detail> {
             .chain(fields(&d.defense))
             .collect(),
     ));
-    details.push(Detail::Group("击败奖励".into(), fields(&d.reward)));
     if let Some(info) = d.info {
         for special in info.specials {
             details.push(Detail::Field(special.name(), special.effect(&info)));
