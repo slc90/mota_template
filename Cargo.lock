@@ -5256,6 +5256,7 @@ dependencies = [
  "mota_characters",
  "mota_control",
  "mota_dialogue",
+ "mota_game_world",
  "mota_image",
  "mota_inventory",
  "mota_movement",

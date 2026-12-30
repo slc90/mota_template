@@ -18,10 +18,11 @@ pub fn install_input(app: &mut App) {
 }
 
 fn handle(
+    mut commands: Commands,
     key: Res<KeyChange>,
     mut screen: ResMut<Screen>,
     handbook: player_monster_handbook::Handbook,
-    inventory: Single<&mota_inventory::Inventory, With<Hero>>,
+    inventory: Single<(Entity, &mota_inventory::Inventory), With<Hero>>,
     floors: player_floor_travel::FloorTravel,
     control: Single<&mota_control::HeroControl, With<Hero>>,
     access: Res<mota_control::MenuAccess>,
@@ -29,14 +30,19 @@ fn handle(
     travel: Res<mota_travel::PendingTravel>,
 ) {
     let next = match key.screen {
-        Screen::Items { category, index } => {
-            crate::browse_items(category, index, key.key, *inventory, || floors.open())
-        }
+        Screen::Items { category, index } => crate::items::browse_items(
+            category,
+            index,
+            key.key,
+            *inventory,
+            || floors.open(),
+            &mut commands,
+        ),
         Screen::GameMenu(choice) => {
             let Some(action) = key.menu() else {
                 return;
             };
-            crate::navigate(choice, action, &handbook, *inventory)
+            crate::navigate(choice, action, &handbook, inventory.1)
         }
         Screen::Playing
             if *access == mota_control::MenuAccess::Allowed

@@ -5,7 +5,6 @@ mod menu;
 mod settings;
 mod view;
 
-pub use items::browse_items;
 pub use menu::{navigate, open};
 pub use view::GameMenuPlugin;
 

@@ -19,15 +19,19 @@ struct Item {
     usage: &'static str,
 }
 
-impl From<Possession> for Item {
-    fn from(item: Possession) -> Self {
+impl Item {
+    fn new(item: Possession, hero: EntityRef) -> Self {
         match item {
             Possession::Remedy(kind, count) => Self {
                 name: kind.image().name,
                 image: Some(kind.image()),
                 count,
                 description: kind.description(),
-                usage: "消耗品",
+                usage: if mota_inventory::Treatment::prepare(hero, kind).is_some() {
+                    "Enter　使用一份"
+                } else {
+                    "当前没有对应的异常状态"
+                },
             },
             Possession::Teleporter => Self {
                 name: TELEPORTER.name,
@@ -73,7 +77,7 @@ pub(crate) fn show(
     screen: Res<Screen>,
     theme: Res<WidgetryTheme>,
     panel: Query<Entity, With<crate::view::RightPanel>>,
-    bag: Query<Ref<Inventory>, With<Hero>>,
+    hero: Query<EntityRef, With<Hero>>,
     images: Res<LoadedImages>,
 ) -> Result {
     let (active, category, index) = match *screen {
@@ -81,7 +85,8 @@ pub(crate) fn show(
         Screen::Items { category, index } => (true, category, index),
         _ => return Ok(()),
     };
-    let bag = bag.single()?;
+    let hero = hero.single()?;
+    let bag = hero.components::<Ref<Inventory>>();
     if !screen.is_changed() && !theme.is_changed() && !bag.is_changed() {
         return Ok(());
     }
@@ -136,7 +141,7 @@ pub(crate) fn show(
     );
     let right = column(&mut commands, body, 0., "物品详情", "", &theme);
     for (i, entry) in entries(&bag, group).enumerate() {
-        let item = Item::from(entry);
+        let item = Item::new(entry, hero);
         let style = if i == index && active {
             list.item.selected
         } else {
@@ -175,7 +180,7 @@ pub(crate) fn show(
                 &mut commands,
                 right,
                 &item,
-                entry == Possession::Teleporter,
+                entry,
                 active,
                 normal.foreground,
             );
@@ -255,7 +260,7 @@ fn detail(
     commands: &mut Commands,
     parent: Entity,
     item: &Item,
-    teleporter: bool,
+    entry: Possession,
     active: bool,
     color: Color,
 ) {
@@ -275,10 +280,10 @@ fn detail(
         label(item.name, 32., Color::srgb_u8(255, 214, 129)),
     ));
     commands.spawn((ChildOf(body), label(item.description, 23., color)));
-    if active || !teleporter {
+    if active || !matches!(entry, Possession::Teleporter | Possession::Remedy(..)) {
         commands.spawn((ChildOf(body), label(item.usage, 22., color)));
     }
-    if teleporter {
+    if entry == Possession::Teleporter {
         commands.spawn((ChildOf(body), label("地图快捷键　G", 22., color)));
     }
 }

@@ -1,8 +1,7 @@
 mod view;
 
-use bevy::prelude::KeyCode;
-use mota_inventory::Inventory;
-use mota_inventory::Possession;
+use bevy::prelude::*;
+use mota_inventory::{Inventory, Possession};
 use player_lifecycle::{GameMenuChoice, Screen};
 pub(super) use view::show;
 
@@ -57,13 +56,13 @@ fn entries(bag: &Inventory, category: Category) -> impl Iterator<Item = Possessi
     bag.items().filter(move |&item| category.includes(item))
 }
 
-/// 左右切换分类，上下选择物品，只有选中楼层传送器时才能发起楼传。
-pub fn browse_items(
+pub(super) fn browse_items(
     category: usize,
     index: usize,
     key: KeyCode,
-    bag: &Inventory,
+    (hero, bag): (Entity, &Inventory),
     open_teleporter: impl FnOnce() -> Option<Screen>,
+    commands: &mut Commands,
 ) -> Screen {
     let back = Screen::GameMenu(Some(GameMenuChoice::Items));
     let Some(group) = categories(bag).nth(category) else {
@@ -77,10 +76,41 @@ pub fn browse_items(
         KeyCode::ArrowRight => ((category + 1) % groups, 0),
         KeyCode::ArrowUp => (category, (index + count - 1) % count),
         KeyCode::ArrowDown => (category, (index + 1) % count),
-        KeyCode::Enter if entries(bag, group).nth(index) == Some(Possession::Teleporter) => {
-            return open_teleporter().unwrap_or(back);
+        KeyCode::Enter => {
+            match entries(bag, group).nth(index) {
+                Some(Possession::Teleporter) => return open_teleporter().unwrap_or(back),
+                Some(Possession::Remedy(kind, _)) => {
+                    commands.queue(move |world: &mut World| -> Result {
+                        if mota_game_world::use_remedy(world, hero, kind)? {
+                            let bag = world.entity(hero).components::<&Inventory>();
+                            let next = after_use(bag, group, index);
+                            world.resource_mut::<Screen>().set_if_neq(next);
+                        }
+                        Ok(())
+                    });
+                }
+                _ => {}
+            }
+            (category, index)
         }
         _ => (category, index),
     };
     Screen::Items { category, index }
+}
+
+// 用完最后一份时优先留在原行，分类消失时回到「全部」。
+fn after_use(bag: &Inventory, group: Category, index: usize) -> Screen {
+    if let Some(category) = categories(bag).position(|item| item == group) {
+        Screen::Items {
+            category,
+            index: index.min(entries(bag, group).count() - 1),
+        }
+    } else if bag.items().next().is_some() {
+        Screen::Items {
+            category: 0,
+            index: 0,
+        }
+    } else {
+        Screen::GameMenu(Some(GameMenuChoice::Items))
+    }
 }

@@ -11,6 +11,7 @@ workspace = true
 mota_characters = { path = "../../../crates/database/characters" }
 mota_control = { path = "../../../crates/gameplay/control" }
 mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
+mota_game_world = { path = "../../../crates/game_world" }
 mota_image = { path = "../../../crates/assets/image" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
 mota_movement = { path = "../../../crates/gameplay/movement" }
