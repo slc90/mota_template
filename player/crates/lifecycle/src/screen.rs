@@ -44,6 +44,8 @@ pub enum GameMenuChoice {
     MonsterHandbook,
     /// 查看勇士持有的物品。
     Items,
+    /// 查看和更换装备。
+    Equipment,
     /// 保存本局进度。
     Save,
     /// 从存档继续游玩。
@@ -75,6 +77,16 @@ pub struct ItemSelection {
     pub index: usize,
 }
 
+/// 装备菜单中的部位和待确认的选项序号。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub struct EquipmentSelection {
+    /// 当前部位的显示序号。
+    pub slot: usize,
+    /// 选择替换或卸下时的行号，选择部位时为空。
+    pub choice: Option<usize>,
+}
+
 /// 当前接收操作的画面及其选中项。
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
@@ -94,6 +106,8 @@ pub enum Screen {
     MonsterHandbook(usize),
     /// 在菜单右栏预览或操作物品。
     Items(ItemSelection),
+    /// 在右栏选择部位或替换装备。
+    Equipment(EquipmentSelection),
     /// 楼层选择界面正在预览的地图根实体。
     FloorSelect(Entity),
     /// 正在选择存档位或操作提示框。

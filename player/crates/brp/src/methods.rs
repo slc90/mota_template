@@ -21,6 +21,7 @@ enum Page {
     GameSettings,
     MonsterHandbook,
     Items,
+    Equipment,
     FloorSelect,
     Records,
     GameOver,
@@ -35,6 +36,7 @@ enum Selection {
     GameMenu(GameMenuChoice),
     Entry(usize),
     Item(player_lifecycle::ItemSelection),
+    Equipment(player_lifecycle::EquipmentSelection),
     MapEntity(u64),
     Records(player_lifecycle::Records),
 }
@@ -53,6 +55,7 @@ fn snapshot(screen: Screen) -> BrpResult {
             Some(Selection::GameMenu(GameMenuChoice::Items)),
         ),
         Screen::Items(selection) => (Page::Items, Some(Selection::Item(selection))),
+        Screen::Equipment(selection) => (Page::Equipment, Some(Selection::Equipment(selection))),
         Screen::FloorSelect(root) => (
             Page::FloorSelect,
             Some(Selection::MapEntity(root.to_bits())),

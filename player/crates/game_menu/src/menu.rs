@@ -18,6 +18,10 @@ pub(super) const ITEMS: &[Item] = &[
         label: "物品",
     },
     Item {
+        choice: GameMenuChoice::Equipment,
+        label: "装备",
+    },
+    Item {
         choice: GameMenuChoice::Save,
         label: "存档",
     },
@@ -50,6 +54,7 @@ pub fn navigate(
         (MenuAction::Next, Some(i)) => ITEMS.get(i + 1).or_else(|| ITEMS.first()),
         (MenuAction::Confirm, Some(i)) => {
             return match ITEMS[i].choice {
+                GameMenuChoice::Equipment => Screen::Equipment(Default::default()),
                 GameMenuChoice::Save => Records::open(RecordMode::Save),
                 GameMenuChoice::Load => Records::open(RecordMode::Load),
                 GameMenuChoice::Settings => Screen::GameSettings(Setting::Music),

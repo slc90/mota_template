@@ -30,6 +30,7 @@ impl Plugin for GameMenuPlugin {
                 paint,
                 player_monster_handbook::show,
                 crate::items::show,
+                crate::equipment::show,
                 crate::settings::show,
             )
                 .chain()
@@ -49,6 +50,7 @@ fn mount(
         *screen,
         Screen::GameMenu(_)
             | Screen::GameSettings(_)
+            | Screen::Equipment(_)
             | Screen::Items(_)
             | Screen::MonsterHandbook(_)
     ) {
@@ -144,6 +146,7 @@ fn paint(
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
         Screen::GameSettings(_) => Some(GameMenuChoice::Settings),
+        Screen::Equipment(_) => Some(GameMenuChoice::Equipment),
         Screen::Items(_) => Some(GameMenuChoice::Items),
         Screen::MonsterHandbook(_) => Some(GameMenuChoice::MonsterHandbook),
         _ => return,
