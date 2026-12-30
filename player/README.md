@@ -15,7 +15,7 @@ player/
     ├── settings/          # 游戏设置的键盘操作和设置项显示
     ├── map_scene/         # 地图画面与相机
     ├── movement/          # 移动输入与画面
-    ├── map_overlay/       # 地图伤害与攻击临界
+    ├── map_overlay/       # 阶段血条、地图伤害与攻击临界
     ├── status_bar/        # 状态栏
     ├── dialogue/          # 剧情对话界面
     ├── replay/            # 打开录像、按步回放与鼠标进度控制

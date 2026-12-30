@@ -1,10 +1,11 @@
-# player_map_overlay · 地图伤害与攻击临界
+# player_map_overlay · 阶段血条、地图伤害与攻击临界
 
 ```text
 src/
 ├── lib.rs       # 导出地图标注插件和存档预览绘制接口
 ├── plugin.rs    # 注册标注创建与更新系统
 ├── overlay.rs   # 在怪物战斗格绘制标注，按战斗预估、显示设置和怪物可见性更新
+├── phase_bar.rs # 在指定地图格绘制分段血条，游玩和存档预览共用
 ├── damage.rs    # 根据预计生命损失选择文字、字号和颜色
 └── critical.rs  # 生成下一次攻击临界的提示文字
 ```

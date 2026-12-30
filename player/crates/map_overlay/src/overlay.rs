@@ -52,16 +52,17 @@ pub(super) fn spawn(
     screen: Res<player_lifecycle::Screen>,
     current: Res<CurrentMap>,
     sprites: Query<(Entity, &ChildOf), Added<MapSprite>>,
-    monsters: Query<(&ChildOf, &Monster, &GridSize)>,
+    monsters: Query<(EntityRef, &ChildOf, &Monster, &GridSize)>,
     cell: Res<CellSize>,
 ) {
     for (entity, parent) in &sprites {
-        let Ok((floor, monster, size)) = monsters.get(parent.parent()) else {
+        let Ok((object, floor, monster, size)) = monsters.get(parent.parent()) else {
             continue;
         };
         if floor.parent() != screen.displayed_map(current.0) {
             continue;
         }
+        crate::phase_bar::spawn(&mut commands, entity, object, &cell);
         spawn_layers(&mut commands, entity, monster, size, &cell, None);
     }
 }
@@ -119,6 +120,7 @@ pub fn show_preview(
         commands.entity(sprite).insert(Visibility::Hidden);
         return;
     }
+    crate::phase_bar::spawn(commands, sprite, object, cell);
     let labels = Labels::new(HeroStats::read(hero), object);
     spawn_layers(commands, sprite, monster, size, cell, Some(&labels));
 }
@@ -171,10 +173,13 @@ fn spawn_layers(
     });
 }
 
-// 变身只替换该对象的精灵和标注，其他动画不重新开始。
+// 阶段切换和变身只替换该对象的精灵和标注，其他动画不重新开始。
 pub(super) fn refresh_forms(
     mut commands: Commands,
-    monsters: Query<(Ref<Monster>, &Children, &ChildOf), Changed<Monster>>,
+    monsters: Query<
+        (Ref<Monster>, &Children, &ChildOf),
+        Or<(Changed<Monster>, Changed<mota_battle::MonsterProgress>)>,
+    >,
     sprites: Query<(), With<MapSprite>>,
 ) {
     for (monster, children, parent) in &monsters {

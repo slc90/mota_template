@@ -3,6 +3,7 @@
 mod critical;
 mod damage;
 mod overlay;
+mod phase_bar;
 mod plugin;
 
 pub use overlay::show_preview;

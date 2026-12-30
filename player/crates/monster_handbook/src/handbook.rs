@@ -29,6 +29,7 @@ pub struct Handbook<'w, 's> {
             &'static Defense,
             &'static Reward,
             Option<&'static MonsterInfo>,
+            Option<&'static mota_battle::MonsterProgress>,
         ),
         With<Monster>,
     >,
@@ -57,14 +58,15 @@ impl Handbook<'_, '_> {
         // 首次出现的顺序决定条目顺序，坐标和机关角色不参与分组。
         let mut seen = HashSet::new();
         let mut entries = Vec::new();
-        for (entity, kind, name, &health, &attack, &defense, reward, info) in
+        for (entity, kind, name, &health, &attack, &defense, reward, info, progress) in
             self.monsters.iter_many(children.iter()).flatten()
         {
             if health.0 == 0 {
                 continue;
             }
             let name = name.as_str();
-            let key = (kind, name, health.0, attack.0, defense.0, reward);
+            let phase = progress.copied().unwrap_or_default().cleared();
+            let key = (kind, name, phase, health.0, attack.0, defense.0, reward);
             if seen.insert(key) {
                 entries.push(Entry {
                     entity,
