@@ -213,7 +213,7 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
     player_window::install(app, scale)?;
     mota_map_render::prepare_sprite_shader(app.world())?;
     app.add_plugins((
-        player_audio::VolumePlugin,
+        player_audio::PlaybackPlugin,
         mota_image::ImagePlugin,
         mota_image::ProjectImagePlugin,
         mota_atlas::ProjectAtlasPlugin,

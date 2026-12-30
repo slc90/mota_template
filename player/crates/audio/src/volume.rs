@@ -12,19 +12,7 @@ pub enum AudioChannel {
     Sound,
 }
 
-/// 在 Bevy 开始播放前设置音量，并同步正在播放的声音。
-pub struct VolumePlugin;
-
-impl Plugin for VolumePlugin {
-    fn build(&self, app: &mut App) {
-        // Bevy 在变换传播之后创建 AudioSink。
-        app.register_type::<AudioChannel>()
-            .register_type::<PlaybackSettings>()
-            .add_systems(PostUpdate, apply_volume.before(TransformSystems::Propagate));
-    }
-}
-
-fn apply_volume(
+pub(super) fn apply_volume(
     config: Res<PlayerConfig>,
     mut players: Query<(
         Ref<AudioChannel>,

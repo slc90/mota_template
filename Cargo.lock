@@ -5163,7 +5163,10 @@ name = "player_audio"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_audio",
+ "mota_game_audio",
  "player_config",
+ "tracing",
 ]
 
 [[package]]
@@ -5180,6 +5183,7 @@ dependencies = [
  "mota_map_render",
  "mota_movement",
  "mota_travel",
+ "player_audio",
  "player_keyboard",
  "player_lifecycle",
  "schemars",

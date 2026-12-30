@@ -8,5 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_audio = { path = "../../../crates/assets/audio" }
+mota_game_audio = { path = "../../../crates/gameplay/audio" }
+tracing = "0.1"
 player_config = { path = "../config" }
 bevy.workspace = true

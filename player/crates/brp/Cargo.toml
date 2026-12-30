@@ -14,6 +14,7 @@ mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
 mota_movement = { path = "../../../crates/gameplay/movement" }
 mota_travel = { path = "../../../crates/gameplay/travel" }
+player_audio = { path = "../audio" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle", features = ["schema"] }
 bevy.workspace = true

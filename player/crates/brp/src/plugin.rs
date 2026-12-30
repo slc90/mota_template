@@ -6,6 +6,7 @@ use bevy_brp_extras::{AgentTool, AppAgentToolExt};
 use bevy_brp_runtime::BrpRuntimePlugin;
 use bevy_remote::{RemoteMethodSystemId, RemoteMethods};
 
+const AUDIO: &str = "player/audio";
 const ANIMATIONS: &str = "player/animations";
 const RECORDING: &str = "player/recording";
 const MAPS: &str = "player/maps";
@@ -40,6 +41,18 @@ impl Plugin for PlayerBrpPlugin {
             app.add_plugins(bevy_brp_extras::BrpExtrasPlugin::with_port(self.port));
         } else {
             app.add_plugins(BrpRuntimePlugin::with_ports(self.port, self.render_port));
+            let audio = app.world_mut().register_system(crate::audio::playing);
+            app.world_mut()
+                .resource_mut::<RemoteMethods>()
+                .insert(AUDIO, RemoteMethodSystemId::Instant(audio));
+            app.register_agent_tool(
+                AgentTool::new(
+                    "player_audio",
+                    AUDIO,
+                    "读取实际播放中的音频文件、进度和音量",
+                )
+                .result_schema_for::<Vec<crate::audio::Playing>>(),
+            );
             let frames = app.world_mut().register_system(animations);
             app.world_mut()
                 .resource_mut::<RemoteMethods>()
