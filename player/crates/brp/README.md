@@ -11,6 +11,10 @@ src/
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
 ```
 
+## 技能快捷键
+
+在地图上用 `player/press_key` 发送 `{"key":"Digit1"}` 至 `{"key":"Digit9"}` 或 `{"key":"Digit0"}`。通过 `world.query` 查询 `mota_battle::skills::BattleSkills` 可核对能量、主动技能开关和被动技能。
+
 ## 录制一段路线
 
 勇士在地图上停稳时调用 `player/recording`。用 `player/press_key` 或按下、松开按键的接口游玩。

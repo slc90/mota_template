@@ -5371,6 +5371,7 @@ name = "player_replay"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_battle",
  "mota_characters",
  "mota_control",
  "mota_dialogue",
@@ -5449,10 +5450,15 @@ dependencies = [
  "mota_attributes",
  "mota_battle",
  "mota_characters",
+ "mota_dialogue",
+ "mota_game_world",
  "mota_grid",
  "mota_image",
  "mota_inventory",
  "mota_map_index",
+ "mota_movement",
+ "mota_travel",
+ "player_keyboard",
  "player_lifecycle",
  "player_window",
 ]

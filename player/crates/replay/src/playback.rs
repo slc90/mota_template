@@ -201,6 +201,14 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
         Step::Face(facing) => {
             world.entity_mut(hero).insert(facing);
         }
+        Step::ToggleSkill(skill) => {
+            let mut skills = world
+                .get_mut::<mota_battle::BattleSkills>(hero)
+                .ok_or("录像中找不到勇士技能")?;
+            if !skills.toggle(skill) {
+                return Err(format!("录像中无法切换{}", skill.icon().name).into());
+            }
+        }
         Step::ChangeGear(change) => mota_game_world::change_gear(world, hero, change)?,
         Step::UseRemedy(kind) => {
             if !mota_game_world::use_remedy(world, hero, kind)? {

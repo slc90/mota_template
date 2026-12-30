@@ -28,6 +28,8 @@ pub enum Step {
     Teleport(MapId),
     /// 从背包使用一份解药。
     UseRemedy(mota_items::Remedy),
+    /// 切换一个已掌握的主动技能。
+    ToggleSkill(mota_characters::ActiveSkill),
     /// 穿戴或卸下一件装备。
     ChangeGear(mota_inventory::GearChange),
 }
@@ -113,6 +115,11 @@ impl Recording {
         tracing::info!(path = %path.display(), steps = current.steps(), "已保存录像");
         world.remove_resource::<Self>();
         Ok(())
+    }
+
+    /// 只记录成功切换的主动技能，开关技能不产生撤回点。
+    pub fn skill_changed(&mut self, skill: mota_characters::ActiveSkill) {
+        self.replay.steps.push(Step::ToggleSkill(skill));
     }
 
     pub(super) fn mark(&mut self) {

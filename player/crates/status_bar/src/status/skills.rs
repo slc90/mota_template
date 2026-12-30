@@ -108,7 +108,7 @@ fn cell(
         commands.spawn((
             ChildOf(tile),
             corner,
-            caption(((index + 1) % 10).to_string(), GOLD, 18.),
+            caption(crate::input::SHORTCUTS[index].2, GOLD, 18.),
         ));
         commands.spawn((
             ChildOf(tile),

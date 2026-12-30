@@ -80,6 +80,16 @@ pub(super) struct PressKey {
 
 #[derive(Deserialize, JsonSchema)]
 enum Key {
+    Digit0,
+    Digit1,
+    Digit2,
+    Digit3,
+    Digit4,
+    Digit5,
+    Digit6,
+    Digit7,
+    Digit8,
+    Digit9,
     Backspace,
     ArrowLeft,
     ArrowRight,
@@ -111,6 +121,16 @@ fn change(params: Option<Value>, world: &mut World, states: &[bool]) -> BrpResul
             data: None,
         })?;
     let code = match key {
+        Key::Digit0 => KeyCode::Digit0,
+        Key::Digit1 => KeyCode::Digit1,
+        Key::Digit2 => KeyCode::Digit2,
+        Key::Digit3 => KeyCode::Digit3,
+        Key::Digit4 => KeyCode::Digit4,
+        Key::Digit5 => KeyCode::Digit5,
+        Key::Digit6 => KeyCode::Digit6,
+        Key::Digit7 => KeyCode::Digit7,
+        Key::Digit8 => KeyCode::Digit8,
+        Key::Digit9 => KeyCode::Digit9,
         Key::Backspace => KeyCode::Backspace,
         Key::ArrowLeft => KeyCode::ArrowLeft,
         Key::ArrowRight => KeyCode::ArrowRight,
