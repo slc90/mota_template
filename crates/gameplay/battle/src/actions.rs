@@ -6,7 +6,7 @@ use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_event::{Action, Emission};
 use mota_interaction::{
-    FinishInteraction, FloorObjects, Interact, InteractionOutcome, StepInteractions, StepTarget,
+    FloorObjects, Interact, InteractionOutcome, Sourced, StepInteractions, StepTarget,
 };
 use mota_monsters::{Monster, MonsterInfo, Reward, special::Victory};
 use std::num::NonZeroU32;
@@ -32,13 +32,16 @@ impl Action<Interact> for ResolveBattle {
             (With<Monster>, Without<bevy::ecs::resource::IsResource>),
         >,
         MessageWriter<'static, MonsterDefeated>,
+        MessageWriter<'static, PhaseCleared>,
         Commands<'static, 'static>,
     );
 
     fn execute(
         &self,
         msg: &Interact,
-        (floor, hero, monsters, mut victories, mut commands): SystemParamItem<Self::Params>,
+        (floor, hero, monsters, mut victories, mut phases, mut commands): SystemParamItem<
+            Self::Params,
+        >,
     ) -> Result {
         let Some(target) = floor.find(msg.0) else {
             return Ok(());
@@ -62,18 +65,22 @@ impl Action<Interact> for ResolveBattle {
                         step.current = StepTarget::Victory(source);
                     }
                 });
-            if monster
-                .get::<MonsterInfo>()
-                .is_some_and(|info| info.defeat().respawn)
-            {
-                let mut progress = monster
-                    .get::<MonsterProgress>()
-                    .copied()
-                    .unwrap_or_default();
-                progress.revive = Some(health);
-                commands.entity(target).insert(progress);
+            let mut progress = monster
+                .get::<MonsterProgress>()
+                .copied()
+                .unwrap_or_default();
+            if progress.next_phase(monster).is_some() {
+                phases.write(PhaseCleared(source));
+            } else {
+                if monster
+                    .get::<MonsterInfo>()
+                    .is_some_and(|info| info.defeat().respawn)
+                {
+                    progress.revive = Some(health);
+                    commands.entity(target).insert(progress);
+                }
+                victories.write(MonsterDefeated(source));
             }
-            victories.write(MonsterDefeated(source));
         } else {
             commands.entity(hero.id()).insert(HeroControl::Defeated);
         }
@@ -90,15 +97,28 @@ impl Action<Interact> for ResolveBattle {
     }
 
     fn emits(&self) -> Vec<Emission> {
-        vec![Emission::of::<MonsterDefeated>(None)]
+        vec![
+            Emission::of::<PhaseCleared>(None),
+            Emission::of::<MonsterDefeated>(None),
+        ]
     }
 }
 
-/// 按战前的诅咒状态发奖，再结算击败效果。
+trait WonBattle: Sourced {
+    const FINAL: bool;
+}
+impl WonBattle for PhaseCleared {
+    const FINAL: bool = false;
+}
+impl WonBattle for MonsterDefeated {
+    const FINAL: bool = true;
+}
+
+/// 按战前的诅咒状态结算最终奖励，每次胜利都应用当前阶段的效果。
 #[derive(Action)]
-#[viewer("发放战斗奖励并结算战后属性")]
-pub struct GrantReward;
-impl Action<MonsterDefeated> for GrantReward {
+#[viewer("击败整只怪物时发奖，随后结算本场战后效果")]
+pub struct ApplyVictory;
+impl<M: WonBattle> Action<M> for ApplyVictory {
     type Params = (
         Single<
             'static,
@@ -123,10 +143,10 @@ impl Action<MonsterDefeated> for GrantReward {
     );
     fn execute(
         &self,
-        msg: &MonsterDefeated,
+        msg: &M,
         (hero, floor, rewards, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
-        if let Some(entity) = floor.find(msg.0) {
+        if let Some(entity) = floor.find(msg.source()) {
             let (reward, info) = rewards.get(entity)?;
             let (
                 id,
@@ -140,7 +160,7 @@ impl Action<MonsterDefeated> for GrantReward {
                 slow,
                 cursed,
             ) = hero.into_inner();
-            if !cursed {
+            if M::FINAL && !cursed {
                 gold.0 += reward.gold;
                 experience.0 += reward.experience;
             }
@@ -170,7 +190,10 @@ impl Action<MonsterDefeated> for GrantReward {
             if changes.defense_loss != 0 {
                 defense.0 = defense.0.saturating_sub(changes.defense_loss);
             }
-            hero.insert(Hatred(changes.hatred + HATRED_PER_KILL));
+            if M::FINAL {
+                changes.hatred += HATRED_PER_KILL;
+            }
+            hero.insert(Hatred(changes.hatred));
         }
         Ok(())
     }
@@ -198,11 +221,39 @@ impl Action<MonsterDefeated> for RemoveMonster {
     }
 }
 
-impl Action<MonsterDefeated> for FinishInteraction {
+/// 当前阶段的效果结算完毕后再切换属性和外观。
+#[derive(Action)]
+#[viewer("怪物以满生命进入下一阶段")]
+pub struct AdvancePhase;
+impl Action<PhaseCleared> for AdvancePhase {
+    type Params = (Commands<'static, 'static>, FloorObjects<'static, 'static>);
+    fn execute(
+        &self,
+        msg: &PhaseCleared,
+        (mut commands, floor): SystemParamItem<Self::Params>,
+    ) -> Result {
+        if let Some(entity) = floor.find(msg.0) {
+            commands.entity(entity).queue(|entity: EntityWorldMut| {
+                entity
+                    .get::<MonsterProgress>()
+                    .copied()
+                    .unwrap_or_default()
+                    .advance(entity)
+            });
+        }
+        Ok(())
+    }
+}
+
+/// 阶段胜利与最终胜利都结束本次接触。
+#[derive(Action)]
+#[viewer("完成本次战斗")]
+pub struct FinishBattle;
+impl<M: WonBattle> Action<M> for FinishBattle {
     type Params = Query<'static, 'static, &'static mut StepInteractions, With<Hero>>;
-    fn execute(&self, msg: &MonsterDefeated, mut hero: SystemParamItem<Self::Params>) -> Result {
+    fn execute(&self, msg: &M, mut hero: SystemParamItem<Self::Params>) -> Result {
         if let Ok(mut step) = hero.single_mut()
-            && step.current == StepTarget::Victory(msg.0)
+            && step.current == StepTarget::Victory(msg.source())
         {
             step.current = StepTarget::Done;
         }
@@ -210,4 +261,5 @@ impl Action<MonsterDefeated> for FinishInteraction {
     }
 }
 
+mota_interaction::message!(PhaseCleared, "通过当前阶段，怪物仍在场。");
 mota_interaction::message!(MonsterDefeated, "战斗结束，来源为被击败的怪物。");

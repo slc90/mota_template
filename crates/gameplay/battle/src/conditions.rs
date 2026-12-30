@@ -20,3 +20,13 @@ impl<M: Sourced> Condition<M> for PresentMonster {
             .is_some_and(|entity| world.get::<Monster>(entity).is_some())
     }
 }
+
+/// 按从一开始的阶段序号判断当前入场阶段。
+pub struct InPhase(pub usize);
+impl Condition<crate::PhaseCleared> for InPhase {
+    fn check(&self, msg: &crate::PhaseCleared, world: &World) -> bool {
+        current_object(world, msg.source())
+            .and_then(|entity| world.get::<crate::MonsterProgress>(entity))
+            .is_some_and(|progress| progress.cleared() + 1 == self.0)
+    }
+}

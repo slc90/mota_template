@@ -1,7 +1,8 @@
 use crate::{actions::*, conditions::CanInteract, messages::*};
 use bevy::prelude::*;
 use mota_battle::{
-    GrantReward, HealthAbove, MonsterDefeated, PresentMonster, RemoveMonster, ResolveBattle,
+    AdvancePhase, ApplyVictory, FinishBattle, HealthAbove, MonsterDefeated, PhaseCleared,
+    PresentMonster, RemoveMonster, ResolveBattle,
 };
 use mota_dialogue::{DialogueClosed, Say};
 use mota_doors::{DoorOpened, OpenDoor, Unlock};
@@ -19,6 +20,7 @@ pub fn events() -> Result<EventRegistry> {
     let mut registry = EventRegistry::default();
     registry.define::<Teleport>(&[], |f| f.act(UseTeleporter))?;
     registry.define::<Interact>(&[], interact)?;
+    registry.define::<PhaseCleared>(&[], phase_cleared)?;
     registry.define::<MonsterDefeated>(&[], victory)?;
     registry.define::<DoorOpened>(&[], door)?;
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
@@ -66,13 +68,20 @@ pub fn events() -> Result<EventRegistry> {
     Ok(registry)
 }
 
+fn phase_cleared(f: &mut Flow<PhaseCleared>) {
+    f.act(PlaySound(mota_sounds::ACTION));
+    f.act(ApplyVictory);
+    f.act(AdvancePhase);
+    f.act(FinishBattle);
+}
+
 fn victory(f: &mut Flow<MonsterDefeated>) {
     f.when(
         "本层的这只怪物还没有被击败",
         PresentMonster,
         |f| {
             f.act(PlaySound(mota_sounds::ACTION));
-            f.act(GrantReward);
+            f.act(ApplyVictory);
             f.act(RemoveMonster);
             f.when(
                 "勇士击败红龙时持有宝剑",
@@ -81,7 +90,7 @@ fn victory(f: &mut Flow<MonsterDefeated>) {
             );
         },
     );
-    f.act(FinishInteraction);
+    f.act(FinishBattle);
 }
 
 fn door(f: &mut Flow<DoorOpened>) {
