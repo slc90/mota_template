@@ -20,11 +20,11 @@ use mota_object::DatabaseObject;
 pub enum Remedy {
     /// 解毒药。
     Poison,
-    /// 强身药。
+    /// 解衰药水。
     Weakness,
-    /// 迅捷药。
+    /// 解慢药水。
     Slowness,
-    /// 圣水。
+    /// 解咒药水。
     Curse,
 }
 
@@ -33,9 +33,9 @@ impl Remedy {
     pub const fn image(self) -> ImageInfo {
         match self {
             Self::Poison => ANTIDOTE,
-            Self::Weakness => TONIC,
-            Self::Slowness => HASTE_POTION,
-            Self::Curse => HOLY_WATER,
+            Self::Weakness => WEAKNESS_CURE,
+            Self::Slowness => SLOWNESS_CURE,
+            Self::Curse => CURSE_CURE,
         }
     }
 
@@ -68,6 +68,6 @@ macro_rules! remedy {
 }
 
 remedy!(Antidote, Poison, "解毒药");
-remedy!(Tonic, Weakness, "强身药");
-remedy!(HastePotion, Slowness, "迅捷药");
-remedy!(HolyWater, Curse, "圣水");
+remedy!(WeaknessCure, Weakness, "解衰药水");
+remedy!(SlownessCure, Slowness, "解慢药水");
+remedy!(CurseCure, Curse, "解咒药水");

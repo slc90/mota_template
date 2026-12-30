@@ -44,20 +44,20 @@ pub const ANTIDOTE: ImageInfo = ImageInfo {
     image: crate::embed_image!("items/antidote.png"),
 };
 
-/// 强身药。
-pub const TONIC: ImageInfo = ImageInfo {
-    name: "强身药",
-    image: crate::embed_image!("items/tonic.png"),
+/// 解衰药水。
+pub const WEAKNESS_CURE: ImageInfo = ImageInfo {
+    name: "解衰药水",
+    image: crate::embed_image!("items/weakness_cure.png"),
 };
 
-/// 迅捷药。
-pub const HASTE_POTION: ImageInfo = ImageInfo {
-    name: "迅捷药",
-    image: crate::embed_image!("items/haste_potion.png"),
+/// 解慢药水。
+pub const SLOWNESS_CURE: ImageInfo = ImageInfo {
+    name: "解慢药水",
+    image: crate::embed_image!("items/slowness_cure.png"),
 };
 
-/// 圣水。
-pub const HOLY_WATER: ImageInfo = ImageInfo {
-    name: "圣水",
-    image: crate::embed_image!("items/holy_water.png"),
+/// 解咒药水。
+pub const CURSE_CURE: ImageInfo = ImageInfo {
+    name: "解咒药水",
+    image: crate::embed_image!("items/curse_cure.png"),
 };

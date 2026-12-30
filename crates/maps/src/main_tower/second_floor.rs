@@ -40,7 +40,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             BlueGem at [(8,10), (18,2)];
             RedPotion at [(6,1), (13,10)];
             Antidote at [(7,4), (7,5)];
-            Tonic at (8,4);
+            WeaknessCure at (8,4);
         };
         Box::new((layout, destination(Tower::Main, 2, 2, 1)))
     },
