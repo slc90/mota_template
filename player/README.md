@@ -1,5 +1,7 @@
 # mota_player · Player 程序入口
 
+在地图上停稳后按 U，使用方向键选择勇士，按 Enter 切换，按 Esc 或 X 取消。
+
 ```text
 player/
 ├── src/                   # 程序入口
@@ -16,7 +18,7 @@ player/
     ├── map_scene/         # 地图画面、掉落物显示与相机
     ├── movement/          # 移动输入与画面
     ├── map_overlay/       # 阶段血条、地图伤害与攻击临界
-    ├── status_bar/        # 左侧状态栏、右侧装备和技能栏、技能快捷键
+    ├── status_bar/        # 左侧状态栏、右侧装备和技能栏、技能快捷键与角色选择窗口
     ├── dialogue/          # 剧情对话界面
     ├── replay/            # 打开录像、按步回放与鼠标进度控制
     ├── saves/             # 存档位选择、存读档与撤回操作

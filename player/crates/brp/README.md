@@ -11,6 +11,10 @@ src/
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
 ```
 
+## 切换角色
+
+用 `player/press_key` 发送 `KeyU` 打开角色窗口。`player/state` 返回 `Characters` 和从零开始的选中序号。用方向键选择，按 `Enter` 确认。
+
 ## 技能快捷键
 
 在地图上用 `player/press_key` 发送 `{"key":"Digit1"}` 至 `{"key":"Digit9"}` 或 `{"key":"Digit0"}`。通过 `world.query` 查询 `mota_battle::skills::BattleSkills` 可核对能量、主动技能开关和被动技能。

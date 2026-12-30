@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 /// 已加入、可被玩家选中的勇士。开局时可随地图放置，也可以由剧情授予。
-#[derive(Component, Clone, Copy, Reflect, serde::Serialize, serde::Deserialize)]
+#[derive(Component, Default, Clone, Copy, Reflect, serde::Serialize, serde::Deserialize)]
 #[reflect(Component)]
 pub struct Joined;
 impl mota_object::PlacementMarker for Joined {}

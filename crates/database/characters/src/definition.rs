@@ -69,11 +69,6 @@ impl Facing {
 }
 
 impl Hero {
-    /// 状态栏固定使用的正面图。
-    pub fn portrait() -> ImageInfo {
-        Warrior::DEFINITION.image
-    }
-
     /// 将行走进度映射到等时长的四向行走序列。
     pub fn sequence_index(progress: f32) -> usize {
         let len = HERO_WALK.down.frames.len();

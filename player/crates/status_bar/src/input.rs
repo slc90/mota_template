@@ -22,6 +22,7 @@ pub(super) const SHORTCUTS: [(KeyCode, KeyCode, &str); 10] = [
 
 /// 为地图技能栏绑定主键盘和小键盘的数字键。
 pub fn install_input(app: &mut App) {
+    app.add_systems(HandleInput, crate::characters::input);
     app.add_systems(
         HandleInput,
         toggle.run_if(|key: Res<KeyChange>| key.screen == Screen::Playing && key.pressed),

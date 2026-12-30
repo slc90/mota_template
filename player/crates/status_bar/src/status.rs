@@ -16,6 +16,7 @@ use player_window::{GameCanvas, SIDEBAR_WIDTH};
 // 两种画面从各自世界的勇士读取同一组显示值。
 #[derive(Clone, PartialEq)]
 pub(super) struct Values {
+    portrait: Handle<Image>,
     level: u32,
     health: u32,
     attack: u32,
@@ -32,10 +33,13 @@ pub(super) struct Values {
 }
 
 impl Values {
-    fn read(hero: EntityRef) -> Option<Self> {
+    fn read(hero: EntityRef, images: &mota_image::LoadedImages) -> Option<Self> {
         let equipped = hero.get::<Equipped>()?;
         let stats = equipped.stats(hero);
         Some(Self {
+            portrait: images
+                .image(hero.get::<mota_characters::CharacterDefinition>()?.image)?
+                .clone(),
             equipment: Slot::ALL.map(|slot| equipped.get(slot)),
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,
@@ -63,11 +67,11 @@ pub struct PreviewStatus {
 
 impl PreviewStatus {
     /// 从独立世界读取楼层名和勇士的显示值。
-    pub fn new(floor: &Name, hero: EntityRef) -> Result<Self> {
+    pub fn new(floor: &Name, hero: EntityRef, images: &mota_image::LoadedImages) -> Result<Self> {
         Ok(Self {
             floor: floor.clone(),
             skills: hero.components::<&BattleSkills>().clone(),
-            values: Values::read(hero).ok_or("存档中勇士的属性不完整")?,
+            values: Values::read(hero, images).ok_or("存档中勇士的属性不完整")?,
         })
     }
 }
@@ -92,7 +96,7 @@ pub(super) fn sync(
         Some((&preview.floor, &preview.values, &preview.skills))
     } else if let Some(current) = current {
         let hero = hero.single()?;
-        live = Values::read(hero).ok_or("勇士的属性不完整")?;
+        live = Values::read(hero, &images).ok_or("勇士的属性不完整")?;
         Some((
             floors.get(current.0)?,
             &live,
@@ -184,12 +188,7 @@ fn draw(
     commands.spawn((
         ChildOf(header),
         Pickable::IGNORE,
-        ImageNode::new(
-            images
-                .image(Hero::portrait())
-                .ok_or("勇士状态栏图片未加载")?
-                .clone(),
-        ),
+        ImageNode::new(values.portrait.clone()),
         Node {
             width: px(64),
             flex_shrink: 0.,
@@ -211,7 +210,7 @@ fn draw(
     Ok(bar)
 }
 
-fn label(text: &str, color: Color) -> impl Bundle + use<> {
+pub(super) fn label(text: &str, color: Color) -> impl Bundle + use<> {
     (
         Pickable::IGNORE,
         Text::new(text),

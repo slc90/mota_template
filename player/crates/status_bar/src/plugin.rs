@@ -5,7 +5,7 @@ impl Plugin for StatusBarPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            crate::status::sync.before(bevy::ui::UiSystems::Prepare),
+            (crate::status::sync, crate::characters::show).before(bevy::ui::UiSystems::Prepare),
         );
     }
 }

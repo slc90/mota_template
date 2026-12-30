@@ -1,6 +1,6 @@
 use crate::input::Selection;
 use bevy::prelude::*;
-use mota_characters::{Facing, Hero};
+use mota_characters::{CharacterDefinition, Facing, Hero, Joined, PARTY_MODE};
 use mota_grid::{GridPosition, MapSize};
 use mota_map_index::CurrentMap;
 use mota_map_render::CellSize;
@@ -60,20 +60,30 @@ fn show(world: &mut World, slot: u16) -> Result<Preview> {
         .query_filtered::<EntityRef, With<Hero>>()
         .single(&source)?;
     let floor = source.entity(map);
-    let status = PreviewStatus::new(floor.get::<Name>().ok_or("楼层缺少名称")?, hero)?;
+    let status = PreviewStatus::new(
+        floor.get::<Name>().ok_or("楼层缺少名称")?,
+        hero,
+        world.resource::<mota_image::LoadedImages>(),
+    )?;
     let focus = PreviewFocus(
         floor.get::<MapSize>().ok_or("楼层缺少尺寸")?.clone(),
         hero.get::<GridPosition>().ok_or("勇士缺少位置")?.clone(),
     );
-    let facing = *hero.get::<Facing>().ok_or("勇士缺少朝向")?;
+
     let (root, sprites) = mota_map_render::show_still(world, &source, map)?;
     let cell = CellSize(world.resource::<CellSize>().0);
     for (original, sprite) in sprites {
-        if original == hero.id() {
-            if let Some(mut image) = world.get_mut::<Sprite>(sprite)
-                && let Some(atlas) = image.texture_atlas.as_mut()
-            {
-                atlas.index = Hero::frame(facing, 0);
+        let object = source.entity(original);
+        if object.contains::<CharacterDefinition>() {
+            if let Some(mut image) = world.get_mut::<Sprite>(sprite) {
+                if original != hero.id() {
+                    image
+                        .color
+                        .set_alpha(PARTY_MODE.companion_alpha(object.contains::<Joined>()));
+                }
+                if let Some(atlas) = image.texture_atlas.as_mut() {
+                    atlas.index = Hero::frame(*object.components::<&Facing>(), 0);
+                }
             }
         } else {
             player_map_overlay::show_preview(

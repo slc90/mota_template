@@ -96,6 +96,8 @@ pub enum Screen {
     TitleSettings(Setting),
     /// 游玩中。
     Playing,
+    /// 角色选择窗口中高亮的条目。
+    Characters(usize),
     /// 从标题界面打开的录像，只接受回放控制。
     Replay,
     /// 游戏内菜单，空列表没有选中项。

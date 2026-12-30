@@ -5401,6 +5401,7 @@ dependencies = [
  "mota_dialogue",
  "mota_game_world",
  "mota_grid",
+ "mota_image",
  "mota_map_index",
  "mota_map_render",
  "mota_movement",
