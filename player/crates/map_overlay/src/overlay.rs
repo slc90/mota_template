@@ -176,16 +176,10 @@ fn spawn_layers(
 // 阶段切换和变身只替换该对象的精灵和标注，其他动画不重新开始。
 pub(super) fn refresh_forms(
     mut commands: Commands,
-    monsters: Query<
-        (Ref<Monster>, &Children, &ChildOf),
-        Or<(Changed<Monster>, Changed<mota_battle::MonsterProgress>)>,
-    >,
+    monsters: Query<(&Children, &ChildOf), Changed<mota_battle::MonsterProgress>>,
     sprites: Query<(), With<MapSprite>>,
 ) {
-    for (monster, children, parent) in &monsters {
-        if monster.is_added() {
-            continue;
-        }
+    for (children, parent) in &monsters {
         let root = parent.parent();
         for id in children.iter().filter(|id| sprites.contains(*id)) {
             commands.entity(id).despawn();
