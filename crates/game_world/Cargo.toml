@@ -11,6 +11,7 @@ workspace = true
 mota_ailments = { path = "../gameplay/ailments" }
 mota_event = { path = "../event_system/runtime" }
 serde.workspace = true
+postcard.workspace = true
 mota_attributes = { path = "../database/attributes" }
 mota_characters = { path = "../database/characters" }
 mota_control = { path = "../gameplay/control" }

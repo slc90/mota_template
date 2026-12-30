@@ -2,6 +2,9 @@
 
 mod session;
 mod snapshot;
+mod storage;
+
+pub use storage::{SaveDirectory, SavedGame};
 
 pub use session::{clear, start};
 pub use snapshot::Snapshot;
