@@ -1,31 +1,22 @@
 use bevy::prelude::*;
-use mota_ailments::Weakness;
-use mota_attributes::*;
-use mota_characters::Hero;
-
 const VALUE: Color = Color::srgb_u8(255, 247, 221);
 const WEAKENED: Color = Color::srgb_u8(255, 91, 91);
 
-#[derive(Component, Clone, Copy)]
-pub(crate) enum StatKind {
-    Level,
-    Health,
-    Attack,
-    Defense,
-    Shield,
-    Experience,
-    Gold,
-}
-
-pub(super) fn spawn(commands: &mut Commands, bar: Entity) {
-    for (kind, name) in [
-        (StatKind::Level, "等级"),
-        (StatKind::Health, "生命"),
-        (StatKind::Attack, "攻击"),
-        (StatKind::Defense, "防御"),
-        (StatKind::Shield, "护盾"),
-        (StatKind::Experience, "经验"),
-        (StatKind::Gold, "金币"),
+pub(super) fn spawn(commands: &mut Commands, bar: Entity, values: &super::Values) {
+    let effective = if values.weakness.is_some() {
+        WEAKENED
+    } else {
+        VALUE
+    };
+    for (name, value, color) in [
+        ("等级", values.level, VALUE),
+        ("生命", values.health, VALUE),
+        ("攻击", values.attack, effective),
+        ("防御", values.defense, effective),
+        ("护盾", values.shield, VALUE),
+        ("经验", values.experience, VALUE),
+        ("金币", values.gold, VALUE),
+        ("黄钥匙", values.keys, Color::srgb_u8(255, 214, 129)),
     ] {
         commands.spawn((
             ChildOf(bar),
@@ -39,45 +30,8 @@ pub(super) fn spawn(commands: &mut Commands, bar: Entity) {
             },
             children![
                 super::label(name, Color::srgb_u8(188, 207, 239)),
-                (kind, super::label("", VALUE)),
+                super::label(&value.to_string(), color),
             ],
         ));
-    }
-}
-
-pub(crate) fn sync(
-    hero: Single<
-        (
-            Ref<Level>,
-            Ref<Health>,
-            Ref<Attack>,
-            Ref<Defense>,
-            Ref<Shield>,
-            Ref<Experience>,
-            Ref<Gold>,
-            Has<Weakness>,
-        ),
-        With<Hero>,
-    >,
-    mut rows: Query<(Ref<StatKind>, &mut Text, &mut TextColor)>,
-) {
-    let (level, health, attack, defense, shield, experience, gold, weakened) = hero.into_inner();
-    for (kind, mut text, mut color) in &mut rows {
-        let (value, changed) = match *kind {
-            StatKind::Level => (level.0, level.is_changed()),
-            StatKind::Health => (health.0, health.is_changed()),
-            StatKind::Attack => (attack.0, attack.is_changed()),
-            StatKind::Defense => (defense.0, defense.is_changed()),
-            StatKind::Shield => (shield.0, shield.is_changed()),
-            StatKind::Experience => (experience.0, experience.is_changed()),
-            StatKind::Gold => (gold.0, gold.is_changed()),
-        };
-        if changed || kind.is_added() {
-            text.set_if_neq(Text::new(value.to_string()));
-        }
-        // 解除衰弱也要恢复颜色，即使本帧没有属性变化。
-        if matches!(*kind, StatKind::Attack | StatKind::Defense) {
-            color.set_if_neq(TextColor(if weakened { WEAKENED } else { VALUE }));
-        }
     }
 }

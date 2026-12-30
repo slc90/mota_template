@@ -29,39 +29,58 @@ fn center(length: u32, hero: f32) -> f32 {
     }
 }
 
+/// 预览时使用的楼层尺寸和勇士位置，不改变当前楼层。
+#[derive(Resource)]
+pub struct PreviewFocus(pub MapSize, pub GridPosition);
+
 pub(super) fn position(
-    current: Res<CurrentMap>,
+    preview: Option<Res<PreviewFocus>>,
+    current: Option<Res<CurrentMap>>,
     maps: Query<(&MapSize, Option<&mota_maps::Destination>)>,
     screen: Res<player_lifecycle::Screen>,
-    hero: Single<(&GridPosition, &Children), With<Hero>>,
+    hero: Query<(&GridPosition, &Children), With<Hero>>,
     offsets: Query<&mota_map_render::SpriteOffset>,
     cell: Res<CellSize>,
-    mut camera: Single<&mut Transform, With<MapCamera>>,
+    camera: Single<(&mut Camera, &mut Transform), With<MapCamera>>,
 ) {
-    let displayed = screen.displayed_map(current.0);
-    let Ok((map, destination)) = maps.get(displayed) else {
-        return;
-    };
-    // 只有预览其他楼层时才需要传送落点，普通地图仍然跟随勇士。
-    let (position, offset) = if displayed != current.0
-        && let Some(destination) = destination
-    {
-        (&destination.landing, Vec2::ZERO)
+    let (mut camera, mut transform) = camera.into_inner();
+    let active = preview.is_some() || current.is_some();
+    if active != camera.is_active {
+        camera.is_active = active;
+    }
+    let (map, position, offset) = if let Some(preview) = preview.as_deref() {
+        (&preview.0, &preview.1, Vec2::ZERO)
+    } else if let Some(current) = current {
+        let displayed = screen.displayed_map(current.0);
+        let Ok((map, destination)) = maps.get(displayed) else {
+            return;
+        };
+        // 只有预览其他楼层时才需要传送落点，普通地图仍然跟随勇士。
+        let (position, offset) = if displayed != current.0
+            && let Some(destination) = destination
+        {
+            (&destination.landing, Vec2::ZERO)
+        } else {
+            let Ok((position, children)) = hero.single() else {
+                return;
+            };
+            let offset = offsets
+                .iter_many(children.iter())
+                .flatten()
+                .next()
+                .map_or(Vec2::ZERO, |v| v.0);
+            (position, offset)
+        };
+        (map, position, offset)
     } else {
-        let (position, children) = *hero;
-        let offset = offsets
-            .iter_many(children.iter())
-            .flatten()
-            .next()
-            .map_or(Vec2::ZERO, |v| v.0);
-        (position, offset)
+        return;
     };
     let xy = Vec2::new(
         center(map.width, position.x as f32 + offset.x),
         center(map.height, position.y as f32 + offset.y),
     );
     let translation = (xy * cell.0).extend(0.);
-    if camera.translation != translation {
-        camera.translation = translation;
+    if transform.translation != translation {
+        transform.translation = translation;
     }
 }

@@ -17,6 +17,12 @@ pub fn install(app: &mut App, exe: &Path) {
         .add_systems(AfterInput, input::select.run_if(resource_changed::<Screen>));
     if !app.world().contains_resource::<Headless>() {
         app.add_systems(
+            AfterInput,
+            crate::preview::sync
+                .after(input::select)
+                .run_if(resource_changed::<Screen>),
+        )
+        .add_systems(
             PostUpdate,
             view::show
                 .run_if(resource_changed::<Screen>)

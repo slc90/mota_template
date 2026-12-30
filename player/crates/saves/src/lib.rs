@@ -2,6 +2,7 @@
 
 mod input;
 mod plugin;
+mod preview;
 mod view;
 
 pub use plugin::install;

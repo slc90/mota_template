@@ -4,20 +4,15 @@ use bevy::{prelude::*, transform::TransformSystems};
 pub struct MapScenePlugin;
 impl Plugin for MapScenePlugin {
     fn build(&self, app: &mut App) {
-        app.add_observer(prepare).add_systems(
-            PostUpdate,
-            (
-                crate::camera::spawn
-                    .run_if(resource_exists::<mota_map_index::CurrentMap>)
-                    .run_if(not(any_with_component::<crate::camera::MapCamera>)),
+        app.add_observer(prepare)
+            .add_systems(Startup, crate::camera::spawn)
+            .add_systems(
+                PostUpdate,
                 crate::camera::position
-                    .run_if(resource_exists::<mota_map_index::CurrentMap>)
-                    .after(mota_map_render::UpdateOffsets),
-            )
-                .chain()
-                .before(TransformSystems::Propagate)
-                .before(bevy::camera::CameraUpdateSystems),
-        );
+                    .after(mota_map_render::UpdateOffsets)
+                    .before(TransformSystems::Propagate)
+                    .before(bevy::camera::CameraUpdateSystems),
+            );
     }
 }
 

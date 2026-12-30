@@ -8,11 +8,16 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_characters = { path = "../../../crates/database/characters" }
+mota_grid = { path = "../../../crates/grid" }
 mota_game_world = { path = "../../../crates/game_world" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
+player_map_scene = { path = "../map_scene" }
+player_map_overlay = { path = "../map_overlay" }
+player_status_bar = { path = "../status_bar" }
 player_window = { path = "../window" }
 bevy.workspace = true
 bevy_widgetry.workspace = true

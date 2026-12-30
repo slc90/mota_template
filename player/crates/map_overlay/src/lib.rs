@@ -5,4 +5,5 @@ mod damage;
 mod overlay;
 mod plugin;
 
+pub use overlay::show_preview;
 pub use plugin::MapOverlayPlugin;

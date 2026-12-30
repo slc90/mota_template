@@ -2,4 +2,5 @@
 
 mod camera;
 mod plugin;
+pub use camera::PreviewFocus;
 pub use plugin::MapScenePlugin;

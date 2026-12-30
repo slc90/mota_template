@@ -1,33 +1,121 @@
 mod ailments;
 mod attributes;
 
-pub(super) use ailments::sync as sync_ailments;
-pub(super) use attributes::sync as sync_attributes;
-
 use bevy::{prelude::*, text::FontSize};
+use mota_ailments::{Poison, Weakness};
+use mota_attributes::*;
 use mota_characters::Hero;
 use mota_grid::MapSize;
+use mota_inventory::Inventory;
 use mota_map_index::CurrentMap;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
-#[derive(Component)]
-pub(super) struct Portrait;
-#[derive(Component)]
-pub(super) struct FloorName;
+// 两种画面从各自世界的勇士读取同一组显示值。
+#[derive(Clone, PartialEq)]
+pub(super) struct Values {
+    level: u32,
+    health: u32,
+    attack: u32,
+    defense: u32,
+    shield: u32,
+    experience: u32,
+    gold: u32,
+    keys: u32,
+    poison: Option<u32>,
+    weakness: Option<u32>,
+}
 
-pub(super) fn spawn(
+impl Values {
+    fn read(hero: EntityRef) -> Option<Self> {
+        Some(Self {
+            level: hero.get::<Level>()?.0,
+            health: hero.get::<Health>()?.0,
+            attack: hero.get::<Attack>()?.0,
+            defense: hero.get::<Defense>()?.0,
+            shield: hero.get::<Shield>()?.0,
+            experience: hero.get::<Experience>()?.0,
+            gold: hero.get::<Gold>()?.0,
+            keys: hero.get::<Inventory>()?.yellow_keys,
+            poison: hero.get::<Poison>().map(|v| v.0.get()),
+            weakness: hero.get::<Weakness>().map(|v| v.0.get()),
+        })
+    }
+}
+
+/// 用于选档的只读状态栏，离开预览后恢复显示本局勇士。
+#[derive(Resource)]
+pub struct PreviewStatus {
+    floor: Name,
+    values: Values,
+}
+
+impl PreviewStatus {
+    /// 从独立世界读取楼层名和勇士的显示值。
+    pub fn new(floor: &Name, hero: EntityRef) -> Result<Self> {
+        Ok(Self {
+            floor: floor.clone(),
+            values: Values::read(hero).ok_or("存档中勇士的属性不完整")?,
+        })
+    }
+}
+
+#[derive(Component)]
+pub(super) struct LiveBar;
+
+pub(super) fn sync(
     mut commands: Commands,
     canvas: Res<GameCanvas>,
     images: Res<mota_image::LoadedImages>,
+    current: Option<Res<CurrentMap>>,
+    floors: Query<&Name, With<MapSize>>,
+    hero: Query<EntityRef, With<Hero>>,
+    preview: Option<Res<PreviewStatus>>,
+    mut previous: Local<Option<(Name, Values)>>,
+    bars: Query<Entity, With<LiveBar>>,
 ) -> Result {
+    let live;
+    let display = if let Some(preview) = preview.as_deref() {
+        Some((&preview.floor, &preview.values))
+    } else if let Some(current) = current {
+        live = Values::read(hero.single()?).ok_or("勇士的属性不完整")?;
+        Some((floors.get(current.0)?, &live))
+    } else {
+        None
+    };
+    if previous.as_ref().map(|(floor, values)| (floor, values)) == display {
+        return Ok(());
+    }
+    for bar in &bars {
+        commands.entity(bar).despawn();
+    }
+    *previous = match display {
+        Some((floor, values)) => {
+            let bar = draw(&mut commands, canvas.root, &images, floor.as_str(), values)?;
+            commands.entity(bar).insert(LiveBar);
+            Some((floor.clone(), values.clone()))
+        }
+        None => None,
+    };
+    Ok(())
+}
+
+fn draw(
+    commands: &mut Commands,
+    parent: Entity,
+    images: &mota_image::LoadedImages,
+    floor: &str,
+    values: &Values,
+) -> Result<Entity> {
     let gold = Color::srgb_u8(255, 214, 129);
     let bar = commands
         .spawn((
             Name::new("StatusBar"),
-            ChildOf(canvas.root),
+            ChildOf(parent),
             Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,
+                top: px(0),
+                left: px(0),
                 width: px(SIDEBAR_WIDTH),
                 height: percent(100),
                 flex_direction: FlexDirection::Column,
@@ -55,7 +143,6 @@ pub(super) fn spawn(
         .id();
     commands.spawn((
         ChildOf(header),
-        Portrait,
         Pickable::IGNORE,
         ImageNode::new(
             images
@@ -71,18 +158,17 @@ pub(super) fn spawn(
     ));
     commands.spawn((
         ChildOf(header),
-        FloorName,
         Pickable::IGNORE,
-        Text::default(),
+        Text::new(floor),
         TextFont {
             font_size: FontSize::Px(28.),
             ..default()
         },
         TextColor(gold),
     ));
-    attributes::spawn(&mut commands, bar);
-    ailments::spawn(&mut commands, bar);
-    Ok(())
+    attributes::spawn(commands, bar, values);
+    ailments::spawn(commands, bar, values);
+    Ok(bar)
 }
 
 fn label(text: &str, color: Color) -> impl Bundle {
@@ -95,17 +181,4 @@ fn label(text: &str, color: Color) -> impl Bundle {
         },
         TextColor(color),
     )
-}
-
-pub(super) fn sync(
-    current: Res<CurrentMap>,
-    floors: Query<Ref<Name>, With<MapSize>>,
-    mut label: Single<&mut Text, With<FloorName>>,
-) {
-    let Ok(floor) = floors.get(current.0) else {
-        return;
-    };
-    if current.is_changed() || floor.is_changed() || label.is_added() {
-        label.0 = floor.as_str().to_owned();
-    }
 }
