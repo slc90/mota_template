@@ -180,12 +180,12 @@ fn draw(
         },
         TextColor(gold),
     ));
-    attributes::spawn(commands, bar, values);
+    attributes::spawn(commands, bar, values, images)?;
     ailments::spawn(commands, bar, values);
     Ok(bar)
 }
 
-fn label(text: &str, color: Color) -> impl Bundle {
+fn label(text: &str, color: Color) -> impl Bundle + use<> {
     (
         Pickable::IGNORE,
         Text::new(text),

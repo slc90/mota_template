@@ -1,8 +1,15 @@
 use bevy::prelude::*;
+use mota_image::{LoadedImages, items::YELLOW_KEY};
+
 const VALUE: Color = Color::srgb_u8(255, 247, 221);
 const WEAKENED: Color = Color::srgb_u8(255, 91, 91);
 
-pub(super) fn spawn(commands: &mut Commands, bar: Entity, values: &super::Values) {
+pub(super) fn spawn(
+    commands: &mut Commands,
+    bar: Entity,
+    values: &super::Values,
+    images: &LoadedImages,
+) -> Result {
     let effective = if values.weakness.is_some() {
         WEAKENED
     } else {
@@ -16,22 +23,43 @@ pub(super) fn spawn(commands: &mut Commands, bar: Entity, values: &super::Values
         ("护盾", values.shield, VALUE),
         ("经验", values.experience, VALUE),
         ("金币", values.gold, VALUE),
-        ("黄钥匙", values.keys, Color::srgb_u8(255, 214, 129)),
     ] {
-        commands.spawn((
-            ChildOf(bar),
-            Pickable::IGNORE,
-            Node {
-                height: px(60),
-                margin: UiRect::horizontal(px(24)),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            children![
-                super::label(name, Color::srgb_u8(188, 207, 239)),
-                super::label(&value.to_string(), color),
-            ],
+        commands.spawn(row(
+            bar,
+            super::label(name, Color::srgb_u8(188, 207, 239)),
+            value,
+            color,
         ));
     }
+    let key = images.image(YELLOW_KEY).ok_or("状态栏黄钥匙图片未加载")?;
+    commands.spawn(row(
+        bar,
+        (
+            Pickable::IGNORE,
+            ImageNode::new(key.clone()),
+            Node {
+                width: px(44),
+                height: px(44),
+                ..default()
+            },
+        ),
+        values.keys,
+        Color::srgb_u8(255, 214, 129),
+    ));
+    Ok(())
+}
+
+fn row(bar: Entity, caption: impl Bundle, value: u32, color: Color) -> impl Bundle {
+    (
+        ChildOf(bar),
+        Pickable::IGNORE,
+        Node {
+            height: px(60),
+            margin: UiRect::horizontal(px(24)),
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        children![caption, super::label(&value.to_string(), color)],
+    )
 }
