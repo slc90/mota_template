@@ -30,11 +30,6 @@ pub enum SlotState {
 pub enum Prompt {
     /// 选档中。
     None,
-    /// 正在选择是否继续，默认选中取消。
-    Confirm {
-        /// 是否选中左侧的确认按钮。
-        accept: bool,
-    },
     /// 操作失败，等待关闭提示。
     Failure,
 }

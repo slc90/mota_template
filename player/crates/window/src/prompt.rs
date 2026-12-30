@@ -1,17 +1,6 @@
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 
-/// 游戏内提示框的选项，由当前界面处理按键。
-pub enum PromptButtons {
-    /// 单个确定按钮。
-    Ok,
-    /// 左侧确认、右侧取消。
-    ConfirmCancel {
-        /// 是否选中确认。
-        accept: bool,
-    },
-}
-
 /// 在父画面上叠加居中提示框，沿用主题配色，按钮不接收鼠标。
 pub fn show_prompt(
     commands: &mut Commands,
@@ -19,7 +8,6 @@ pub fn show_prompt(
     theme: &WidgetryTheme,
     title: &str,
     body: &str,
-    buttons: PromptButtons,
 ) {
     let colors = &theme.message_box;
     let text = |value: &str, size: f32, color: Color| {
@@ -81,45 +69,22 @@ pub fn show_prompt(
             ..default()
         },
     ));
-    let row = commands
-        .spawn((
-            ChildOf(panel),
-            Pickable::IGNORE,
-            Node {
-                column_gap: px(24),
-                margin: UiRect::top(px(10)),
-                ..default()
-            },
-        ))
-        .id();
-    let mut button = |label: &str, selected: bool| {
-        let style = if selected {
-            colors.action_button.hovered
-        } else {
-            colors.action_button.normal
-        };
-        commands.spawn((
-            ChildOf(row),
-            Pickable::IGNORE,
-            Node {
-                width: px(155),
-                height: px(52),
-                border: UiRect::all(px(2)),
-                border_radius: BorderRadius::all(px(5)),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                ..default()
-            },
-            BorderColor::all(style.border),
-            BackgroundColor(style.background),
-            children![text(label, 24., style.foreground)],
-        ));
-    };
-    match buttons {
-        PromptButtons::Ok => button("确定", true),
-        PromptButtons::ConfirmCancel { accept } => {
-            button("确认", accept);
-            button("取消", !accept);
-        }
-    }
+    let style = colors.action_button.hovered;
+    commands.spawn((
+        ChildOf(panel),
+        Pickable::IGNORE,
+        Node {
+            margin: UiRect::top(px(10)),
+            width: px(155),
+            height: px(52),
+            border: UiRect::all(px(2)),
+            border_radius: BorderRadius::all(px(5)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        BorderColor::all(style.border),
+        BackgroundColor(style.background),
+        children![text("确定", 24., style.foreground)],
+    ));
 }

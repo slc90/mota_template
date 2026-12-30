@@ -18,7 +18,7 @@ pub(super) struct Selection {
     pub error: String,
 }
 
-// 同一按键处理结束前完成选档。弹出确认框或移动按钮时复用原来的记录。
+// 同一按键处理结束前完成选档。开关失败提示时复用原来的记录。
 pub(super) fn select(
     mut screen: ResMut<Screen>,
     dir: Res<SaveDirectory>,
@@ -78,32 +78,18 @@ pub(super) fn handle(world: &mut World) {
             }
             Screen::Records(page)
         }
-        Prompt::Confirm { accept } => {
-            match key.key {
-                KeyCode::ArrowLeft | KeyCode::ArrowRight => {
-                    page.prompt = Prompt::Confirm { accept: !accept }
-                }
-                KeyCode::Enter if accept => return execute(world, page),
-                KeyCode::Enter | KeyCode::KeyX | KeyCode::Escape => page.prompt = Prompt::None,
-                _ => {}
-            }
-            Screen::Records(page)
-        }
         Prompt::None if cancel => match page.mode {
             RecordMode::Save => Screen::GameMenu(Some(GameMenuChoice::Save)),
             RecordMode::Load => Screen::GameMenu(Some(GameMenuChoice::Load)),
             RecordMode::TitleLoad => Screen::Title(TitleChoice::Load),
         },
         Prompt::None if key.key == KeyCode::Enter => {
-            let occupied = matches!(page.state, SlotState::Saved | SlotState::Unreadable);
-            if page.mode != RecordMode::Save && !occupied {
+            if page.mode != RecordMode::Save
+                && matches!(page.state, SlotState::Empty | SlotState::NoSaves)
+            {
                 return;
             }
-            if page.mode == RecordMode::TitleLoad || !occupied {
-                return execute(world, page);
-            }
-            page.prompt = Prompt::Confirm { accept: false };
-            Screen::Records(page)
+            return execute(world, page);
         }
         Prompt::None => {
             let delta = match key.key {

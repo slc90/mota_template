@@ -3,6 +3,6 @@
 mod prompt;
 mod window;
 
-pub use prompt::{PromptButtons, show_prompt};
+pub use prompt::show_prompt;
 
 pub use window::{GameCanvas, MAP_SIDE, SIDEBAR_WIDTH, install};

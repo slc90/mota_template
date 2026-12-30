@@ -14,7 +14,7 @@ pub(super) struct Preview {
     hidden: Option<Entity>,
 }
 
-// 只在切换档位时重建画面。确认框的开关和选择不会影响预览。
+// 只在切换档位时重建画面。开关失败提示不会影响预览。
 pub(super) fn sync(world: &mut World, mut shown: Local<Option<Preview>>) {
     let selected = match *world.resource::<Screen>() {
         Screen::Records(page) if page.state == SlotState::Saved => Some(page.slot),
