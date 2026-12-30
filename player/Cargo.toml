@@ -53,6 +53,7 @@ player_monster_handbook = { path = "crates/monster_handbook" }
 player_movement = { path = "crates/movement" }
 player_replay = { path = "crates/replay" }
 player_saves = { path = "crates/saves" }
+player_settings = { path = "crates/settings" }
 player_shop = { path = "crates/shop" }
 player_status_bar = { path = "crates/status_bar" }
 player_title_screen = { path = "crates/title_screen" }

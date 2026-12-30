@@ -12,6 +12,7 @@ player/
     ├── keyboard/          # 键盘输入
     ├── brp/               # 开发调试
     ├── title_screen/      # 标题界面
+    ├── settings/          # 游戏设置的键盘操作和设置项显示
     ├── map_scene/         # 地图画面与相机
     ├── movement/          # 移动输入与画面
     ├── map_overlay/       # 地图伤害与攻击临界

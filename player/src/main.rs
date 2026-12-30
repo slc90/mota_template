@@ -76,6 +76,7 @@ fn run() -> Result<AppExit> {
         player_movement::MovementPlugin,
         mota_game_world::UndoPlugin,
         player_title_screen::install_input,
+        player_settings::install_input,
         player_game_menu::install_input,
         player_floor_travel::install_input,
         player_monster_handbook::install_input,

@@ -14,6 +14,7 @@ pub(super) struct State {
 #[derive(Serialize, JsonSchema)]
 enum Page {
     Title,
+    TitleSettings,
     Playing,
     Replay,
     GameMenu,
@@ -30,6 +31,7 @@ enum Page {
 #[serde(untagged)]
 enum Selection {
     Title(TitleChoice),
+    Setting(player_lifecycle::Setting),
     GameMenu(GameMenuChoice),
     Entry(usize),
     Item { category: usize, index: usize },
@@ -40,6 +42,7 @@ enum Selection {
 fn snapshot(screen: Screen) -> BrpResult {
     let (screen, selected) = match screen {
         Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
+        Screen::TitleSettings(setting) => (Page::TitleSettings, Some(Selection::Setting(setting))),
         Screen::Playing => (Page::Playing, None),
         Screen::Replay => (Page::Replay, None),
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),

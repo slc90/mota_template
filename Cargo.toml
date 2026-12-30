@@ -58,6 +58,7 @@ members = [
   "player/crates/movement",
   "player/crates/replay",
   "player/crates/saves",
+  "player/crates/settings",
   "player/crates/shop",
   "player/crates/status_bar",
   "player/crates/title_screen",

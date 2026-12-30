@@ -12,10 +12,24 @@ pub enum TitleChoice {
     Start,
     /// 从存档继续游玩。
     Load,
+    /// 调整音乐音量、音效音量和画面缩放。
+    Settings,
     /// 选择要播放的录像。
     Replay,
     /// 退出游戏。
     Exit,
+}
+
+/// 游戏设置中当前选中的一项。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub enum Setting {
+    /// 音乐音量。
+    Music,
+    /// 音效音量。
+    Sound,
+    /// 画面缩放。
+    Scale,
 }
 
 /// 游戏内可选择的功能。返回提示不属于菜单项。
@@ -37,6 +51,8 @@ pub enum GameMenuChoice {
 pub enum Screen {
     /// 每次启动都从标题界面开始。
     Title(TitleChoice),
+    /// 标题菜单打开的独立设置页。
+    TitleSettings(Setting),
     /// 游玩中。
     Playing,
     /// 从标题界面打开的录像，只接受回放控制。

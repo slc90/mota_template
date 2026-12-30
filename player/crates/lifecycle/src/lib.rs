@@ -7,4 +7,4 @@ mod screen;
 pub use records::{Prompt, RecordMode, Records, SlotState};
 
 pub use plugin::LifecyclePlugin;
-pub use screen::{GameMenuChoice, Headless, MapActivity, Screen, StartGame, TitleChoice};
+pub use screen::{GameMenuChoice, Headless, MapActivity, Screen, Setting, StartGame, TitleChoice};

@@ -13,10 +13,14 @@ impl Plugin for TitleScreenPlugin {
         app.add_systems(Startup, (background::spawn, menu::spawn))
             .add_systems(
                 PostUpdate,
-                (menu::highlight, sync)
+                (menu::highlight, menu::show_panel, sync)
                     .run_if(resource_changed::<Screen>)
                     .before(bevy::ui::UiSystems::Prepare)
                     .before(bevy::camera::CameraUpdateSystems),
+            )
+            .add_systems(
+                PostUpdate,
+                menu::draw_settings.before(bevy::ui::UiSystems::Prepare),
             );
     }
 }
@@ -28,7 +32,7 @@ fn sync(
 ) {
     for (root, mut visibility, camera) in &mut roots {
         let visible = match *screen {
-            Screen::Title(_) => true,
+            Screen::Title(_) | Screen::TitleSettings(_) => true,
             Screen::Records(_) | Screen::Replay => false,
             _ => {
                 commands.entity(root).despawn();

@@ -8,7 +8,9 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+player_config = { path = "../config" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
+player_settings = { path = "../settings" }
 player_window = { path = "../window" }
 bevy.workspace = true

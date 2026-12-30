@@ -4287,6 +4287,7 @@ dependencies = [
  "player_movement",
  "player_replay",
  "player_saves",
+ "player_settings",
  "player_shop",
  "player_status_bar",
  "player_title_screen",
@@ -5373,6 +5374,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "player_settings"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "player_config",
+ "player_keyboard",
+ "player_lifecycle",
+]
+
+[[package]]
 name = "player_shop"
 version = "0.1.0"
 dependencies = [
@@ -5409,8 +5420,10 @@ name = "player_title_screen"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "player_config",
  "player_keyboard",
  "player_lifecycle",
+ "player_settings",
  "player_window",
 ]
 
