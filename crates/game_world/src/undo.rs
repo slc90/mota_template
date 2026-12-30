@@ -1,5 +1,7 @@
-use crate::Snapshot;
+mod frame;
+
 use bevy::prelude::*;
+use frame::Frame;
 use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
@@ -26,7 +28,8 @@ pub struct AutoUndoDefeat;
 
 impl Plugin for UndoPlugin {
     fn build(&self, app: &mut App) {
-        app.add_observer(prepare)
+        app.add_observer(frame::removed)
+            .add_observer(prepare)
             .add_observer(record)
             .add_systems(PostUpdate, discard_unused);
     }
@@ -34,7 +37,7 @@ impl Plugin for UndoPlugin {
 
 /// 本局可逐次撤回的交互记录，独立于手动存档。
 #[derive(Resource, Default)]
-pub struct UndoHistory(VecDeque<Snapshot>);
+pub struct UndoHistory(VecDeque<Frame>);
 
 impl UndoHistory {
     /// 玩家当前是否有可撤回的交互。
@@ -47,7 +50,7 @@ impl UndoHistory {
 #[derive(Component)]
 struct Pending {
     targets: Vec<InstanceHandle>,
-    before: Option<Snapshot>,
+    before: Option<Frame>,
 }
 
 fn prepare(
@@ -66,7 +69,7 @@ fn prepare(
         .collect();
     // 在发出第一个 Interact 之前采集，否则恢复时会再次执行本次交互。
     commands.queue(
-        move |world: &mut World| match Snapshot::before_step(world, hero, origin) {
+        move |world: &mut World| match Frame::capture(world, entity, hero, origin) {
             Ok(before) => {
                 world.init_resource::<UndoHistory>();
                 world.entity_mut(entity).insert(Pending {
@@ -132,15 +135,14 @@ fn discard_unused(hero: Single<(Entity, &HeroControl), With<Pending>>, mut comma
 
 /// 恢复最近一次已记录的交互前的进度。没有记录时返回 false。
 pub fn undo(world: &mut World) -> Result<bool> {
-    let Some(mut history) = world.remove_resource::<UndoHistory>() else {
+    let Some(mut history) = world.get_resource_mut::<UndoHistory>() else {
         return Ok(false);
     };
     let Some(before) = history.0.pop_back() else {
         return Ok(false);
     };
-    // 读档和撤回都重建游戏世界，只有撤回保留更早的历史。
+    let remaining = history.0.len();
     before.restore(world)?;
-    tracing::debug!(remaining = history.0.len(), "已撤回交互");
-    world.insert_resource(history);
+    tracing::debug!(remaining, "已撤回交互");
     Ok(true)
 }

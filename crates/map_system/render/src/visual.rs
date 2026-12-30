@@ -24,29 +24,36 @@ pub(super) fn sprite(source: Source, world: &World) -> Result<Sprite> {
     }
 }
 
-/// 为地图的直接子对象创建画面。先解析整层素材，任一对象失败时不挂载部分画面。
+/// 为地图上还没有主精灵的对象创建画面，保留其他对象的动画进度。
 pub fn show_map(world: &mut World, root: Entity) -> Result {
-    prepare_map(world, root, None)?.show(world);
+    let missing = children(world, root).filter(|&entity| {
+        !children(world, entity).any(|child| world.get::<MapSprite>(child).is_some())
+    });
+    let scene = prepare(world, world, root, missing)?;
+    scene.show(world);
     Ok(())
 }
 
 /// 解析目标地图的画面，换层时一并准备尚在原层的勇士。
 pub fn prepare_map(world: &World, root: Entity, arriving: Option<Entity>) -> Result<PreparedMap> {
-    prepare(world, world, root, arriving)
+    prepare(world, world, root, children(world, root).chain(arriving))
+}
+
+fn children(world: &World, root: Entity) -> impl Iterator<Item = Entity> + '_ {
+    world
+        .get::<Children>(root)
+        .into_iter()
+        .flat_map(|list| list.iter())
 }
 
 fn prepare(
     world: &World,
     source: &World,
     root: Entity,
-    arriving: Option<Entity>,
+    objects: impl Iterator<Item = Entity>,
 ) -> Result<PreparedMap> {
-    let children = source
-        .get::<Children>(root)
-        .into_iter()
-        .flat_map(|list| list.iter());
     let mut prepared = Vec::new();
-    for entity in children.chain(arriving) {
+    for entity in objects {
         let Some(appearance) = source.get::<Appearance>(entity) else {
             continue;
         };
@@ -117,7 +124,7 @@ pub fn show_still(
     source: &World,
     map: Entity,
 ) -> Result<(Entity, Vec<(Entity, Entity)>)> {
-    let scene = prepare(world, source, map, None)?;
+    let scene = prepare(world, source, map, children(source, map))?;
     let size = source.get::<MapSize>(map).ok_or("找不到楼层尺寸")?;
     let root = world
         .spawn((size.clone(), Transform::IDENTITY, Visibility::Inherited))

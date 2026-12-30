@@ -36,8 +36,14 @@ pub fn undo(world: &mut World) {
 }
 
 fn restore(world: &mut World) -> Result<bool> {
+    let previous = world.resource::<mota_map_index::CurrentMap>().0;
     if !mota_game_world::undo(world)? {
         return Ok(false);
+    }
+    if !world.contains_resource::<player_lifecycle::Headless>()
+        && previous != world.resource::<mota_map_index::CurrentMap>().0
+    {
+        mota_map_render::hide_map(world, previous);
     }
     crate::input::show_current_map(world)?;
     Ok(true)

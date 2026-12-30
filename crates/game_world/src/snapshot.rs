@@ -40,6 +40,9 @@ pub(super) struct Floor {
 // 用同一份组件声明生成双向转换。每种组件只存持有它的对象。
 macro_rules! components {
     ($($field:ident: $ty:ty),+ $(,)?) => {
+        // 撤回检测与存档读写始终覆盖相同的组件。
+        pub(super) type Stored = ($($ty,)+ ChildOf);
+        pub(super) type ChangedStored = Or<($(Changed<$ty>,)+)>;
         #[derive(Default, Serialize, Deserialize)]
         pub(super) struct Components {
             $($field: Vec<(InstanceHandle, $ty)>,)+
@@ -79,6 +82,16 @@ components! {
     inventory: Inventory,
     poison: Poison,
     weakness: Weakness,
+}
+
+impl Components {
+    // 拾取在落脚后触发，撤回时仍应回到前一格。
+    pub fn hero(entity: EntityRef, id: InstanceHandle, origin: GridPosition) -> Self {
+        let mut state = Self::default();
+        state.collect(id, entity);
+        state.positions[0].1 = origin;
+        state
+    }
 }
 
 impl Globals {
@@ -155,23 +168,6 @@ impl Snapshot {
             components,
             globals,
         })
-    }
-
-    /// 落脚交互在移动完成后才发起，撤回时应回到迈出这一步前的方格。
-    pub(super) fn before_step(
-        world: &mut World,
-        hero: InstanceHandle,
-        origin: GridPosition,
-    ) -> Result<Self> {
-        let mut snapshot = Self::capture(world)?;
-        let (_, position) = snapshot
-            .components
-            .positions
-            .iter_mut()
-            .find(|(id, _)| *id == hero)
-            .ok_or("撤回记录缺少勇士位置")?;
-        *position = origin;
-        Ok(snapshot)
     }
 
     /// 用快照重建本局。发生恢复错误时，调用方结束游戏。
