@@ -41,6 +41,10 @@ pub fn navigate(choice: TitleChoice, action: MenuAction, commands: &mut Commands
     }
 }
 
+/// 标题界面的录像入口，独立于方向键选择的菜单项。
+#[derive(Component)]
+pub struct OpenReplay;
+
 #[derive(Component)]
 pub(super) struct MenuRow {
     choice: TitleChoice,
@@ -113,6 +117,28 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
             .entity(background)
             .insert(MenuRow { choice, label });
     }
+    let replay = commands
+        .spawn((
+            OpenReplay,
+            bevy::picking::hover::Hovered::default(),
+            Name::new("OpenReplay"),
+            ChildOf(root),
+            Node {
+                position_type: PositionType::Absolute,
+                bottom: px(108),
+                width: px(236),
+                height: px(56),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(6)),
+                ..default()
+            },
+            BorderColor::all(GOLD),
+            BackgroundColor(INK),
+        ))
+        .id();
+    label(&mut commands, replay, "播放录像", 22., 50., GOLD);
     label(
         &mut commands,
         panel,

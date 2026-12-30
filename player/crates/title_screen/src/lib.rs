@@ -4,7 +4,7 @@ mod background;
 mod menu;
 mod plugin;
 
-pub use menu::navigate;
+pub use menu::{OpenReplay, navigate};
 pub use plugin::TitleScreenPlugin;
 
 mod input;

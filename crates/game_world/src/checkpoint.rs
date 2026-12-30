@@ -178,6 +178,10 @@ fn restore_layers(
         }
         layer.components.apply(world, &objects)?;
     }
+    // 快进到拾取或战斗之后时，清掉旧位置多出的实体和精灵。
+    for entity in existing.into_values() {
+        world.despawn(entity);
+    }
     for root in templates.into_values() {
         world.despawn(root);
     }

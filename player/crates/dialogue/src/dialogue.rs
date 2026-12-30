@@ -7,6 +7,7 @@ pub(super) struct DialogueBox;
 
 // 只在队列变化时替换地图上的对话框。文字和确认提示共用同一个面板。
 pub(super) fn sync(
+    screen: Res<player_lifecycle::Screen>,
     queue: Res<DialogueQueue>,
     canvas: Res<GameCanvas>,
     panels: Query<Entity, With<DialogueBox>>,
@@ -61,7 +62,11 @@ pub(super) fn sync(
             align_self: AlignSelf::End,
             ..default()
         },
-        Text::new("Enter  继续"),
+        Text::new(if *screen == player_lifecycle::Screen::Replay {
+            "自动继续"
+        } else {
+            "Enter  继续"
+        }),
         TextFont {
             font_size: FontSize::Px(18.),
             ..default()

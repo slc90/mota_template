@@ -29,7 +29,7 @@ fn sync(
     for (root, mut visibility, camera) in &mut roots {
         let visible = match *screen {
             Screen::Title(_) => true,
-            Screen::Records(_) => false,
+            Screen::Records(_) | Screen::Replay => false,
             _ => {
                 commands.entity(root).despawn();
                 continue;

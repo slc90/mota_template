@@ -16,6 +16,7 @@ player/
     ├── map_overlay/       # 地图伤害与攻击临界
     ├── status_bar/        # 状态栏
     ├── dialogue/          # 剧情对话界面
+    ├── replay/            # 打开录像、按步回放与鼠标进度控制
     ├── saves/             # 存档位选择、存读档与撤回操作
     ├── shop/              # 金币商店界面
     ├── game_menu/         # 游戏内菜单

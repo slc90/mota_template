@@ -1,0 +1,212 @@
+use bevy::prelude::*;
+use mota_characters::{Hero, StepDuration};
+use mota_control::HeroControl;
+use mota_dialogue::DialogueQueue;
+use mota_game_world::{Route, Step};
+use mota_map_index::{CurrentMap, MapId};
+use mota_movement::MoveInput;
+use mota_shop_rules::ShopVisit;
+use mota_travel::{PendingTravel, Teleport};
+use std::time::Duration;
+
+const SPEEDS: [f32; 6] = [0.5, 1., 2., 4., 8., 16.];
+
+#[derive(Default)]
+enum Phase {
+    #[default]
+    Ready,
+    Acting,
+    Dialogue,
+    Shop,
+}
+
+#[derive(Resource, Default)]
+pub(super) struct Playback {
+    pub paused: bool,
+    pub dragging: bool,
+    speed: usize,
+    phase: Phase,
+    remaining: Duration,
+    single: bool,
+    pub seek: Option<usize>,
+}
+
+#[derive(Component, Clone, Copy)]
+pub(super) enum ButtonAction {
+    Previous,
+    Toggle,
+    Next,
+    Speed,
+    Close,
+}
+
+impl Playback {
+    pub fn new() -> Self {
+        Self {
+            speed: 1,
+            ..default()
+        }
+    }
+
+    pub fn speed(&self) -> f32 {
+        SPEEDS[self.speed]
+    }
+
+    pub fn click(&mut self, action: ButtonAction, route: &Route) {
+        let step = route.completed();
+        match action {
+            ButtonAction::Previous if self.paused => {
+                self.seek = Some(if matches!(self.phase, Phase::Ready) {
+                    step.saturating_sub(1)
+                } else {
+                    step
+                });
+            }
+            ButtonAction::Next if self.paused && step < route.total() => {
+                self.paused = false;
+                self.single = true;
+            }
+            ButtonAction::Toggle => {
+                if step == route.total() {
+                    self.seek = Some(0);
+                }
+                self.single = false;
+                self.paused = !self.paused;
+            }
+            ButtonAction::Speed => self.speed = (self.speed + 1) % SPEEDS.len(),
+            _ => {}
+        }
+    }
+
+    pub fn update(&mut self, world: &mut World) -> Result {
+        if let Some(target) = self.seek.take() {
+            self.seek_to(world, target)?;
+        } else if !self.paused && !self.dragging {
+            let mut budget = world.resource::<Time>().delta();
+            while !budget.is_zero() && !self.paused {
+                // 以短时间片推进，倍速播放时一帧可以完成多步。
+                let delta = budget.min(Duration::from_micros(12500));
+                self.advance(world, delta, false)?;
+                budget -= delta;
+            }
+        }
+        if world.resource::<Route>().next_step().is_none() {
+            self.paused = true;
+        }
+        Ok(())
+    }
+
+    fn seek_to(&mut self, world: &mut World, target: usize) -> Result {
+        let previous = world.resource::<CurrentMap>().0;
+        let restored = Route::restore(world, target)?;
+        let current = world.resource::<CurrentMap>().0;
+        if previous != current {
+            mota_map_render::hide_map(world, previous);
+        }
+        mota_map_render::show_map(world, current)?;
+        self.single = false;
+        self.phase = Phase::Ready;
+        // 未看过的部分只执行规则，省略动作和阅读等待。
+        for _ in restored..target {
+            loop {
+                self.advance(world, Duration::from_secs(1), true)?;
+                if matches!(self.phase, Phase::Ready) {
+                    break;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn advance(&mut self, world: &mut World, delta: Duration, seeking: bool) -> Result {
+        let Some(step) = world.resource::<Route>().next_step() else {
+            self.paused = true;
+            return Ok(());
+        };
+        let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+        match self.phase {
+            Phase::Ready => {
+                begin(world, hero, step)?;
+                self.phase = Phase::Acting;
+                let millis = world.get::<StepDuration>(hero).ok_or("勇士缺少步长")?.0;
+                self.remaining = Duration::from_millis(millis.get().into());
+            }
+            Phase::Dialogue | Phase::Shop => {
+                self.remaining = self.remaining.saturating_sub(delta);
+                if !seeking && !self.remaining.is_zero() {
+                    return Ok(());
+                }
+                if matches!(self.phase, Phase::Dialogue) {
+                    world.resource_mut::<DialogueQueue>().0.pop_front();
+                } else {
+                    let answer = match step {
+                        Step::Move {
+                            purchase: Some(i), ..
+                        } => ShopVisit::Buy(i),
+                        _ => ShopVisit::Leave,
+                    };
+                    world.entity_mut(hero).insert(answer);
+                }
+                self.phase = Phase::Acting;
+            }
+            Phase::Acting => {}
+        }
+        self.remaining = self.remaining.saturating_sub(delta);
+        let mut tick = Time::<()>::default();
+        tick.advance_by(delta);
+        world.insert_resource(tick);
+        world.run_schedule(mota_event::GameTick);
+        let control = *world.get::<HeroControl>(hero).ok_or("录像中找不到勇士")?;
+        let dialogue = world.resource::<DialogueQueue>();
+        if control == HeroControl::Defeated {
+            return Err("回放中勇士战败，无法继续".into());
+        } else if !dialogue.0.is_empty() {
+            self.phase = Phase::Dialogue;
+            self.remaining = Duration::from_millis(1800);
+        } else if control == HeroControl::Shopping {
+            if let Step::Move {
+                purchase: Some(index),
+                ..
+            } = step
+            {
+                world.entity_mut(hero).insert(ShopVisit::Choosing(index));
+            }
+            self.phase = Phase::Shop;
+            self.remaining = Duration::from_millis(900);
+        } else if (seeking || self.remaining.is_zero())
+            && mota_movement::can_act(control, dialogue, world.resource::<PendingTravel>())
+        {
+            Route::complete(world)?;
+            self.phase = Phase::Ready;
+            if self.single {
+                self.paused = true;
+                self.single = false;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
+    match step {
+        Step::Move { direction, .. } => {
+            world.write_message(MoveInput::Start(direction));
+            player_movement::apply_movement(world)?;
+            world.write_message(MoveInput::Release(direction));
+            player_movement::apply_movement(world)?;
+        }
+        Step::Face(facing) => {
+            world.entity_mut(hero).insert(facing);
+        }
+        Step::Teleport(map) => {
+            let target = world
+                .query::<(Entity, &MapId)>()
+                .iter(world)
+                .find_map(|(entity, id)| (*id == map).then_some(entity))
+                .ok_or("录像中的楼传目标不存在")?;
+            world.entity_mut(hero).insert(HeroControl::Travel);
+            world.write_message(Teleport(target));
+        }
+    }
+    Ok(())
+}

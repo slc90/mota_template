@@ -50,6 +50,7 @@ player_map_overlay = { path = "crates/map_overlay" }
 player_map_scene = { path = "crates/map_scene" }
 player_monster_handbook = { path = "crates/monster_handbook" }
 player_movement = { path = "crates/movement" }
+player_replay = { path = "crates/replay" }
 player_saves = { path = "crates/saves" }
 player_shop = { path = "crates/shop" }
 player_status_bar = { path = "crates/status_bar" }

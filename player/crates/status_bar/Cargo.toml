@@ -15,6 +15,7 @@ mota_grid = { path = "../../../crates/grid" }
 mota_image = { path = "../../../crates/assets/image" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
 mota_map_index = { path = "../../../crates/map_system/index" }
+player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }
 bevy.workspace = true
 bevy_widgetry.workspace = true

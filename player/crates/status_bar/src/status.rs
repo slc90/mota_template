@@ -66,6 +66,7 @@ pub(super) fn sync(
     mut commands: Commands,
     canvas: Res<GameCanvas>,
     images: Res<mota_image::LoadedImages>,
+    screen: Res<player_lifecycle::Screen>,
     current: Option<Res<CurrentMap>>,
     floors: Query<&Name, With<MapSize>>,
     hero: Query<EntityRef, With<Hero>>,
@@ -90,7 +91,14 @@ pub(super) fn sync(
     }
     *previous = match display {
         Some((floor, values)) => {
-            let bar = draw(&mut commands, canvas.root, &images, floor.as_str(), values)?;
+            let bar = draw(
+                &mut commands,
+                canvas.root,
+                &images,
+                floor.as_str(),
+                values,
+                *screen == player_lifecycle::Screen::Replay,
+            )?;
             commands.entity(bar).insert(LiveBar);
             Some((floor.clone(), values.clone()))
         }
@@ -105,6 +113,7 @@ fn draw(
     images: &mota_image::LoadedImages,
     floor: &str,
     values: &Values,
+    replay: bool,
 ) -> Result<Entity> {
     let gold = Color::srgb_u8(255, 214, 129);
     let bar = commands
@@ -118,6 +127,7 @@ fn draw(
                 left: px(0),
                 width: px(SIDEBAR_WIDTH),
                 height: percent(100),
+                padding: UiRect::bottom(px(if replay { 242. } else { 0. })),
                 flex_direction: FlexDirection::Column,
                 border: UiRect::right(px(2)),
                 ..default()

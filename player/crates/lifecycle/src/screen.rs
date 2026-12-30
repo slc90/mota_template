@@ -37,6 +37,8 @@ pub enum Screen {
     Title(TitleChoice),
     /// 游玩中。
     Playing,
+    /// 从标题界面打开的录像，只接受回放控制。
+    Replay,
     /// 游戏内菜单，空列表没有选中项。
     GameMenu(Option<GameMenuChoice>),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。

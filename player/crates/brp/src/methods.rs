@@ -15,6 +15,7 @@ pub(super) struct State {
 enum Page {
     Title,
     Playing,
+    Replay,
     GameMenu,
     MonsterHandbook,
     MonsterDetail,
@@ -40,6 +41,7 @@ fn snapshot(screen: Screen) -> BrpResult {
     let (screen, selected) = match screen {
         Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
         Screen::Playing => (Page::Playing, None),
+        Screen::Replay => (Page::Replay, None),
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
         Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
         Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Entry(index))),

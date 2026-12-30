@@ -1,0 +1,28 @@
+[package]
+name = "player_replay"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_characters = { path = "../../../crates/database/characters" }
+mota_control = { path = "../../../crates/gameplay/control" }
+mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
+mota_event = { path = "../../../crates/event_system/runtime" }
+mota_game_world = { path = "../../../crates/game_world" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+mota_map_render = { path = "../../../crates/map_system/render" }
+mota_movement = { path = "../../../crates/gameplay/movement" }
+mota_shop_rules = { path = "../../../crates/gameplay/shops" }
+mota_travel = { path = "../../../crates/gameplay/travel" }
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }
+player_movement = { path = "../movement" }
+player_title_screen = { path = "../title_screen" }
+player_window = { path = "../window" }
+bevy.workspace = true
+rfd = { version = "0.18", default-features = false }
+tracing = "0.1"

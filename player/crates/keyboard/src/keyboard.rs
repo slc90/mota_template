@@ -80,6 +80,9 @@ fn keyboard(
 pub fn change_key(world: &mut World, key: KeyCode, pressed: bool) {
     // 每次按键只取一次状态。界面切换只影响下一次输入。
     let screen = *world.resource::<player_lifecycle::Screen>();
+    if screen == player_lifecycle::Screen::Replay {
+        return;
+    }
     let control = world
         .query_filtered::<&mota_control::HeroControl, With<mota_characters::Hero>>()
         .single(world)

@@ -89,12 +89,14 @@ fn run() -> Result<AppExit> {
     app.add_systems(
         Update,
         (|world: &mut World| world.run_schedule(mota_event::GameTick))
+            .run_if(not(resource_equals(Screen::Replay)))
             .after(player_keyboard::ReadKeyboard)
             .before(player_lifecycle::MapActivity),
     );
     app.add_systems(
         mota_event::GameTick,
         finish_game
+            .run_if(resource_equals(Screen::Playing))
             .in_set(player_lifecycle::MapActivity)
             .after(player_movement::FinishMovement),
     );
@@ -212,6 +214,7 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
         mota_atlas::ProjectAtlasPlugin,
         mota_map_render::MapRenderPlugin,
         player_title_screen::TitleScreenPlugin,
+        player_replay::ReplayPlugin,
         player_game_menu::GameMenuPlugin,
         player_floor_travel::FloorTravelPlugin,
         player_map_scene::MapScenePlugin,
