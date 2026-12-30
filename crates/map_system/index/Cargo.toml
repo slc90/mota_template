@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+serde.workspace = true
 mota_grid = { path = "../../grid" }
 mota_group = { path = "../../group" }
 mota_map = { path = "../layout" }

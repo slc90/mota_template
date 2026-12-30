@@ -8,6 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+serde.workspace = true
+postcard.workspace = true
 mota_event_derive = { path = "../derive" }
 mota_map_index = { path = "../../map_system/index" }
 bevy.workspace = true

@@ -5,6 +5,9 @@ mod flow;
 mod model;
 mod registry;
 mod runtime;
+mod snapshot;
+
+pub use snapshot::{EventSnapshot, SaveEvent, clear_events};
 
 pub use condition::*;
 pub use flow::{Flow, FlowInfo, Operation, Step};

@@ -3,7 +3,18 @@ use mota_grid::MapSize;
 use mota_map::MapDefinition;
 
 /// 地图在工程目录深度优先遍历中的位置，与显示名称无关。
-#[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(
+    Component,
+    Reflect,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+)]
 #[reflect(Component, Hash, PartialEq)]
 pub struct MapId(pub usize);
 
@@ -13,7 +24,18 @@ pub struct MapId(pub usize);
 pub struct CurrentMap(pub Entity);
 
 /// 在同一份工程中跨场景重建保留的实例身份，不能跨工程版本持久化。
-#[derive(Component, Reflect, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(
+    Component,
+    Reflect,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+)]
 #[reflect(Component, Hash, PartialEq)]
 pub struct InstanceHandle {
     /// 实例在工程定义中首次放置的地图。运行中的归属由 ChildOf 决定。

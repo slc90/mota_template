@@ -1,5 +1,5 @@
 use crate::{
-    Flow, FlowInfo, GameEvent,
+    Flow, FlowInfo,
     flow::Slot,
     runtime::{self, EventSchedule},
 };
@@ -18,7 +18,7 @@ pub struct EventRegistry(Vec<Definition>);
 
 impl EventRegistry {
     /// 注册一种消息及对应流程，分组按工程书写顺序展示。
-    pub fn define<M: GameEvent>(
+    pub fn define<M: crate::SaveEvent>(
         &mut self,
         groups: &[&'static str],
         build: impl FnOnce(&mut Flow<M>),

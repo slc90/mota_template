@@ -47,6 +47,19 @@ impl Destinations<'_, '_> {
 #[derive(Message, GameEvent, Clone, Copy)]
 pub struct Teleport(pub Entity);
 
+impl mota_event::SaveEvent for Teleport {
+    type Data = mota_map_index::MapId;
+
+    fn save(&self, world: &World) -> Result<Self::Data> {
+        Ok(*world
+            .get::<Self::Data>(self.0)
+            .ok_or("楼传目标缺少地图编号")?)
+    }
+    fn load(map: Self::Data, maps: &[Entity]) -> Result<Self> {
+        Ok(Self(*maps.get(map.0).ok_or("找不到存档中的楼传目标")?))
+    }
+}
+
 /// 传送到所选楼层的固定落脚点。
 #[derive(Action)]
 #[viewer("传送到所选楼层的固定落脚点")]

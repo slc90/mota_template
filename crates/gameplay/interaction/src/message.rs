@@ -22,6 +22,17 @@ macro_rules! message {
             }
         }
 
+        impl mota_event::SaveEvent for $ty {
+            type Data = $crate::InstanceHandle;
+
+            fn save(&self, _: &bevy::prelude::World) -> bevy::prelude::Result<Self::Data> {
+                Ok(self.0)
+            }
+            fn load(data: Self::Data, _: &[bevy::prelude::Entity]) -> bevy::prelude::Result<Self> {
+                Ok(Self(data))
+            }
+        }
+
         impl From<$crate::InstanceHandle> for $ty {
             fn from(value: $crate::InstanceHandle) -> Self {
                 Self(value)

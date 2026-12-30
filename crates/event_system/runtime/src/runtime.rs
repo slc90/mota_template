@@ -1,4 +1,5 @@
-use crate::GameEvent;
+use crate::{GameEvent, SaveEvent};
+use bevy::ecs::message::MessageCursor;
 use bevy::{ecs::schedule::ScheduleLabel, prelude::*};
 use std::{
     any::TypeId,
@@ -23,6 +24,7 @@ pub struct FlowId {
     kind: TypeId,
     name: &'static str,
     sequence: usize,
+    restored: bool,
 }
 
 impl FlowId {
@@ -32,8 +34,18 @@ impl FlowId {
             kind: TypeId::of::<M>(),
             name: M::TITLE.unwrap_or(std::any::type_name::<M>()),
             sequence: message.id,
+            restored: false,
         }
     }
+    pub(super) fn restored<M: GameEvent>(sequence: usize) -> Self {
+        Self {
+            kind: TypeId::of::<M>(),
+            name: M::TITLE.unwrap_or(std::any::type_name::<M>()),
+            sequence,
+            restored: true,
+        }
+    }
+
     /// 判断实例是否属于指定事件类型。
     pub fn is<M: GameEvent>(&self) -> bool {
         self.kind == TypeId::of::<M>()
@@ -41,7 +53,13 @@ impl FlowId {
 }
 impl std::fmt::Display for FlowId {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}#{}", self.name, self.sequence)
+        write!(
+            f,
+            "{}#{}{}",
+            self.name,
+            if self.restored { "存档" } else { "" },
+            self.sequence
+        )
     }
 }
 
@@ -49,8 +67,8 @@ impl std::fmt::Display for FlowId {
 #[derive(Resource)]
 pub(crate) struct Invocation<M: GameEvent> {
     pub message: M,
-    id: FlowId,
-    state: Vec<AtomicU8>,
+    pub(super) id: FlowId,
+    pub(super) state: Vec<AtomicU8>,
 }
 
 const PENDING: u8 = 0;
@@ -77,22 +95,40 @@ impl<M: GameEvent> Invocation<M> {
 }
 
 #[derive(Resource)]
-struct Active<M: GameEvent>(Vec<Invocation<M>>);
+pub(super) struct Active<M: GameEvent> {
+    pub(super) runs: Vec<Invocation<M>>,
+    cursor: MessageCursor<M>,
+    pub(super) count: usize,
+}
 
-pub(crate) fn install<M: GameEvent>(app: &mut App, count: usize) {
+impl<M: GameEvent> Active<M> {
+    // 存档和正常接收共用同一个游标，暂停前最后发出的事件也只入队一次。
+    pub(super) fn receive(&mut self, messages: &Messages<M>) {
+        self.runs.extend(
+            self.cursor
+                .read_with_id(messages)
+                .map(|(message, id)| Invocation {
+                    message: message.clone(),
+                    id: FlowId::of(id),
+                    state: (0..self.count).map(|_| AtomicU8::new(PENDING)).collect(),
+                }),
+        );
+    }
+}
+
+pub(crate) fn install<M: SaveEvent>(app: &mut App, count: usize) {
+    crate::snapshot::register::<M>(app);
     app.add_message::<M>()
-        .insert_resource(Active::<M>(Vec::new()))
+        .insert_resource(Active::<M> {
+            runs: Vec::new(),
+            cursor: default(),
+            count,
+        })
         .add_systems(
             Update,
             (
-                (move |mut incoming: MessageReader<M>, mut active: ResMut<Active<M>>| {
-                    active
-                        .0
-                        .extend(incoming.read_with_id().map(|(message, id)| Invocation {
-                            message: message.clone(),
-                            id: FlowId::of(id),
-                            state: (0..count).map(|_| AtomicU8::new(PENDING)).collect(),
-                        }));
+                (|incoming: Res<Messages<M>>, mut active: ResMut<Active<M>>| {
+                    active.receive(&incoming);
                 })
                 .in_set(ReceiveEvents),
                 advance::<M>.in_set(AdvanceEvents),
@@ -103,10 +139,10 @@ pub(crate) fn install<M: GameEvent>(app: &mut App, count: usize) {
 
 // 等待只暂停对应的实例，其他实例仍可推进。具体的击败次序由战斗系统决定。
 fn advance<M: GameEvent>(world: &mut World) {
-    if world.resource::<Active<M>>().0.is_empty() {
+    if world.resource::<Active<M>>().runs.is_empty() {
         return;
     }
-    let active = std::mem::take(&mut world.resource_mut::<Active<M>>().0);
+    let active = std::mem::take(&mut world.resource_mut::<Active<M>>().runs);
     for invocation in active {
         world.insert_resource(invocation.id);
         world.insert_resource(invocation);
@@ -118,7 +154,7 @@ fn advance<M: GameEvent>(world: &mut World) {
                 .iter()
                 .any(|s| s.load(Ordering::Acquire) == PENDING)
         {
-            world.resource_mut::<Active<M>>().0.push(invocation);
+            world.resource_mut::<Active<M>>().runs.push(invocation);
         }
     }
 }
