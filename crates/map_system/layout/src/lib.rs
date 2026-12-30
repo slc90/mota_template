@@ -9,6 +9,6 @@ pub use catalog::{MapDefinition, MapGroup};
 #[doc(hidden)]
 pub use layout::{Layout, positions};
 
-pub use placement::DatabaseType;
+pub use placement::{DatabaseType, MonsterDrop, drops};
 #[doc(hidden)]
 pub use placement::{marker, marker_value, object};

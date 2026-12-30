@@ -4170,6 +4170,7 @@ dependencies = [
  "bevy",
  "mota_grid",
  "mota_group",
+ "mota_items",
  "mota_object",
 ]
 

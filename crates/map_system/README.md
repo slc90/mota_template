@@ -2,7 +2,7 @@
 
 ```text
 map_system/
-├── index/   # 地图实例索引
-├── layout/  # 地图定义
+├── index/   # 地图实例索引与对象身份
+├── layout/  # 地图定义与实例标记
 └── render/  # 地图渲染
 ```

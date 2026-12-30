@@ -67,5 +67,5 @@ pub struct InteractiveLayer;
 pub struct EventLayer;
 
 /// 放置时可附加的机关角色、楼梯出入口和查看图层标记。
-pub trait PlacementMarker: Component + Default {}
+pub trait PlacementMarker: Component {}
 impl PlacementMarker for EventLayer {}
