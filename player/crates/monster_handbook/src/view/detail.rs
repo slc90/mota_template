@@ -39,10 +39,14 @@ pub(super) fn draw(
         ));
     }
 
-    for (left, value, right, amount, color) in [
+    let gain = |field, value: Option<i128>| {
+        entry.value(field, value.map_or_else(|| "—".into(), |n| n.to_string()))
+    };
+    for (left, value, left_color, right, amount, right_color) in [
         (
             "生命",
             entry.value(Stat::Health, stats.health.0),
+            Color::WHITE,
             "攻击",
             entry.value(Stat::Attack, stats.attack.0),
             Color::WHITE,
@@ -50,6 +54,7 @@ pub(super) fn draw(
         (
             "防御",
             entry.value(Stat::Defense, stats.defense.0),
+            Color::WHITE,
             "经验",
             entry.value(Stat::Experience, entry.reward.experience),
             Color::WHITE,
@@ -57,9 +62,26 @@ pub(super) fn draw(
         (
             "金币",
             entry.value(Stat::Gold, entry.reward.gold),
+            Color::WHITE,
             "损失",
             entry.value(Stat::Loss, prediction.loss),
             GOLD,
+        ),
+        (
+            "临界",
+            gain(Stat::Critical, prediction.critical.map(i128::from)),
+            CYAN,
+            "减伤",
+            gain(Stat::AttackSaving, prediction.attack_saving),
+            CYAN,
+        ),
+        (
+            "防御",
+            "+1".into(),
+            GREEN,
+            "减伤",
+            gain(Stat::DefenseSaving, prediction.defense_saving),
+            GREEN,
         ),
     ] {
         let row = container(
@@ -70,52 +92,9 @@ pub(super) fn draw(
                 ..default()
             },
         );
-        stat(commands, row, left, value, Color::WHITE, Color::WHITE, 250.);
-        stat(commands, row, right, amount, color, color, 250.);
+        stat(commands, row, left, value, left_color);
+        stat(commands, row, right, amount, right_color);
     }
-
-    let gains = container(
-        commands,
-        page,
-        Node {
-            align_items: AlignItems::Center,
-            column_gap: px(10),
-            ..default()
-        },
-    );
-    let gain = |commands: &mut Commands, label, field, value: Option<i128>, color| {
-        stat(
-            commands,
-            gains,
-            label,
-            entry.value(field, value.map_or_else(|| "—".into(), |n| n.to_string())),
-            color,
-            color,
-            152.,
-        );
-    };
-    gain(
-        commands,
-        "临界",
-        Stat::Critical,
-        prediction.critical.map(i128::from),
-        CYAN,
-    );
-    gain(
-        commands,
-        "减伤",
-        Stat::AttackSaving,
-        prediction.attack_saving,
-        CYAN,
-    );
-    commands.spawn((ChildOf(gains), text("防御 +1 →", 24., GREEN)));
-    gain(
-        commands,
-        "减伤",
-        Stat::DefenseSaving,
-        prediction.defense_saving,
-        GREEN,
-    );
 
     let info = entry.info.copied().unwrap_or_default();
     let specials = info.specials;

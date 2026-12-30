@@ -150,15 +150,8 @@ fn text(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
 }
 
 // 单次战斗的预计损失可能有二十位，数字较长时在原栏内缩小显示。
-fn stat(
-    commands: &mut Commands,
-    parent: Entity,
-    label: &str,
-    value: String,
-    tint: Color,
-    color: Color,
-    width: f32,
-) {
+fn stat(commands: &mut Commands, parent: Entity, label: &str, value: String, color: Color) {
+    let width = 250.;
     let row = container(
         commands,
         parent,
@@ -170,7 +163,7 @@ fn stat(
         },
     );
     let size = 28_f32.min((width - 66.) / (value.chars().count() as f32 * 0.62));
-    commands.spawn((ChildOf(row), text(label, 26., tint)));
+    commands.spawn((ChildOf(row), text(label, 26., color)));
     commands.spawn((
         ChildOf(row),
         Node {
