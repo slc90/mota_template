@@ -20,7 +20,6 @@ enum Page {
     GameMenu,
     GameSettings,
     MonsterHandbook,
-    MonsterDetail,
     Items,
     FloorSelect,
     Records,
@@ -35,7 +34,7 @@ enum Selection {
     Setting(player_lifecycle::Setting),
     GameMenu(GameMenuChoice),
     Entry(usize),
-    Item { category: usize, index: usize },
+    Item(player_lifecycle::ItemSelection),
     MapEntity(u64),
     Records(player_lifecycle::Records),
 }
@@ -49,10 +48,11 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
         Screen::GameSettings(setting) => (Page::GameSettings, Some(Selection::Setting(setting))),
         Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
-        Screen::MonsterDetail(index) => (Page::MonsterDetail, Some(Selection::Entry(index))),
-        Screen::Items { category, index } => {
-            (Page::Items, Some(Selection::Item { category, index }))
-        }
+        Screen::Items(selection) if selection.focus == player_lifecycle::ItemFocus::Sidebar => (
+            Page::GameMenu,
+            Some(Selection::GameMenu(GameMenuChoice::Items)),
+        ),
+        Screen::Items(selection) => (Page::Items, Some(Selection::Item(selection))),
         Screen::FloorSelect(root) => (
             Page::FloorSelect,
             Some(Selection::MapEntity(root.to_bits())),

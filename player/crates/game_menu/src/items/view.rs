@@ -1,4 +1,5 @@
 use super::{categories, entries};
+use crate::view::FOCUS_COLOR;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_characters::Hero;
@@ -9,7 +10,7 @@ use mota_image::items::YELLOW_KEY;
 use mota_image::{ImageInfo, LoadedImages};
 use mota_inventory::Inventory;
 use mota_inventory::Possession;
-use player_lifecycle::{GameMenuChoice, Screen};
+use player_lifecycle::{ItemFocus, ItemSelection, Screen};
 
 struct Item {
     name: &'static str,
@@ -28,7 +29,7 @@ impl Item {
                 count,
                 description: kind.description(),
                 usage: if mota_inventory::Treatment::prepare(hero, kind).is_some() {
-                    "Enter　使用一份"
+                    "使用时消耗一份"
                 } else {
                     "当前没有对应的异常状态"
                 },
@@ -38,7 +39,7 @@ impl Item {
                 image: Some(TELEPORTER),
                 count: 1,
                 description: "在本局去过的楼层之间传送。",
-                usage: "Enter　选择楼层",
+                usage: "使用时选择楼层",
             },
             Possession::Detector => Self {
                 name: DETECTOR.name,
@@ -80,10 +81,13 @@ pub(crate) fn show(
     hero: Query<EntityRef, With<Hero>>,
     images: Res<LoadedImages>,
 ) -> Result {
-    let (active, category, index) = match *screen {
-        Screen::GameMenu(Some(GameMenuChoice::Items)) => (false, 0, 0),
-        Screen::Items { category, index } => (true, category, index),
-        _ => return Ok(()),
+    let Screen::Items(ItemSelection {
+        focus,
+        category,
+        index,
+    }) = *screen
+    else {
+        return Ok(());
     };
     let hero = hero.single()?;
     let bag = hero.components::<Ref<Inventory>>();
@@ -94,19 +98,10 @@ pub(crate) fn show(
     commands.entity(root).despawn_children();
     let list = &theme.list_view;
     let normal = list.container.normal;
-    let body = commands
-        .spawn((
-            ChildOf(root),
-            Node {
-                width: percent(100),
-                height: percent(100),
-                ..default()
-            },
-        ))
-        .id();
+
     let Some(group) = categories(&bag).nth(category) else {
         commands.spawn((
-            ChildOf(body),
+            ChildOf(root),
             Node {
                 margin: UiRect::all(px(24)),
                 ..default()
@@ -115,39 +110,83 @@ pub(crate) fn show(
         ));
         return Ok(());
     };
-    if active {
-        let left = column(&mut commands, body, 260., "分类", "← / →", &theme);
-        for kind in categories(&bag) {
-            let style = if kind == group {
-                list.item.selected
-            } else {
-                list.item.normal
-            };
-            let row = row(&mut commands, left, style.background);
-            commands.spawn((ChildOf(row), label(kind.title(), 25., style.foreground)));
-        }
-    }
-    let middle = column(
-        &mut commands,
-        body,
-        428.,
-        "物品",
-        if active {
-            "↑ / ↓"
+    let tabs = commands
+        .spawn((
+            ChildOf(root),
+            Node {
+                height: px(72),
+                align_items: AlignItems::Center,
+                border: UiRect::bottom(px(2)),
+                ..default()
+            },
+            BorderColor::all(normal.border),
+        ))
+        .id();
+    for kind in categories(&bag) {
+        let selected = kind == group;
+        let style = if selected {
+            list.item.selected
         } else {
-            "Enter　浏览"
-        },
-        &theme,
-    );
-    let right = column(&mut commands, body, 0., "物品详情", "", &theme);
+            list.item.normal
+        };
+        let focused = selected && focus == ItemFocus::List;
+        let tab = commands
+            .spawn((
+                ChildOf(tabs),
+                Node {
+                    height: percent(100),
+                    padding: UiRect::horizontal(px(24)),
+                    align_items: AlignItems::Center,
+                    border: UiRect::bottom(px(3)),
+                    ..default()
+                },
+                BackgroundColor(style.background),
+                BorderColor::all(if focused {
+                    FOCUS_COLOR
+                } else if selected {
+                    style.foreground
+                } else {
+                    Color::NONE
+                }),
+            ))
+            .id();
+        commands.spawn((
+            ChildOf(tab),
+            label(
+                kind.title(),
+                23.,
+                if focused {
+                    FOCUS_COLOR
+                } else {
+                    style.foreground
+                },
+            ),
+        ));
+    }
+    let body = commands
+        .spawn((
+            ChildOf(root),
+            Node {
+                flex_grow: 1.,
+                flex_basis: px(0),
+                ..default()
+            },
+        ))
+        .id();
+    let active = focus == ItemFocus::List;
+    let middle = column(&mut commands, body, 394., "物品", &theme);
+    let right = column(&mut commands, body, 0., "物品详情", &theme);
     for (i, entry) in entries(&bag, group).enumerate() {
         let item = Item::new(entry, hero);
-        let style = if i == index && active {
+        let style = if i == index {
             list.item.selected
         } else {
             list.item.normal
         };
         let line = row(&mut commands, middle, style.background);
+        if i == index && active {
+            commands.entity(line).insert(BorderColor::all(FOCUS_COLOR));
+        }
         // 没有独立图标的剧情物品也保留图标列，让名称对齐。
         let mut icon = commands.spawn((
             ChildOf(line),
@@ -176,14 +215,7 @@ pub(crate) fn show(
             ));
         }
         if i == index {
-            detail(
-                &mut commands,
-                right,
-                &item,
-                entry,
-                active,
-                normal.foreground,
-            );
+            detail(&mut commands, right, &item, normal.foreground);
         }
     }
     Ok(())
@@ -194,7 +226,6 @@ fn column(
     parent: Entity,
     width: f32,
     title: &str,
-    hint: &str,
     theme: &WidgetryTheme,
 ) -> Entity {
     let style = theme.list_view.container.normal;
@@ -223,7 +254,6 @@ fn column(
                 height: px(80),
                 padding: UiRect::horizontal(px(24)),
                 align_items: AlignItems::Center,
-                justify_content: JustifyContent::SpaceBetween,
                 border: UiRect::bottom(px(2)),
                 ..default()
             },
@@ -231,12 +261,6 @@ fn column(
         ))
         .id();
     commands.spawn((ChildOf(header), label(title, 24., style.foreground)));
-    if !hint.is_empty() {
-        commands.spawn((
-            ChildOf(header),
-            label(hint, 19., style.foreground.with_alpha(0.75)),
-        ));
-    }
     column
 }
 
@@ -246,24 +270,19 @@ fn row(commands: &mut Commands, parent: Entity, background: Color) -> Entity {
             ChildOf(parent),
             Node {
                 height: px(76),
+                border: UiRect::left(px(4)),
                 padding: UiRect::horizontal(px(24)),
                 column_gap: px(16),
                 align_items: AlignItems::Center,
                 ..default()
             },
+            BorderColor::all(Color::NONE),
             BackgroundColor(background),
         ))
         .id()
 }
 
-fn detail(
-    commands: &mut Commands,
-    parent: Entity,
-    item: &Item,
-    entry: Possession,
-    active: bool,
-    color: Color,
-) {
+fn detail(commands: &mut Commands, parent: Entity, item: &Item, color: Color) {
     let body = commands
         .spawn((
             ChildOf(parent),
@@ -275,17 +294,9 @@ fn detail(
             },
         ))
         .id();
-    commands.spawn((
-        ChildOf(body),
-        label(item.name, 32., Color::srgb_u8(255, 214, 129)),
-    ));
+    commands.spawn((ChildOf(body), label(item.name, 32., FOCUS_COLOR)));
     commands.spawn((ChildOf(body), label(item.description, 23., color)));
-    if active || !matches!(entry, Possession::Teleporter | Possession::Remedy(..)) {
-        commands.spawn((ChildOf(body), label(item.usage, 22., color)));
-    }
-    if entry == Possession::Teleporter {
-        commands.spawn((ChildOf(body), label("地图快捷键　G", 22., color)));
-    }
+    commands.spawn((ChildOf(body), label(item.usage, 22., color)));
 }
 
 fn label(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {

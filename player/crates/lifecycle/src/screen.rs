@@ -36,7 +36,7 @@ pub enum Setting {
     AttackCritical,
 }
 
-/// 游戏内可选择的功能。返回提示不属于菜单项。
+/// 游戏内可选择的功能。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
 pub enum GameMenuChoice {
@@ -50,6 +50,29 @@ pub enum GameMenuChoice {
     Load,
     /// 在右栏查看和调整游戏设置。
     Settings,
+}
+
+/// 物品菜单的按键焦点。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub enum ItemFocus {
+    /// 左侧菜单。
+    #[default]
+    Sidebar,
+    /// 右栏的分类和物品列表。
+    List,
+}
+
+/// 切换焦点时保留的物品选择。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub struct ItemSelection {
+    /// 当前操作区域。
+    pub focus: ItemFocus,
+    /// 分类标签序号。
+    pub category: usize,
+    /// 分类中的物品序号。
+    pub index: usize,
 }
 
 /// 当前接收操作的画面及其选中项。
@@ -69,17 +92,10 @@ pub enum Screen {
     GameSettings(Setting),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
     MonsterHandbook(usize),
-    /// 在物品页中选择分类和物品。
-    Items {
-        /// 左栏分类序号。
-        category: usize,
-        /// 当前分类里的物品序号。
-        index: usize,
-    },
+    /// 在菜单右栏预览或操作物品。
+    Items(ItemSelection),
     /// 楼层选择界面正在预览的地图根实体。
     FloorSelect(Entity),
-    /// 全屏查看同一条目的详情，返回时恢复列表选择。
-    MonsterDetail(usize),
     /// 正在选择存档位或操作提示框。
     Records(crate::Records),
     /// 本局结束，保留最后的地图和状态栏。

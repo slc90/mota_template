@@ -91,11 +91,11 @@ impl Handbook<'_, '_> {
         }
     }
 
-    /// 在手册中循环选择，确认查看详情，取消回到左栏。
+    /// 在手册中循环选择，取消回到左栏。
     pub fn navigate(&self, index: usize, action: MenuAction) -> Screen {
         match action {
             MenuAction::ToggleMenu => MENU,
-            MenuAction::Confirm => Screen::MonsterDetail(index),
+            MenuAction::Confirm => Screen::MonsterHandbook(index),
             MenuAction::Previous | MenuAction::Next => {
                 let len = self.entries().len();
                 if len == 0 {

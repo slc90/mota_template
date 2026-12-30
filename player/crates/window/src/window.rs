@@ -12,7 +12,7 @@ use bevy_widgetry::window::{
 };
 use player_config::PlayerConfig;
 
-/// 游玩画面和菜单共用的左栏宽度（逻辑像素）。
+/// 游玩画面的状态栏宽度（逻辑像素）。
 pub const SIDEBAR_WIDTH: f32 = 320.;
 /// 右栏为正方形，边长与游戏画布高度相等（逻辑像素）。
 pub const MAP_SIDE: f32 = 960.;

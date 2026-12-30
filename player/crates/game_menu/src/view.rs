@@ -1,8 +1,10 @@
 use crate::menu::ITEMS;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
-use player_lifecycle::{GameMenuChoice, Screen};
-use player_window::{GameCanvas, SIDEBAR_WIDTH};
+use player_lifecycle::{GameMenuChoice, ItemFocus, Screen};
+use player_window::GameCanvas;
+
+pub(super) const FOCUS_COLOR: Color = Color::srgb_u8(255, 214, 129);
 
 /// 根据 Player 的界面状态挂载菜单，复用 Widgetry 列表的主题色。
 pub struct GameMenuPlugin;
@@ -14,13 +16,10 @@ struct MenuRoot;
 struct Panel;
 
 #[derive(Component)]
-struct Sidebar;
-
-#[derive(Component)]
 pub(super) struct RightPanel;
 
 #[derive(Component)]
-struct Row(Option<GameMenuChoice>);
+struct Row(GameMenuChoice);
 
 impl Plugin for GameMenuPlugin {
     fn build(&self, app: &mut App) {
@@ -50,9 +49,8 @@ fn mount(
         *screen,
         Screen::GameMenu(_)
             | Screen::GameSettings(_)
-            | Screen::Items { .. }
+            | Screen::Items(_)
             | Screen::MonsterHandbook(_)
-            | Screen::MonsterDetail(_)
     ) {
         for root in &roots {
             commands.entity(root).despawn();
@@ -87,18 +85,13 @@ fn mount(
         ))
         .id();
     let left = panel(&mut commands, root, false);
-    commands.entity(left).insert(Sidebar);
     let right = panel(&mut commands, root, true);
     commands.entity(right).insert((
         RightPanel,
         player_monster_handbook::HandbookPanel::default(),
     ));
-    if ITEMS.is_empty() {
-        row(&mut commands, left, None, "Esc / X 返回游戏");
-    } else {
-        for item in ITEMS {
-            row(&mut commands, left, Some(item.choice), item.label);
-        }
+    for item in ITEMS {
+        row(&mut commands, left, item.choice, item.label);
     }
 }
 
@@ -109,7 +102,7 @@ fn panel(commands: &mut Commands, parent: Entity, expand: bool) -> Entity {
             ChildOf(parent),
             Pickable::IGNORE,
             Node {
-                width: if expand { px(0) } else { px(SIDEBAR_WIDTH) },
+                width: if expand { px(0) } else { percent(15) },
                 flex_grow: if expand { 1. } else { 0. },
                 height: percent(100),
                 min_width: px(0),
@@ -123,19 +116,19 @@ fn panel(commands: &mut Commands, parent: Entity, expand: bool) -> Entity {
         .id()
 }
 
-fn row(commands: &mut Commands, parent: Entity, choice: Option<GameMenuChoice>, label: &str) {
+fn row(commands: &mut Commands, parent: Entity, choice: GameMenuChoice, label: &str) {
     commands.spawn((
         Row(choice),
         ChildOf(parent),
         Pickable::IGNORE,
         Node {
             width: percent(100),
-            padding: UiRect::axes(px(12), px(10)),
+            padding: UiRect::axes(px(16), px(14)),
             ..default()
         },
         Text::new(label),
         TextFont {
-            font_size: FontSize::Px(18.),
+            font_size: FontSize::Px(25.),
             ..default()
         },
         BackgroundColor::default(),
@@ -145,29 +138,18 @@ fn row(commands: &mut Commands, parent: Entity, choice: Option<GameMenuChoice>, 
 fn paint(
     screen: Res<Screen>,
     theme: Res<WidgetryTheme>,
-    mut sidebar: Query<&mut Node, With<Sidebar>>,
     mut panels: Query<(&mut BackgroundColor, &mut BorderColor), With<Panel>>,
     mut rows: Query<(&Row, &mut BackgroundColor, &mut TextColor), Without<Panel>>,
 ) {
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
         Screen::GameSettings(_) => Some(GameMenuChoice::Settings),
-        Screen::Items { .. } => Some(GameMenuChoice::Items),
-        Screen::MonsterHandbook(_) | Screen::MonsterDetail(_) => {
-            Some(GameMenuChoice::MonsterHandbook)
-        }
+        Screen::Items(_) => Some(GameMenuChoice::Items),
+        Screen::MonsterHandbook(_) => Some(GameMenuChoice::MonsterHandbook),
         _ => return,
     };
     if !screen.is_changed() && !theme.is_changed() {
         return;
-    }
-    // 物品页和怪物详情页使用整个画布。
-    for mut node in &mut sidebar {
-        node.display = if matches!(*screen, Screen::MonsterDetail(_) | Screen::Items { .. }) {
-            Display::None
-        } else {
-            Display::Flex
-        };
     }
     let colors = &theme.list_view;
     let panel = colors.container.normal;
@@ -176,15 +158,20 @@ fn paint(
         border.set_if_neq(BorderColor::all(panel.border));
     }
     for (row, mut background, mut text) in &mut rows {
-        let color = match row.0 {
-            None => {
-                text.0 = panel.foreground;
-                continue;
-            }
-            Some(_) if row.0 == selected => colors.item.selected,
-            Some(_) => colors.item.normal,
+        let chosen = Some(row.0) == selected;
+        let color = if chosen {
+            colors.item.selected
+        } else {
+            colors.item.normal
         };
         background.set_if_neq(BackgroundColor(color.background));
-        text.set_if_neq(TextColor(color.foreground));
+        let focused = chosen
+            && (matches!(*screen, Screen::GameMenu(_))
+                || matches!(*screen, Screen::Items(selection) if selection.focus == ItemFocus::Sidebar));
+        text.set_if_neq(TextColor(if focused {
+            FOCUS_COLOR
+        } else {
+            color.foreground
+        }));
     }
 }

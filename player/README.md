@@ -21,8 +21,8 @@ player/
     ├── replay/            # 打开录像、按步回放与鼠标进度控制
     ├── saves/             # 存档位选择、存读档与撤回操作
     ├── shop/              # 金币商店界面
-    ├── game_menu/         # 游戏内菜单、物品浏览和使用
-    ├── monster_handbook/  # 怪物手册
+    ├── game_menu/         # 游戏内菜单、右栏物品分类与使用
+    ├── monster_handbook/  # 本层怪物列表与同步更新的详情
     ├── floor_travel/      # 楼层传送界面
     └── game_over/         # 游戏结束界面
 ```

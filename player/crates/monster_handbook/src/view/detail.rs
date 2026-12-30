@@ -18,19 +18,21 @@ pub(super) fn draw(
         Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
-            padding: UiRect::axes(px(80), px(48)),
-            row_gap: px(22),
+            width: px(0),
+            flex_grow: 1.,
+            padding: UiRect::axes(px(30), px(28)),
+            row_gap: px(16),
             ..default()
         },
     );
-    commands.spawn((ChildOf(page), text(entry.name, 46., GOLD)));
+    commands.spawn((ChildOf(page), text(entry.name, 36., GOLD)));
     if let Some(image) = portrait {
         commands.spawn((
             ChildOf(page),
             Pickable::IGNORE,
             Node {
-                width: px(128),
-                height: px(128),
+                width: px(100),
+                height: px(100),
                 ..default()
             },
             image,
@@ -64,12 +66,12 @@ pub(super) fn draw(
             commands,
             page,
             Node {
-                column_gap: px(92),
+                column_gap: px(40),
                 ..default()
             },
         );
-        stat(commands, row, left, value, Color::WHITE, Color::WHITE, 258.);
-        stat(commands, row, right, amount, color, color, 258.);
+        stat(commands, row, left, value, Color::WHITE, Color::WHITE, 250.);
+        stat(commands, row, right, amount, color, color, 250.);
     }
 
     let gains = container(
@@ -77,7 +79,7 @@ pub(super) fn draw(
         page,
         Node {
             align_items: AlignItems::Center,
-            column_gap: px(20),
+            column_gap: px(10),
             ..default()
         },
     );
@@ -89,7 +91,7 @@ pub(super) fn draw(
             entry.value(field, value.map_or_else(|| "—".into(), |n| n.to_string())),
             color,
             color,
-            182.,
+            152.,
         );
     };
     gain(commands, "临界", Stat::Critical, prediction.critical, CYAN);
@@ -100,7 +102,7 @@ pub(super) fn draw(
         prediction.attack_saving,
         CYAN,
     );
-    commands.spawn((ChildOf(gains), text("防御 +1 →", 26., GREEN)));
+    commands.spawn((ChildOf(gains), text("防御 +1 →", 24., GREEN)));
     gain(
         commands,
         "减伤",
@@ -111,7 +113,7 @@ pub(super) fn draw(
 
     let info = entry.info.copied().unwrap_or_default();
     let specials = info.specials;
-    // 属性多时分栏，避免说明超出详情页。
+    // 属性多时分栏，避免说明超出详情区。
     let columns = if specials.len() > 8 { 2 } else { 1 };
     let rows = specials.len().div_ceil(columns);
     let gap = if rows > 5 { 4. } else { 22. };
@@ -120,7 +122,7 @@ pub(super) fn draw(
         page,
         Node {
             flex_direction: FlexDirection::Column,
-            margin: UiRect::top(px(20)),
+            margin: UiRect::top(px(10)),
             width: percent(100),
             row_gap: px(gap),
             ..default()
@@ -142,9 +144,9 @@ pub(super) fn draw(
         for special in group {
             let effect = special.effect(&info);
             let size = if columns == 1 {
-                26.
+                23.
             } else {
-                20_f32.min(490. / effect.chars().count() as f32)
+                20_f32.min(230. / effect.chars().count() as f32)
             };
             let row = container(
                 commands,
@@ -152,7 +154,7 @@ pub(super) fn draw(
                 Node {
                     width: percent(100. / columns as f32),
                     align_items: AlignItems::Center,
-                    column_gap: px(if columns == 1 { 36. } else { 10. }),
+                    column_gap: px(if columns == 1 { 18. } else { 10. }),
                     ..default()
                 },
             );

@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use mota_characters::Hero;
 use player_keyboard::{HandleInput, KeyChange, MenuAction};
-use player_lifecycle::Screen;
+use player_lifecycle::{GameMenuChoice, ItemFocus, Screen};
 
 /// 注册当前功能的按键处理。
 pub fn install_input(app: &mut App) {
@@ -9,7 +9,7 @@ pub fn install_input(app: &mut App) {
         HandleInput,
         handle.run_if(|key: Res<KeyChange>| {
             key.pressed
-                && (matches!(key.screen, Screen::Items { .. } | Screen::GameMenu(_))
+                && (matches!(key.screen, Screen::Items(_) | Screen::GameMenu(_))
                     || (key.screen == Screen::Playing
                         && !matches!(key.control, Some(mota_control::HeroControl::Shopping))
                         && matches!(key.menu(), Some(MenuAction::ToggleMenu))))
@@ -30,9 +30,14 @@ fn handle(
     travel: Res<mota_travel::PendingTravel>,
 ) {
     let next = match key.screen {
-        Screen::Items { category, index } => crate::items::browse_items(
-            category,
-            index,
+        Screen::Items(selection)
+            if selection.focus == ItemFocus::Sidebar && key.key != KeyCode::Enter =>
+        {
+            let Some(action) = key.menu() else { return };
+            crate::navigate(Some(GameMenuChoice::Items), action, &handbook)
+        }
+        Screen::Items(selection) => crate::items::browse_items(
+            selection,
             key.key,
             *inventory,
             || floors.open(),
@@ -42,7 +47,7 @@ fn handle(
             let Some(action) = key.menu() else {
                 return;
             };
-            crate::navigate(choice, action, &handbook, inventory.1)
+            crate::navigate(choice, action, &handbook)
         }
         Screen::Playing
             if *access == mota_control::MenuAccess::Allowed

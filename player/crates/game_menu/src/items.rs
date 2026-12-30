@@ -2,7 +2,7 @@ mod view;
 
 use bevy::prelude::*;
 use mota_inventory::{Inventory, Possession};
-use player_lifecycle::{GameMenuChoice, Screen};
+use player_lifecycle::{ItemFocus, ItemSelection, Screen};
 pub(super) use view::show;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -57,60 +57,76 @@ fn entries(bag: &Inventory, category: Category) -> impl Iterator<Item = Possessi
 }
 
 pub(super) fn browse_items(
-    category: usize,
-    index: usize,
+    mut selection: ItemSelection,
     key: KeyCode,
     (hero, bag): (Entity, &Inventory),
     open_teleporter: impl FnOnce() -> Option<Screen>,
     commands: &mut Commands,
 ) -> Screen {
-    let back = Screen::GameMenu(Some(GameMenuChoice::Items));
+    let ItemSelection {
+        focus,
+        category,
+        index,
+    } = selection;
     let Some(group) = categories(bag).nth(category) else {
-        return back;
+        return Screen::Items(selection);
     };
-    let groups = categories(bag).count();
-    let count = entries(bag, group).count();
-    let (category, index) = match key {
-        KeyCode::Escape | KeyCode::KeyX => return back,
-        KeyCode::ArrowLeft => ((category + groups - 1) % groups, 0),
-        KeyCode::ArrowRight => ((category + 1) % groups, 0),
-        KeyCode::ArrowUp => (category, (index + count - 1) % count),
-        KeyCode::ArrowDown => (category, (index + 1) % count),
-        KeyCode::Enter => {
-            match entries(bag, group).nth(index) {
-                Some(Possession::Teleporter) => return open_teleporter().unwrap_or(back),
-                Some(Possession::Remedy(kind, _)) => {
-                    commands.queue(move |world: &mut World| -> Result {
-                        if mota_game_world::use_remedy(world, hero, kind)? {
-                            let bag = world.entity(hero).components::<&Inventory>();
-                            let next = after_use(bag, group, index);
-                            world.resource_mut::<Screen>().set_if_neq(next);
-                        }
-                        Ok(())
-                    });
-                }
-                _ => {}
-            }
-            (category, index)
+    match (focus, key) {
+        (ItemFocus::Sidebar, KeyCode::Enter) => selection.focus = ItemFocus::List,
+        (ItemFocus::List, KeyCode::Escape | KeyCode::KeyX) => selection.focus = ItemFocus::Sidebar,
+        (ItemFocus::List, KeyCode::ArrowLeft | KeyCode::ArrowRight) => {
+            let groups = categories(bag).count();
+            selection.category = if key == KeyCode::ArrowLeft {
+                (category + groups - 1) % groups
+            } else {
+                (category + 1) % groups
+            };
+            selection.index = 0;
         }
-        _ => (category, index),
-    };
-    Screen::Items { category, index }
+        (ItemFocus::List, KeyCode::ArrowUp | KeyCode::ArrowDown) => {
+            let count = entries(bag, group).count();
+            selection.index = if key == KeyCode::ArrowUp {
+                (index + count - 1) % count
+            } else {
+                (index + 1) % count
+            };
+        }
+        (ItemFocus::List, KeyCode::Enter) => match entries(bag, group).nth(index) {
+            Some(Possession::Teleporter) => {
+                return open_teleporter().unwrap_or(Screen::Items(selection));
+            }
+            Some(Possession::Remedy(kind, _)) => {
+                commands.queue(move |world: &mut World| -> Result {
+                    if mota_game_world::use_remedy(world, hero, kind)? {
+                        let bag = world.entity(hero).components::<&Inventory>();
+                        let next = after_use(bag, group, index);
+                        world.resource_mut::<Screen>().set_if_neq(next);
+                    }
+                    Ok(())
+                });
+            }
+            _ => {}
+        },
+        _ => {}
+    }
+    Screen::Items(selection)
 }
 
 // 用完最后一份时优先留在原行，分类消失时回到「全部」。
 fn after_use(bag: &Inventory, group: Category, index: usize) -> Screen {
     if let Some(category) = categories(bag).position(|item| item == group) {
-        Screen::Items {
+        Screen::Items(ItemSelection {
+            focus: ItemFocus::List,
             category,
             index: index.min(entries(bag, group).count() - 1),
-        }
+        })
     } else if bag.items().next().is_some() {
-        Screen::Items {
+        Screen::Items(ItemSelection {
+            focus: ItemFocus::List,
             category: 0,
             index: 0,
-        }
+        })
     } else {
-        Screen::GameMenu(Some(GameMenuChoice::Items))
+        Screen::Items(default())
     }
 }

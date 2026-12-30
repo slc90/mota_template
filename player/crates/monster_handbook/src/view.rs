@@ -4,7 +4,6 @@ mod list;
 use crate::handbook::Handbook;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
-use mota_attributes::Health;
 use mota_battle::{Battle, HeroStats};
 use mota_characters::Hero;
 use mota_map_render::MapSprite;
@@ -15,7 +14,7 @@ const GOLD: Color = Color::srgb_u8(255, 239, 136);
 const GREEN: Color = Color::srgb_u8(128, 255, 128);
 const CYAN: Color = Color::srgb_u8(128, 255, 255);
 
-/// 菜单右栏只记录首个可见条目，进入详情时保留滚动位置。
+/// 记录怪物列表首个可见条目。
 #[derive(Component, Default)]
 pub struct HandbookPanel {
     first: usize,
@@ -40,7 +39,7 @@ pub fn show(
     };
     let selected = match *screen {
         Screen::GameMenu(Some(GameMenuChoice::MonsterHandbook)) => None,
-        Screen::MonsterHandbook(index) | Screen::MonsterDetail(index) => Some(index),
+        Screen::MonsterHandbook(index) => Some(index),
         _ => return Ok(()),
     };
     commands.entity(root).despawn_children();
@@ -56,33 +55,22 @@ pub fn show(
             ..default()
         })
     };
-    if let Screen::MonsterDetail(index) = *screen {
-        if let Some(entry) = entries.get(index) {
-            let battle = Battle::new(hero, entry.stats, entry.info);
-            let prediction = battle.forecast();
-            detail::draw(
-                &mut commands,
-                root,
-                entry,
-                portrait(entry.entity),
-                prediction,
-                battle.stats_now(),
-            );
-        }
-        return Ok(());
-    }
     let body = container(
         &mut commands,
         root,
         Node {
-            flex_direction: FlexDirection::Column,
-            padding: UiRect::axes(px(24), px(30)),
+            width: percent(100),
+            height: percent(100),
             ..default()
         },
     );
     if entries.is_empty() {
         commands.spawn((
             ChildOf(body),
+            Node {
+                margin: UiRect::all(px(24)),
+                ..default()
+            },
             text(
                 "本层没有怪物",
                 26.,
@@ -92,8 +80,31 @@ pub fn show(
         return Ok(());
     }
 
-    // 选中项越过窗口边缘时，只滚动到刚好能看见它的位置。
     let index = selected.unwrap_or_default();
+    let style = theme.list_view.container.normal;
+    let list = container(
+        &mut commands,
+        body,
+        Node {
+            width: px(400),
+            flex_shrink: 0.,
+            flex_direction: FlexDirection::Column,
+            border: UiRect::right(px(2)),
+            ..default()
+        },
+    );
+    commands.entity(list).insert(BorderColor::all(style.border));
+    let current = &entries[index];
+    let battle = Battle::new(hero, current.stats, current.info);
+    detail::draw(
+        &mut commands,
+        body,
+        current,
+        portrait(current.entity),
+        battle.forecast(),
+        battle.stats_now(),
+    );
+    // 选中项越过窗口边缘时，只滚动到刚好能看见它的位置。
     panel.first = panel
         .first
         .clamp(index.saturating_sub(list::ROWS - 1), index);
@@ -103,21 +114,17 @@ pub fn show(
         .skip(panel.first)
         .take(list::ROWS)
     {
-        let battle = Battle::new(hero, entry.stats, entry.info);
-        let background = if selected == Some(i) {
+        let background = if index == i {
             theme.list_view.item.selected.background
         } else {
             Color::NONE
         };
         list::row(
             &mut commands,
-            body,
+            list,
             entry,
             portrait(entry.entity),
-            battle.loss(),
-            Health(hero.health),
-            battle.stats_now(),
-            i,
+            selected == Some(i),
             background,
         );
     }
