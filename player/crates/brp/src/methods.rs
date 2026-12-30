@@ -20,6 +20,7 @@ enum Page {
     MonsterDetail,
     Items,
     FloorSelect,
+    Records,
     GameOver,
     Exiting,
 }
@@ -32,6 +33,7 @@ enum Selection {
     Entry(usize),
     Item { category: usize, index: usize },
     MapEntity(u64),
+    Records(player_lifecycle::Records),
 }
 
 fn snapshot(screen: Screen) -> BrpResult {
@@ -48,6 +50,7 @@ fn snapshot(screen: Screen) -> BrpResult {
             Page::FloorSelect,
             Some(Selection::MapEntity(root.to_bits())),
         ),
+        Screen::Records(records) => (Page::Records, Some(Selection::Records(records))),
         Screen::GameOver => (Page::GameOver, None),
         Screen::Exiting => (Page::Exiting, None),
     };

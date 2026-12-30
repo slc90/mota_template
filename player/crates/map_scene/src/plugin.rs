@@ -7,7 +7,9 @@ impl Plugin for MapScenePlugin {
         app.add_observer(prepare).add_systems(
             PostUpdate,
             (
-                crate::camera::spawn.run_if(resource_added::<mota_map_index::CurrentMap>),
+                crate::camera::spawn
+                    .run_if(resource_exists::<mota_map_index::CurrentMap>)
+                    .run_if(not(any_with_component::<crate::camera::MapCamera>)),
                 crate::camera::position
                     .run_if(resource_exists::<mota_map_index::CurrentMap>)
                     .after(mota_map_render::UpdateOffsets),

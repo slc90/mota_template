@@ -6,7 +6,9 @@ impl Plugin for StatusBarPlugin {
         app.add_systems(
             PostUpdate,
             (
-                crate::status::spawn.run_if(resource_added::<mota_map_index::CurrentMap>),
+                crate::status::spawn
+                    .run_if(resource_exists::<mota_map_index::CurrentMap>)
+                    .run_if(not(any_with_component::<crate::status::FloorName>)),
                 (
                     crate::status::sync,
                     crate::status::sync_attributes,

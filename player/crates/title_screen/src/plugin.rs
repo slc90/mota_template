@@ -13,7 +13,7 @@ impl Plugin for TitleScreenPlugin {
         app.add_systems(Startup, (background::spawn, menu::spawn))
             .add_systems(
                 PostUpdate,
-                (menu::highlight, remove)
+                (menu::highlight, sync)
                     .run_if(resource_changed::<Screen>)
                     .before(bevy::ui::UiSystems::Prepare)
                     .before(bevy::camera::CameraUpdateSystems),
@@ -21,10 +21,27 @@ impl Plugin for TitleScreenPlugin {
     }
 }
 
-fn remove(screen: Res<Screen>, roots: Query<Entity, With<TitleRoot>>, mut commands: Commands) {
-    if !matches!(*screen, Screen::Title(_)) {
-        for root in &roots {
-            commands.entity(root).despawn();
+fn sync(
+    screen: Res<Screen>,
+    mut roots: Query<(Entity, &mut Visibility, Option<&mut Camera>), With<TitleRoot>>,
+    mut commands: Commands,
+) {
+    for (root, mut visibility, camera) in &mut roots {
+        let visible = match *screen {
+            Screen::Title(_) => true,
+            Screen::Records(_) => false,
+            _ => {
+                commands.entity(root).despawn();
+                continue;
+            }
+        };
+        *visibility = if visible {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if let Some(mut camera) = camera {
+            camera.is_active = visible;
         }
     }
 }

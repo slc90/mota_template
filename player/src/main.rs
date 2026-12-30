@@ -83,6 +83,7 @@ fn run() -> Result<AppExit> {
         player_game_over::install_input,
     ));
     app.add_systems(Last, mota_game_world::clear.run_if(on_message::<AppExit>));
+    player_saves::install(&mut app, &std::env::current_exe()?);
     mota_game_flows::install_events(&mut app)?;
     app.add_systems(
         Update,

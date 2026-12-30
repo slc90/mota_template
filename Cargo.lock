@@ -4281,6 +4281,7 @@ dependencies = [
  "player_map_scene",
  "player_monster_handbook",
  "player_movement",
+ "player_saves",
  "player_shop",
  "player_status_bar",
  "player_title_screen",
@@ -5305,6 +5306,22 @@ dependencies = [
  "mota_movement",
  "player_keyboard",
  "player_lifecycle",
+]
+
+[[package]]
+name = "player_saves"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgetry",
+ "mota_game_world",
+ "mota_map_index",
+ "mota_map_render",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
+ "time",
+ "tracing",
 ]
 
 [[package]]

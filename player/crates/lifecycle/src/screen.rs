@@ -10,6 +10,8 @@ pub struct StartGame;
 pub enum TitleChoice {
     /// 创建新的一局。
     Start,
+    /// 从存档继续游玩。
+    Load,
     /// 退出游戏。
     Exit,
 }
@@ -22,6 +24,10 @@ pub enum GameMenuChoice {
     MonsterHandbook,
     /// 查看勇士持有的物品。
     Items,
+    /// 保存本局进度。
+    Save,
+    /// 从存档继续游玩。
+    Load,
 }
 
 /// 当前接收操作的画面及其选中项。
@@ -46,6 +52,8 @@ pub enum Screen {
     FloorSelect(Entity),
     /// 全屏查看同一条目的详情，返回时恢复列表选择。
     MonsterDetail(usize),
+    /// 正在选择存档位或操作提示框。
+    Records(crate::Records),
     /// 本局结束，保留最后的地图和状态栏。
     GameOver,
     /// 已请求退出。

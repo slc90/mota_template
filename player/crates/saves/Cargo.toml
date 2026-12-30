@@ -1,0 +1,20 @@
+[package]
+name = "player_saves"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_game_world = { path = "../../../crates/game_world" }
+mota_map_index = { path = "../../../crates/map_system/index" }
+mota_map_render = { path = "../../../crates/map_system/render" }
+player_keyboard = { path = "../keyboard" }
+player_lifecycle = { path = "../lifecycle" }
+player_window = { path = "../window" }
+bevy.workspace = true
+bevy_widgetry.workspace = true
+tracing = "0.1"
+time = { version = "0.3", features = ["local-offset"] }

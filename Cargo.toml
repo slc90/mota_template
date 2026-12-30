@@ -55,6 +55,7 @@ members = [
   "player/crates/map_scene",
   "player/crates/monster_handbook",
   "player/crates/movement",
+  "player/crates/saves",
   "player/crates/shop",
   "player/crates/status_bar",
   "player/crates/title_screen",
