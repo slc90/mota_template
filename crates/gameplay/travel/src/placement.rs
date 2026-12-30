@@ -4,6 +4,10 @@ use mota_characters::Hero;
 use mota_grid::{GridPosition, MapSize};
 use mota_map_index::{CurrentMap, MapId};
 
+/// 新游戏或跨层移动完成，勇士已经站在目标地图上。
+#[derive(Event)]
+pub struct MapEntered(pub Entity);
+
 /// 在改变位置和访问记录前通知观察者准备换层。准备失败时保留原层。
 #[derive(Event)]
 pub struct PrepareTravel {
@@ -59,6 +63,9 @@ pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) 
         );
     }
     world.entity_mut(hero).insert(position);
+    if old != root {
+        world.trigger(MapEntered(root));
+    }
 
     Ok(())
 }

@@ -4053,6 +4053,7 @@ dependencies = [
  "mota_dialogue",
  "mota_doors",
  "mota_event",
+ "mota_game_audio",
  "mota_interaction",
  "mota_inventory",
  "mota_map_index",

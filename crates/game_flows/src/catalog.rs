@@ -6,6 +6,7 @@ use mota_battle::{
 use mota_dialogue::{DialogueClosed, Say};
 use mota_doors::{DoorOpened, OpenDoor, Unlock};
 use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
+use mota_game_audio::{BackgroundMusic, Track};
 use mota_interaction::{FinishInteraction, Interact, OnCurrentMap, Source};
 use mota_inventory::{GiveSword, HasKey, HasSword};
 use mota_maps::roles::*;
@@ -30,11 +31,13 @@ pub fn events() -> Result<EventRegistry> {
     })?;
     // 未分组的事件从一楼中央门进入。
     registry.define::<GateWarning>(&[], |f| {
+        f.act(BackgroundMusic::Playing(Track::Gale));
         f.act(Say("前方是红龙的领地。"));
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
     registry.define::<DragonSealReleased>(&["红龙封印"], |f| {
+        f.act(BackgroundMusic::Stopped);
         f.parallel(
             |f| f.act(OpenDoor::one(DragonSealDoor)),
             |f| f.act(Say("红龙的封印消散了。")),
@@ -139,5 +142,6 @@ fn interact_here(f: &mut Flow<Interact>) {
 /// 注册本塔的事件调度。
 pub fn install_events(app: &mut App) -> Result {
     events()?.install(app);
+    app.add_observer(crate::music::enter_map);
     Ok(())
 }

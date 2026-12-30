@@ -4,5 +4,6 @@ mod actions;
 mod catalog;
 mod conditions;
 mod messages;
+mod music;
 pub use catalog::{events, install_events};
 pub use messages::*;

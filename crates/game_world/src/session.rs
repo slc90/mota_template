@@ -26,6 +26,7 @@ pub fn start(world: &mut World) -> Result {
     };
     begin_game(world, hero);
     world.insert_resource(index);
+    world.trigger(mota_travel::MapEntered(world.resource::<CurrentMap>().0));
     Ok(())
 }
 
