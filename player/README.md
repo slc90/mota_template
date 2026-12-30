@@ -23,4 +23,4 @@ player/
     └── game_over/         # 游戏结束界面
 ```
 
-在工作区根目录运行 `cargo run --bin Player`。开发构建启用 BRP 后，可用 `cargo run --bin Player -- --headless` 启动无窗口模式。更多操作见[常用命令](../rules/common-commands.md)。
+开发和验证时[通过 BRP 启动 Player](../rules/common-commands.md#通过-brp-启动-player)。

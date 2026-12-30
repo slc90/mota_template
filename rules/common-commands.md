@@ -126,12 +126,21 @@ git config --local core.hooksPath .githooks
 
 根据修改范围选择必要的构建和检查命令。提交前遵循 [Git 提交规则](git.md)。
 
-## 无图形界面运行 Player
+## 通过 BRP 启动 Player
 
-开发构建启用 BRP 后可在工作区根目录运行。
+在工作区根目录使用 `bevy_brp_mcp` 的 `brp_launch` 启动 Player。不要直接运行 `Player.exe`。开发构建使用 Player 配置中的端口，默认主世界为 15704，渲染世界为 15705。
 
-```powershell
-cargo run --bin Player -- --headless
+使用默认端口时，向 `brp_launch` 传入以下参数。
+
+```json
+{
+  "target_name": "Player",
+  "port": 15704,
+  "render_port": 15705,
+  "ports_from_config": true
+}
 ```
 
-通过主世界端口（默认 15704）调用 `player/press_key`、`player/state` 和 `world.query` 操作游戏和检查状态。核对画面时退出无窗口进程，再用相同配置启动正常模式。
+Windows 下的开发构建使用 Rust 动态库。若启动时报 `0xc0000135`，在启动 `bevy_brp_mcp` 的环境中将 `rustc --print target-libdir` 输出的目录加入 `PATH`。
+
+当前 `brp_launch` 需要两个端口都能响应。使用正常窗口模式，不传 `--headless`。通过主世界端口调用 `player/press_key`、`player/state` 和 `world.query` 操作游戏和检查状态，用 `brp_extras_screenshot` 核对画面，完成后用 `brp_shutdown` 关闭 Player。
