@@ -1,16 +1,21 @@
 use crate::{Animation, Frame, Frames, Repeat};
-use mota_atlas::HERO_ATLAS;
+use mota_atlas::AtlasInfo;
 // 四个方向共用步长，Viewer 按数据库的每格耗时预览一整步。
 /// 单个方向的四帧行走动作。
 pub struct WalkCycle {
+    atlas: AtlasInfo,
     name: &'static str,
     /// 行走帧序列。
     pub frames: [Frame<usize>; 4],
 }
 
 impl WalkCycle {
-    const fn new(name: &'static str, row: usize, step_ms: u32) -> Self {
-        let first = row * HERO_ATLAS.layout.columns as usize;
+    /// 当前角色的四向图集。
+    pub const fn atlas(&self) -> AtlasInfo {
+        self.atlas
+    }
+    const fn new(atlas: AtlasInfo, name: &'static str, row: usize, step_ms: u32) -> Self {
+        let first = row * atlas.layout.columns as usize;
         let duration = std::time::Duration::from_micros(step_ms as u64 * 1000 / 4);
         let mut frames = [Frame {
             content: first,
@@ -21,7 +26,11 @@ impl WalkCycle {
             frames[i].content += i;
             i += 1;
         }
-        Self { name, frames }
+        Self {
+            atlas,
+            name,
+            frames,
+        }
     }
 
     /// 供数据库预览的动画。
@@ -30,7 +39,7 @@ impl WalkCycle {
             name: self.name,
             repeat: Repeat::Loop,
             frames: Frames::Atlas {
-                atlas: HERO_ATLAS,
+                atlas: self.atlas,
                 sequence: &self.frames,
             },
         }
@@ -50,11 +59,11 @@ pub struct HeroWalk {
 }
 
 /// 根据角色每格耗时生成四向行走动画。
-pub const fn hero_walk(step_ms: u32) -> HeroWalk {
+pub const fn hero_walk(atlas: AtlasInfo, names: [&'static str; 4], step_ms: u32) -> HeroWalk {
     HeroWalk {
-        down: WalkCycle::new("勇士向下行走", 0, step_ms),
-        left: WalkCycle::new("勇士向左行走", 1, step_ms),
-        right: WalkCycle::new("勇士向右行走", 2, step_ms),
-        up: WalkCycle::new("勇士向上行走", 3, step_ms),
+        down: WalkCycle::new(atlas, names[0], 0, step_ms),
+        left: WalkCycle::new(atlas, names[1], 1, step_ms),
+        right: WalkCycle::new(atlas, names[2], 2, step_ms),
+        up: WalkCycle::new(atlas, names[3], 3, step_ms),
     }
 }

@@ -16,6 +16,12 @@ pub const HERO_ATLAS: AtlasInfo = AtlasInfo {
     },
 };
 
+/// 女子的四向行走图集。
+pub const MAIDEN_ATLAS: AtlasInfo = AtlasInfo {
+    image: mota_image::characters::MAIDEN_WALK,
+    layout: HERO_ATLAS.layout,
+};
+
 /// 神像与人物图集。
 pub const STATUE_ATLAS: AtlasInfo = AtlasInfo {
     image: mota_image::characters::STATUES,
@@ -78,6 +84,7 @@ pub const ATLASES: &[AtlasInfo] = &[
     DRAGON_ATLAS,
     ATTACK_ATLAS,
     HERO_ATLAS,
+    MAIDEN_ATLAS,
     STATUE_ATLAS,
 ];
 

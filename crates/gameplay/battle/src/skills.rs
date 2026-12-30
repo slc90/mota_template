@@ -1,6 +1,6 @@
 use bevy::prelude::*;
-use mota_characters::{ActiveSkill, Hero, PassiveSkill};
-use mota_object::DatabaseObject;
+use mota_characters::{ActiveSkill, PassiveSkill, SkillSet};
+
 use serde::{Deserialize, Serialize};
 
 /// 勇士掌握的技能、下一场战斗的选择与剩余能量。
@@ -8,14 +8,17 @@ use serde::{Deserialize, Serialize};
 #[reflect(Component)]
 pub struct BattleSkills {
     energy: u32,
+    capacity: u32,
+    recovery: u32,
     active: Vec<(ActiveSkill, bool)>,
     passive: Vec<PassiveSkill>,
 }
 
-impl Default for BattleSkills {
-    fn default() -> Self {
-        let set = Hero::DEFINITION.skills;
+impl From<SkillSet> for BattleSkills {
+    fn from(set: SkillSet) -> Self {
         Self {
+            capacity: set.capacity,
+            recovery: set.recovery,
             energy: set.initial.min(set.capacity),
             active: set.active.iter().map(|&skill| (skill, false)).collect(),
             passive: set.passive.to_vec(),
@@ -26,7 +29,7 @@ impl Default for BattleSkills {
 impl BattleSkills {
     /// 当前能量和上限。
     pub fn energy(&self) -> (u32, u32) {
-        (self.energy, Hero::DEFINITION.skills.capacity)
+        (self.energy, self.capacity)
     }
 
     /// 按快捷键顺序列出主动技能及开关状态。
@@ -88,8 +91,7 @@ impl BattleSkills {
             *on = false;
         }
         if victory {
-            let set = Hero::DEFINITION.skills;
-            self.energy = self.energy.saturating_add(set.recovery).min(set.capacity);
+            self.energy = self.energy.saturating_add(self.recovery).min(self.capacity);
         }
     }
 }

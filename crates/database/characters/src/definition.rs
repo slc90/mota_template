@@ -94,7 +94,28 @@ impl Hero {
 }
 
 /// 勇士的行走动画与每格耗时共用同一参数。
-pub static HERO_WALK: HeroWalk = mota_animation::hero_walk(DEFAULT_STEP.0.get());
+pub static HERO_WALK: HeroWalk = mota_animation::hero_walk(
+    HERO_ATLAS,
+    [
+        "勇士向下行走",
+        "勇士向左行走",
+        "勇士向右行走",
+        "勇士向上行走",
+    ],
+    DEFAULT_STEP.0.get(),
+);
+
+/// 女子的四向行走动画。
+pub static MAIDEN_WALK: HeroWalk = mota_animation::hero_walk(
+    mota_atlas::MAIDEN_ATLAS,
+    [
+        "女子向下行走",
+        "女子向左行走",
+        "女子向右行走",
+        "女子向上行走",
+    ],
+    DEFAULT_STEP.0.get(),
+);
 
 /// 升一级所需的累计经验与该级的固定奖励。
 pub struct LevelUp {
@@ -111,6 +132,7 @@ pub struct LevelUp {
 }
 
 /// 角色的初始外观、属性与成长规则。
+#[derive(Component, Clone, Copy)]
 pub struct CharacterDefinition {
     /// 原始图片。
     pub image: ImageInfo,
@@ -161,6 +183,7 @@ impl ObjectDefinition for CharacterDefinition {
         } = self;
         bsn! {
             Name({image.name}) InteractiveLayer RenderOrder::Normal(30)
+            template(move |_| Ok(self))
             template(move |_| Ok(duration))
             template(move |_| Ok(level))
             template(move |_| Ok(health))
@@ -169,7 +192,7 @@ impl ObjectDefinition for CharacterDefinition {
             template(move |_| Ok(shield))
             template(move |_| Ok(experience))
             template(move |_| Ok(gold))
-            template(move |_| Ok(Appearance(Source::Atlas(HERO_ATLAS.frame(walk.down.frames[0].content)))))
+            template(move |_| Ok(Appearance(Source::Atlas(walk.down.atlas().frame(walk.down.frames[0].content)))))
             template(move |_| Ok(SpriteSize(Vec2::new(64.,66.))))
         }
     }
@@ -216,5 +239,29 @@ impl DatabaseObject for Hero {
         shield: Shield(0),
         experience: Experience(0),
         gold: Gold(0),
+    };
+}
+
+/// 在塔中与勇士同行的女子。
+#[derive(Component, Default, Clone, Copy, Reflect)]
+#[reflect(Component)]
+pub struct Maiden;
+
+impl DatabaseObject for Maiden {
+    type Definition = CharacterDefinition;
+    const DEFINITION: CharacterDefinition = CharacterDefinition {
+        image: mota_image::characters::MAIDEN,
+        walk: &MAIDEN_WALK,
+        health: Health(80),
+        attack: Attack(12),
+        defense: Defense(2),
+        skills: crate::SkillSet {
+            active: &[crate::ActiveSkill::Barrier],
+            passive: &[],
+            initial: 3,
+            capacity: 3,
+            recovery: 1,
+        },
+        ..Hero::DEFINITION
     };
 }

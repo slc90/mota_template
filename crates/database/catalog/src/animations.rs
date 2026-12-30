@@ -1,5 +1,5 @@
 use mota_animation::{Animation, BAT_ATTACK, FLASH_STRIKE, SLIME_IDLE};
-use mota_characters::HERO_WALK;
+use mota_characters::{HERO_WALK, MAIDEN_WALK};
 
 /// 本塔的动画目录。
 pub const ANIMATIONS: &[Animation] = &[
@@ -10,4 +10,8 @@ pub const ANIMATIONS: &[Animation] = &[
     HERO_WALK.left.clip(),
     HERO_WALK.right.clip(),
     HERO_WALK.up.clip(),
+    MAIDEN_WALK.down.clip(),
+    MAIDEN_WALK.left.clip(),
+    MAIDEN_WALK.right.clip(),
+    MAIDEN_WALK.up.clip(),
 ];

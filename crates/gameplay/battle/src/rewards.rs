@@ -2,11 +2,11 @@ use crate::MonsterDefeated;
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_ailments::Curse;
 use mota_attributes::{Attack, Defense, Experience, Gold, Health, Level, Shield};
+use mota_characters::CharacterDefinition;
 use mota_characters::Hero;
 use mota_event::Action;
 use mota_interaction::FloorObjects;
 use mota_monsters::{Monster, Reward};
-use mota_object::DatabaseObject;
 
 /// 在本场战后效果生效前发放整只怪物的奖励。
 #[derive(Action)]
@@ -27,6 +27,7 @@ impl Action<MonsterDefeated> for GrantRewards {
                 &'static mut Defense,
                 &'static mut Shield,
                 Has<Curse>,
+                &'static CharacterDefinition,
             ),
             With<Hero>,
         >,
@@ -48,6 +49,7 @@ impl Action<MonsterDefeated> for GrantRewards {
             mut defense,
             mut shield,
             cursed,
+            definition,
         ) = hero.into_inner();
         if cursed {
             return Ok(());
@@ -61,8 +63,8 @@ impl Action<MonsterDefeated> for GrantRewards {
             return Ok(());
         }
         experience.0 += reward.experience;
-        let earned = level.0 - Hero::DEFINITION.level.0;
-        for (target, gain) in Hero::DEFINITION.progression().skip(earned as usize) {
+        let earned = level.0 - definition.level.0;
+        for (target, gain) in definition.progression().skip(earned as usize) {
             if experience.0 < gain.required.0 {
                 break;
             }

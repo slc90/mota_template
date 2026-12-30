@@ -19,3 +19,15 @@ pub const STATUES: ImageInfo = ImageInfo {
     name: "神像与人物",
     image: crate::embed_image!("characters/002-npc02.png"),
 };
+
+/// 女子正面图。
+pub const MAIDEN: ImageInfo = ImageInfo {
+    name: "女子",
+    image: crate::embed_image!("characters/102.png"),
+};
+
+/// 女子四向行走图。
+pub const MAIDEN_WALK: ImageInfo = ImageInfo {
+    name: "女子行走",
+    image: crate::embed_image!("characters/016-Braver06.png"),
+};

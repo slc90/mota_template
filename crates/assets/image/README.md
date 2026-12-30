@@ -14,3 +14,5 @@ src/
 ├── terrains.rs    # 地面、墙壁、楼梯、门的静态图片和场景图块
 └── plugin.rs      # 按展示顺序组织各类素材，注册 ImageGroup
 ```
+
+女子的行走图和正面图分别来自本地样板的 `Graphics/Characters/016-Braver06.png` 和 `Graphics/Pictures/102.png`，放在 `assets/images/characters/` 下。

@@ -48,6 +48,7 @@ impl PassiveSkill {
 }
 
 /// 开局掌握的技能及共用能量规则。
+#[derive(Clone, Copy)]
 pub struct SkillSet {
     /// 主动技能，按快捷键顺序排列。
     pub active: &'static [ActiveSkill],
