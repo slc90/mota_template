@@ -70,6 +70,20 @@ pub(super) fn character(d: &CharacterDefinition) -> Vec<Detail> {
     details.extend(fields(&d.shield));
     details.extend(fields(&d.experience));
     details.extend(fields(&d.gold));
+    for (level, reward) in d.progression() {
+        let mut entries = vec![Detail::Field("累计经验", reward.required.0.to_string())];
+        for (name, gain) in [
+            ("生命", reward.health.0),
+            ("攻击", reward.attack.0),
+            ("防御", reward.defense.0),
+            ("护盾", reward.shield.0),
+        ] {
+            if gain > 0 {
+                entries.push(Detail::Field(name, format!("+{gain}")));
+            }
+        }
+        details.push(Detail::Group(format!("升到 {} 级", level.0), entries));
+    }
     details
 }
 

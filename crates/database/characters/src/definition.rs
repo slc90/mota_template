@@ -96,7 +96,21 @@ impl Hero {
 /// 勇士的行走动画与每格耗时共用同一参数。
 pub static HERO_WALK: HeroWalk = mota_animation::hero_walk(DEFAULT_STEP.0.get());
 
-/// 角色的初始外观和属性。
+/// 升一级所需的累计经验与该级的固定奖励。
+pub struct LevelUp {
+    /// 累计经验门槛。
+    pub required: Experience,
+    /// 生命增量。
+    pub health: Health,
+    /// 基础攻击增量。
+    pub attack: Attack,
+    /// 基础防御增量。
+    pub defense: Defense,
+    /// 护盾增量。
+    pub shield: Shield,
+}
+
+/// 角色的初始外观、属性与成长规则。
 pub struct CharacterDefinition {
     /// 原始图片。
     pub image: ImageInfo,
@@ -105,6 +119,8 @@ pub struct CharacterDefinition {
     pub duration: StepDuration,
     /// 初始等级。
     pub level: Level,
+    /// 从初始等级的下一级起按顺序填写，空表表示不升级。
+    pub level_ups: &'static [LevelUp],
     /// 初始生命。
     pub health: Health,
     /// 初始攻击。
@@ -117,6 +133,13 @@ pub struct CharacterDefinition {
     pub experience: Experience,
     /// 初始金币。
     pub gold: Gold,
+}
+
+impl CharacterDefinition {
+    /// 按升级顺序给出目标等级和对应的成长规则。
+    pub fn progression(&self) -> impl Iterator<Item = (Level, &'static LevelUp)> {
+        (self.level.0..).skip(1).map(Level).zip(self.level_ups)
+    }
 }
 
 impl ObjectDefinition for CharacterDefinition {
@@ -132,6 +155,7 @@ impl ObjectDefinition for CharacterDefinition {
             shield,
             experience,
             gold,
+            ..
         } = self;
         bsn! {
             Name({image.name}) InteractiveLayer RenderOrder::Normal(30)
@@ -161,6 +185,22 @@ impl DatabaseObject for Hero {
         walk: &HERO_WALK,
         duration: DEFAULT_STEP,
         level: Level(1),
+        level_ups: &[
+            LevelUp {
+                required: Experience(10),
+                health: Health(0),
+                attack: Attack(2),
+                defense: Defense(0),
+                shield: Shield(0),
+            },
+            LevelUp {
+                required: Experience(25),
+                health: Health(0),
+                attack: Attack(0),
+                defense: Defense(3),
+                shield: Shield(0),
+            },
+        ],
         health: Health(100),
         attack: Attack(10),
         defense: Defense(0),
