@@ -136,3 +136,28 @@ impl<M: Sourced> Action<M> for EndStory {
         Ok(())
     }
 }
+
+/// 让带有指定地图标记的角色加入，随后可在角色窗口选择。
+#[derive(Action)]
+#[viewer("让{0}加入队伍")]
+pub struct Join<T: mota_event::EventTarget>(pub T);
+
+impl<M: mota_event::GameEvent, T: mota_event::EventTarget> Action<M> for Join<T> {
+    type Params = (
+        Single<'static, 'static, Entity, (With<T>, With<mota_characters::CharacterDefinition>)>,
+        Commands<'static, 'static>,
+    );
+
+    fn execute(
+        &self,
+        _: &M,
+        (character, mut commands): bevy::ecs::system::SystemParamItem<Self::Params>,
+    ) -> Result {
+        commands.entity(*character).insert(mota_characters::Joined);
+        Ok(())
+    }
+
+    fn targets(&self) -> Vec<mota_event::Target> {
+        vec![mota_event::Target::one::<T>().requiring::<mota_characters::CharacterDefinition>()]
+    }
+}
