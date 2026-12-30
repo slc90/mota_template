@@ -1,8 +1,8 @@
 use crate::{actions::*, conditions::CanInteract, messages::*};
 use bevy::prelude::*;
 use mota_battle::{
-    AdvancePhase, ApplyVictory, FinishBattle, HealthAbove, InPhase, MonsterDefeated, PhaseCleared,
-    PresentMonster, RemoveMonster, ResolveBattle,
+    AdvancePhase, ApplyVictory, FinishBattle, GrantRewards, HealthAbove, InPhase, MonsterDefeated,
+    PhaseCleared, PresentMonster, RemoveMonster, ResolveBattle,
 };
 use mota_dialogue::{DialogueClosed, Say};
 use mota_doors::{DoorOpened, OpenDoor, Unlock};
@@ -92,6 +92,7 @@ fn victory(f: &mut Flow<MonsterDefeated>) {
         PresentMonster,
         |f| {
             f.act(PlaySound(mota_sounds::ACTION));
+            f.act(GrantRewards);
             f.act(ApplyVictory);
             f.act(RemoveMonster);
             f.when(

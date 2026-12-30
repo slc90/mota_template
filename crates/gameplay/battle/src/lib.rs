@@ -6,6 +6,9 @@ pub use combat::*;
 mod actions;
 pub use actions::*;
 
+mod rewards;
+pub use rewards::GrantRewards;
+
 mod conditions;
 pub use conditions::*;
 

@@ -1,14 +1,14 @@
 use crate::{Battle, HATRED_PER_KILL, Hatred, HeroStats, MonsterProgress};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_ailments::{Curse, Poison, Slowness, Weakness};
-use mota_attributes::{Attack, Defense, Experience, Gold, Health};
+use mota_attributes::{Attack, Defense, Health};
 use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_event::{Action, Emission};
 use mota_interaction::{
     FloorObjects, Interact, InteractionOutcome, Sourced, StepInteractions, StepTarget,
 };
-use mota_monsters::{Monster, MonsterInfo, Reward, special::Victory};
+use mota_monsters::{Monster, MonsterInfo, special::Victory};
 use std::num::NonZeroU32;
 
 /// 结算勇士与怪物的战斗。
@@ -114,9 +114,9 @@ impl WonBattle for MonsterDefeated {
     const FINAL: bool = true;
 }
 
-/// 按战前的诅咒状态结算最终奖励，每次胜利都应用当前阶段的效果。
+/// 每次胜利都应用当前阶段的效果。
 #[derive(Action)]
-#[viewer("击败整只怪物时发奖，随后结算本场战后效果")]
+#[viewer("结算当前阶段的战后效果")]
 pub struct ApplyVictory;
 impl<M: WonBattle> Action<M> for ApplyVictory {
     type Params = (
@@ -125,45 +125,27 @@ impl<M: WonBattle> Action<M> for ApplyVictory {
             'static,
             (
                 Entity,
-                &'static mut Gold,
-                &'static mut Experience,
                 &'static mut Attack,
                 &'static mut Defense,
                 Option<&'static Hatred>,
                 Option<&'static Poison>,
                 Option<&'static Weakness>,
                 Option<&'static Slowness>,
-                Has<Curse>,
             ),
             With<Hero>,
         >,
         FloorObjects<'static, 'static>,
-        Query<'static, 'static, (&'static Reward, Option<&'static MonsterInfo>), With<Monster>>,
+        Query<'static, 'static, Option<&'static MonsterInfo>, With<Monster>>,
         Commands<'static, 'static>,
     );
     fn execute(
         &self,
         msg: &M,
-        (hero, floor, rewards, mut commands): SystemParamItem<Self::Params>,
+        (hero, floor, monsters, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some(entity) = floor.find(msg.source()) {
-            let (reward, info) = rewards.get(entity)?;
-            let (
-                id,
-                mut gold,
-                mut experience,
-                mut attack,
-                mut defense,
-                hatred,
-                poison,
-                weakness,
-                slow,
-                cursed,
-            ) = hero.into_inner();
-            if M::FINAL && !cursed {
-                gold.0 += reward.gold;
-                experience.0 += reward.experience;
-            }
+            let info = monsters.get(entity)?;
+            let (id, mut attack, mut defense, hatred, poison, weakness, slow) = hero.into_inner();
             let mut hero = commands.entity(id);
             let mut changes = Victory {
                 hatred: hatred.map_or(0, |h| h.0),
