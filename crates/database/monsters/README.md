@@ -17,13 +17,13 @@ src/
 
 ## 组合属性
 
-在 `MonsterInfo.specials` 中引用属性。以[幻影绿头怪](src/slimes.rs)为例，伪装隐藏攻击和金币。先攻让怪物在勇士出手前攻击一回合，魔攻与连击使这一回合中的两次攻击都无视防御。
+在 `MonsterInfo.specials` 中引用属性。以[幻影绿头怪](src/slimes.rs)为例，伪装隐藏手册中的攻击和金币，以及手册和地图中的攻击临界。先攻让怪物在勇士出手前攻击一回合，魔攻与连击使这一回合中的两次攻击都无视防御。
 
 ```rust
 MonsterInfo {
     description: None,
     specials: &[
-        &Disguise(&[Stat::Attack, Stat::Gold]),
+        &Disguise(&[Stat::Attack, Stat::Gold, Stat::Critical]),
         &FirstStrike,
         &Magic,
         &Combo(2),

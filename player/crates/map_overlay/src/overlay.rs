@@ -78,7 +78,7 @@ impl Labels {
         let prediction = Battle::from_entity(hero, monster).forecast();
         Self {
             damage: crate::damage::label(prediction.loss, Health(hero.health)),
-            critical: crate::critical::label(prediction.critical),
+            critical: crate::critical::label(prediction.critical, monster.get()),
         }
     }
 

@@ -16,7 +16,7 @@ pub enum Stat {
     Experience,
     /// 预计生命损失。
     Loss,
-    /// 攻击临界。
+    /// 手册和地图上的攻击临界。
     Critical,
     /// 攻击临界减伤。
     AttackSaving,
@@ -36,7 +36,11 @@ impl SpecialAttribute for Disguise {
     }
 
     fn effect(&self, _info: &MonsterInfo) -> String {
-        "手册中部分数值显示为 ???。".into()
+        if self.masks(Stat::Critical) {
+            "手册中部分数值和地图临界显示为 ???。".into()
+        } else {
+            "手册中部分数值显示为 ???。".into()
+        }
     }
 
     fn masks(&self, stat: Stat) -> bool {

@@ -70,7 +70,7 @@ variant!(
     20,
     6,
     2,
-    Disguise(&[Stat::Attack, Stat::Gold]),
+    Disguise(&[Stat::Attack, Stat::Gold, Stat::Critical]),
     FirstStrike,
     Magic,
     Combo(2)

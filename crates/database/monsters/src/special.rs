@@ -114,14 +114,14 @@ pub trait SpecialAttribute: Send + Sync {
         true
     }
 
-    /// 该数值在手册中是否显示为问号。
+    /// 是否用问号隐藏该数值。
     fn masks(&self, _stat: Stat) -> bool {
         false
     }
 }
 
 impl MonsterInfo {
-    /// 手册中是否需要遮住该数值。
+    /// 任一特殊属性要求隐藏该数值时生效。
     pub fn masks(&self, stat: Stat) -> bool {
         self.specials.iter().any(|s| s.masks(stat))
     }
