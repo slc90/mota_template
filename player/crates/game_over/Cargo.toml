@@ -8,7 +8,6 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_game_world = { path = "../../../crates/game_world" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }

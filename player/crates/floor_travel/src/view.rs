@@ -97,7 +97,6 @@ fn show(
     const ROWS: usize = 10;
     let first = entries.partition_point(|entry| entry.1.tower < floor.tower);
     let end = entries.partition_point(|entry| entry.1.tower <= floor.tower);
-    let multi = end - first < entries.len();
     let start = index.saturating_sub(ROWS - 1).max(first);
     let body = commands
         .spawn((
@@ -136,25 +135,6 @@ fn show(
             text(name.as_str(), 26., if active { gold } else { Color::WHITE }),
         ));
     }
-    let footer = commands
-        .spawn((
-            ChildOf(bar),
-            Node {
-                margin: UiRect::horizontal(px(20)),
-                padding: UiRect::vertical(px(20)),
-                border: UiRect::top(px(1)),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(8),
-                ..default()
-            },
-            border,
-        ))
-        .id();
-    if multi {
-        commands.spawn((ChildOf(footer), text("Q / E　切换塔", 20., Color::WHITE)));
-    }
-    commands.spawn((ChildOf(footer), text("Enter　传送", 20., gold)));
-    commands.spawn((ChildOf(footer), text("Esc / X　取消", 20., Color::WHITE)));
     Ok(())
 }
 

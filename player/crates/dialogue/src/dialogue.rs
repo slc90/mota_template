@@ -5,9 +5,8 @@ use player_window::{GameCanvas, SIDEBAR_WIDTH};
 #[derive(Component)]
 pub(super) struct DialogueBox;
 
-// 只在队列变化时替换地图上的对话框。文字和确认提示共用同一个面板。
+// 只在队列变化时替换地图上的对话框。
 pub(super) fn sync(
-    screen: Res<player_lifecycle::Screen>,
     queue: Res<DialogueQueue>,
     canvas: Res<GameCanvas>,
     panels: Query<Entity, With<DialogueBox>>,
@@ -37,7 +36,6 @@ pub(super) fn sync(
                 bottom: px(24.),
                 flex_direction: FlexDirection::Column,
                 padding: UiRect::axes(px(28.), px(20.)),
-                row_gap: px(14.),
                 border: UiRect::all(px(2.)),
                 ..default()
             },
@@ -54,23 +52,5 @@ pub(super) fn sync(
             ..default()
         },
         TextColor(Color::srgb_u8(247, 247, 255)),
-    ));
-    commands.spawn((
-        ChildOf(panel),
-        Pickable::IGNORE,
-        Node {
-            align_self: AlignSelf::End,
-            ..default()
-        },
-        Text::new(if *screen == player_lifecycle::Screen::Replay {
-            "自动继续"
-        } else {
-            "Enter  继续"
-        }),
-        TextFont {
-            font_size: FontSize::Px(18.),
-            ..default()
-        },
-        TextColor(gold),
     ));
 }
