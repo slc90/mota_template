@@ -19,33 +19,39 @@ use std::collections::HashMap;
 pub struct Snapshot {
     maps: Vec<Floor>,
     components: Components,
+    globals: Globals,
+}
+
+// 存档和撤回共用本局资源与未完成事件的读写。
+#[derive(Serialize, Deserialize)]
+pub(super) struct Globals {
     purchases: ShopPurchases,
     access: MenuAccess,
     events: EventSnapshot,
 }
 
 #[derive(Serialize, Deserialize)]
-struct Floor {
-    visited: bool,
+pub(super) struct Floor {
+    pub visited: bool,
     // 保留实际交互顺序。勇士换层后仍用出生地图上的实例句柄。
-    objects: Vec<InstanceHandle>,
+    pub objects: Vec<InstanceHandle>,
 }
 
 // 用同一份组件声明生成双向转换。每种组件只存持有它的对象。
 macro_rules! components {
     ($($field:ident: $ty:ty),+ $(,)?) => {
         #[derive(Default, Serialize, Deserialize)]
-        struct Components {
+        pub(super) struct Components {
             $($field: Vec<(InstanceHandle, $ty)>,)+
         }
         impl Components {
-            fn collect(&mut self, id: InstanceHandle, object: EntityRef) {
+            pub fn collect(&mut self, id: InstanceHandle, object: EntityRef) {
                 $(if let Some(value) = object.get::<$ty>() {
                     self.$field.push((id, value.clone()));
                 })+
             }
 
-            fn apply(&self, world: &mut World, objects: &HashMap<InstanceHandle, Entity>) -> Result {
+            pub fn apply(&self, world: &mut World, objects: &HashMap<InstanceHandle, Entity>) -> Result {
                 // 清掉布局提供的初值，使存档中已解除的状态也能正确恢复。
                 for &entity in objects.values() {
                     world.entity_mut(entity).remove::<($($ty,)+)>();
@@ -75,45 +81,79 @@ components! {
     weakness: Weakness,
 }
 
-impl Snapshot {
-    /// 在手动存档或本步交互尚未入队时采集，不推进游戏事件。
+impl Globals {
     pub fn capture(world: &mut World) -> Result<Self> {
         world.flush();
-        let events = EventSnapshot::capture(world)?;
-        let mut roots: Vec<_> = world
-            .query::<(&MapId, Entity)>()
-            .iter(world)
-            .map(|(id, root)| (id.0, root))
-            .collect();
-        roots.sort_unstable_by_key(|&(id, _)| id);
-        let mut components = Components::default();
-        let mut maps = Vec::new();
-        for (_, root) in roots {
-            let mut objects = Vec::new();
-            for child in world
-                .get::<Children>(root)
-                .into_iter()
-                .flat_map(|list| list.iter())
-            {
-                let object = world.entity(child);
-                if let Some(&id) = object.get::<InstanceHandle>() {
-                    objects.push(id);
+        Ok(Self {
+            events: EventSnapshot::capture(world)?,
+            purchases: world.resource::<ShopPurchases>().clone(),
+            access: *world.resource::<MenuAccess>(),
+        })
+    }
+
+    pub fn restore(self, world: &mut World, roots: &[Entity]) -> Result {
+        world.insert_resource(self.purchases);
+        world.insert_resource(self.access);
+        world.insert_resource(DialogueQueue::default());
+        world.insert_resource(PendingTravel::default());
+        self.events.restore(world, roots)
+    }
+}
+
+pub(super) fn roots(world: &mut World) -> Vec<Entity> {
+    let mut roots: Vec<_> = world
+        .query::<(&MapId, Entity)>()
+        .iter(world)
+        .map(|(id, root)| (id.0, root))
+        .collect();
+    roots.sort_unstable_by_key(|&(id, _)| id);
+    roots.into_iter().map(|(_, root)| root).collect()
+}
+
+impl Floor {
+    // 保留全部对象的排列顺序。撤回单独保存勇士属性，避免每次移动都复制整层。
+    pub fn capture(
+        world: &World,
+        root: Entity,
+        components: &mut Components,
+        separate_hero: Option<Entity>,
+    ) -> Result<Self> {
+        let mut objects = Vec::new();
+        for child in world
+            .get::<Children>(root)
+            .into_iter()
+            .flat_map(|list| list.iter())
+        {
+            let object = world.entity(child);
+            if let Some(&id) = object.get::<InstanceHandle>() {
+                objects.push(id);
+                if Some(child) != separate_hero {
                     components.collect(id, object);
-                } else if object.contains::<DatabaseType>() {
-                    return Err("地图对象缺少实例句柄".into());
                 }
+            } else if object.contains::<DatabaseType>() {
+                return Err("地图对象缺少实例句柄".into());
             }
-            maps.push(Floor {
-                visited: world.get::<Visited>(root).is_some(),
-                objects,
-            });
         }
+        Ok(Self {
+            visited: world.get::<Visited>(root).is_some(),
+            objects,
+        })
+    }
+}
+
+impl Snapshot {
+    /// 保存本局完整进度，不推进游戏事件。
+    pub fn capture(world: &mut World) -> Result<Self> {
+        let globals = Globals::capture(world)?;
+        let mut components = Components::default();
+        let maps = roots(world)
+            .into_iter()
+            .map(|root| Floor::capture(world, root, &mut components, None))
+            .collect::<Result<_>>()?;
         Ok(Self {
             maps,
             components,
-            events,
-            purchases: world.resource::<ShopPurchases>().clone(),
-            access: *world.resource::<MenuAccess>(),
+            globals,
         })
     }
 
@@ -138,11 +178,7 @@ impl Snapshot {
     pub fn restore(self, world: &mut World) -> Result {
         crate::clear(world);
         let roots = self.populate(world)?;
-        world.insert_resource(self.purchases);
-        world.insert_resource(self.access);
-        world.insert_resource(DialogueQueue::default());
-        world.insert_resource(PendingTravel::default());
-        self.events.restore(world, &roots)
+        self.globals.restore(world, &roots)
     }
 
     /// 在独立世界中还原地图和对象，供只读查询。这里不安装或执行事件。
