@@ -1,5 +1,5 @@
 use crate::view::RightPanel;
-use bevy::{prelude::*, text::FontSize};
+use bevy::prelude::*;
 use bevy_widgetry::theme::WidgetryTheme;
 use player_config::PlayerConfig;
 use player_lifecycle::{GameMenuChoice, Screen};
@@ -48,24 +48,5 @@ pub(super) fn show(
             selected_text: colors.item.selected.foreground,
         },
     );
-    let hint = if selected.is_some() {
-        "↑ ↓ 选择    ← → 调整    Esc / X 返回左栏"
-    } else {
-        "Enter 调整设置"
-    };
-    commands.spawn((
-        ChildOf(body),
-        Pickable::IGNORE,
-        Node {
-            margin: UiRect::all(px(18)),
-            ..default()
-        },
-        Text::new(hint),
-        TextFont {
-            font_size: FontSize::Px(18.),
-            ..default()
-        },
-        TextColor(text),
-    ));
     Ok(())
 }

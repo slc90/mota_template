@@ -101,18 +101,10 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
             width: px(472),
             flex_direction: FlexDirection::Column,
             row_gap: px(12),
-            margin: UiRect::vertical(px(14)),
+            margin: UiRect::top(px(14)),
             ..default()
         },
     ));
-    label(
-        &mut commands,
-        settings,
-        "↑ ↓ 选择    ← → 调整    Esc / X 返回",
-        18.,
-        96.,
-        LIGHT,
-    );
     let panel = panel(&mut commands, root, Panel::Menu);
     spawn_options(&mut commands, panel);
 }
@@ -160,6 +152,7 @@ fn panel(commands: &mut Commands, root: Entity, page: Panel) -> Entity {
             Node {
                 width: px(width),
                 border: UiRect::all(px(2)),
+                padding: UiRect::bottom(px(36)),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 ..default()
@@ -207,7 +200,6 @@ fn spawn_options(commands: &mut Commands, panel: Entity) {
             .entity(background)
             .insert(MenuRow { choice, label });
     }
-    label(commands, panel, "↑ ↓ 选择    Enter 确认", 16., 85., LIGHT);
 }
 
 pub(super) fn highlight(
