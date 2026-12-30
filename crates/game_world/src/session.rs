@@ -5,7 +5,7 @@ use mota_control::{HeroControl, MenuAccess};
 use mota_dialogue::DialogueQueue;
 use mota_game_audio::BackgroundMusic;
 use mota_grid::MapSize;
-use mota_inventory::Inventory;
+use mota_inventory::{Equipped, Inventory};
 use mota_map::MapDefinition;
 use mota_map_index::{CurrentMap, MapId, MapIndex};
 use mota_maps::START_MAP;
@@ -74,7 +74,7 @@ fn open_start(
 fn begin_game(world: &mut World, hero: Entity) {
     world
         .entity_mut(hero)
-        .insert((HeroControl::Free, Inventory::default()));
+        .insert((HeroControl::Free, Inventory::default(), Equipped::default()));
     world.insert_resource(MenuAccess::Allowed);
     world.insert_resource(BackgroundMusic::default());
     world.insert_resource(ShopPurchases::default());

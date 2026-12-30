@@ -1,12 +1,13 @@
 mod ailments;
 mod attributes;
+mod equipment;
 
 use bevy::{prelude::*, text::FontSize};
-use mota_ailments::{Curse, Poison, Slowness, Weakness, effective};
+use mota_ailments::{Curse, Poison, Slowness, Weakness};
 use mota_attributes::*;
 use mota_characters::Hero;
 use mota_grid::MapSize;
-use mota_inventory::Inventory;
+use mota_inventory::{Equipped, Gear, Inventory, Slot};
 use mota_map_index::CurrentMap;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
@@ -21,6 +22,7 @@ pub(super) struct Values {
     experience: u32,
     gold: u32,
     keys: u32,
+    equipment: [Option<Gear>; Slot::ALL.len()],
     poison: Option<u32>,
     weakness: Option<u32>,
     slow: Option<u32>,
@@ -29,12 +31,15 @@ pub(super) struct Values {
 
 impl Values {
     fn read(hero: EntityRef) -> Option<Self> {
+        let equipped = hero.get::<Equipped>()?;
+        let stats = equipped.stats(hero);
         Some(Self {
+            equipment: Slot::ALL.map(|slot| equipped.get(slot)),
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,
-            attack: effective(hero.get::<Attack>()?.0, hero.get()),
-            defense: effective(hero.get::<Defense>()?.0, hero.get()),
-            shield: hero.get::<Shield>()?.0,
+            attack: stats.attack,
+            defense: stats.defense,
+            shield: stats.shield,
             experience: hero.get::<Experience>()?.0,
             gold: hero.get::<Gold>()?.0,
             keys: hero.get::<Inventory>()?.yellow_keys,
@@ -104,6 +109,7 @@ pub(super) fn sync(
                 *screen == player_lifecycle::Screen::Replay,
             )?;
             commands.entity(bar).insert(LiveBar);
+            equipment::spawn(&mut commands, canvas.root, &images, values)?;
             Some((floor.clone(), values.clone()))
         }
         None => None,

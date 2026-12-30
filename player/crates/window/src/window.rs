@@ -14,9 +14,9 @@ use player_config::PlayerConfig;
 
 /// 游玩画面的状态栏宽度（逻辑像素）。
 pub const SIDEBAR_WIDTH: f32 = 320.;
-/// 右栏为正方形，边长与游戏画布高度相等（逻辑像素）。
+/// 中间地图区域为正方形，边长与游戏画布高度相等（逻辑像素）。
 pub const MAP_SIDE: f32 = 960.;
-const WIDTH: f32 = SIDEBAR_WIDTH + MAP_SIDE;
+const WIDTH: f32 = 2. * SIDEBAR_WIDTH + MAP_SIDE;
 // Widgetry 的标题栏和单侧边框占用的逻辑像素。
 const TITLE_BAR: f32 = 36.;
 const BORDER: f32 = 1.;
@@ -39,7 +39,7 @@ impl GameCanvas {
         self.camera(Vec2::new(WIDTH, MAP_SIDE), None, color)
     }
 
-    /// 地图只绘制在右栏，视野边长以世界单位指定。
+    /// 地图只绘制在中间区域，视野边长以世界单位指定。
     pub fn map_camera(&self, extent: f32, color: Color) -> impl Bundle + use<> {
         (
             MapViewport,
@@ -84,7 +84,7 @@ fn canvas_layout(scale: f32) -> (UVec2, Viewport) {
     let left = (SIDEBAR_WIDTH * scale).round() as u32;
     let viewport = Viewport {
         physical_position: UVec2::new(left, 0),
-        physical_size: UVec2::new(size.x - left, size.y),
+        physical_size: UVec2::splat(size.y),
         ..default()
     };
     (size, viewport)

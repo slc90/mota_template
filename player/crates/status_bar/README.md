@@ -7,5 +7,6 @@ src/
 ├── status.rs          # 共用游玩与预览的状态栏布局，按显示值更新
 └── status/            # 状态栏各行
     ├── attributes.rs  # 显示属性、钥匙图标和持有数量，标记衰弱影响
+    ├── equipment.rs   # 地图右侧按部位显示当前装备
     └── ailments.rs    # 显示异常状态与层数
 ```

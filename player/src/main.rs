@@ -154,6 +154,7 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_battle::Hatred>()
             .register_type::<mota_battle::MonsterProgress>()
             .register_type::<Inventory>()
+            .register_type::<mota_inventory::Equipped>()
             .register_type::<mota_maps::Destination>()
             .register_type::<mota_travel::Visited>()
             .register_type::<HeroControl>()

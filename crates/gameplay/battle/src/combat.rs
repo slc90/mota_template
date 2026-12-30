@@ -1,6 +1,6 @@
 use bevy::prelude::*;
-use mota_ailments::{Weakness, damage_percent, effective, extra_rounds};
-use mota_attributes::{Attack, Defense, Health, Shield};
+use mota_ailments::{damage_percent, extra_rounds};
+use mota_attributes::{Attack, Defense, Health};
 use mota_inventory::Inventory;
 use mota_monsters::MonsterInfo;
 use mota_monsters::special::{Combat, Hits, Opponent, SpecialAttribute};
@@ -31,12 +31,12 @@ pub struct HeroStats {
 impl HeroStats {
     /// 实战、手册、地图和存档预览读取同一组战斗数据。
     pub fn read(hero: EntityRef) -> Self {
-        let weakness = hero.get::<Weakness>();
+        let stats = hero.components::<&mota_inventory::Equipped>().stats(hero);
         Self {
             health: hero.components::<&Health>().0,
-            attack: effective(hero.components::<&Attack>().0, weakness),
-            defense: effective(hero.components::<&Defense>().0, weakness),
-            shield: hero.components::<&Shield>().0,
+            attack: stats.attack,
+            defense: stats.defense,
+            shield: stats.shield,
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),

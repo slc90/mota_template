@@ -85,6 +85,7 @@ components! {
         experience: Experience,
         gold: Gold,
         inventory: Inventory,
+        equipped: mota_inventory::Equipped,
     }
     {
         poison: Poison,

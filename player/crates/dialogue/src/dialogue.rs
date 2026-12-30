@@ -32,7 +32,7 @@ pub(super) fn sync(
             Node {
                 position_type: PositionType::Absolute,
                 left: px(SIDEBAR_WIDTH + 24.),
-                right: px(24.),
+                right: px(SIDEBAR_WIDTH + 24.),
                 bottom: px(24.),
                 flex_direction: FlexDirection::Column,
                 padding: UiRect::axes(px(28.), px(20.)),

@@ -4144,6 +4144,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_ailments",
+ "mota_attributes",
  "mota_characters",
  "mota_event",
  "mota_interaction",

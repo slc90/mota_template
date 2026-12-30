@@ -48,7 +48,7 @@ pub(super) fn sync(
             Node {
                 position_type: PositionType::Absolute,
                 left: px(SIDEBAR_WIDTH),
-                right: px(0),
+                right: px(SIDEBAR_WIDTH),
                 top: px(0),
                 bottom: px(0),
                 align_items: AlignItems::Center,
