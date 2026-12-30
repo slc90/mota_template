@@ -9,4 +9,4 @@ pub use storage::{SaveDirectory, SavedGame};
 
 pub use session::{clear, start};
 pub use snapshot::Snapshot;
-pub use undo::{UndoHistory, UndoPlugin, undo};
+pub use undo::{AutoUndoDefeat, UndoHistory, UndoPlugin, undo};

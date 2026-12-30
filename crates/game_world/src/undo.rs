@@ -7,12 +7,18 @@ use mota_map_index::InstanceHandle;
 
 // 本塔按交互种类设置撤回范围，所有道具共用拾取开关。
 const BATTLE: bool = true;
+// 战斗允许撤回时，战败后立即恢复战前进度。
+const AUTO_UNDO_DEFEAT: bool = true;
 const PICKUP: bool = true;
 const UNLOCK: bool = true;
 const PURCHASE: bool = true;
 
 /// 记录勇士直接触发的交互，后续机关和剧情不单独记录。
 pub struct UndoPlugin;
+
+/// 本次战败已有对应的撤回记录，等事件调度结束后恢复。
+#[derive(Component)]
+pub struct AutoUndoDefeat;
 
 impl Plugin for UndoPlugin {
     fn build(&self, app: &mut App) {
@@ -75,8 +81,9 @@ fn prepare(
 
 fn record(
     outcome: On<InteractionOutcome>,
-    mut pending: Single<&mut Pending>,
+    hero: Single<(Entity, &HeroControl, &mut Pending)>,
     mut history: ResMut<UndoHistory>,
+    mut commands: Commands,
 ) {
     let source = match *outcome {
         InteractionOutcome::Battle(id) if BATTLE => id,
@@ -85,9 +92,11 @@ fn record(
         InteractionOutcome::Purchase(id) if PURCHASE => id,
         _ => return,
     };
-    if pending.targets.contains(&source)
-        && let Some(before) = pending.before.take()
-    {
+    let (entity, control, mut pending) = hero.into_inner();
+    if !pending.targets.contains(&source) {
+        return;
+    }
+    if let Some(before) = pending.before.take() {
         history.0.push(before);
         tracing::debug!(
             map_id = source.map.0,
@@ -95,6 +104,13 @@ fn record(
             count = history.0.len(),
             "已记录可撤回的交互"
         );
+    }
+    // 同一步的其他目标可能已经保存了这份快照。
+    if AUTO_UNDO_DEFEAT
+        && matches!(*outcome, InteractionOutcome::Battle(_))
+        && *control == HeroControl::Defeated
+    {
+        commands.entity(entity).insert(AutoUndoDefeat);
     }
 }
 

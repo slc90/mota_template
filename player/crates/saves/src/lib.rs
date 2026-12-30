@@ -7,3 +7,4 @@ mod undo;
 mod view;
 
 pub use plugin::install;
+pub use undo::undo;

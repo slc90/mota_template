@@ -90,7 +90,7 @@ fn run() -> Result<AppExit> {
         Update,
         finish_game
             .in_set(player_lifecycle::MapActivity)
-            .after(mota_event::AdvanceEvents),
+            .after(player_movement::FinishMovement),
     );
     app.add_systems(
         Update,
@@ -159,10 +159,20 @@ fn run() -> Result<AppExit> {
 }
 
 fn finish_game(
-    hero: Single<&mota_control::HeroControl, With<mota_characters::Hero>>,
+    hero: Single<
+        (
+            &mota_control::HeroControl,
+            Has<mota_game_world::AutoUndoDefeat>,
+        ),
+        With<mota_characters::Hero>,
+    >,
     mut screen: ResMut<Screen>,
+    mut commands: Commands,
 ) {
-    if **hero == mota_control::HeroControl::Defeated {
+    let (control, auto_undo) = *hero;
+    if auto_undo {
+        commands.queue(player_saves::undo);
+    } else if *control == mota_control::HeroControl::Defeated {
         *screen = Screen::GameOver;
     }
 }

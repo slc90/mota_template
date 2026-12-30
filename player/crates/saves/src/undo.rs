@@ -23,7 +23,8 @@ pub(super) fn requested(
     }
 }
 
-pub(super) fn handle(world: &mut World) {
+/// 恢复最近一次交互前的进度和地图画面，供退格键和战败自动撤回共用。
+pub fn undo(world: &mut World) {
     match restore(world) {
         Ok(true) => world.insert_resource(Screen::Playing),
         Ok(false) => {}
