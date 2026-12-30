@@ -22,6 +22,13 @@ struct Item {
 impl From<Possession> for Item {
     fn from(item: Possession) -> Self {
         match item {
+            Possession::Remedy(kind, count) => Self {
+                name: kind.image().name,
+                image: Some(kind.image()),
+                count,
+                description: kind.description(),
+                usage: "消耗品",
+            },
             Possession::Teleporter => Self {
                 name: TELEPORTER.name,
                 image: Some(TELEPORTER),

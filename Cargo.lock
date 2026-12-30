@@ -4144,6 +4144,7 @@ dependencies = [
  "mota_characters",
  "mota_event",
  "mota_interaction",
+ "mota_items",
  "serde",
 ]
 
@@ -4157,6 +4158,7 @@ dependencies = [
  "mota_details",
  "mota_image",
  "mota_object",
+ "serde",
 ]
 
 [[package]]

@@ -37,3 +37,27 @@ pub const HOLY_CROSS: ImageInfo = ImageInfo {
     name: "圣十字架",
     image: crate::embed_image!("items/holy_cross.png"),
 };
+
+/// 解毒药。
+pub const ANTIDOTE: ImageInfo = ImageInfo {
+    name: "解毒药",
+    image: crate::embed_image!("items/antidote.png"),
+};
+
+/// 强身药。
+pub const TONIC: ImageInfo = ImageInfo {
+    name: "强身药",
+    image: crate::embed_image!("items/tonic.png"),
+};
+
+/// 迅捷药。
+pub const HASTE_POTION: ImageInfo = ImageInfo {
+    name: "迅捷药",
+    image: crate::embed_image!("items/haste_potion.png"),
+};
+
+/// 圣水。
+pub const HOLY_WATER: ImageInfo = ImageInfo {
+    name: "圣水",
+    image: crate::embed_image!("items/holy_water.png"),
+};

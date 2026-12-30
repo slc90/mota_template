@@ -2,6 +2,8 @@ use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
+use mota_items::Remedy;
+use std::collections::BTreeMap;
 
 /// 勇士随身携带的物品。
 #[derive(serde::Serialize, serde::Deserialize, Clone, Component, Default, Reflect)]
@@ -17,6 +19,8 @@ pub struct Inventory {
     pub holy_cross: bool,
     /// 是否持有探知器。
     pub detector: bool,
+    /// 按种类保存尚未用完的解药。
+    pub remedies: BTreeMap<Remedy, u32>,
 }
 
 /// 勇士背包中供玩家查看的物品。
@@ -32,6 +36,8 @@ pub enum Possession {
     YellowKeys(u32),
     /// 祭坛的宝剑。
     Sword,
+    /// 解药及剩余份数。
+    Remedy(Remedy, u32),
 }
 
 impl Inventory {
@@ -46,6 +52,11 @@ impl Inventory {
         ]
         .into_iter()
         .flatten()
+        .chain(
+            self.remedies
+                .iter()
+                .map(|(&kind, &count)| Possession::Remedy(kind, count)),
+        )
     }
 }
 

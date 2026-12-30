@@ -37,6 +37,7 @@ impl Action<Interact> for Collect {
             commands.entity(entity).despawn();
             let (mut health, mut defense, mut inventory) = hero.into_inner();
             match effect.0 {
+                Effect::Remedy(kind) => *inventory.remedies.entry(kind).or_default() += 1,
                 Effect::Detector => inventory.detector = true,
                 Effect::HolyCross => inventory.holy_cross = true,
                 Effect::Teleporter => inventory.teleporter = true,

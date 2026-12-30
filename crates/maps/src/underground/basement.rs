@@ -29,6 +29,8 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             RedPotion at [(1,11), (9,6)];
             Stairs at (1,1) { PassageEntry };
             Stairs at (9,15) { VaultExit };
+            HastePotion at (4,7);
+            HolyWater at (5,7);
         };
         Box::new((layout, destination(Tower::Underground, 1, 2, 1)))
     },

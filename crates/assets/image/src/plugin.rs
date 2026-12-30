@@ -20,6 +20,10 @@ impl Plugin for ProjectImagePlugin {
                     entries: vec![
                         YELLOW_KEY.into(),
                         RED_POTION.into(),
+                        ANTIDOTE.into(),
+                        TONIC.into(),
+                        HASTE_POTION.into(),
+                        HOLY_WATER.into(),
                         BLUE_GEM.into(),
                         TELEPORTER.into(),
                         DETECTOR.into(),
