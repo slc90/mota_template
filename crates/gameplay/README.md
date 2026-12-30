@@ -3,6 +3,7 @@
 ```text
 gameplay/
 ├── ailments/     # 异常状态
+├── audio/        # 本局背景音乐与音效播放行为
 ├── battle/       # 战斗与怪物特殊属性
 ├── control/      # 勇士操作权
 ├── dialogue/     # 剧情对话

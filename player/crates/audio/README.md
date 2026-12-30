@@ -1,9 +1,10 @@
-# player_audio · 播放音量
-
-播放实体通过 `AudioChannel::Music` 或 `AudioChannel::Sound` 选择对应的音量。开始播放时使用当前设置，调整音量时保留播放进度。
+# player_audio · 音乐与音效播放
 
 ```text
 src/
-├── lib.rs     # 导出音频分类与音量插件
-└── volume.rs  # 同步待播放和正在播放的音量
+├── lib.rs       # 导出播放插件 PlaybackPlugin 和音频分类 AudioChannel
+├── playback.rs  # 循环播放背景音乐，响应换曲、停播和音效请求
+└── volume.rs    # 为新建的播放实体设置音量，调节音量时同步更新正在播放的音乐和音效
 ```
+
+换层后若[本局曲目](../../../crates/gameplay/audio/README.md)不变，音乐会接着播放。音效每次从头播放，可以重叠。调节音量时保留播放进度。

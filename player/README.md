@@ -6,7 +6,7 @@ player/
 │   └── main.rs            # 装配窗口或无窗口模式，启动游戏并处理运行错误
 └── crates/                # Player 专用功能
     ├── config/            # Player 本机配置
-    ├── audio/             # 音乐与音效的播放音量
+    ├── audio/             # 播放背景音乐和音效，分别控制音量
     ├── window/            # 游戏窗口与画布
     ├── lifecycle/         # 界面状态与退出
     ├── keyboard/          # 键盘输入

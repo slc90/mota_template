@@ -9,7 +9,7 @@ mota_template/
 │   ├── music/      # 音乐
 │   └── sounds/     # 音效
 ├── crates/         # 工程定义、游戏规则和共用库
-├── player/         # 用键盘游玩和调试游戏
+├── player/         # 用键盘游玩，用鼠标控制录像回放
 ├── viewer/         # 只读查看地图、事件、数据库和素材
 ├── docs/           # 工程文档
 │   ├── features/   # 功能需求
@@ -27,7 +27,11 @@ mota_template/
 
 ## 运行
 
-本地素材不随 Git 提交。按上面的目录准备素材，Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。在工作区根目录用 PowerShell 运行所需程序。
+本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)和[音效](crates/assets/sounds/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
+
+开发和验证 Player 时，使用 BRP 的 [`brp_launch`](rules/common-commands.md#通过-brp-启动-player) 启动游戏。
+
+日常游玩或查看工程时，在工作区根目录用 PowerShell 运行以下命令。
 
 ```powershell
 # 游玩
