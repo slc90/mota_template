@@ -18,6 +18,8 @@ pub enum StepTarget {
 #[derive(Component, Reflect)]
 #[reflect(Component)]
 pub struct StepInteractions {
+    /// 发起这一步时勇士所在的方格，落脚拾取时仍指向上一个方格。
+    pub origin: mota_grid::GridPosition,
     /// 已发出、尚未处理完的交互目标。
     pub current: StepTarget,
     /// 其余目标，在前一个交互结束后依次取出。

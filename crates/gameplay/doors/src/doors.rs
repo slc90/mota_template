@@ -2,7 +2,8 @@ use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_characters::Hero;
 use mota_event::{Action, Emission, EventTarget, Target};
 use mota_interaction::{
-    FinishInteraction, FloorObjects, Interact, Sourced, StepInteractions, StepTarget,
+    FinishInteraction, FloorObjects, Interact, InteractionOutcome, Sourced, StepInteractions,
+    StepTarget,
 };
 use mota_inventory::Inventory;
 use mota_map_index::InstanceHandle;
@@ -102,6 +103,7 @@ impl Action<Interact> for Unlock {
                 step.current = StepTarget::Opened(msg.0);
             }
             open(&mut commands, entity, msg.0, &mut writer);
+            commands.trigger(InteractionOutcome::Unlock(msg.0));
         }
         Ok(())
     }

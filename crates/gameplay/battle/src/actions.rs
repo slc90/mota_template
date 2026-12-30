@@ -4,7 +4,9 @@ use mota_attributes::{Attack, Defense, Experience, Gold, Health, Shield};
 use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_event::{Action, Emission};
-use mota_interaction::{FinishInteraction, FloorObjects, Interact, StepInteractions, StepTarget};
+use mota_interaction::{
+    FinishInteraction, FloorObjects, Interact, InteractionOutcome, StepInteractions, StepTarget,
+};
 use mota_monsters::{Monster, Reward};
 
 /// 结算勇士与怪物的战斗。
@@ -35,12 +37,13 @@ impl Action<Interact> for ResolveBattle {
             (With<Monster>, Without<Hero>),
         >,
         MessageWriter<'static, MonsterDefeated>,
+        Commands<'static, 'static>,
     );
 
     fn execute(
         &self,
         msg: &Interact,
-        (floor, hero, mut monsters, mut victories): SystemParamItem<Self::Params>,
+        (floor, hero, mut monsters, mut victories, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
         let Some(target) = floor.find(msg.0) else {
             return Ok(());
@@ -79,6 +82,7 @@ impl Action<Interact> for ResolveBattle {
             }
             Outcome::Stalemate => *control = HeroControl::Defeated,
         }
+        commands.trigger(InteractionOutcome::Battle(msg.0));
         bevy::log::debug!(
             map_id = msg.0.map.0,
             ordinal = msg.0.ordinal,

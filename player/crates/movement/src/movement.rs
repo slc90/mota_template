@@ -56,7 +56,7 @@ impl Plugin for MovementPlugin {
             .add_systems(HandleInput, (input, walk::handle).chain())
             .add_systems(
                 Update,
-                (release_focus, walk::advance)
+                (release_focus, walk::advance, walk::begin_interaction)
                     .chain()
                     .before(mota_event::ReceiveEvents)
                     .in_set(player_lifecycle::MapActivity),

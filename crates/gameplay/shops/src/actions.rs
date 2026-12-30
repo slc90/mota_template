@@ -4,7 +4,7 @@ use mota_attributes::{Attack, Defense, Gold, Health};
 use mota_characters::Hero;
 use mota_control::{ControlOwner, HeroControl};
 use mota_event::{Action, FlowId};
-use mota_interaction::Interact;
+use mota_interaction::{Interact, InteractionOutcome};
 use mota_shops::{GOLD_SHOP, Upgrade};
 
 /// 显示金币商店的选项或金币不足提示。
@@ -84,7 +84,7 @@ impl Action<Interact> for CloseShop {
 
     fn execute(
         &self,
-        _: &Interact,
+        msg: &Interact,
         (hero, mut purchases, mut commands, run): SystemParamItem<Self::Params>,
     ) -> Result {
         let (id, visit, owner, mut control, mut gold, mut attack, mut defense, mut health) =
@@ -106,6 +106,7 @@ impl Action<Interact> for CloseShop {
                 }
                 gold.0 = balance;
                 purchases.0 += 1;
+                commands.trigger(InteractionOutcome::Purchase(msg.0));
             }
         }
         commands.entity(id).remove::<(ShopVisit, ControlOwner)>();

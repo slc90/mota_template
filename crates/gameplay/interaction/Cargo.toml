@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 mota_characters = { path = "../../database/characters" }
+mota_grid = { path = "../../grid" }
 mota_event = { path = "../../event_system/runtime" }
 mota_map_index = { path = "../../map_system/index" }
 bevy.workspace = true

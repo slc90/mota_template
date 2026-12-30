@@ -4108,6 +4108,7 @@ dependencies = [
  "bevy",
  "mota_characters",
  "mota_event",
+ "mota_grid",
  "mota_map_index",
 ]
 

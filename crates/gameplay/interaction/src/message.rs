@@ -42,3 +42,16 @@ macro_rules! message {
 }
 
 message!(Interact, "勇士与一个具体地图对象交互。");
+
+/// 勇士直接交互的结算结果。机关联动和剧情引起的变化归入原交互。
+#[derive(bevy::prelude::Event, Clone, Copy, Debug)]
+pub enum InteractionOutcome {
+    /// 已结算战斗，包括勇士战败。
+    Battle(InstanceHandle),
+    /// 已拾取道具。
+    Pickup(InstanceHandle),
+    /// 已用钥匙开门。
+    Unlock(InstanceHandle),
+    /// 已完成交易。
+    Purchase(InstanceHandle),
+}

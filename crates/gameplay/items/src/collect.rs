@@ -2,7 +2,7 @@ use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_attributes::{Defense, Health};
 use mota_characters::Hero;
 use mota_event::Action;
-use mota_interaction::{FloorObjects, Interact};
+use mota_interaction::{FloorObjects, Interact, InteractionOutcome};
 use mota_inventory::Inventory;
 use mota_items::{Effect, ItemEffect};
 
@@ -42,6 +42,7 @@ impl Action<Interact> for Collect {
                 Effect::Health(n) => health.0 += n,
                 Effect::Defense(n) => defense.0 += n,
             }
+            commands.trigger(InteractionOutcome::Pickup(msg.0));
         }
         Ok(())
     }

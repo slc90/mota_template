@@ -93,15 +93,16 @@ impl Floor<'_, '_> {
         &mut self,
         id: Entity,
         control: &mut HeroControl,
+        origin: &GridPosition,
         mut targets: VecDeque<InstanceHandle>,
     ) {
         if let Some(target) = targets.pop_front() {
             *control = HeroControl::Interacting;
             self.commands.entity(id).insert(StepInteractions {
+                origin: origin.clone(),
                 current: StepTarget::Contact(target),
                 remaining: targets,
             });
-            self.contacts.write(Interact(target));
         }
     }
 
@@ -130,7 +131,7 @@ impl Floor<'_, '_> {
         let target = self.adjacent(from, direction)?;
         let (blocked, targets) = self.inspect(&target, Passage::OnBump);
         if blocked {
-            self.interact(id, control, targets);
+            self.interact(id, control, from, targets);
             return None;
         }
         *control = HeroControl::Moving;
@@ -224,11 +225,11 @@ pub fn advance(
     step.elapsed += time.delta();
     while step.elapsed >= step.duration {
         let rest = step.elapsed - step.duration;
-        *position = step.target.clone();
+        let origin = std::mem::replace(&mut *position, step.target.clone());
         let (_, targets) = floor.inspect(&position, Passage::OnEnter);
         if !targets.is_empty() {
             floor.commands.entity(id).remove::<WalkStep>();
-            floor.interact(id, &mut control, targets);
+            floor.interact(id, &mut control, &origin, targets);
             return;
         }
         *control = HeroControl::Free;
@@ -251,6 +252,16 @@ pub fn advance(
                 .remove::<(WalkStep, DirectionKeys)>();
             return;
         }
+    }
+}
+
+/// 等本步交互的准备工作完成，再将第一个目标交给事件系统。
+pub fn begin_interaction(
+    step: Single<&StepInteractions, Added<StepInteractions>>,
+    mut contacts: MessageWriter<Interact>,
+) {
+    if let StepTarget::Contact(target) = step.current {
+        contacts.write(Interact(target));
     }
 }
 
