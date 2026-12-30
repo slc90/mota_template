@@ -5196,6 +5196,7 @@ dependencies = [
  "bevy_brp_extras",
  "bevy_brp_runtime",
  "bevy_remote",
+ "mota_characters",
  "mota_game_world",
  "mota_grid",
  "mota_map_index",

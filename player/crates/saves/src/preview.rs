@@ -74,7 +74,7 @@ fn show(world: &mut World, slot: u16) -> Result<Preview> {
     let cell = CellSize(world.resource::<CellSize>().0);
     for (original, sprite) in sprites {
         let object = source.entity(original);
-        if object.contains::<CharacterDefinition>() {
+        if let Some(definition) = object.get::<CharacterDefinition>() {
             if let Some(mut image) = world.get_mut::<Sprite>(sprite) {
                 if original != hero.id() {
                     image
@@ -82,7 +82,7 @@ fn show(world: &mut World, slot: u16) -> Result<Preview> {
                         .set_alpha(PARTY_MODE.companion_alpha(object.contains::<Joined>()));
                 }
                 if let Some(atlas) = image.texture_atlas.as_mut() {
-                    atlas.index = Hero::frame(*object.components::<&Facing>(), 0);
+                    atlas.index = definition.frame(*object.components::<&Facing>(), 0);
                 }
             }
         } else {

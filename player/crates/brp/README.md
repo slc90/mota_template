@@ -13,7 +13,7 @@ src/
 
 ## 切换角色
 
-用 `player/press_key` 发送 `KeyU` 打开角色窗口。`player/state` 返回 `Characters` 和从零开始的选中序号。用方向键选择，按 `Enter` 确认。
+用 `player/press_key` 发送 `KeyU` 打开角色窗口。`player/state` 返回 `Characters` 和从零开始的选中序号。用方向键选择，按 `Enter` 确认。用 `world.query` 查询 `mota_characters::party::Joined` 可以查看已加入的勇士，`mota_characters::definition::Hero` 标记当前操控对象。
 
 ## 技能快捷键
 

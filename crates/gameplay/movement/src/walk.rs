@@ -23,11 +23,6 @@ pub struct WalkStep {
 }
 
 impl WalkStep {
-    /// 行走动画在当前步内的序列位置。
-    pub fn sequence_index(&self) -> usize {
-        Hero::sequence_index(self.progress())
-    }
-
     /// 当前一步行走进度。
     pub fn progress(&self) -> f32 {
         self.elapsed.div_duration_f32(self.duration)
@@ -51,8 +46,12 @@ pub struct Floor<'w, 's> {
         ),
         Without<Hero>,
     >,
-    companions:
-        Query<'w, 's, &'static GridPosition, (With<mota_characters::Joined>, Without<Hero>)>,
+    companions: Query<
+        'w,
+        's,
+        (&'static ChildOf, &'static GridPosition),
+        (With<mota_characters::Joined>, Without<Hero>),
+    >,
     contacts: MessageWriter<'w, Interact>,
     commands: Commands<'w, 's>,
 }
@@ -71,11 +70,10 @@ impl Floor<'_, '_> {
     // 只保留本次接触的对象，绘制顺序和 Viewer 图层不参与通行判定。
     fn inspect(&self, cell: &GridPosition, mode: Passage) -> (bool, VecDeque<InstanceHandle>) {
         let mut targets = VecDeque::new();
-        let Some((_, children)) = self
-            .current
-            .as_ref()
-            .and_then(|root| self.maps.get(root.0).ok())
-        else {
+        let Some(root) = self.current.as_ref() else {
+            return (true, targets);
+        };
+        let Ok((_, children)) = self.maps.get(root.0) else {
             return (true, targets);
         };
         if matches!(
@@ -83,9 +81,8 @@ impl Floor<'_, '_> {
             mota_characters::PartyMode::Independent { blocking: true }
         ) && self
             .companions
-            .iter_many(children.iter())
-            .flatten()
-            .any(|pos| pos.x == cell.x && pos.y == cell.y)
+            .iter()
+            .any(|(parent, pos)| parent.parent() == root.0 && pos.x == cell.x && pos.y == cell.y)
         {
             return (true, targets);
         }

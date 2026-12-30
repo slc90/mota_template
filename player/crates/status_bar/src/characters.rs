@@ -164,10 +164,7 @@ pub(super) fn show(
         ));
         commands.spawn((
             ChildOf(row),
-            crate::status::label(
-                definition.image.name,
-                if selected { gold } else { Color::WHITE },
-            ),
+            crate::status::label(definition.name, if selected { gold } else { Color::WHITE }),
         ));
     }
     Ok(())

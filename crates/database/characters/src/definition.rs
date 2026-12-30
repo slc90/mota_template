@@ -68,16 +68,16 @@ impl Facing {
     }
 }
 
-impl Hero {
+impl CharacterDefinition {
     /// 将行走进度映射到等时长的四向行走序列。
-    pub fn sequence_index(progress: f32) -> usize {
-        let len = HERO_WALK.down.frames.len();
+    pub fn sequence_index(&self, progress: f32) -> usize {
+        let len = self.walk.down.frames.len();
         ((progress * len as f32) as usize).min(len - 1)
     }
 
     /// 按朝向和序列位置取出地图帧，停步时使用首帧。
-    pub fn frame(facing: Facing, index: usize) -> usize {
-        let walk = &HERO_WALK;
+    pub fn frame(&self, facing: Facing, index: usize) -> usize {
+        let walk = self.walk;
         let cycle = match facing {
             Facing::Down => &walk.down,
             Facing::Left => &walk.left,
@@ -129,7 +129,9 @@ pub struct LevelUp {
 /// 角色的初始外观、属性与成长规则。
 #[derive(Component, Clone, Copy)]
 pub struct CharacterDefinition {
-    /// 原始图片。
+    /// 游戏中显示的姓名。
+    pub name: &'static str,
+    /// 正面图片。
     pub image: ImageInfo,
     walk: &'static HeroWalk,
     /// 每格耗时。
@@ -164,7 +166,7 @@ impl CharacterDefinition {
 impl ObjectDefinition for CharacterDefinition {
     fn scene(self) -> impl Scene {
         let Self {
-            image,
+            name,
             walk,
             duration,
             level,
@@ -177,7 +179,7 @@ impl ObjectDefinition for CharacterDefinition {
             ..
         } = self;
         bsn! {
-            Name({image.name}) InteractiveLayer RenderOrder::Normal(30)
+            Name({name}) InteractiveLayer RenderOrder::Normal(30)
             template(move |_| Ok(self))
             template(move |_| Ok(duration))
             template(move |_| Ok(level))
@@ -208,6 +210,7 @@ pub struct Warrior;
 impl DatabaseObject for Warrior {
     type Definition = CharacterDefinition;
     const DEFINITION: CharacterDefinition = CharacterDefinition {
+        name: "勇士",
         image: HERO,
         walk: &HERO_WALK,
         duration: DEFAULT_STEP,
@@ -252,6 +255,7 @@ pub struct Maiden;
 impl DatabaseObject for Maiden {
     type Definition = CharacterDefinition;
     const DEFINITION: CharacterDefinition = CharacterDefinition {
+        name: "女子",
         image: mota_image::characters::MAIDEN,
         walk: &MAIDEN_WALK,
         health: Health(80),

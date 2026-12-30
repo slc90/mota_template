@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use mota_attributes::*;
+use mota_attributes::Gold;
 use mota_characters::{CharacterDefinition, Hero, Joined};
 use mota_control::{HeroControl, MenuAccess};
 use mota_dialogue::DialogueQueue;
@@ -42,28 +42,12 @@ fn open_start(
         .ok_or_else(|| format!("起始地图「{}」未登记", start.name))?;
     let root = *roots.get(id.0).ok_or("起始地图缺少根实体")?;
     let (hero, parent) = world
-        .query_filtered::<(Entity, &ChildOf), With<Hero>>()
+        .query_filtered::<(Entity, &ChildOf), (With<Hero>, With<CharacterDefinition>)>()
         .single(world)
         .map_err(|_| "应指定一名开局操控的勇士")?;
     if parent.parent() != root {
         return Err(format!("勇士应放置在起始地图「{}」", start.name).into());
     }
-    if world
-        .query::<(
-            &Level,
-            &Health,
-            &Attack,
-            &Defense,
-            &Shield,
-            &Experience,
-            &Gold,
-        )>()
-        .get(world, hero)
-        .is_err()
-    {
-        return Err("起始地图的勇士缺少初始属性".into());
-    }
-
     world.entity_mut(root).insert(Visited);
     world.insert_resource(CurrentMap(root));
     tracing::info!(map_id = id.0, map_name = start.name, "已进入起始地图");

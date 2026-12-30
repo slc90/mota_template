@@ -19,7 +19,12 @@ pub(super) fn animations(
     _: In<Option<Value>>,
     objects: Query<&InstanceHandle>,
     animations: Query<(&ChildOf, &MapAnimation, &Sprite)>,
-    walkers: Query<(&InstanceHandle, &mota_movement::WalkStep, &Children)>,
+    walkers: Query<(
+        &InstanceHandle,
+        &mota_movement::WalkStep,
+        &Children,
+        &mota_characters::CharacterDefinition,
+    )>,
     sprites: Query<&Sprite, With<mota_map_render::MapSprite>>,
 ) -> BrpResult {
     let mut frames = animations
@@ -34,12 +39,12 @@ pub(super) fn animations(
             })
         })
         .collect::<Vec<_>>();
-    for (handle, step, children) in &walkers {
+    for (handle, step, children, definition) in &walkers {
         if let Some(sprite) = sprites.iter_many(children.iter()).flatten().next() {
             frames.push(Frame {
                 map_id: handle.map.0,
                 ordinal: handle.ordinal,
-                sequence_index: step.sequence_index(),
+                sequence_index: definition.sequence_index(step.progress()),
                 atlas_index: sprite.texture_atlas.as_ref().map(|atlas| atlas.index),
             });
         }

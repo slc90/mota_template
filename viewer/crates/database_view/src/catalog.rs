@@ -12,7 +12,7 @@ pub(super) fn browse() -> Database {
             Section::Terrain(c) => section(c, |d| d.name().into(), objects::terrain),
             Section::Monster(c) => section(c, |d| d.name.into(), objects::monster),
             Section::Item(c) => section(c, |d| d.image.name.into(), objects::item),
-            Section::Character(c) => section(c, |d| d.image.name.into(), objects::character),
+            Section::Character(c) => section(c, |d| d.name.into(), objects::character),
             Section::Shop(c) => section(c, |d| d.name.into(), objects::shop),
             Section::Atlas(c) => section(c, pictures::atlas_name, pictures::atlas),
             Section::Animation(c) => section(c, |d| d.name.into(), animation::details),

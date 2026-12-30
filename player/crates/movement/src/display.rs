@@ -4,19 +4,17 @@ use mota_map_render::{MapSprite, SpriteOffset};
 use mota_movement::WalkStep;
 
 pub(super) fn sync(
-    characters: Query<
-        (
-            &Facing,
-            &Children,
-            Option<&WalkStep>,
-            Has<Hero>,
-            Has<Joined>,
-        ),
-        With<CharacterDefinition>,
-    >,
+    characters: Query<(
+        &CharacterDefinition,
+        &Facing,
+        &Children,
+        Option<&WalkStep>,
+        Has<Hero>,
+        Has<Joined>,
+    )>,
     mut sprites: Query<(&mut Sprite, &mut SpriteOffset), With<MapSprite>>,
 ) {
-    for (&facing, children, step, active, joined) in &characters {
+    for (definition, &facing, children, step, active, joined) in &characters {
         let alpha = if active {
             1.
         } else {
@@ -24,7 +22,7 @@ pub(super) fn sync(
         };
         let progress = step.map_or(0., WalkStep::progress);
         let delta = facing.offset().as_vec2() * progress;
-        let frame = Hero::frame(facing, step.map_or(0, WalkStep::sequence_index));
+        let frame = definition.frame(facing, definition.sequence_index(progress));
         for child in children.iter() {
             let Ok((mut sprite, mut offset)) = sprites.get_mut(child) else {
                 continue;
