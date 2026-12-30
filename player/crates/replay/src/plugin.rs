@@ -11,57 +11,39 @@ pub struct ReplayPlugin;
 
 impl Plugin for ReplayPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            Update,
-            (
-                choose.run_if(|screen: Res<Screen>| matches!(*screen, Screen::Title(_))),
+        app.add_observer(choose)
+            .add_systems(
+                Update,
                 (view::input, play)
                     .chain()
-                    .run_if(resource_exists::<Playback>),
+                    .run_if(resource_exists::<Playback>)
+                    .after(player_keyboard::ReadKeyboard)
+                    .before(MapActivity),
             )
-                .chain()
-                .after(player_keyboard::ReadKeyboard)
-                .before(MapActivity),
-        )
-        .add_systems(
-            PostUpdate,
-            view::sync
-                .run_if(resource_exists::<Playback>)
-                .before(bevy::ui::UiSystems::Prepare),
-        );
+            .add_systems(
+                PostUpdate,
+                view::sync
+                    .run_if(resource_exists::<Playback>)
+                    .before(bevy::ui::UiSystems::Prepare),
+            );
     }
 }
 
-fn choose(
-    entry: Single<(Entity, &bevy::picking::hover::Hovered, &mut BackgroundColor), With<OpenReplay>>,
-    mut clicks: MessageReader<PointerClick>,
-    mut commands: Commands,
-) {
-    let (id, hovered, mut color) = entry.into_inner();
-    color.set_if_neq(BackgroundColor(if hovered.0 {
-        Color::srgb_u8(49, 64, 99)
-    } else {
-        Color::srgb_u8(15, 20, 36)
-    }));
-    if clicks
-        .read()
-        .any(|e| e.entity == id && e.button == PointerButton::Primary)
-    {
-        commands.queue(|world: &mut World| {
-            let mut picker = rfd::FileDialog::new()
-                .set_title("播放录像")
-                .add_filter("魔塔录像", &["mrep"]);
-            if let Ok(exe) = std::env::current_exe() {
-                picker = picker.set_directory(exe.with_file_name("replays"));
-            }
-            if let Some(path) = picker.pick_file()
-                && let Err(error) = open(world, &path)
-            {
-                tracing::error!(path = %path.display(), %error, "无法打开录像");
-                fail(world, &error.to_string());
-            }
-        });
-    }
+fn choose(_: On<OpenReplay>, mut commands: Commands) {
+    commands.queue(|world: &mut World| {
+        let mut picker = rfd::FileDialog::new()
+            .set_title("播放录像")
+            .add_filter("魔塔录像", &["mrep"]);
+        if let Ok(exe) = std::env::current_exe() {
+            picker = picker.set_directory(exe.with_file_name("replays"));
+        }
+        if let Some(path) = picker.pick_file()
+            && let Err(error) = open(world, &path)
+        {
+            tracing::error!(path = %path.display(), %error, "无法打开录像");
+            fail(world, &error.to_string());
+        }
+    });
 }
 
 fn open(world: &mut World, path: &Path) -> Result {
@@ -118,5 +100,5 @@ pub(super) fn close(world: &mut World) {
         world.despawn(panel);
     }
     mota_game_world::clear(world);
-    world.insert_resource(Screen::Title(TitleChoice::Start));
+    world.insert_resource(Screen::Title(TitleChoice::Replay));
 }

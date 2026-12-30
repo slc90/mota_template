@@ -12,6 +12,8 @@ pub enum TitleChoice {
     Start,
     /// 从存档继续游玩。
     Load,
+    /// 选择要播放的录像。
+    Replay,
     /// 退出游戏。
     Exit,
 }

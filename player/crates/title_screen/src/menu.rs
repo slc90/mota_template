@@ -8,9 +8,10 @@ const GOLD: Color = Color::srgb_u8(255, 214, 129);
 const INK: Color = Color::srgb_u8(15, 20, 36);
 const LIGHT: Color = Color::srgb_u8(215, 222, 239);
 
-const OPTIONS: [(TitleChoice, &str); 3] = [
+const OPTIONS: [(TitleChoice, &str); 4] = [
     (TitleChoice::Start, "开始游戏"),
     (TitleChoice::Load, "读档"),
+    (TitleChoice::Replay, "播放录像"),
     (TitleChoice::Exit, "退出游戏"),
 ];
 
@@ -35,14 +36,18 @@ pub fn navigate(choice: TitleChoice, action: MenuAction, commands: &mut Commands
                 Screen::Title(choice)
             }
             TitleChoice::Load => Records::open(RecordMode::TitleLoad),
+            TitleChoice::Replay => {
+                commands.trigger(OpenReplay);
+                Screen::Title(choice)
+            }
             TitleChoice::Exit => Screen::Exiting,
         },
         MenuAction::ToggleMenu => Screen::Title(choice),
     }
 }
 
-/// 标题界面的录像入口，独立于方向键选择的菜单项。
-#[derive(Component)]
+/// 玩家在标题菜单中确认「播放录像」，请求打开文件选择窗口。
+#[derive(Event)]
 pub struct OpenReplay;
 
 #[derive(Component)]
@@ -72,7 +77,6 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
         .spawn((
             Node {
                 width: px(396),
-                height: px(416),
                 border: UiRect::all(px(2)),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
@@ -117,28 +121,6 @@ pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>) {
             .entity(background)
             .insert(MenuRow { choice, label });
     }
-    let replay = commands
-        .spawn((
-            OpenReplay,
-            bevy::picking::hover::Hovered::default(),
-            Name::new("OpenReplay"),
-            ChildOf(root),
-            Node {
-                position_type: PositionType::Absolute,
-                bottom: px(108),
-                width: px(236),
-                height: px(56),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(6)),
-                ..default()
-            },
-            BorderColor::all(GOLD),
-            BackgroundColor(INK),
-        ))
-        .id();
-    label(&mut commands, replay, "播放录像", 22., 50., GOLD);
     label(
         &mut commands,
         panel,
