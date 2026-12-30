@@ -38,7 +38,7 @@ pub struct MapSize {
 ///     y: size.height - 1,
 /// };
 /// ```
-#[derive(Component, Reflect, Default, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Component, Reflect, Default, Clone)]
 #[reflect(Component)]
 #[require(GridSize)]
 pub struct GridPosition {

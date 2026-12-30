@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_shops::GOLD_SHOP;
 
 /// 本局全塔金币商店的成功购买次数。
-#[derive(Resource, Default, Reflect)]
+#[derive(serde::Serialize, serde::Deserialize, Clone, Resource, Default, Reflect)]
 #[reflect(Resource)]
 pub struct ShopPurchases(pub(crate) u32);
 

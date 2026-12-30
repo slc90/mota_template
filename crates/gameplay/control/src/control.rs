@@ -23,7 +23,18 @@ pub enum HeroControl {
 }
 
 /// 制作者对游戏内菜单的限制，独立于勇士当前的操作状态。
-#[derive(Resource, Default, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(
+    serde::Serialize,
+    serde::Deserialize,
+    Resource,
+    Default,
+    Reflect,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+)]
 #[reflect(Resource)]
 pub enum MenuAccess {
     /// 自由行动时允许打开菜单。

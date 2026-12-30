@@ -4,7 +4,7 @@ use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
 
 /// 勇士随身携带的物品。
-#[derive(Component, Default, Reflect)]
+#[derive(serde::Serialize, serde::Deserialize, Clone, Component, Default, Reflect)]
 #[reflect(Component)]
 pub struct Inventory {
     /// 未消耗的黄钥匙。

@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+serde.workspace = true
 mota_characters = { path = "../../database/characters" }
 mota_event = { path = "../../event_system/runtime" }
 bevy.workspace = true

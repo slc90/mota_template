@@ -4,12 +4,12 @@ use mota_event::{Action, Describe, GameEvent};
 use std::num::NonZeroU32;
 
 /// 勇士中毒时持有的层数。
-#[derive(Component, Clone, Copy, Reflect)]
+#[derive(serde::Serialize, serde::Deserialize, Component, Clone, Copy, Reflect)]
 #[reflect(Component)]
 pub struct Poison(pub NonZeroU32);
 
 /// 勇士衰弱时持有的层数。
-#[derive(Component, Clone, Copy, Reflect)]
+#[derive(serde::Serialize, serde::Deserialize, Component, Clone, Copy, Reflect)]
 #[reflect(Component)]
 pub struct Weakness(pub NonZeroU32);
 

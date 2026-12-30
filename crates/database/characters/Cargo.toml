@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+serde.workspace = true
 mota_animation = { path = "../animations" }
 mota_appearance = { path = "../appearance" }
 mota_atlas = { path = "../atlases" }

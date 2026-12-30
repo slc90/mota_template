@@ -12,7 +12,18 @@ use mota_object::{DatabaseObject, ObjectDefinition};
 use std::num::NonZeroU32;
 
 /// 角色在地图上的朝向。
-#[derive(Component, Default, Clone, Copy, Reflect, PartialEq, Eq, Debug)]
+#[derive(
+    serde::Serialize,
+    serde::Deserialize,
+    Component,
+    Default,
+    Clone,
+    Copy,
+    Reflect,
+    PartialEq,
+    Eq,
+    Debug,
+)]
 #[reflect(Component)]
 pub enum Facing {
     /// 朝下。

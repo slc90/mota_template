@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+serde.workspace = true
 mota_attributes = { path = "../../database/attributes" }
 mota_characters = { path = "../../database/characters" }
 mota_control = { path = "../control" }

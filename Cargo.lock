@@ -3864,6 +3864,7 @@ dependencies = [
  "bevy",
  "mota_characters",
  "mota_event",
+ "serde",
 ]
 
 [[package]]
@@ -3898,6 +3899,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_details",
+ "serde",
 ]
 
 [[package]]
@@ -3948,6 +3950,7 @@ dependencies = [
  "mota_attributes",
  "mota_image",
  "mota_object",
+ "serde",
 ]
 
 [[package]]
@@ -3964,6 +3967,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_event",
+ "serde",
 ]
 
 [[package]]
@@ -4055,10 +4059,12 @@ name = "mota_game_world"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_ailments",
  "mota_attributes",
  "mota_characters",
  "mota_control",
  "mota_dialogue",
+ "mota_event",
  "mota_grid",
  "mota_inventory",
  "mota_map",
@@ -4066,6 +4072,7 @@ dependencies = [
  "mota_maps",
  "mota_shop_rules",
  "mota_travel",
+ "serde",
  "tracing",
 ]
 
@@ -4074,6 +4081,7 @@ name = "mota_grid"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "serde",
 ]
 
 [[package]]
@@ -4110,6 +4118,7 @@ dependencies = [
  "mota_characters",
  "mota_event",
  "mota_interaction",
+ "serde",
 ]
 
 [[package]]
@@ -4298,6 +4307,7 @@ dependencies = [
  "mota_event",
  "mota_interaction",
  "mota_shops",
+ "serde",
  "tracing",
 ]
 
