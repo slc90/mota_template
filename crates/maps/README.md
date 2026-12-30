@@ -7,7 +7,7 @@ src/
 ├── roles.rs             # 定义机关联动和楼梯连接使用的对象标记
 ├── main_tower.rs        # 编排主塔楼层
 ├── main_tower/          # 主塔
-│   ├── first_floor.rs   # 一楼，绿头怪的不同掉落与五阶段封印红龙的分段血条
+│   ├── first_floor.rs   # 一楼，铁剑、铁盾、霜刃、绿头怪的不同掉落与五阶段封印红龙的分段血条
 │   └── second_floor.rs  # 二楼，毒沼绿头怪附近有解毒药和解衰药水
 ├── underground.rs       # 编排地下楼层与密室分组
 ├── underground/         # 地下区域

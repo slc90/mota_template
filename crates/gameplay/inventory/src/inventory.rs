@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
-use mota_items::Remedy;
+use mota_items::{Gear, Remedy};
 use std::collections::BTreeMap;
 
 /// 勇士随身携带的物品。
@@ -19,6 +19,8 @@ pub struct Inventory {
     pub holy_cross: bool,
     /// 是否持有探知器。
     pub detector: bool,
+    /// 尚未穿戴的装备和件数。
+    pub gear: BTreeMap<Gear, u32>,
     /// 按种类保存尚未用完的解药。
     pub remedies: BTreeMap<Remedy, u32>,
 }
@@ -36,6 +38,8 @@ pub enum Possession {
     YellowKeys(u32),
     /// 祭坛的宝剑。
     Sword,
+    /// 未穿戴的装备及件数。
+    Gear(Gear, u32),
     /// 解药及剩余份数。
     Remedy(Remedy, u32),
 }
@@ -52,6 +56,11 @@ impl Inventory {
         ]
         .into_iter()
         .flatten()
+        .chain(
+            self.gear
+                .iter()
+                .map(|(&item, &count)| Possession::Gear(item, count)),
+        )
         .chain(
             self.remedies
                 .iter()

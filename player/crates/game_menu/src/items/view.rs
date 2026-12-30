@@ -23,6 +23,13 @@ struct Item {
 impl Item {
     fn new(item: Possession, hero: EntityRef) -> Self {
         match item {
+            Possession::Gear(item, count) => Self {
+                name: item.image().name,
+                image: Some(item.image()),
+                count,
+                description: item.slot().name(),
+                usage: "在「装备」菜单中穿戴",
+            },
             Possession::Remedy(kind, count) => Self {
                 name: kind.image().name,
                 image: Some(kind.image()),

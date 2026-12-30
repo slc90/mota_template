@@ -34,6 +34,9 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Hero at (7, 1) { Facing::Down };
             GoldShop at (7, 3);
             Teleporter at (8, 1);
+            IronSword at (6, 1);
+            IronShield at (5, 1);
+            FrostSword at (3, 3);
             RedPotion at [(1,1), (13,13), (5,5)];
             BlueGem at [(13,1), (1,13), (9,5), (3,13)];
             YellowKey at [(1,4), (13,4), (11,13), (6,3), (8,3)];

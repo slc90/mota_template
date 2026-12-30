@@ -18,6 +18,8 @@ pub struct ItemEffect(#[viewer("作用")] pub Effect);
 /// 这座塔中的道具效果及其数值。
 #[derive(Clone, Copy)]
 pub enum Effect {
+    /// 放入背包，穿戴后获得属性加成。
+    Gear(crate::Gear),
     /// 放入背包，使用时解除对应异常状态。
     Remedy(crate::Remedy),
     /// 开启一扇黄门。
@@ -37,6 +39,7 @@ pub enum Effect {
 impl fmt::Display for Effect {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Gear(item) => write!(f, "{}，穿戴后{}", item.slot().name(), item.bonus()),
             Self::Remedy(kind) => f.write_str(kind.description()),
             Self::UnlockYellowDoor => f.write_str("开启一扇黄门"),
             Self::Health(value) => write!(f, "生命 +{value}"),

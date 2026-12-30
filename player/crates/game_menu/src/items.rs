@@ -11,6 +11,7 @@ enum Category {
     Treasure,
     Keys,
     Story,
+    Equipment,
     Remedies,
 }
 
@@ -21,6 +22,7 @@ impl Category {
             Self::Treasure => "宝物",
             Self::Keys => "钥匙",
             Self::Story => "剧情物品",
+            Self::Equipment => "装备",
             Self::Remedies => "解药",
         }
     }
@@ -34,6 +36,7 @@ impl Category {
                     }
                     Possession::YellowKeys(_) => Self::Keys,
                     Possession::Sword => Self::Story,
+                    Possession::Gear(..) => Self::Equipment,
                     Possession::Remedy(..) => Self::Remedies,
                 }
     }
@@ -46,6 +49,7 @@ fn categories(bag: &Inventory) -> impl Iterator<Item = Category> {
         Category::Treasure,
         Category::Keys,
         Category::Story,
+        Category::Equipment,
         Category::Remedies,
     ]
     .into_iter()

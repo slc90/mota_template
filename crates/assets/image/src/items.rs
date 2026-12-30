@@ -2,6 +2,24 @@
 
 use crate::ImageInfo;
 
+/// 铁剑。
+pub const IRON_SWORD: ImageInfo = ImageInfo {
+    name: "铁剑",
+    image: crate::embed_image!("items/iron_sword.png"),
+};
+
+/// 霜刃。
+pub const FROST_SWORD: ImageInfo = ImageInfo {
+    name: "霜刃",
+    image: crate::embed_image!("items/frost_sword.png"),
+};
+
+/// 铁盾。
+pub const IRON_SHIELD: ImageInfo = ImageInfo {
+    name: "铁盾",
+    image: crate::embed_image!("items/iron_shield.png"),
+};
+
 /// 黄钥匙图片。
 pub const YELLOW_KEY: ImageInfo = ImageInfo {
     name: "黄钥匙",
