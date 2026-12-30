@@ -76,7 +76,7 @@ components! {
 }
 
 impl Snapshot {
-    /// 在本局暂停且勇士可自由行动时采集，不推进游戏事件。
+    /// 在手动存档或本步交互尚未入队时采集，不推进游戏事件。
     pub fn capture(world: &mut World) -> Result<Self> {
         world.flush();
         let events = EventSnapshot::capture(world)?;
@@ -115,6 +115,23 @@ impl Snapshot {
             purchases: world.resource::<ShopPurchases>().clone(),
             access: *world.resource::<MenuAccess>(),
         })
+    }
+
+    /// 落脚交互在移动完成后才发起，撤回时应回到迈出这一步前的方格。
+    pub(super) fn before_step(
+        world: &mut World,
+        hero: InstanceHandle,
+        origin: GridPosition,
+    ) -> Result<Self> {
+        let mut snapshot = Self::capture(world)?;
+        let (_, position) = snapshot
+            .components
+            .positions
+            .iter_mut()
+            .find(|(id, _)| *id == hero)
+            .ok_or("撤回记录缺少勇士位置")?;
+        *position = origin;
+        Ok(snapshot)
     }
 
     /// 用快照重建本局。发生恢复错误时，调用方结束游戏。

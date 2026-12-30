@@ -3,8 +3,10 @@
 mod session;
 mod snapshot;
 mod storage;
+mod undo;
 
 pub use storage::{SaveDirectory, SavedGame};
 
 pub use session::{clear, start};
 pub use snapshot::Snapshot;
+pub use undo::{UndoPlugin, undo};
