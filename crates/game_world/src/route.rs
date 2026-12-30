@@ -1,8 +1,6 @@
 use crate::{Replay, Step, checkpoint::Checkpoint};
 use bevy::prelude::*;
 use mota_characters::Hero;
-use mota_grid::GridPosition;
-use mota_map_index::InstanceHandle;
 
 /// 正在回放的路线。第 0 步是录像起点，每完成一次操作缓存一份局内快照。
 #[derive(Resource)]
@@ -63,8 +61,6 @@ impl Route {
 }
 
 fn capture(world: &mut World) -> Result<Checkpoint> {
-    let (hero, &id, pos) = world
-        .query_filtered::<(Entity, &InstanceHandle, &GridPosition), With<Hero>>()
-        .single(world)?;
-    Checkpoint::capture(world, hero, id, pos.clone())
+    let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+    Checkpoint::current(world, hero)
 }

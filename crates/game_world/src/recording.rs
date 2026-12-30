@@ -26,6 +26,8 @@ pub enum Step {
     Face(Facing),
     /// 使用楼层传送器前往指定楼层。
     Teleport(MapId),
+    /// 从背包使用一份解药。
+    UseRemedy(mota_items::Remedy),
 }
 
 /// 从一份独立游戏进度开始的录像。
@@ -113,6 +115,11 @@ impl Recording {
 
     pub(super) fn mark(&mut self) {
         self.undo.push(self.steps().saturating_sub(1));
+    }
+
+    pub(super) fn used_remedy(&mut self, kind: mota_items::Remedy) {
+        self.replay.steps.push(Step::UseRemedy(kind));
+        self.mark();
     }
 
     pub(super) fn rewind(world: &mut World) -> Result {

@@ -21,6 +21,7 @@ mota_dialogue = { path = "../gameplay/dialogue" }
 mota_grid = { path = "../grid" }
 mota_interaction = { path = "../gameplay/interaction" }
 mota_inventory = { path = "../gameplay/inventory" }
+mota_items = { path = "../database/items" }
 mota_map = { path = "../map_system/layout" }
 mota_map_index = { path = "../map_system/index" }
 mota_movement = { path = "../gameplay/movement" }

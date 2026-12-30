@@ -1,4 +1,6 @@
-//! 勇士持有的物品和持有条件。
+//! 勇士的随身物品、持有条件和解药使用规则。
 
 mod inventory;
+mod remedy;
 pub use inventory::*;
+pub use remedy::Treatment;

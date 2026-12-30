@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 serde.workspace = true
+mota_ailments = { path = "../ailments" }
 mota_characters = { path = "../../database/characters" }
 mota_items = { path = "../../database/items" }
 mota_event = { path = "../../event_system/runtime" }

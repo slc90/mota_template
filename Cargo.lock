@@ -4090,6 +4090,7 @@ dependencies = [
  "mota_grid",
  "mota_interaction",
  "mota_inventory",
+ "mota_items",
  "mota_map",
  "mota_map_index",
  "mota_maps",
@@ -4141,6 +4142,7 @@ name = "mota_inventory"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_ailments",
  "mota_characters",
  "mota_event",
  "mota_interaction",

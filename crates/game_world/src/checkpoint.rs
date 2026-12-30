@@ -61,6 +61,14 @@ fn current(world: &World, root: Entity) -> Option<&Arc<Layer>> {
 }
 
 impl Checkpoint {
+    /// 勇士停在当前格时，直接以此处为恢复位置。
+    pub(super) fn current(world: &mut World, hero: Entity) -> Result<Self> {
+        let (&id, pos) = world
+            .entity(hero)
+            .components::<(&InstanceHandle, &GridPosition)>();
+        Self::capture(world, hero, id, pos.clone())
+    }
+
     pub(super) fn capture(
         world: &mut World,
         hero: Entity,

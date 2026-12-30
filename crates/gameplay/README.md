@@ -9,7 +9,7 @@ gameplay/
 ├── dialogue/     # 剧情对话
 ├── doors/        # 开门规则
 ├── interaction/  # 地图交互
-├── inventory/    # 勇士背包
+├── inventory/    # 勇士背包与解药使用
 ├── items/        # 道具拾取
 ├── movement/     # 移动规则
 ├── shops/        # 金币商店交易

@@ -48,6 +48,26 @@ impl UndoHistory {
     pub fn can_undo(&self) -> bool {
         !self.0.is_empty()
     }
+
+    fn push(&mut self, before: UndoPoint, auto_undo: bool) {
+        self.0.push_back(before);
+        // 战败时本步会立即出队，不占用手动撤回的名额。
+        if !auto_undo && self.0.len() > MAX_UNDO_STEPS {
+            self.0.pop_front();
+        }
+    }
+}
+
+// 物品页确认用药时勇士停在原地，没有移动交互的起点和目标。
+pub(super) fn record_current(world: &mut World, hero: Entity) -> Result {
+    let before = UndoPoint {
+        checkpoint: Checkpoint::current(world, hero)?,
+        music: *world.resource::<BackgroundMusic>(),
+    };
+    world
+        .get_resource_or_init::<UndoHistory>()
+        .push(before, false);
+    Ok(())
 }
 
 // 同一步可能接触多个对象。只有第一个符合设置的结果会取走快照。
@@ -120,13 +140,9 @@ fn record(
         && matches!(*outcome, InteractionOutcome::Battle(_))
         && *control == HeroControl::Defeated;
     if let Some(before) = pending.before.take() {
-        history.0.push_back(before);
+        history.push(before, auto_undo);
         if let Some(mut recording) = recording {
             recording.mark();
-        }
-        // 战败时本步会立即出队，不占用手动撤回的名额。
-        if !auto_undo && history.0.len() > MAX_UNDO_STEPS {
-            history.0.pop_front();
         }
         tracing::debug!(
             map_id = source.map.0,

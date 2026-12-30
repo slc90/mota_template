@@ -2,6 +2,7 @@
 
 mod checkpoint;
 mod recording;
+mod remedy;
 mod route;
 mod session;
 mod snapshot;
@@ -9,6 +10,7 @@ mod storage;
 mod undo;
 
 pub use recording::{Recording, RecordingPlugin, Replay, Step};
+pub use remedy::use_remedy;
 pub use route::Route;
 pub use storage::{SaveDirectory, SavedGame};
 
