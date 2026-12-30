@@ -31,6 +31,13 @@ pub(super) fn spawn(
             color,
         ));
     }
+    let (energy, capacity) = values.skills.energy();
+    commands.spawn(row(
+        bar,
+        super::label("能量", Color::srgb_u8(188, 207, 239)),
+        format!("{energy}/{capacity}"),
+        Color::srgb_u8(113, 224, 255),
+    ));
     let key = images.image(YELLOW_KEY).ok_or("状态栏黄钥匙图片未加载")?;
     commands.spawn(row(
         bar,
@@ -49,7 +56,7 @@ pub(super) fn spawn(
     Ok(())
 }
 
-fn row(bar: Entity, caption: impl Bundle, value: u32, color: Color) -> impl Bundle {
+fn row(bar: Entity, caption: impl Bundle, value: impl ToString, color: Color) -> impl Bundle {
     (
         ChildOf(bar),
         Pickable::IGNORE,

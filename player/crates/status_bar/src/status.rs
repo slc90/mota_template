@@ -1,6 +1,7 @@
 mod ailments;
 mod attributes;
 mod equipment;
+mod skills;
 
 use bevy::{prelude::*, text::FontSize};
 use mota_ailments::{Curse, Poison, Slowness, Weakness};
@@ -22,6 +23,7 @@ pub(super) struct Values {
     experience: u32,
     gold: u32,
     keys: u32,
+    skills: mota_battle::BattleSkills,
     equipment: [Option<Gear>; Slot::ALL.len()],
     poison: Option<u32>,
     weakness: Option<u32>,
@@ -34,6 +36,7 @@ impl Values {
         let equipped = hero.get::<Equipped>()?;
         let stats = equipped.stats(hero);
         Some(Self {
+            skills: hero.get::<mota_battle::BattleSkills>()?.clone(),
             equipment: Slot::ALL.map(|slot| equipped.get(slot)),
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,

@@ -5447,6 +5447,7 @@ dependencies = [
  "bevy_widgetry",
  "mota_ailments",
  "mota_attributes",
+ "mota_battle",
  "mota_characters",
  "mota_grid",
  "mota_image",

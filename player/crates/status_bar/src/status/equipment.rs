@@ -79,5 +79,5 @@ pub(super) fn spawn(
         };
         commands.spawn((ChildOf(row), label(name, color)));
     }
-    Ok(())
+    super::skills::spawn(commands, bar, images, &values.skills)
 }
