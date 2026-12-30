@@ -10,6 +10,10 @@ use std::{
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct EventSchedule(pub TypeId);
 
+/// 推进一次游戏规则。回放跳转时可以在一次画面更新内重复运行。
+#[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct GameTick;
+
 /// 接收游戏消息，允许输入和移动在当帧将消息送入流程。
 #[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct ReceiveEvents;
@@ -125,7 +129,7 @@ pub(crate) fn install<M: SaveEvent>(app: &mut App, count: usize) {
             count,
         })
         .add_systems(
-            Update,
+            GameTick,
             (
                 (|incoming: Res<Messages<M>>, mut active: ResMut<Active<M>>| {
                     active.receive(&incoming);

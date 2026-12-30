@@ -31,6 +31,12 @@ fn input(change: Res<KeyChange>, mut writer: MessageWriter<MoveInput>) {
     });
 }
 
+/// 将本次输入交给移动规则。键盘和回放共用同一个消息游标。
+pub fn apply_movement(world: &mut World) -> Result {
+    world.run_system_cached(walk::handle)?;
+    Ok(())
+}
+
 /// 本帧事件和场景切换结束后再决定能否继续走。
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FinishMovement;
@@ -53,16 +59,16 @@ impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<MoveInput>()
             .add_observer(walk::on_placement)
-            .add_systems(HandleInput, (input, walk::handle).chain())
+            .add_systems(HandleInput, (input, apply_movement).chain())
             .add_systems(
-                Update,
+                mota_event::GameTick,
                 (release_focus, walk::advance, walk::begin_interaction)
                     .chain()
                     .before(mota_event::ReceiveEvents)
                     .in_set(player_lifecycle::MapActivity),
             )
             .add_systems(
-                Update,
+                mota_event::GameTick,
                 walk::finish
                     .after(mota_event::AdvanceEvents)
                     .in_set(FinishMovement)

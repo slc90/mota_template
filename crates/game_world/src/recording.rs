@@ -135,8 +135,10 @@ pub struct RecordingPlugin;
 
 impl Plugin for RecordingPlugin {
     fn build(&self, app: &mut App) {
-        app.add_observer(movement)
-            .add_systems(Update, choices.before(mota_event::AdvanceEvents));
+        app.add_observer(movement).add_systems(
+            mota_event::GameTick,
+            choices.before(mota_event::AdvanceEvents),
+        );
     }
 }
 

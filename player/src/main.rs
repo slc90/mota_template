@@ -88,17 +88,22 @@ fn run() -> Result<AppExit> {
     mota_game_flows::install_events(&mut app)?;
     app.add_systems(
         Update,
+        (|world: &mut World| world.run_schedule(mota_event::GameTick))
+            .after(player_keyboard::ReadKeyboard)
+            .before(player_lifecycle::MapActivity),
+    );
+    app.add_systems(
+        mota_event::GameTick,
         finish_game
             .in_set(player_lifecycle::MapActivity)
             .after(player_movement::FinishMovement),
     );
     app.add_systems(
-        Update,
+        mota_event::GameTick,
         mota_travel::travel
             .in_set(player_lifecycle::MapActivity)
             .after(mota_event::AdvanceEvents)
             .before(player_movement::FinishMovement)
-            .before(mota_map_render::AnimateMap)
             .run_if(mota_travel::travel_pending),
     );
     app.add_systems(StartGame, mota_game_world::start.pipe(finish_start));

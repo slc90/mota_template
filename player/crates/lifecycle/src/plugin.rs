@@ -8,7 +8,14 @@ impl Plugin for LifecyclePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Screen::Title(TitleChoice::Start))
             .configure_sets(Update, MapActivity.run_if(resource_equals(Screen::Playing)))
-            .configure_sets(Update, mota_event::AdvanceEvents.in_set(MapActivity))
+            .configure_sets(
+                mota_event::GameTick,
+                MapActivity.run_if(resource_equals(Screen::Playing)),
+            )
+            .configure_sets(
+                mota_event::GameTick,
+                mota_event::AdvanceEvents.in_set(MapActivity),
+            )
             .add_systems(Last, exit);
     }
 }
