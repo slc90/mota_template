@@ -16,6 +16,9 @@ pub(super) struct Panel;
 pub(super) struct Track;
 
 #[derive(Component)]
+pub(super) struct Rail;
+
+#[derive(Component)]
 pub(super) struct Fill;
 
 #[derive(Component)]
@@ -106,9 +109,10 @@ pub(super) fn spawn(world: &mut World) {
     let track = world
         .spawn((
             Track,
-            Hovered::default(),
             ChildOf(panel),
             Node {
+                // 两端都留出半个滑块的命中范围，长录像也能直接点到首尾。
+                padding: UiRect::horizontal(px(8)),
                 height: px(36),
                 width: percent(100),
                 align_items: AlignItems::Center,
@@ -118,6 +122,7 @@ pub(super) fn spawn(world: &mut World) {
         .id();
     let rail = world
         .spawn((
+            Rail,
             ChildOf(track),
             Pickable::IGNORE,
             Node {
@@ -175,10 +180,12 @@ pub(super) fn input(
     mut drags: MessageReader<PointerDrag>,
     mut ends: MessageReader<PointerDragEnd>,
     buttons: Query<&ButtonAction>,
-    track: Single<(Entity, &ComputedNode, &UiGlobalTransform), With<Track>>,
+    track: Single<Entity, With<Track>>,
+    rail: Single<(&ComputedNode, &UiGlobalTransform), With<Rail>>,
     mut commands: Commands,
 ) {
-    let (id, node, transform) = *track;
+    let id = *track;
+    let (node, transform) = *rail;
     let target = |pos: Vec2| {
         let physical = pos / node.inverse_scale_factor();
         let offset = node.normalize_point(*transform, physical)?;

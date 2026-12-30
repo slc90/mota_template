@@ -76,17 +76,19 @@ fn open(world: &mut World, path: &Path) -> Result {
 }
 
 fn play(world: &mut World) {
-    let Some(mut playback) = world.remove_resource::<Playback>() else {
+    if !world.contains_resource::<Playback>() {
         return;
-    };
+    }
     let frame = *world.resource::<Time>();
-    let result = playback.update(world);
+    let result = world.resource_scope(|world, mut playback: Mut<Playback>| playback.update(world));
+    // 每个 GameTick 只看到本次推进的时间。还原整帧时间供地图动画使用。
     world.insert_resource(frame);
     if let Err(error) = result {
         tracing::error!(step = world.resource::<Route>().completed(), %error, "回放失败");
         fail(world, &error.to_string());
         return;
     }
+    let playback = world.resource::<Playback>();
     let speed = if playback.paused || playback.dragging {
         0.
     } else {
@@ -95,7 +97,6 @@ fn play(world: &mut World) {
     world
         .resource_mut::<Time<Virtual>>()
         .set_relative_speed(speed);
-    world.insert_resource(playback);
 }
 
 fn fail(world: &mut World, reason: &str) {

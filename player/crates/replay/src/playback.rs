@@ -29,6 +29,7 @@ pub(super) struct Playback {
     remaining: Duration,
     single: bool,
     pub seek: Option<usize>,
+    catching_up: Option<usize>,
 }
 
 #[derive(Component, Clone, Copy)]
@@ -81,6 +82,16 @@ impl Playback {
     pub fn update(&mut self, world: &mut World) -> Result {
         if let Some(target) = self.seek.take() {
             self.seek_to(world, target)?;
+        }
+        if let Some(target) = self.catching_up {
+            // 首次跳转需要补算从未播放过的步骤。长路线分帧处理，拖动时可随时改选目标。
+            for _ in 0..128 {
+                if world.resource::<Route>().completed() >= target {
+                    self.catching_up = None;
+                    break;
+                }
+                self.advance(world, Duration::from_secs(1), true)?;
+            }
         } else if !self.paused && !self.dragging {
             let mut budget = world.resource::<Time>().delta();
             while !budget.is_zero() && !self.paused {
@@ -98,7 +109,7 @@ impl Playback {
 
     fn seek_to(&mut self, world: &mut World, target: usize) -> Result {
         let previous = world.resource::<CurrentMap>().0;
-        let restored = Route::restore(world, target)?;
+        Route::restore(world, target)?;
         let current = world.resource::<CurrentMap>().0;
         if previous != current {
             mota_map_render::hide_map(world, previous);
@@ -106,15 +117,7 @@ impl Playback {
         mota_map_render::show_map(world, current)?;
         self.single = false;
         self.phase = Phase::Ready;
-        // 未看过的部分只执行规则，省略动作和阅读等待。
-        for _ in restored..target {
-            loop {
-                self.advance(world, Duration::from_secs(1), true)?;
-                if matches!(self.phase, Phase::Ready) {
-                    break;
-                }
-            }
-        }
+        self.catching_up = Some(target);
         Ok(())
     }
 
