@@ -1,7 +1,5 @@
-mod frame;
-
+use crate::checkpoint::{self, Checkpoint};
 use bevy::prelude::*;
-use frame::Frame;
 use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
@@ -28,7 +26,7 @@ pub struct AutoUndoDefeat;
 
 impl Plugin for UndoPlugin {
     fn build(&self, app: &mut App) {
-        app.add_observer(frame::removed)
+        app.add_observer(checkpoint::removed)
             .add_observer(prepare)
             .add_observer(record)
             .add_systems(PostUpdate, discard_unused);
@@ -37,7 +35,7 @@ impl Plugin for UndoPlugin {
 
 /// 本局可逐次撤回的交互记录，独立于手动存档。
 #[derive(Resource, Default)]
-pub struct UndoHistory(VecDeque<Frame>);
+pub struct UndoHistory(VecDeque<Checkpoint>);
 
 impl UndoHistory {
     /// 玩家当前是否有可撤回的交互。
@@ -48,16 +46,20 @@ impl UndoHistory {
 
 // 同一步可能接触多个对象。只有第一个符合设置的结果会取走快照。
 #[derive(Component)]
-struct Pending {
+pub(super) struct Pending {
     targets: Vec<InstanceHandle>,
-    before: Option<Frame>,
+    before: Option<Checkpoint>,
 }
 
 fn prepare(
     added: On<Insert<StepInteractions>>,
+    route: Option<Res<crate::Route>>,
     heroes: Query<(&InstanceHandle, &StepInteractions), With<Hero>>,
     mut commands: Commands,
 ) -> Result {
+    if route.is_some() {
+        return Ok(());
+    }
     let entity = added.entity;
     let (&hero, step) = heroes.get(entity)?;
     let StepTarget::Contact(first) = step.current else {
@@ -68,8 +70,8 @@ fn prepare(
         .chain(step.remaining.iter().copied())
         .collect();
     // 在发出第一个 Interact 之前采集，否则恢复时会再次执行本次交互。
-    commands.queue(
-        move |world: &mut World| match Frame::capture(world, entity, hero, origin) {
+    commands.queue(move |world: &mut World| {
+        match Checkpoint::capture(world, entity, hero, origin) {
             Ok(before) => {
                 world.init_resource::<UndoHistory>();
                 world.entity_mut(entity).insert(Pending {
@@ -81,8 +83,8 @@ fn prepare(
                 tracing::error!(%error, "无法记录交互前的游戏进度");
                 world.write_message(AppExit::error());
             }
-        },
-    );
+        }
+    });
     Ok(())
 }
 

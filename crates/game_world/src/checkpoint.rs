@@ -1,5 +1,5 @@
-use super::{AutoUndoDefeat, Pending};
 use crate::snapshot::{self, ChangedStored, Components, Floor, Globals, Stored};
+use crate::undo::{AutoUndoDefeat, Pending};
 use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_control::HeroControl;
@@ -9,7 +9,7 @@ use mota_travel::Visited;
 use std::{collections::HashMap, sync::Arc};
 
 // 楼层根实体和勇士在一局内始终存在。读档时随旧局清空这些引用。
-pub(super) struct Frame {
+pub(super) struct Checkpoint {
     hero: Entity,
     id: InstanceHandle,
     attributes: Components,
@@ -39,7 +39,7 @@ pub(super) fn removed(
     }
 }
 
-// 仅在采集和撤回时运行。缓存系统的上次运行时刻就是变化检测的起点。
+// 仅在采集和恢复时运行。缓存系统的上次运行时刻就是变化检测的起点。
 fn invalidate(
     changed: Query<&ChildOf, (With<InstanceHandle>, Without<Hero>, ChangedStored)>,
     reordered: Query<Entity, (With<MapId>, Changed<Children>)>,
@@ -60,7 +60,7 @@ fn current(world: &World, root: Entity) -> Option<&Arc<Layer>> {
         .filter(|layer| layer.floor.visited == world.get::<Visited>(root).is_some())
 }
 
-impl Frame {
+impl Checkpoint {
     pub(super) fn capture(
         world: &mut World,
         hero: Entity,
@@ -94,7 +94,7 @@ impl Frame {
         })
     }
 
-    pub(super) fn restore(self, world: &mut World) -> Result {
+    pub(super) fn restore(&self, world: &mut World) -> Result {
         mota_event::clear_events(world);
         world.run_system_cached(invalidate)?;
         let changed: Vec<_> = self
@@ -116,15 +116,23 @@ impl Frame {
             .apply(world, &HashMap::from([(self.id, self.hero)]))?;
         world
             .entity_mut(self.hero)
-            .remove::<(Pending, AutoUndoDefeat)>()
+            .remove::<(
+                Pending,
+                AutoUndoDefeat,
+                mota_control::ControlOwner,
+                mota_shop_rules::ShopVisit,
+                mota_interaction::StepInteractions,
+                mota_movement::WalkStep,
+                mota_movement::DirectionKeys,
+            )>()
             .insert(HeroControl::Free);
         let root = world
             .get::<ChildOf>(self.hero)
-            .ok_or("撤回后勇士没有所属楼层")?
+            .ok_or("恢复后勇士没有所属楼层")?
             .parent();
         world.insert_resource(CurrentMap(root));
         let roots: Vec<_> = self.floors.iter().map(|(root, _)| *root).collect();
-        self.globals.restore(world, &roots)
+        self.globals.clone().restore(world, &roots)
     }
 }
 

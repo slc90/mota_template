@@ -23,7 +23,7 @@ pub struct Snapshot {
 }
 
 // 存档和撤回共用本局资源与未完成事件的读写。
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub(super) struct Globals {
     purchases: ShopPurchases,
     access: MenuAccess,

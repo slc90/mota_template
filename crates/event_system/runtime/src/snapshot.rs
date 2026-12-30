@@ -17,7 +17,7 @@ pub trait SaveEvent: GameEvent {
 }
 
 /// 按流程注册顺序保存的队列，每一项由对应消息类型负责读写。
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct EventSnapshot(Vec<Vec<u8>>);
 
 #[derive(Serialize, Deserialize)]

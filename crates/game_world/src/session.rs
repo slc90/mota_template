@@ -81,6 +81,7 @@ fn begin_game(world: &mut World, hero: Entity) {
 
 /// 结束本局，随各层根实体一起清理地图对象和勇士。
 pub fn clear(world: &mut World) {
+    world.remove_resource::<crate::Route>();
     world.remove_resource::<crate::Recording>();
     world.remove_resource::<crate::UndoHistory>();
     mota_event::clear_events(world);
