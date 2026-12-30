@@ -83,7 +83,7 @@ pub(super) fn draw(
             ..default()
         },
     );
-    let gain = |commands: &mut Commands, label, field, value: Option<u64>, color| {
+    let gain = |commands: &mut Commands, label, field, value: Option<i128>, color| {
         stat(
             commands,
             gains,
@@ -94,7 +94,13 @@ pub(super) fn draw(
             152.,
         );
     };
-    gain(commands, "临界", Stat::Critical, prediction.critical, CYAN);
+    gain(
+        commands,
+        "临界",
+        Stat::Critical,
+        prediction.critical.map(i128::from),
+        CYAN,
+    );
     gain(
         commands,
         "减伤",
