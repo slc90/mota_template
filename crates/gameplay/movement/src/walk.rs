@@ -1,4 +1,4 @@
-use crate::{DirectionKeys, MoveInput};
+use crate::{DirectionKeys, MoveInput, Movement};
 use bevy::{ecs::system::SystemParam, prelude::*};
 use mota_characters::{Facing, Hero, StepDuration};
 use mota_control::HeroControl;
@@ -128,6 +128,7 @@ impl Floor<'_, '_> {
         direction: Facing,
         duration: &StepDuration,
     ) -> Option<WalkStep> {
+        self.commands.trigger(Movement::Step(direction));
         let target = self.adjacent(from, direction)?;
         let (blocked, targets) = self.inspect(&target, Passage::OnBump);
         if blocked {
@@ -187,7 +188,10 @@ pub fn handle(
                 }
             }
             _ if !can_act(*control, dialogue, travel) => continue,
-            MoveInput::Turn => *facing = facing.clockwise(),
+            MoveInput::Turn => {
+                *facing = facing.clockwise();
+                floor.commands.trigger(Movement::Face(*facing));
+            }
             MoveInput::Start(direction) => {
                 *facing = direction;
                 if let Some(step) = floor.step(id, &mut control, position, direction, duration) {

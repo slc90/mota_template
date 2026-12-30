@@ -7,6 +7,7 @@ use bevy_brp_runtime::BrpRuntimePlugin;
 use bevy_remote::{RemoteMethodSystemId, RemoteMethods};
 
 const ANIMATIONS: &str = "player/animations";
+const RECORDING: &str = "player/recording";
 const MAPS: &str = "player/maps";
 const PLACE_HERO: &str = "player/place_hero";
 const STATE: &str = "player/state";
@@ -52,6 +53,7 @@ impl Plugin for PlayerBrpPlugin {
                 .result_schema_for::<Vec<Frame>>(),
             );
         }
+        let recording = app.world_mut().register_system(crate::recording::recording);
         let read = app.world_mut().register_system(state);
         let down = app.world_mut().register_system(key_down);
         let up = app.world_mut().register_system(key_up);
@@ -59,6 +61,7 @@ impl Plugin for PlayerBrpPlugin {
         let list = app.world_mut().register_system(maps);
         let place = app.world_mut().register_system(place_hero);
         let mut methods = app.world_mut().resource_mut::<RemoteMethods>();
+        methods.insert(RECORDING, RemoteMethodSystemId::Instant(recording));
         methods.insert(MAPS, RemoteMethodSystemId::Instant(list));
         methods.insert(PLACE_HERO, RemoteMethodSystemId::Instant(place));
         methods.insert(STATE, RemoteMethodSystemId::Instant(read));
@@ -66,6 +69,11 @@ impl Plugin for PlayerBrpPlugin {
         methods.insert(KEY_UP, RemoteMethodSystemId::Instant(up));
         methods.insert(PRESS_KEY, RemoteMethodSystemId::Instant(press));
 
+        app.register_agent_tool(
+            AgentTool::new("player_recording", RECORDING, "录制游玩路线。勇士停稳后用 start 开始，status 查看步数，save 指定名称保存到 replays 目录并结束录制，cancel 放弃本段。")
+            .params_schema_for::<crate::recording::Request>()
+            .result_schema_for::<crate::recording::Status>(),
+        );
         for (name, method, desc) in [
             ("player_key_down", KEY_DOWN, "按下指定键，保持到松开。"),
             ("player_key_up", KEY_UP, "松开指定键。"),

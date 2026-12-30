@@ -150,6 +150,7 @@ fn run() -> Result<AppExit> {
             .register_type_data::<MonsterDefeated, ReflectMessage>()
             .register_type::<Interact>()
             .register_type_data::<Interact, ReflectMessage>();
+        app.add_plugins(mota_game_world::RecordingPlugin);
         app.add_plugins(player_brp::PlayerBrpPlugin {
             port: config.brp_port,
             render_port: config.brp_render_port,

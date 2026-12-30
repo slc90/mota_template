@@ -90,6 +90,7 @@ fn record(
     outcome: On<InteractionOutcome>,
     hero: Single<(Entity, &HeroControl, &mut Pending)>,
     mut history: ResMut<UndoHistory>,
+    recording: Option<ResMut<crate::Recording>>,
     mut commands: Commands,
 ) {
     let source = match *outcome {
@@ -108,6 +109,9 @@ fn record(
         && *control == HeroControl::Defeated;
     if let Some(before) = pending.before.take() {
         history.0.push_back(before);
+        if let Some(mut recording) = recording {
+            recording.mark();
+        }
         // 战败时本步会立即出队，不占用手动撤回的名额。
         if !auto_undo && history.0.len() > MAX_UNDO_STEPS {
             history.0.pop_front();
@@ -143,6 +147,7 @@ pub fn undo(world: &mut World) -> Result<bool> {
     };
     let remaining = history.0.len();
     before.restore(world)?;
+    crate::Recording::rewind(world)?;
     tracing::debug!(remaining, "已撤回交互");
     Ok(true)
 }

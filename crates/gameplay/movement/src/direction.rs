@@ -12,6 +12,15 @@ pub enum MoveInput {
     Release(Facing),
 }
 
+/// 勇士实际执行的移动操作。连走时每次起步都会发出一次。
+#[derive(Event, Clone, Copy)]
+pub enum Movement {
+    /// 尝试走向相邻格，包括在门前或怪物面前触发交互。
+    Step(Facing),
+    /// 原地转向后的朝向。
+    Face(Facing),
+}
+
 /// 一段连续行走中仍按住的方向，以及尚未用于迈步的最后一次按键。
 #[derive(Component, Reflect, Default)]
 #[reflect(Component)]

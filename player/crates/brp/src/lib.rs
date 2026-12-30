@@ -4,5 +4,6 @@ mod animation;
 mod maps;
 mod methods;
 mod plugin;
+mod recording;
 
 pub use plugin::PlayerBrpPlugin;

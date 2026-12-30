@@ -47,6 +47,9 @@ pub(super) fn place_hero(In(params): In<Option<Value>>, world: &mut World) -> Br
     if *world.resource::<Screen>() != Screen::Playing {
         return Err(invalid("只能在游玩画面切换地图和落点"));
     }
+    if world.contains_resource::<mota_game_world::Recording>() {
+        return Err(invalid("请在开始录像前设置勇士落点"));
+    }
     let landing: Landing = serde_json::from_value(params.unwrap_or_default()).map_err(invalid)?;
     let Landing { map_id, x, y } = landing;
     mota_travel::place_hero(world, MapId(map_id), GridPosition { x, y }).map_err(invalid)?;
