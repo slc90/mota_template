@@ -5421,6 +5421,7 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
  "mota_window",
+ "player_config",
 ]
 
 [[package]]

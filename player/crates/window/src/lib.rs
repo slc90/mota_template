@@ -1,4 +1,4 @@
-//! Player 固定尺寸窗口与游戏画布。
+//! Player 游戏窗口与画布缩放。
 
 mod prompt;
 mod window;

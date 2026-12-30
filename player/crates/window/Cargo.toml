@@ -9,5 +9,6 @@ workspace = true
 
 [dependencies]
 mota_window = { path = "../../../crates/window" }
+player_config = { path = "../config" }
 bevy.workspace = true
 bevy_widgetry.workspace = true
