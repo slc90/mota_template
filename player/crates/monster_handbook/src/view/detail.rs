@@ -76,8 +76,8 @@ pub(super) fn draw(
             CYAN,
         ),
         (
-            "防御",
-            "+1".into(),
+            "+1防",
+            String::new(),
             GREEN,
             "减伤",
             gain(Stat::DefenseSaving, prediction.defense_saving),

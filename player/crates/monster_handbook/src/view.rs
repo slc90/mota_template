@@ -162,8 +162,11 @@ fn stat(commands: &mut Commands, parent: Entity, label: &str, value: String, col
             ..default()
         },
     );
-    let size = 28_f32.min((width - 66.) / (value.chars().count() as f32 * 0.62));
     commands.spawn((ChildOf(row), text(label, 26., color)));
+    if value.is_empty() {
+        return;
+    }
+    let size = 28_f32.min((width - 66.) / (value.chars().count() as f32 * 0.62));
     commands.spawn((
         ChildOf(row),
         Node {
