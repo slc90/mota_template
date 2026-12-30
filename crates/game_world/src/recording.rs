@@ -28,6 +28,8 @@ pub enum Step {
     Teleport(MapId),
     /// 从背包使用一份解药。
     UseRemedy(mota_items::Remedy),
+    /// 穿戴或卸下一件装备。
+    ChangeGear(mota_inventory::GearChange),
 }
 
 /// 从一份独立游戏进度开始的录像。
@@ -117,9 +119,11 @@ impl Recording {
         self.undo.push(self.steps().saturating_sub(1));
     }
 
-    pub(super) fn used_remedy(&mut self, kind: mota_items::Remedy) {
-        self.replay.steps.push(Step::UseRemedy(kind));
-        self.mark();
+    pub(super) fn menu_action(&mut self, step: Step, undoable: bool) {
+        self.replay.steps.push(step);
+        if undoable {
+            self.mark();
+        }
     }
 
     pub(super) fn rewind(world: &mut World) -> Result {

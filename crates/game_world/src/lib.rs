@@ -1,6 +1,7 @@
 //! 创建和清理一局游戏中的常驻实体与资源。
 
 mod checkpoint;
+mod equipment;
 mod recording;
 mod remedy;
 mod route;
@@ -9,6 +10,7 @@ mod snapshot;
 mod storage;
 mod undo;
 
+pub use equipment::change_gear;
 pub use recording::{Recording, RecordingPlugin, Replay, Step};
 pub use remedy::use_remedy;
 pub use route::Route;

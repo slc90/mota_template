@@ -201,6 +201,7 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
         Step::Face(facing) => {
             world.entity_mut(hero).insert(facing);
         }
+        Step::ChangeGear(change) => mota_game_world::change_gear(world, hero, change)?,
         Step::UseRemedy(kind) => {
             if !mota_game_world::use_remedy(world, hero, kind)? {
                 return Err(format!("录像中无法使用{}", kind.image().name).into());

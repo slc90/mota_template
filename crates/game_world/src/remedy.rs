@@ -11,7 +11,7 @@ pub fn use_remedy(world: &mut World, hero: Entity, kind: Remedy) -> Result<bool>
     if !world.contains_resource::<Route>() {
         undo::record_current(world, hero)?;
         if let Some(mut recording) = world.get_resource_mut::<Recording>() {
-            recording.used_remedy(kind);
+            recording.menu_action(crate::Step::UseRemedy(kind), true);
         }
     }
     treatment.apply(world.entity_mut(hero))?;

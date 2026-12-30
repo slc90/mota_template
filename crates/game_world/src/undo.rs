@@ -17,6 +17,7 @@ const AUTO_UNDO_DEFEAT: bool = true;
 const PICKUP: bool = true;
 const UNLOCK: bool = true;
 const PURCHASE: bool = true;
+pub(super) const EQUIPMENT: bool = true;
 
 /// 记录勇士直接触发的交互，后续机关和剧情不单独记录。
 pub struct UndoPlugin;
@@ -58,7 +59,7 @@ impl UndoHistory {
     }
 }
 
-// 物品页确认用药时勇士停在原地，没有移动交互的起点和目标。
+// 菜单中用药或换装时勇士停在原地，没有移动交互的起点和目标。
 pub(super) fn record_current(world: &mut World, hero: Entity) -> Result {
     let before = UndoPoint {
         checkpoint: Checkpoint::current(world, hero)?,
