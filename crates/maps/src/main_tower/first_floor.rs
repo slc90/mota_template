@@ -41,7 +41,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Bat at [(11,4), (2,11), (12,11), (7,6)];
             YellowDoor at [(2,9), (12,9)];
             YellowDoor at (7,9) { CentralGate EventLayer };
-            Dragon at (6, 10) { SealGuardian EventLayer };
+            SealDragon at (6, 10) { SealGuardian EventLayer PhaseBar(7, 14) };
             Stairs at (7, 13) { TowerExit };
             StoryTrigger at (7, 5) { SwordAltar };
         };

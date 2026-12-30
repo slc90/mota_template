@@ -1,7 +1,7 @@
 use crate::{actions::*, conditions::CanInteract, messages::*};
 use bevy::prelude::*;
 use mota_battle::{
-    AdvancePhase, ApplyVictory, FinishBattle, HealthAbove, MonsterDefeated, PhaseCleared,
+    AdvancePhase, ApplyVictory, FinishBattle, HealthAbove, InPhase, MonsterDefeated, PhaseCleared,
     PresentMonster, RemoveMonster, ResolveBattle,
 };
 use mota_dialogue::{DialogueClosed, Say};
@@ -39,6 +39,11 @@ pub fn events() -> Result<EventRegistry> {
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
+    registry.define::<DragonAwakened>(&["红龙封印"], |f| {
+        f.act(Say("红龙张开双翼，下一次交手时它会抢先出击！"));
+        f.wait("对话结束", DialogueClosed);
+        f.act(EndStory);
+    })?;
     registry.define::<DragonSealReleased>(&["红龙封印"], |f| {
         f.act(BackgroundMusic::Stopped);
         f.parallel(
@@ -72,6 +77,12 @@ fn phase_cleared(f: &mut Flow<PhaseCleared>) {
     f.act(PlaySound(mota_sounds::ACTION));
     f.act(ApplyVictory);
     f.act(AdvancePhase);
+    let awakening = 3;
+    f.when(
+        format!("封印红龙进入第 {awakening} 阶段"),
+        All((Source(SealGuardian), InPhase(awakening))),
+        |f| f.act(story::<DragonAwakened>()),
+    );
     f.act(FinishBattle);
 }
 

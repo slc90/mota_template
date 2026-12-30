@@ -7,7 +7,7 @@ src/
 ├── special.rs     # 声明 SpecialAttribute 并导出各属性类型
 ├── special/       # 每种属性一个文件，另有战斗、落脚和战后共用的数据
 ├── bats.rs        # 定义蝙蝠
-├── dragons.rs     # 定义红龙的属性、占地和战斗触发格
+├── dragons.rs     # 定义普通红龙和五阶段封印红龙
 └── slimes.rs      # 定义绿头怪及其特殊属性组合
 ```
 

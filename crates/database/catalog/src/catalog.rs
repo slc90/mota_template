@@ -82,7 +82,8 @@ pub fn database() -> Database {
                 .object::<BlastSlime>()
                 .object::<FlameSlime>()
                 .object::<Bat>()
-                .object::<Dragon>(),
+                .object::<Dragon>()
+                .object::<SealDragon>(),
         ),
         Section::Item(
             Category::new("道具", [])
