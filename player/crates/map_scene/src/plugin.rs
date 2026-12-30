@@ -9,7 +9,7 @@ impl Plugin for MapScenePlugin {
             .add_systems(Startup, crate::camera::spawn)
             .add_systems(
                 Update,
-                show_drops
+                show_missing
                     .after(player_lifecycle::MapActivity)
                     .run_if(resource_exists::<CurrentMap>),
             )
@@ -25,7 +25,7 @@ impl Plugin for MapScenePlugin {
 
 fn prepare(mut event: On<mota_travel::PrepareTravel>, world: &World, mut commands: Commands) {
     let old = event.from;
-    match mota_map_render::prepare_map(world, event.to, Some(event.hero)) {
+    match mota_map_render::prepare_map(world, event.to, event.arriving) {
         Ok(next) => commands.queue(move |world: &mut World| {
             mota_map_render::hide_map(world, old);
             next.show(world);
@@ -34,16 +34,18 @@ fn prepare(mut event: On<mota_travel::PrepareTravel>, world: &World, mut command
     }
 }
 
-// 楼层切换和进度恢复会自行准备画面。这里只补上当前层刚掉落、还没有画面的道具。
-fn show_drops(
+// 楼层切换和进度恢复会自行准备画面。补上新掉落的道具和从其他楼层切入的同行勇士。
+fn show_missing(
     mut commands: Commands,
     current: Res<CurrentMap>,
+    switched: Query<(), Added<mota_characters::Hero>>,
     added: Query<(&InstanceHandle, &ChildOf), (Added<InstanceHandle>, Without<Transform>)>,
 ) {
     let root = current.0;
-    if added
-        .iter()
-        .any(|(id, parent)| id.is_drop && parent.parent() == root)
+    if !switched.is_empty()
+        || added
+            .iter()
+            .any(|(id, parent)| id.is_drop && parent.parent() == root)
     {
         commands.queue(move |world: &mut World| mota_map_render::show_map(world, root));
     }

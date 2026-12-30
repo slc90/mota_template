@@ -15,8 +15,8 @@ pub struct PrepareTravel {
     pub from: Entity,
     /// 目标地图根实体。
     pub to: Entity,
-    /// 即将换层的勇士。
-    pub hero: Entity,
+    /// 即将移入目标楼层的勇士。切换到已在该层的勇士时为空。
+    pub arriving: Option<Entity>,
     /// 观察者准备失败时写入错误。
     pub result: Result,
 }
@@ -41,16 +41,7 @@ pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) 
     }
     let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
     if old != root {
-        let mut request = PrepareTravel {
-            from: old,
-            to: root,
-            hero,
-            result: Ok(()),
-        };
-        world.trigger_ref(&mut request);
-        request.result?;
-        // 观察者要在父子关系改变前释放原层的渲染子树。
-        world.flush();
+        prepare(world, old, root, Some(hero))?;
         world.entity_mut(hero).insert(ChildOf(root));
         world.entity_mut(root).insert(Visited);
         world.resource_mut::<CurrentMap>().0 = root;
@@ -69,3 +60,32 @@ pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) 
 
     Ok(())
 }
+
+fn prepare(world: &mut World, from: Entity, to: Entity, arriving: Option<Entity>) -> Result {
+    let mut request = PrepareTravel {
+        from,
+        to,
+        arriving,
+        result: Ok(()),
+    };
+    world.trigger_ref(&mut request);
+    request.result?;
+    world.flush();
+    Ok(())
+}
+
+/// 将视野切到另一名勇士所在的楼层，不移动勇士或触发落脚事件。
+pub fn focus_map(world: &mut World, root: Entity) -> Result {
+    let old = world.resource::<CurrentMap>().0;
+    if old != root {
+        prepare(world, old, root, None)?;
+        world.entity_mut(root).insert(Visited);
+        world.insert_resource(CurrentMap(root));
+        world.trigger(MapFocused(root));
+    }
+    Ok(())
+}
+
+/// 因角色切换而查看另一楼层。
+#[derive(Event)]
+pub struct MapFocused(pub Entity);

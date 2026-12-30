@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 use mota_game_audio::{BackgroundMusic, Track};
 use mota_maps::{Destination, Tower, roles::SealGuardian};
-use mota_travel::MapEntered;
+use mota_travel::MapFocused;
 
 /// 本塔按区域和红龙的存活状态选曲。别馆沿用进入前的音乐。
 pub(super) fn enter_map(
-    entered: On<MapEntered>,
+    entered: On<MapFocused>,
     floors: Query<&Destination>,
     guardians: Query<(), With<SealGuardian>>,
     music: Option<ResMut<BackgroundMusic>>,

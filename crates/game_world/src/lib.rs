@@ -2,6 +2,8 @@
 
 mod checkpoint;
 mod equipment;
+mod party;
+pub use party::switch_hero;
 mod recording;
 mod remedy;
 mod route;

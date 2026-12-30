@@ -126,10 +126,10 @@ impl Playback {
             self.paused = true;
             return Ok(());
         };
-        let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+        let mut hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
         match self.phase {
             Phase::Ready => {
-                begin(world, hero, step)?;
+                hero = begin(world, hero, step)?;
                 self.phase = Phase::Acting;
                 let millis = world.get::<StepDuration>(hero).ok_or("勇士缺少步长")?.0;
                 self.remaining = Duration::from_millis(millis.get().into());
@@ -190,7 +190,7 @@ impl Playback {
     }
 }
 
-fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
+fn begin(world: &mut World, hero: Entity, step: Step) -> Result<Entity> {
     match step {
         Step::Move { direction, .. } => {
             world.write_message(MoveInput::Start(direction));
@@ -198,6 +198,7 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
             world.write_message(MoveInput::Release(direction));
             player_movement::apply_movement(world)?;
         }
+        Step::SwitchHero(id) => return mota_game_world::switch_hero(world, id),
         Step::Face(facing) => {
             world.entity_mut(hero).insert(facing);
         }
@@ -225,5 +226,5 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result {
             world.write_message(Teleport(target));
         }
     }
-    Ok(())
+    Ok(hero)
 }

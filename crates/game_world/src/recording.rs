@@ -22,6 +22,8 @@ pub enum Step {
         /// 确认购买的商品序号，离开商店或未进入商店时为空。
         purchase: Option<usize>,
     },
+    /// 切换操控角色。
+    SwitchHero(mota_map_index::InstanceHandle),
     /// 原地转向。
     Face(Facing),
     /// 使用楼层传送器前往指定楼层。

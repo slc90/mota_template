@@ -170,6 +170,7 @@ pub fn install_events(app: &mut App) -> Result {
     app.add_observer(
         |event: On<mota_travel::MapEntered>, mut commands: Commands| {
             let root = event.0;
+            commands.trigger(mota_travel::MapFocused(root));
             commands.queue(move |world: &mut World| mota_battle::revive(world, root));
         },
     );
