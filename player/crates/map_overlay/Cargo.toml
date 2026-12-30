@@ -15,5 +15,6 @@ mota_grid = { path = "../../../crates/grid" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
 mota_monsters = { path = "../../../crates/database/monsters" }
+player_config = { path = "../config" }
 player_lifecycle = { path = "../lifecycle" }
 bevy.workspace = true

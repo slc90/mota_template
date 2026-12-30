@@ -5300,6 +5300,7 @@ dependencies = [
  "mota_map_index",
  "mota_map_render",
  "mota_monsters",
+ "player_config",
  "player_lifecycle",
 ]
 

@@ -3,7 +3,13 @@ use player_config::{PlayerConfig, SCALE_FACTORS, VOLUME_STEP};
 use player_keyboard::{HandleInput, KeyChange};
 use player_lifecycle::{GameMenuChoice, Screen, Setting, TitleChoice};
 
-pub(super) const ITEMS: [Setting; 3] = [Setting::Music, Setting::Sound, Setting::Scale];
+pub(super) const ITEMS: [Setting; 5] = [
+    Setting::Music,
+    Setting::Sound,
+    Setting::Scale,
+    Setting::MapDamage,
+    Setting::AttackCritical,
+];
 
 /// 注册设置页按键。无窗口模式下同样可以通过 BRP 操作。
 pub fn install_input(app: &mut App) {
@@ -54,6 +60,16 @@ fn adjust(mut config: Mut<PlayerConfig>, selected: Setting, increase: bool) -> b
     let mut volume = match selected {
         Setting::Music => config.map_unchanged(|values| &mut values.music_volume),
         Setting::Sound => config.map_unchanged(|values| &mut values.sound_volume),
+        Setting::MapDamage => {
+            return config
+                .map_unchanged(|values| &mut values.show_map_damage)
+                .set_if_neq(increase);
+        }
+        Setting::AttackCritical => {
+            return config
+                .map_unchanged(|values| &mut values.show_attack_critical)
+                .set_if_neq(increase);
+        }
         Setting::Scale => {
             let current = config.scale_factor;
             let next = if increase {

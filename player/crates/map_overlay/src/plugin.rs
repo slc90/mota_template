@@ -1,5 +1,7 @@
 use crate::overlay;
-use bevy::{prelude::*, transform::TransformSystems, ui::UiSystems};
+use bevy::{
+    camera::visibility::VisibilitySystems, prelude::*, transform::TransformSystems, ui::UiSystems,
+};
 use mota_map_index::CurrentMap;
 
 /// 按当前楼层的怪物实例显示地图伤害和攻击临界。
@@ -15,6 +17,13 @@ impl Plugin for MapOverlayPlugin {
                 .run_if(resource_exists::<CurrentMap>)
                 .before(TransformSystems::Propagate)
                 .before(UiSystems::Prepare),
+        );
+        // 标题界面预览存档时还没有当前楼层。
+        app.add_systems(
+            PostUpdate,
+            overlay::sync_visibility
+                .after(overlay::spawn)
+                .before(VisibilitySystems::VisibilityPropagate),
         );
     }
 }

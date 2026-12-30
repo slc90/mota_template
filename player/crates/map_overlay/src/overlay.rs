@@ -10,6 +10,7 @@ use mota_grid::GridSize;
 use mota_map_index::CurrentMap;
 use mota_map_render::{CellSize, MapSprite};
 use mota_monsters::Monster;
+use player_config::PlayerConfig;
 
 pub(super) const FONT_SIZE: f32 = 18.;
 
@@ -26,6 +27,27 @@ enum Label {
 pub(super) struct OverlayLayer {
     label: Label,
     outline: bool,
+}
+
+// 游玩和存档预览共用标注。开启时仍跟随地图精灵的可见性。
+pub(super) fn sync_visibility(
+    config: Res<PlayerConfig>,
+    mut layers: Query<(Ref<OverlayLayer>, &mut Visibility)>,
+) {
+    for (layer, mut visibility) in &mut layers {
+        if !config.is_changed() && !layer.is_added() {
+            continue;
+        }
+        let enabled = match layer.label {
+            Label::Damage => config.show_map_damage,
+            Label::Critical => config.show_attack_critical,
+        };
+        visibility.set_if_neq(if enabled {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
 }
 
 // 文字跟随精灵一起显示和移除。四个方向的黑字叠在彩色数字下方形成描边。

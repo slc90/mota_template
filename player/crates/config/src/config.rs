@@ -18,6 +18,10 @@ pub struct PlayerConfig {
     pub music_volume: u8,
     /// 音效音量百分比，零表示静音。
     pub sound_volume: u8,
+    /// 在地图上显示预计战斗损失。
+    pub show_map_damage: bool,
+    /// 在地图上显示攻击临界。
+    pub show_attack_critical: bool,
     /// 是否在开发构建中启动 Bevy 远程调试服务。
     pub brp_enabled: bool,
     /// 主世界的 BRP 端口。
@@ -32,6 +36,8 @@ impl Default for PlayerConfig {
             scale_factor: 1.25,
             music_volume: 100,
             sound_volume: 100,
+            show_map_damage: true,
+            show_attack_critical: true,
             brp_enabled: true,
             brp_port: 15704,
             brp_render_port: 15705,

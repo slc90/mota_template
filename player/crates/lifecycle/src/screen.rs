@@ -12,7 +12,7 @@ pub enum TitleChoice {
     Start,
     /// 从存档继续游玩。
     Load,
-    /// 调整音乐音量、音效音量和画面缩放。
+    /// 调整游戏设置。
     Settings,
     /// 选择要播放的录像。
     Replay,
@@ -30,6 +30,10 @@ pub enum Setting {
     Sound,
     /// 画面缩放。
     Scale,
+    /// 显示地图伤害。
+    MapDamage,
+    /// 显示攻击临界。
+    AttackCritical,
 }
 
 /// 游戏内可选择的功能。返回提示不属于菜单项。

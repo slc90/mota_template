@@ -7,7 +7,7 @@ use player_lifecycle::Setting;
 pub struct SettingsStyle {
     /// 普通行的文字颜色。
     pub text: Color,
-    /// 当前音量和缩放档位的颜色。
+    /// 当前设置值的颜色。
     pub accent: Color,
     /// 选中行的底色。
     pub highlight: Color,
@@ -15,7 +15,7 @@ pub struct SettingsStyle {
     pub selected_text: Color,
 }
 
-/// 绘制三项设置。只预览当前值时不选中任何一行。
+/// 绘制设置项。只预览当前值时不选中任何一行。
 pub fn draw(
     commands: &mut Commands,
     parent: Entity,
@@ -48,11 +48,13 @@ pub fn draw(
             Setting::Music => "音乐音量",
             Setting::Sound => "音效音量",
             Setting::Scale => "画面缩放",
+            Setting::MapDamage => "显示地图伤害",
+            Setting::AttackCritical => "显示攻击临界",
         };
         commands.spawn((
             ChildOf(row),
             Node {
-                width: px(122),
+                width: px(156),
                 ..default()
             },
             label(name, 23., text),
@@ -60,7 +62,19 @@ pub fn draw(
         match item {
             Setting::Music => volume(commands, row, config.music_volume, accent),
             Setting::Sound => volume(commands, row, config.sound_volume, accent),
-            Setting::Scale => scale(commands, row, config.scale_factor, accent),
+            Setting::Scale => {
+                for factor in SCALE_FACTORS {
+                    choice(
+                        commands,
+                        row,
+                        format!("{}%", factor * 100.),
+                        factor == config.scale_factor,
+                        accent,
+                    );
+                }
+            }
+            Setting::MapDamage => switch(commands, row, config.show_map_damage, accent),
+            Setting::AttackCritical => switch(commands, row, config.show_attack_critical, accent),
         }
     }
 }
@@ -103,29 +117,37 @@ fn volume(commands: &mut Commands, row: Entity, value: u8, color: Color) {
     ));
 }
 
-fn scale(commands: &mut Commands, row: Entity, current: f32, color: Color) {
-    for factor in SCALE_FACTORS {
-        let selected = factor == current;
-        commands.spawn((
-            ChildOf(row),
-            Node {
-                flex_basis: px(0),
-                flex_grow: 1.,
-                padding: UiRect::vertical(px(5)),
-                border: UiRect::bottom(px(2)),
-                ..default()
+fn switch(commands: &mut Commands, row: Entity, enabled: bool, color: Color) {
+    choice(commands, row, "关", !enabled, color);
+    choice(commands, row, "开", enabled, color);
+}
+
+fn choice(
+    commands: &mut Commands,
+    row: Entity,
+    value: impl Into<String>,
+    selected: bool,
+    color: Color,
+) {
+    commands.spawn((
+        ChildOf(row),
+        Node {
+            flex_basis: px(0),
+            flex_grow: 1.,
+            padding: UiRect::vertical(px(5)),
+            border: UiRect::bottom(px(2)),
+            ..default()
+        },
+        BorderColor::all(if selected { color } else { Color::NONE }),
+        label(
+            value,
+            20.,
+            if selected {
+                color
+            } else {
+                color.with_alpha(0.68)
             },
-            BorderColor::all(if selected { color } else { Color::NONE }),
-            label(
-                format!("{}%", factor * 100.),
-                20.,
-                if selected {
-                    color
-                } else {
-                    color.with_alpha(0.68)
-                },
-            ),
-            TextLayout::justify(Justify::Center),
-        ));
-    }
+        ),
+        TextLayout::justify(Justify::Center),
+    ));
 }
