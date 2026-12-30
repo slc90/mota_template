@@ -129,8 +129,11 @@ impl Snapshot {
     }
 
     /// 在独立世界中还原地图和对象，供只读查询。这里不安装或执行事件。
-    pub fn inspect(&self) -> Result<World> {
+    pub fn inspect(&self, assets: &AssetServer) -> Result<World> {
         let mut world = World::new();
+        // 地图使用 Rust 内联场景。Bevy 展开场景时需要资源服务器和场景补丁集合。
+        world.insert_resource(assets.clone());
+        world.init_resource::<Assets<bevy::scene::ScenePatch>>();
         self.populate(&mut world)?;
         Ok(world)
     }

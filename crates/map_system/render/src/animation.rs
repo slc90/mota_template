@@ -63,7 +63,7 @@ impl MapAnimation {
         self.playback.index()
     }
 
-    fn draw(&mut self, entity: Entity, sprite: &mut Sprite, commands: &mut Commands) {
+    pub(super) fn draw(&mut self, entity: Entity, sprite: &mut Sprite, commands: &mut Commands) {
         match &self.frames {
             Visuals::Atlas(base) => {
                 if let [layer] = self.playback.layers()

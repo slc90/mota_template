@@ -16,4 +16,4 @@ pub use animation::{AnimateMap, MapAnimation};
 pub use dx12::prepare_sprite_shader;
 
 pub use plugin::MapRenderPlugin;
-pub use visual::{MapSprite, PreparedMap, hide_map, prepare_map, show_map};
+pub use visual::{MapSprite, PreparedMap, hide_map, prepare_map, show_map, show_still};
