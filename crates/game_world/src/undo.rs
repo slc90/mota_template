@@ -4,6 +4,10 @@ use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
 use mota_map_index::InstanceHandle;
+use std::collections::VecDeque;
+
+// 本局最多保留的手动撤回步数。
+const MAX_UNDO_STEPS: usize = 100;
 
 // 本塔按交互种类设置撤回范围，所有道具共用拾取开关。
 const BATTLE: bool = true;
@@ -30,7 +34,7 @@ impl Plugin for UndoPlugin {
 
 /// 本局可逐次撤回的交互记录，独立于手动存档。
 #[derive(Resource, Default)]
-pub struct UndoHistory(Vec<Snapshot>);
+pub struct UndoHistory(VecDeque<Snapshot>);
 
 impl UndoHistory {
     /// 玩家当前是否有可撤回的交互。
@@ -96,8 +100,15 @@ fn record(
     if !pending.targets.contains(&source) {
         return;
     }
+    let auto_undo = AUTO_UNDO_DEFEAT
+        && matches!(*outcome, InteractionOutcome::Battle(_))
+        && *control == HeroControl::Defeated;
     if let Some(before) = pending.before.take() {
-        history.0.push(before);
+        history.0.push_back(before);
+        // 战败时本步会立即出队，不占用手动撤回的名额。
+        if !auto_undo && history.0.len() > MAX_UNDO_STEPS {
+            history.0.pop_front();
+        }
         tracing::debug!(
             map_id = source.map.0,
             ordinal = source.ordinal,
@@ -106,10 +117,7 @@ fn record(
         );
     }
     // 同一步的其他目标可能已经保存了这份快照。
-    if AUTO_UNDO_DEFEAT
-        && matches!(*outcome, InteractionOutcome::Battle(_))
-        && *control == HeroControl::Defeated
-    {
+    if auto_undo {
         commands.entity(entity).insert(AutoUndoDefeat);
     }
 }
@@ -127,7 +135,7 @@ pub fn undo(world: &mut World) -> Result<bool> {
     let Some(mut history) = world.remove_resource::<UndoHistory>() else {
         return Ok(false);
     };
-    let Some(before) = history.0.pop() else {
+    let Some(before) = history.0.pop_back() else {
         return Ok(false);
     };
     // 读档和撤回都重建游戏世界，只有撤回保留更早的历史。
