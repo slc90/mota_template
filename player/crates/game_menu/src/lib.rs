@@ -2,6 +2,7 @@
 
 mod items;
 mod menu;
+mod settings;
 mod view;
 
 pub use items::browse_items;

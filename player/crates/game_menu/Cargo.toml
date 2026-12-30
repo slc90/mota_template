@@ -15,10 +15,12 @@ mota_image = { path = "../../../crates/assets/image" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
 mota_movement = { path = "../../../crates/gameplay/movement" }
 mota_travel = { path = "../../../crates/gameplay/travel" }
+player_config = { path = "../config" }
 player_floor_travel = { path = "../floor_travel" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_monster_handbook = { path = "../monster_handbook" }
+player_settings = { path = "../settings" }
 player_window = { path = "../window" }
 bevy.workspace = true
 bevy_widgetry.workspace = true

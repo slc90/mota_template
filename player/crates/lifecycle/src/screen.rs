@@ -44,6 +44,8 @@ pub enum GameMenuChoice {
     Save,
     /// 从存档继续游玩。
     Load,
+    /// 在右栏查看和调整游戏设置。
+    Settings,
 }
 
 /// 当前接收操作的画面及其选中项。
@@ -59,6 +61,8 @@ pub enum Screen {
     Replay,
     /// 游戏内菜单，空列表没有选中项。
     GameMenu(Option<GameMenuChoice>),
+    /// 键盘正在操作游戏内菜单右栏的设置项。
+    GameSettings(Setting),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
     MonsterHandbook(usize),
     /// 在物品页中选择分类和物品。

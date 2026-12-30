@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use player_config::{PlayerConfig, SCALE_FACTORS, VOLUME_STEP};
 use player_keyboard::{HandleInput, KeyChange};
-use player_lifecycle::{Screen, Setting, TitleChoice};
+use player_lifecycle::{GameMenuChoice, Screen, Setting, TitleChoice};
 
 pub(super) const ITEMS: [Setting; 3] = [Setting::Music, Setting::Sound, Setting::Scale];
 
@@ -18,26 +18,30 @@ fn handle(
     mut screen: ResMut<Screen>,
     mut config: ResMut<PlayerConfig>,
 ) -> Result {
-    let Screen::TitleSettings(selected) = key.screen else {
-        return Ok(());
+    let mut page = key.screen;
+    let (selected, back) = match &mut page {
+        Screen::TitleSettings(item) => (item, Screen::Title(TitleChoice::Settings)),
+        Screen::GameSettings(item) => (item, Screen::GameMenu(Some(GameMenuChoice::Settings))),
+        _ => return Ok(()),
     };
     match key.key {
-        KeyCode::Escape | KeyCode::KeyX => *screen = Screen::Title(TitleChoice::Settings),
+        KeyCode::Escape | KeyCode::KeyX => *screen = back,
         KeyCode::ArrowUp | KeyCode::ArrowDown => {
             let index = ITEMS
                 .iter()
-                .position(|&item| item == selected)
+                .position(|item| item == selected)
                 .ok_or("找不到选中的游戏设置")?;
             let delta = if key.key == KeyCode::ArrowDown {
                 1
             } else {
                 ITEMS.len() - 1
             };
-            *screen = Screen::TitleSettings(ITEMS[(index + delta) % ITEMS.len()]);
+            *selected = ITEMS[(index + delta) % ITEMS.len()];
+            *screen = page;
         }
         KeyCode::ArrowLeft | KeyCode::ArrowRight => {
             let increase = key.key == KeyCode::ArrowRight;
-            if adjust(&mut config, selected, increase) {
+            if adjust(config.reborrow(), *selected, increase) {
                 config.save()?;
             }
         }
@@ -46,10 +50,10 @@ fn handle(
     Ok(())
 }
 
-fn adjust(config: &mut PlayerConfig, selected: Setting, increase: bool) -> bool {
-    let volume = match selected {
-        Setting::Music => &mut config.music_volume,
-        Setting::Sound => &mut config.sound_volume,
+fn adjust(mut config: Mut<PlayerConfig>, selected: Setting, increase: bool) -> bool {
+    let mut volume = match selected {
+        Setting::Music => config.map_unchanged(|values| &mut values.music_volume),
+        Setting::Sound => config.map_unchanged(|values| &mut values.sound_volume),
         Setting::Scale => {
             let current = config.scale_factor;
             let next = if increase {
@@ -67,7 +71,5 @@ fn adjust(config: &mut PlayerConfig, selected: Setting, increase: bool) -> bool 
     } else {
         volume.saturating_sub(VOLUME_STEP)
     };
-    let changed = *volume != next;
-    *volume = next;
-    changed
+    volume.set_if_neq(next)
 }

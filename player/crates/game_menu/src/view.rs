@@ -31,6 +31,7 @@ impl Plugin for GameMenuPlugin {
                 paint,
                 player_monster_handbook::show,
                 crate::items::show,
+                crate::settings::show,
             )
                 .chain()
                 .before(bevy::ui::UiSystems::Prepare),
@@ -42,11 +43,13 @@ fn mount(
     screen: Res<Screen>,
     canvas: Res<GameCanvas>,
     roots: Query<Entity, With<MenuRoot>>,
+    right: Query<Entity, With<RightPanel>>,
     mut commands: Commands,
 ) {
     if !matches!(
         *screen,
         Screen::GameMenu(_)
+            | Screen::GameSettings(_)
             | Screen::Items { .. }
             | Screen::MonsterHandbook(_)
             | Screen::MonsterDetail(_)
@@ -57,6 +60,15 @@ fn mount(
         return;
     }
     if !roots.is_empty() {
+        // 存读档只在确认后打开选档画面，左栏浏览时没有预览内容。
+        if matches!(
+            *screen,
+            Screen::GameMenu(None | Some(GameMenuChoice::Load | GameMenuChoice::Save))
+        ) {
+            for panel in &right {
+                commands.entity(panel).despawn_children();
+            }
+        }
         return;
     }
     let root = commands
@@ -139,6 +151,7 @@ fn paint(
 ) {
     let selected = match *screen {
         Screen::GameMenu(selected) => selected,
+        Screen::GameSettings(_) => Some(GameMenuChoice::Settings),
         Screen::Items { .. } => Some(GameMenuChoice::Items),
         Screen::MonsterHandbook(_) | Screen::MonsterDetail(_) => {
             Some(GameMenuChoice::MonsterHandbook)

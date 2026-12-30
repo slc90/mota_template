@@ -1,6 +1,6 @@
 use mota_inventory::Inventory;
 use player_keyboard::MenuAction;
-use player_lifecycle::{GameMenuChoice, RecordMode, Records, Screen};
+use player_lifecycle::{GameMenuChoice, RecordMode, Records, Screen, Setting};
 use player_monster_handbook::Handbook;
 
 // 同一份有序定义供导航和绘制使用，提示文字不占菜单项。
@@ -26,6 +26,10 @@ pub(super) const ITEMS: &[Item] = &[
         choice: GameMenuChoice::Load,
         label: "读档",
     },
+    Item {
+        choice: GameMenuChoice::Settings,
+        label: "游戏设置",
+    },
 ];
 
 /// 每次打开菜单都从第一项开始。
@@ -50,6 +54,7 @@ pub fn navigate(
             return match ITEMS[i].choice {
                 GameMenuChoice::Save => Records::open(RecordMode::Save),
                 GameMenuChoice::Load => Records::open(RecordMode::Load),
+                GameMenuChoice::Settings => Screen::GameSettings(Setting::Music),
                 GameMenuChoice::MonsterHandbook => handbook.open(),
                 GameMenuChoice::Items if inventory.items().next().is_some() => Screen::Items {
                     category: 0,

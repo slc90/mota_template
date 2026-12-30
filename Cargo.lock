@@ -5225,10 +5225,12 @@ dependencies = [
  "mota_inventory",
  "mota_movement",
  "mota_travel",
+ "player_config",
  "player_floor_travel",
  "player_keyboard",
  "player_lifecycle",
  "player_monster_handbook",
+ "player_settings",
  "player_window",
 ]
 
