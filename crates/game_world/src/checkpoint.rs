@@ -1,7 +1,7 @@
 use crate::snapshot::{self, ChangedStored, Components, Floor, Globals, Stored};
 use crate::undo::{AutoUndoDefeat, Pending};
 use bevy::prelude::*;
-use mota_characters::Hero;
+use mota_characters::{CharacterDefinition, Hero};
 use mota_control::HeroControl;
 use mota_grid::GridPosition;
 use mota_map_index::{CurrentMap, InstanceHandle, MapId, MapIndex, spawn_map};
@@ -11,7 +11,7 @@ use std::{collections::HashMap, sync::Arc};
 // 楼层根实体和勇士在一局内始终存在。读档时随旧局清空这些引用。
 pub(super) struct Checkpoint {
     hero: Entity,
-    id: InstanceHandle,
+    characters: HashMap<InstanceHandle, Entity>,
     attributes: Components,
     floors: Vec<(Entity, Arc<Layer>)>,
     globals: Globals,
@@ -29,7 +29,7 @@ pub(super) struct Cached(Option<Arc<Layer>>);
 // 组件移除后 Changed 已经查不到它。移除对象时也在这里使原楼层失效。
 pub(super) fn removed(
     event: On<Remove<Stored>>,
-    objects: Query<&ChildOf, (With<InstanceHandle>, Without<Hero>)>,
+    objects: Query<&ChildOf, (With<InstanceHandle>, Without<CharacterDefinition>)>,
     mut caches: Query<&mut Cached>,
 ) {
     if let Ok(parent) = objects.get(event.entity)
@@ -41,7 +41,14 @@ pub(super) fn removed(
 
 // 仅在采集和恢复时运行。缓存系统的上次运行时刻就是变化检测的起点。
 fn invalidate(
-    changed: Query<&ChildOf, (With<InstanceHandle>, Without<Hero>, ChangedStored)>,
+    changed: Query<
+        &ChildOf,
+        (
+            With<InstanceHandle>,
+            Without<CharacterDefinition>,
+            ChangedStored,
+        ),
+    >,
     reordered: Query<Entity, (With<MapId>, Changed<Children>)>,
     mut caches: Query<&mut Cached>,
 ) {
@@ -77,14 +84,20 @@ impl Checkpoint {
     ) -> Result<Self> {
         let globals = Globals::capture(world)?;
         world.run_system_cached(invalidate)?;
-        let attributes = Components::hero(world.entity(hero), id, origin);
+        let mut attributes = Components::hero(world.entity(hero), id, origin);
+        let mut characters = HashMap::from([(id, hero)]);
+        let mut companions = world.query_filtered::<(EntityRef, &InstanceHandle), (With<CharacterDefinition>, Without<Hero>)>();
+        for (other, handle) in companions.iter(world) {
+            characters.insert(*handle, other.id());
+            attributes.collect(*handle, other);
+        }
         let mut floors = Vec::new();
         for root in snapshot::roots(world) {
             let layer = if let Some(cached) = current(world, root) {
                 Arc::clone(cached)
             } else {
                 let mut components = Components::default();
-                let floor = Floor::capture(world, root, &mut components, Some(hero))?;
+                let floor = Floor::capture(world, root, &mut components, true)?;
                 let layer = Arc::new(Layer { floor, components });
                 world
                     .entity_mut(root)
@@ -95,7 +108,7 @@ impl Checkpoint {
         }
         Ok(Self {
             hero,
-            id,
+            characters,
             attributes,
             floors,
             globals,
@@ -111,7 +124,7 @@ impl Checkpoint {
             .filter(|(root, layer)| !current(world, *root).is_some_and(|c| Arc::ptr_eq(c, layer)))
             .collect();
         if !changed.is_empty() {
-            restore_layers(world, &changed, self.id)?;
+            restore_layers(world, &changed)?;
             // 恢复时的组件写入已经反映在对应版本里，下一步从这里开始检测。
             world.run_system_cached(invalidate)?;
             for (root, layer) in changed {
@@ -120,20 +133,19 @@ impl Checkpoint {
                     .insert(Cached(Some(Arc::clone(layer))));
             }
         }
-        self.attributes
-            .apply(world, &HashMap::from([(self.id, self.hero)]))?;
-        world
-            .entity_mut(self.hero)
-            .remove::<(
-                Pending,
-                AutoUndoDefeat,
-                mota_control::ControlOwner,
-                mota_shop_rules::ShopVisit,
-                mota_interaction::StepInteractions,
-                mota_movement::WalkStep,
-                mota_movement::DirectionKeys,
-            )>()
-            .insert(HeroControl::Free);
+        let current = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+        world.entity_mut(current).remove::<(
+            HeroControl,
+            Pending,
+            AutoUndoDefeat,
+            mota_control::ControlOwner,
+            mota_shop_rules::ShopVisit,
+            mota_interaction::StepInteractions,
+            mota_movement::WalkStep,
+            mota_movement::DirectionKeys,
+        )>();
+        self.attributes.apply(world, &self.characters)?;
+        world.entity_mut(self.hero).insert(HeroControl::Free);
         let root = world
             .get::<ChildOf>(self.hero)
             .ok_or("恢复后勇士没有所属楼层")?
@@ -145,11 +157,7 @@ impl Checkpoint {
 }
 
 // 在发生变化的楼层之间重新分配现存对象，保留勇士、楼层根实体和全塔索引。
-fn restore_layers(
-    world: &mut World,
-    changed: &[&(Entity, Arc<Layer>)],
-    hero: InstanceHandle,
-) -> Result {
+fn restore_layers(world: &mut World, changed: &[&(Entity, Arc<Layer>)]) -> Result {
     let mut existing = HashMap::new();
     for (root, _) in changed {
         if let Some(children) = world.get::<Children>(*root) {
@@ -178,7 +186,7 @@ fn restore_layers(
                 world.entity_mut(entity).insert(ChildOf(*root));
             }
             order.push(entity);
-            if id != hero {
+            if world.get::<CharacterDefinition>(entity).is_none() {
                 objects.insert(id, entity);
             }
         }

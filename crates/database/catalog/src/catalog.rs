@@ -1,7 +1,7 @@
 use crate::animations::ANIMATIONS;
 use mota_animation::Animation;
 use mota_atlas::{ATLASES, AtlasInfo};
-use mota_characters::{CharacterDefinition, Hero, Maiden};
+use mota_characters::{CharacterDefinition, Maiden, Warrior};
 use mota_items::*;
 use mota_monsters::*;
 use mota_object::DatabaseObject;
@@ -103,7 +103,7 @@ pub fn database() -> Database {
         ),
         Section::Character(
             Category::new("角色", [])
-                .object::<Hero>()
+                .object::<Warrior>()
                 .object::<Maiden>(),
         ),
         Section::Shop(Category::new("商店", []).object::<GoldShop>()),

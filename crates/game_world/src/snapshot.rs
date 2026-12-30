@@ -95,6 +95,8 @@ components! {
         hatred: Hatred,
         skills: mota_battle::BattleSkills,
         progress: MonsterProgress,
+        controlled: Hero,
+        joined: mota_characters::Joined,
     }
 }
 
@@ -143,7 +145,7 @@ impl Floor {
         world: &World,
         root: Entity,
         components: &mut Components,
-        separate_hero: Option<Entity>,
+        separate_characters: bool,
     ) -> Result<Self> {
         let mut objects = Vec::new();
         for child in world
@@ -154,7 +156,9 @@ impl Floor {
             let object = world.entity(child);
             if let Some(&id) = object.get::<InstanceHandle>() {
                 objects.push(id);
-                if Some(child) != separate_hero {
+                if !separate_characters
+                    || !object.contains::<mota_characters::CharacterDefinition>()
+                {
                     components.collect(id, object);
                 }
             } else if object.contains::<DatabaseType>() {
@@ -175,7 +179,7 @@ impl Snapshot {
         let mut components = Components::default();
         let maps = roots(world)
             .into_iter()
-            .map(|root| Floor::capture(world, root, &mut components, None))
+            .map(|root| Floor::capture(world, root, &mut components, false))
             .collect::<Result<_>>()?;
         Ok(Self {
             maps,

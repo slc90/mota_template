@@ -51,6 +51,8 @@ pub struct Floor<'w, 's> {
         ),
         Without<Hero>,
     >,
+    companions:
+        Query<'w, 's, &'static GridPosition, (With<mota_characters::Joined>, Without<Hero>)>,
     contacts: MessageWriter<'w, Interact>,
     commands: Commands<'w, 's>,
 }
@@ -76,6 +78,17 @@ impl Floor<'_, '_> {
         else {
             return (true, targets);
         };
+        if matches!(
+            mota_characters::PARTY_MODE,
+            mota_characters::PartyMode::Independent { blocking: true }
+        ) && self
+            .companions
+            .iter_many(children.iter())
+            .flatten()
+            .any(|pos| pos.x == cell.x && pos.y == cell.y)
+        {
+            return (true, targets);
+        }
         let mut blocked = false;
         for (position, area, &passage, &handle, monster) in
             self.objects.iter_many(children.iter()).flatten()

@@ -71,18 +71,18 @@ impl Facing {
 impl Hero {
     /// 状态栏固定使用的正面图。
     pub fn portrait() -> ImageInfo {
-        Self::DEFINITION.image
+        Warrior::DEFINITION.image
     }
 
     /// 将行走进度映射到等时长的四向行走序列。
     pub fn sequence_index(progress: f32) -> usize {
-        let len = Self::DEFINITION.walk.down.frames.len();
+        let len = HERO_WALK.down.frames.len();
         ((progress * len as f32) as usize).min(len - 1)
     }
 
     /// 按朝向和序列位置取出地图帧，停步时使用首帧。
     pub fn frame(facing: Facing, index: usize) -> usize {
-        let walk = Self::DEFINITION.walk;
+        let walk = &HERO_WALK;
         let cycle = match facing {
             Facing::Down => &walk.down,
             Facing::Left => &walk.left,
@@ -198,12 +198,19 @@ impl ObjectDefinition for CharacterDefinition {
     }
 }
 
-/// 勇士。
-#[derive(Component, Default, Clone, Copy, Reflect)]
+/// 当前由玩家操控的角色，开局时只在一名勇士身上放置。
+#[derive(serde::Serialize, serde::Deserialize, Component, Default, Clone, Copy, Reflect)]
 #[reflect(Component)]
 pub struct Hero;
 
-impl DatabaseObject for Hero {
+impl mota_object::PlacementMarker for Hero {}
+
+/// 勇士的初始角色定义。
+#[derive(Component, Default, Clone, Copy, Reflect)]
+#[reflect(Component)]
+pub struct Warrior;
+
+impl DatabaseObject for Warrior {
     type Definition = CharacterDefinition;
     const DEFINITION: CharacterDefinition = CharacterDefinition {
         image: HERO,
@@ -262,6 +269,6 @@ impl DatabaseObject for Maiden {
             capacity: 3,
             recovery: 1,
         },
-        ..Hero::DEFINITION
+        ..Warrior::DEFINITION
     };
 }

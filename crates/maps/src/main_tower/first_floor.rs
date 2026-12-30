@@ -31,7 +31,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Wall at (10, 2..=5);
             Wall at (7, 4);
             Wall at [(1,2), (2,2), (5,2), (9,2), (12,2), (13,2)];
-            Hero at (7, 1) { Facing::Down };
+            Warrior at (7, 1) { Facing::Down Hero };
             GoldShop at (7, 3);
             Teleporter at (8, 1);
             IronSword at (6, 1);

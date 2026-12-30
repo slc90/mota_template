@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use mota_attributes::*;
-use mota_characters::Hero;
+use mota_characters::{CharacterDefinition, Hero, Joined};
 use mota_control::{HeroControl, MenuAccess};
 use mota_dialogue::DialogueQueue;
 use mota_game_audio::BackgroundMusic;
@@ -30,7 +30,7 @@ pub fn start(world: &mut World) -> Result {
     Ok(())
 }
 
-/// 校验全塔唯一的勇士并确定起始楼层。
+/// 校验开局操控的勇士并确定起始楼层。
 fn open_start(
     world: &mut World,
     index: &MapIndex,
@@ -44,7 +44,7 @@ fn open_start(
     let (hero, parent) = world
         .query_filtered::<(Entity, &ChildOf), With<Hero>>()
         .single(world)
-        .map_err(|_| "整座塔应放置一名勇士")?;
+        .map_err(|_| "应指定一名开局操控的勇士")?;
     if parent.parent() != root {
         return Err(format!("勇士应放置在起始地图「{}」", start.name).into());
     }
@@ -72,16 +72,22 @@ fn open_start(
 
 /// 为新游戏建立勇士的操作状态、背包和各项全局状态。
 fn begin_game(world: &mut World, hero: Entity) {
-    let skills = world
-        .entity(hero)
-        .components::<&mota_characters::CharacterDefinition>()
-        .skills;
-    world.entity_mut(hero).insert((
-        HeroControl::Free,
-        Inventory::default(),
-        Equipped::default(),
-        mota_battle::BattleSkills::from(skills),
-    ));
+    let mut characters = world.query::<(Entity, &CharacterDefinition)>();
+    let roster: Vec<_> = characters
+        .iter(world)
+        .map(|(id, definition)| (id, definition.skills))
+        .collect();
+    for (id, skills) in roster {
+        world
+            .entity_mut(id)
+            .insert((Equipped::default(), mota_battle::BattleSkills::from(skills)));
+        if id != hero {
+            world.entity_mut(id).remove::<Gold>();
+        }
+    }
+    world
+        .entity_mut(hero)
+        .insert((Joined, HeroControl::Free, Inventory::default()));
     world.insert_resource(MenuAccess::Allowed);
     world.insert_resource(BackgroundMusic::default());
     world.insert_resource(ShopPurchases::default());
