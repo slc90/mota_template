@@ -3,5 +3,5 @@
 ```text
 src/
 ├── lib.rs     # 导出 PlayerConfig
-└── config.rs  # 定义默认值，加载配置并校验游戏缩放和 BRP 端口
+└── config.rs  # 读写 player_config/config.ron 中的画面缩放、音乐音量、音效音量和 BRP 配置
 ```

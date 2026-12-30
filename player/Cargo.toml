@@ -38,6 +38,7 @@ mota_object = { path = "../crates/database/object" }
 mota_shop_rules = { path = "../crates/gameplay/shops" }
 mota_shops = { path = "../crates/database/shops" }
 mota_travel = { path = "../crates/gameplay/travel" }
+player_audio = { path = "crates/audio" }
 player_brp = { path = "crates/brp", optional = true }
 player_config = { path = "crates/config" }
 player_dialogue = { path = "crates/dialogue" }

@@ -8,5 +8,6 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+bevy.workspace = true
 mota_config = { path = "../../../crates/config" }
 serde = { version = "1", features = ["derive"] }

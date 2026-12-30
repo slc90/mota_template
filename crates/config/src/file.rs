@@ -18,6 +18,21 @@ pub fn load_for_executable<T: Default + DeserializeOwned + Serialize>(
     })
 }
 
+/// 将完整的本机配置写回加载时使用的文件。
+pub fn save_for_executable(exe: &Path, directory: &str, config: &impl Serialize) -> io::Result<()> {
+    let path = exe.with_file_name(directory).join("config.ron");
+    fs::write(&path, encode(config)?).map_err(|error| {
+        io::Error::new(
+            error.kind(),
+            format!("无法保存 {}：{error}", path.display()),
+        )
+    })
+}
+
+fn encode(config: &impl Serialize) -> io::Result<String> {
+    ron::ser::to_string_pretty(config, ron::ser::PrettyConfig::default()).map_err(io::Error::other)
+}
+
 fn load<T: Default + DeserializeOwned + Serialize>(
     path: &Path,
     validate: fn(&T) -> io::Result<()>,
@@ -27,8 +42,7 @@ fn load<T: Default + DeserializeOwned + Serialize>(
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
             let config = T::default();
             validate(&config)?;
-            let text = ron::ser::to_string_pretty(&config, ron::ser::PrettyConfig::default())
-                .map_err(io::Error::other)?;
+            let text = encode(&config)?;
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)?;
             }

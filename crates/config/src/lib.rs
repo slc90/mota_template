@@ -3,5 +3,5 @@
 mod file;
 mod validation;
 
-pub use file::load_for_executable;
-pub use validation::{validate_brp_ports, validate_scale_factor};
+pub use file::{load_for_executable, save_for_executable};
+pub use validation::{SCALE_FACTORS, validate_brp_ports, validate_scale_factor};

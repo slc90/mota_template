@@ -1,8 +1,11 @@
 use std::io;
 
-/// 两个程序都支持 100%、125%、150% 和 200% 缩放。
+/// 两个程序共用的画面缩放档位，按比例从小到大排列。
+pub const SCALE_FACTORS: [f32; 4] = [1.0, 1.25, 1.5, 2.0];
+
+/// 检查配置文件中的画面缩放倍数。
 pub fn validate_scale_factor(scale: f32) -> io::Result<()> {
-    if ![1.0, 1.25, 1.5, 2.0].contains(&scale) {
+    if !SCALE_FACTORS.contains(&scale) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "scale_factor 必须为 1.0、1.25、1.5 或 2.0",

@@ -1,0 +1,12 @@
+[package]
+name = "player_audio"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+player_config = { path = "../config" }
+bevy.workspace = true

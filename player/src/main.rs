@@ -125,7 +125,8 @@ fn run() -> Result<AppExit> {
         use mota_travel::PendingTravel;
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
-        app.register_type::<mota_characters::Facing>()
+        app.register_type::<player_config::PlayerConfig>()
+            .register_type::<mota_characters::Facing>()
             .register_type::<mota_object::Passage>()
             .register_type::<mota_characters::StepDuration>()
             .register_type::<mota_movement::DirectionKeys>()
@@ -163,6 +164,7 @@ fn run() -> Result<AppExit> {
             render_port: config.brp_render_port,
         });
     }
+    app.insert_resource(config);
     Ok(app.run())
 }
 
@@ -209,6 +211,7 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
     player_window::install(app, scale)?;
     mota_map_render::prepare_sprite_shader(app.world())?;
     app.add_plugins((
+        player_audio::VolumePlugin,
         mota_image::ImagePlugin,
         mota_image::ProjectImagePlugin,
         mota_atlas::ProjectAtlasPlugin,

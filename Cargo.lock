@@ -4272,6 +4272,7 @@ dependencies = [
  "mota_shop_rules",
  "mota_shops",
  "mota_travel",
+ "player_audio",
  "player_brp",
  "player_config",
  "player_dialogue",
@@ -5142,6 +5143,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
+name = "player_audio"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "player_config",
+]
+
+[[package]]
 name = "player_brp"
 version = "0.1.0"
 dependencies = [
@@ -5166,6 +5175,7 @@ dependencies = [
 name = "player_config"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "mota_config",
  "serde",
 ]

@@ -43,6 +43,7 @@ members = [
   "crates/runtime",
   "crates/window",
   "player",
+  "player/crates/audio",
   "player/crates/brp",
   "player/crates/config",
   "player/crates/dialogue",
