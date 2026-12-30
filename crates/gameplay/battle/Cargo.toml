@@ -8,6 +8,12 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_ailments = { path = "../ailments" }
+mota_inventory = { path = "../inventory" }
+mota_grid = { path = "../../grid" }
+mota_map_index = { path = "../../map_system/index" }
+mota_object = { path = "../../database/object" }
+serde.workspace = true
 mota_attributes = { path = "../../database/attributes" }
 mota_characters = { path = "../../database/characters" }
 mota_control = { path = "../control" }

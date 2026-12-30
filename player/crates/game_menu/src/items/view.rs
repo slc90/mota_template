@@ -2,6 +2,8 @@ use super::{categories, entries};
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_characters::Hero;
+use mota_image::items::DETECTOR;
+use mota_image::items::HOLY_CROSS;
 use mota_image::items::TELEPORTER;
 use mota_image::items::YELLOW_KEY;
 use mota_image::{ImageInfo, LoadedImages};
@@ -26,6 +28,20 @@ impl From<Possession> for Item {
                 count: 1,
                 description: "在本局去过的楼层之间传送。",
                 usage: "Enter　选择楼层",
+            },
+            Possession::Detector => Self {
+                name: DETECTOR.name,
+                image: Some(DETECTOR),
+                count: 1,
+                description: "探测附近潜伏的怪物。",
+                usage: "持有时生效",
+            },
+            Possession::HolyCross => Self {
+                name: HOLY_CROSS.name,
+                image: Some(HOLY_CROSS),
+                count: 1,
+                description: "解除怪物的无敌属性。",
+                usage: "持有时生效",
             },
             Possession::YellowKeys(count) => Self {
                 name: YELLOW_KEY.name,

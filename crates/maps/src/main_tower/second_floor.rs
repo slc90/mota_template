@@ -26,6 +26,15 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             GoldShop at (3,2);
             YellowKey at (2,10);
             YellowDoor at (10,6) { DragonSealDoor EventLayer };
+            Detector at (3,1);
+            HolyCross at (8,2);
+            MaskedSlime at (5,1);
+            ToxicSlime at (7,3);
+            WatcherSlime at (6,11);
+            WardSlime at (8,8);
+            TwinSlime at [(12,2), (14,2)];
+            PhoenixSlime at (17,7);
+            ShiftingSlime at (17,5);
             Bat at [(5,6), (15,6), (18,9)];
             GreenSlime at [(2,5), (8,6), (12,6), (18,3)];
             BlueGem at [(8,10), (18,2)];

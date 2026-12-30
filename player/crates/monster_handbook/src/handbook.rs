@@ -39,7 +39,7 @@ pub(super) struct Entry<'a> {
     pub entity: Entity,
     pub name: &'a str,
     pub stats: Combatant,
-    pub reward: &'a Reward,
+    pub reward: Reward,
     pub info: Option<&'a MonsterInfo>,
 }
 
@@ -60,8 +60,11 @@ impl Handbook<'_, '_> {
         for (entity, kind, name, &health, &attack, &defense, reward, info) in
             self.monsters.iter_many(children.iter()).flatten()
         {
+            if health.0 == 0 {
+                continue;
+            }
             let name = name.as_str();
-            let key = (kind, name, health.0, attack.0, defense.0, reward, info);
+            let key = (kind, name, health.0, attack.0, defense.0, reward);
             if seen.insert(key) {
                 entries.push(Entry {
                     entity,
@@ -71,7 +74,7 @@ impl Handbook<'_, '_> {
                         attack,
                         defense,
                     },
-                    reward,
+                    reward: reward.clone(),
                     info,
                 });
             }

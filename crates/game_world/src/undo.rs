@@ -68,7 +68,7 @@ fn prepare(
     }
     let entity = added.entity;
     let (&hero, step) = heroes.get(entity)?;
-    let StepTarget::Contact(first) = step.current else {
+    let (StepTarget::Contact(first) | StepTarget::Hazard(first)) = step.current else {
         return Ok(());
     };
     let origin = step.origin.clone();
@@ -106,7 +106,7 @@ fn record(
     mut commands: Commands,
 ) {
     let source = match *outcome {
-        InteractionOutcome::Battle(id) if BATTLE => id,
+        InteractionOutcome::Hazard(id) | InteractionOutcome::Battle(id) if BATTLE => id,
         InteractionOutcome::Pickup(id) if PICKUP => id,
         InteractionOutcome::Unlock(id) if UNLOCK => id,
         InteractionOutcome::Purchase(id) if PURCHASE => id,

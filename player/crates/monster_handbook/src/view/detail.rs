@@ -2,6 +2,7 @@ use super::{CYAN, GOLD, GREEN, container, stat, text};
 use crate::handbook::Entry;
 use bevy::prelude::*;
 use mota_battle::Forecast;
+use mota_monsters::special::Stat;
 
 pub(super) fn draw(
     commands: &mut Commands,
@@ -9,6 +10,7 @@ pub(super) fn draw(
     entry: &Entry,
     portrait: Option<ImageNode>,
     prediction: Forecast,
+    stats: mota_battle::Combatant,
 ) {
     let page = container(
         commands,
@@ -35,27 +37,26 @@ pub(super) fn draw(
         ));
     }
 
-    let stats = &entry.stats;
     for (left, value, right, amount, color) in [
         (
             "生命",
-            stats.health.0,
+            entry.value(Stat::Health, stats.health.0),
             "攻击",
-            stats.attack.0.to_string(),
+            entry.value(Stat::Attack, stats.attack.0),
             Color::WHITE,
         ),
         (
             "防御",
-            stats.defense.0,
+            entry.value(Stat::Defense, stats.defense.0),
             "经验",
-            entry.reward.experience.to_string(),
+            entry.value(Stat::Experience, entry.reward.experience),
             Color::WHITE,
         ),
         (
             "金币",
-            entry.reward.gold,
+            entry.value(Stat::Gold, entry.reward.gold),
             "损失",
-            prediction.loss.to_string(),
+            entry.value(Stat::Loss, prediction.loss),
             GOLD,
         ),
     ] {
@@ -67,15 +68,7 @@ pub(super) fn draw(
                 ..default()
             },
         );
-        stat(
-            commands,
-            row,
-            left,
-            value.to_string(),
-            Color::WHITE,
-            Color::WHITE,
-            258.,
-        );
+        stat(commands, row, left, value, Color::WHITE, Color::WHITE, 258.);
         stat(commands, row, right, amount, color, color, 258.);
     }
 
@@ -88,22 +81,40 @@ pub(super) fn draw(
             ..default()
         },
     );
-    let gain = |commands: &mut Commands, label, value: Option<u64>, color| {
+    let gain = |commands: &mut Commands, label, field, value: Option<u64>, color| {
         stat(
             commands,
             gains,
             label,
-            value.map_or_else(|| "—".into(), |n| n.to_string()),
+            entry.value(field, value.map_or_else(|| "—".into(), |n| n.to_string())),
             color,
             color,
             182.,
         );
     };
-    gain(commands, "临界", prediction.critical, CYAN);
-    gain(commands, "减伤", prediction.attack_saving, CYAN);
+    gain(commands, "临界", Stat::Critical, prediction.critical, CYAN);
+    gain(
+        commands,
+        "减伤",
+        Stat::AttackSaving,
+        prediction.attack_saving,
+        CYAN,
+    );
     commands.spawn((ChildOf(gains), text("防御 +1 →", 26., GREEN)));
-    gain(commands, "减伤", prediction.defense_saving, GREEN);
+    gain(
+        commands,
+        "减伤",
+        Stat::DefenseSaving,
+        prediction.defense_saving,
+        GREEN,
+    );
 
+    let info = entry.info.copied().unwrap_or_default();
+    let specials = info.specials;
+    // 属性多时分栏，避免说明超出详情页。
+    let columns = if specials.len() > 8 { 2 } else { 1 };
+    let rows = specials.len().div_ceil(columns);
+    let gap = if rows > 5 { 4. } else { 22. };
     let notes = container(
         commands,
         page,
@@ -111,35 +122,52 @@ pub(super) fn draw(
             flex_direction: FlexDirection::Column,
             margin: UiRect::top(px(20)),
             width: percent(100),
-            row_gap: px(22),
+            row_gap: px(gap),
             ..default()
         },
     );
     commands.spawn((ChildOf(notes), text("属性", 30., GREEN)));
-    let specials = entry.info.map_or(&[][..], |info| info.specials);
     if specials.is_empty() {
         commands.spawn((ChildOf(notes), text("普通", 26., Color::WHITE)));
     }
-    for special in specials {
-        let row = container(
+    for group in specials.chunks(columns) {
+        let line = container(
             commands,
             notes,
             Node {
-                column_gap: px(36),
+                width: percent(100),
                 ..default()
             },
         );
-        commands.spawn((
-            ChildOf(row),
-            Node {
-                flex_shrink: 0.,
-                ..default()
-            },
-            text(special.name, 26., GOLD),
-        ));
-        commands.spawn((ChildOf(row), text(special.effect, 26., Color::WHITE)));
+        for special in group {
+            let effect = special.effect(&info);
+            let size = if columns == 1 {
+                26.
+            } else {
+                20_f32.min(490. / effect.chars().count() as f32)
+            };
+            let row = container(
+                commands,
+                line,
+                Node {
+                    width: percent(100. / columns as f32),
+                    align_items: AlignItems::Center,
+                    column_gap: px(if columns == 1 { 36. } else { 10. }),
+                    ..default()
+                },
+            );
+            commands.spawn((
+                ChildOf(row),
+                Node {
+                    flex_shrink: 0.,
+                    ..default()
+                },
+                text(special.name(), size, GOLD),
+            ));
+            commands.spawn((ChildOf(row), text(effect, size, Color::WHITE)));
+        }
     }
-    if let Some(description) = entry.info.and_then(|info| info.description) {
+    if let Some(description) = info.description {
         commands.spawn((ChildOf(notes), text(description, 26., Color::WHITE)));
     }
 }

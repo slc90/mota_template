@@ -3,6 +3,7 @@ use crate::handbook::Entry;
 use bevy::prelude::*;
 use mota_attributes::Health;
 use mota_battle::Loss;
+use mota_monsters::special::Stat;
 
 pub(super) const ROWS: usize = 7;
 const DANGER: Color = Color::srgb_u8(255, 128, 128);
@@ -15,6 +16,7 @@ pub(super) fn row(
     icon: Option<ImageNode>,
     loss: Loss,
     health: Health,
+    stats: mota_battle::Combatant,
     index: usize,
     background: Color,
 ) {
@@ -60,36 +62,54 @@ pub(super) fn row(
     let specials = entry.info.map_or(&[][..], |info| info.specials);
     let (summary, color) = match specials {
         [] => ("普通".to_owned(), Color::WHITE),
-        [one] => (one.name.to_owned(), GOLD),
-        [one, two] => (format!("{}  {}", one.name, two.name), GOLD),
+        [one] => (one.name().to_owned(), GOLD),
+        [one, two] => (format!("{}  {}", one.name(), two.name()), GOLD),
+        [_, _, _] | [_, _, _, _] => (
+            specials
+                .iter()
+                .map(|s| s.name())
+                .collect::<Vec<_>>()
+                .join(" "),
+            GOLD,
+        ),
         _ => ("详细…".to_owned(), GOLD),
     };
     let size = 23_f32.min(182. / summary.chars().count() as f32);
     commands.spawn((ChildOf(identity), text(summary, size, color)));
 
     let tint = if index.is_multiple_of(2) { GREEN } else { CYAN };
-    let damage = match loss {
-        Loss::Finite(0) => Color::WHITE,
-        Loss::Finite(value) if value < u64::from(health.0) => DANGER,
-        _ => LETHAL,
+    let damage = if entry.info.is_some_and(|i| i.masks(Stat::Loss)) {
+        tint
+    } else {
+        match loss {
+            Loss::Finite(0) => Color::WHITE,
+            Loss::Finite(value) if value < u64::from(health.0) => DANGER,
+            _ => LETHAL,
+        }
     };
-    let stats = &entry.stats;
+
     for (top, value, bottom, amount, color) in [
         (
             "生命",
-            stats.health.0,
+            entry.value(Stat::Health, stats.health.0),
             "金币",
-            entry.reward.gold.to_string(),
+            entry.value(Stat::Gold, entry.reward.gold),
             tint,
         ),
         (
             "攻击",
-            stats.attack.0,
+            entry.value(Stat::Attack, stats.attack.0),
             "经验",
-            entry.reward.experience.to_string(),
+            entry.value(Stat::Experience, entry.reward.experience),
             tint,
         ),
-        ("防御", stats.defense.0, "伤害", loss.to_string(), damage),
+        (
+            "防御",
+            entry.value(Stat::Defense, stats.defense.0),
+            "伤害",
+            entry.value(Stat::Loss, loss),
+            damage,
+        ),
     ] {
         let pair = container(
             commands,
@@ -100,7 +120,7 @@ pub(super) fn row(
                 ..default()
             },
         );
-        stat(commands, pair, top, value.to_string(), tint, tint, 188.);
+        stat(commands, pair, top, value, tint, tint, 188.);
         stat(commands, pair, bottom, amount, tint, color, 188.);
     }
 }

@@ -28,7 +28,9 @@ impl Category {
         self == Self::All
             || self
                 == match item {
-                    Possession::Teleporter => Self::Treasure,
+                    Possession::Detector | Possession::HolyCross | Possession::Teleporter => {
+                        Self::Treasure
+                    }
                     Possession::YellowKeys(_) => Self::Keys,
                     Possession::Sword => Self::Story,
                 }

@@ -12,10 +12,11 @@ impl Plugin for MapOverlayPlugin {
         // 进入楼层的第一帧就要填入数值，并赶在默认字体应用和变换传播前完成。
         app.add_systems(
             PostUpdate,
-            (overlay::spawn, overlay::sync)
+            (overlay::refresh_forms, overlay::spawn, overlay::sync)
                 .chain()
                 .run_if(resource_exists::<CurrentMap>)
                 .before(TransformSystems::Propagate)
+                .before(VisibilitySystems::VisibilityPropagate)
                 .before(UiSystems::Prepare),
         );
         // 标题界面预览存档时还没有当前楼层。

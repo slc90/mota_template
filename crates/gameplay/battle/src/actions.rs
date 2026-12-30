@@ -1,13 +1,15 @@
-use crate::{Combatant, Outcome, resolve};
+use crate::{Battle, HATRED_PER_KILL, Hatred, HeroStats, MonsterProgress};
 use bevy::{ecs::system::SystemParamItem, prelude::*};
-use mota_attributes::{Attack, Defense, Experience, Gold, Health, Shield};
+use mota_ailments::{Curse, Poison, Slowness, Weakness};
+use mota_attributes::{Attack, Defense, Experience, Gold, Health};
 use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_event::{Action, Emission};
 use mota_interaction::{
     FinishInteraction, FloorObjects, Interact, InteractionOutcome, StepInteractions, StepTarget,
 };
-use mota_monsters::{Monster, Reward};
+use mota_monsters::{Monster, MonsterInfo, Reward, special::Victory};
+use std::num::NonZeroU32;
 
 /// 结算勇士与怪物的战斗。
 #[derive(Action)]
@@ -20,21 +22,14 @@ impl Action<Interact> for ResolveBattle {
         Single<
             'static,
             'static,
-            (
-                &'static mut Health,
-                &'static Attack,
-                &'static Defense,
-                &'static Shield,
-                &'static mut HeroControl,
-                Option<&'static mut StepInteractions>,
-            ),
-            With<Hero>,
+            EntityRef<'static>,
+            (With<Hero>, Without<bevy::ecs::resource::IsResource>),
         >,
         Query<
             'static,
             'static,
-            (&'static mut Health, &'static Attack, &'static Defense),
-            (With<Monster>, Without<Hero>),
+            EntityRef<'static>,
+            (With<Monster>, Without<bevy::ecs::resource::IsResource>),
         >,
         MessageWriter<'static, MonsterDefeated>,
         Commands<'static, 'static>,
@@ -43,52 +38,52 @@ impl Action<Interact> for ResolveBattle {
     fn execute(
         &self,
         msg: &Interact,
-        (floor, hero, mut monsters, mut victories, mut commands): SystemParamItem<Self::Params>,
+        (floor, hero, monsters, mut victories, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
         let Some(target) = floor.find(msg.0) else {
             return Ok(());
         };
-        let (mut enemy_hp, &attack, &defense) = monsters.get_mut(target)?;
-        let (mut hp, &hero_attack, &hero_defense, &shield, mut control, step) = hero.into_inner();
-        if enemy_hp.0 == 0 || *control == HeroControl::Defeated {
+        let monster = monsters.get(target)?;
+        let health = monster.components::<&Health>().0;
+        if health == 0 || hero.get::<HeroControl>() == Some(&HeroControl::Defeated) {
             return Ok(());
         }
-        let hero = Combatant {
-            health: *hp,
-            attack: hero_attack,
-            defense: hero_defense,
-        };
-        let enemy = Combatant {
-            health: *enemy_hp,
-            attack,
-            defense,
-        };
-        match resolve(hero, enemy, shield) {
-            Outcome::Victory { hero_health } => {
-                *hp = hero_health;
-                enemy_hp.0 = 0;
-                // 等击败事件发放奖励并移除怪物后，才允许下一步移动。
-                if let Some(mut step) = step
-                    && step.current == StepTarget::Contact(msg.0)
-                {
-                    step.current = StepTarget::Victory(msg.0);
-                }
-                victories.write(MonsterDefeated(msg.0));
+        let result = Battle::from_entity(HeroStats::read(*hero), monster).resolve();
+        commands.entity(target).insert(result.monster);
+        commands.entity(hero.id()).insert(result.hero);
+        if result.monster.0 == 0 {
+            let source = msg.0;
+            commands
+                .entity(hero.id())
+                .queue(move |mut entity: EntityWorldMut| {
+                    if let Some(mut step) = entity.get_mut::<StepInteractions>()
+                        && step.current == StepTarget::Contact(source)
+                    {
+                        step.current = StepTarget::Victory(source);
+                    }
+                });
+            if monster
+                .get::<MonsterInfo>()
+                .is_some_and(|info| info.defeat().respawn)
+            {
+                let mut progress = monster
+                    .get::<MonsterProgress>()
+                    .copied()
+                    .unwrap_or_default();
+                progress.revive = Some(health);
+                commands.entity(target).insert(progress);
             }
-            Outcome::Defeat { monster_health } => {
-                hp.0 = 0;
-                *enemy_hp = monster_health;
-                *control = HeroControl::Defeated;
-            }
-            Outcome::Stalemate => *control = HeroControl::Defeated,
+            victories.write(MonsterDefeated(source));
+        } else {
+            commands.entity(hero.id()).insert(HeroControl::Defeated);
         }
         commands.trigger(InteractionOutcome::Battle(msg.0));
         bevy::log::debug!(
             map_id = msg.0.map.0,
             ordinal = msg.0.ordinal,
-            hero_hp = hp.0,
-            monster_hp = enemy_hp.0,
-            victory = enemy_hp.0 == 0,
+            hero_hp = result.hero.0,
+            monster_hp = result.monster.0,
+            victory = result.monster.0 == 0,
             "战斗结算完成"
         );
         Ok(())
@@ -99,35 +94,94 @@ impl Action<Interact> for ResolveBattle {
     }
 }
 
-/// 发放战斗奖励。
+/// 按战前的诅咒状态发奖，再结算击败效果。
 #[derive(Action)]
-#[viewer("发放战斗奖励")]
+#[viewer("发放战斗奖励并结算战后属性")]
 pub struct GrantReward;
 impl Action<MonsterDefeated> for GrantReward {
     type Params = (
-        Single<'static, 'static, (&'static mut Gold, &'static mut Experience), With<Hero>>,
+        Single<
+            'static,
+            'static,
+            (
+                Entity,
+                &'static mut Gold,
+                &'static mut Experience,
+                &'static mut Attack,
+                &'static mut Defense,
+                Option<&'static Hatred>,
+                Option<&'static Poison>,
+                Option<&'static Weakness>,
+                Option<&'static Slowness>,
+                Has<Curse>,
+            ),
+            With<Hero>,
+        >,
         FloorObjects<'static, 'static>,
-        Query<'static, 'static, &'static Reward, With<Monster>>,
+        Query<'static, 'static, (&'static Reward, Option<&'static MonsterInfo>), With<Monster>>,
+        Commands<'static, 'static>,
     );
     fn execute(
         &self,
         msg: &MonsterDefeated,
-        (hero, floor, rewards): SystemParamItem<Self::Params>,
+        (hero, floor, rewards, mut commands): SystemParamItem<Self::Params>,
     ) -> Result {
-        if let Some(entity) = floor.find(msg.0)
-            && let Ok(reward) = rewards.get(entity)
-        {
-            let (mut gold, mut experience) = hero.into_inner();
+        if let Some(entity) = floor.find(msg.0) {
+            let (reward, info) = rewards.get(entity)?;
+            let (
+                id,
+                mut gold,
+                mut experience,
+                mut attack,
+                mut defense,
+                hatred,
+                poison,
+                weakness,
+                slow,
+                cursed,
+            ) = hero.into_inner();
+            let reward = crate::battle_reward(reward, cursed);
             gold.0 += reward.gold;
             experience.0 += reward.experience;
+            let mut hero = commands.entity(id);
+            let mut changes = Victory {
+                hatred: hatred.map_or(0, |h| h.0),
+                ..default()
+            };
+            for special in info.map_or(&[][..], |i| i.specials) {
+                special.victory(&mut changes);
+            }
+            if let Some(n) = added(poison.map(|v| v.0), changes.poison) {
+                hero.insert(Poison(n));
+            }
+            if let Some(n) = added(weakness.map(|v| v.0), changes.weakness) {
+                hero.insert(Weakness(n));
+            }
+            if let Some(n) = added(slow.map(|v| v.0), changes.slow) {
+                hero.insert(Slowness(n));
+            }
+            if changes.curse {
+                hero.insert(Curse);
+            }
+            if changes.attack_loss != 0 {
+                attack.0 = attack.0.saturating_sub(changes.attack_loss);
+            }
+            if changes.defense_loss != 0 {
+                defense.0 = defense.0.saturating_sub(changes.defense_loss);
+            }
+            hero.insert(Hatred(changes.hatred + HATRED_PER_KILL));
         }
         Ok(())
     }
 }
 
-/// 移除怪物。
+fn added(previous: Option<NonZeroU32>, layers: u32) -> Option<NonZeroU32> {
+    NonZeroU32::new(layers).map(|n| n.saturating_add(previous.map_or(0, NonZeroU32::get)))
+}
+
+/// 处理重生、变身或永久移除。
 #[derive(Action)]
-#[viewer("移除怪物")]
+#[viewer("重生怪物暂时消失，变身怪物改变形态，其余怪物消失")]
 pub struct RemoveMonster;
 impl Action<MonsterDefeated> for RemoveMonster {
     type Params = (Commands<'static, 'static>, FloorObjects<'static, 'static>);
@@ -137,7 +191,7 @@ impl Action<MonsterDefeated> for RemoveMonster {
         (mut commands, floor): SystemParamItem<Self::Params>,
     ) -> Result {
         if let Some(entity) = floor.find(msg.0) {
-            commands.entity(entity).despawn();
+            commands.entity(entity).queue(crate::forms::defeated);
         }
         Ok(())
     }

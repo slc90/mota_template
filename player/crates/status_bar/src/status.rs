@@ -2,7 +2,7 @@ mod ailments;
 mod attributes;
 
 use bevy::{prelude::*, text::FontSize};
-use mota_ailments::{Poison, Weakness};
+use mota_ailments::{Curse, Poison, Slowness, Weakness, effective};
 use mota_attributes::*;
 use mota_characters::Hero;
 use mota_grid::MapSize;
@@ -23,6 +23,8 @@ pub(super) struct Values {
     keys: u32,
     poison: Option<u32>,
     weakness: Option<u32>,
+    slow: Option<u32>,
+    cursed: bool,
 }
 
 impl Values {
@@ -30,12 +32,14 @@ impl Values {
         Some(Self {
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,
-            attack: hero.get::<Attack>()?.0,
-            defense: hero.get::<Defense>()?.0,
+            attack: effective(hero.get::<Attack>()?.0, hero.get()),
+            defense: effective(hero.get::<Defense>()?.0, hero.get()),
             shield: hero.get::<Shield>()?.0,
             experience: hero.get::<Experience>()?.0,
             gold: hero.get::<Gold>()?.0,
             keys: hero.get::<Inventory>()?.yellow_keys,
+            slow: hero.get::<Slowness>().map(|v| v.0.get()),
+            cursed: hero.contains::<Curse>(),
             poison: hero.get::<Poison>().map(|v| v.0.get()),
             weakness: hero.get::<Weakness>().map(|v| v.0.get()),
         })

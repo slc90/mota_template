@@ -1,6 +1,7 @@
 use bevy::prelude::*;
-use mota_ailments::{Poison, Weakness};
+use mota_ailments::{Curse, Poison, Slowness, Weakness};
 use mota_attributes::*;
+use mota_battle::{Hatred, MonsterProgress};
 use mota_characters::{Facing, Hero};
 use mota_control::{HeroControl, MenuAccess};
 use mota_dialogue::DialogueQueue;
@@ -39,30 +40,33 @@ pub(super) struct Floor {
 
 // 用同一份组件声明生成双向转换。每种组件只存持有它的对象。
 macro_rules! components {
-    ($($field:ident: $ty:ty),+ $(,)?) => {
+    ($({ $($field:ident: $ty:ty),+ $(,)? })+) => {
         // 撤回检测与存档读写始终覆盖相同的组件。
-        pub(super) type Stored = ($($ty,)+ ChildOf);
-        pub(super) type ChangedStored = Or<($(Changed<$ty>,)+)>;
+        pub(super) type Stored = ($(($($ty,)+),)+ ChildOf);
+        pub(super) type ChangedStored = Or<($(Or<($(Changed<$ty>,)+)>,)+)>;
         #[derive(Default, Serialize, Deserialize)]
         pub(super) struct Components {
-            $($field: Vec<(InstanceHandle, $ty)>,)+
+            $($($field: Vec<(InstanceHandle, $ty)>,)+)+
         }
         impl Components {
             pub fn collect(&mut self, id: InstanceHandle, object: EntityRef) {
-                $(if let Some(value) = object.get::<$ty>() {
+                $($(if let Some(value) = object.get::<$ty>() {
                     self.$field.push((id, value.clone()));
-                })+
+                })+)+
             }
 
             pub fn apply(&self, world: &mut World, objects: &HashMap<InstanceHandle, Entity>) -> Result {
+                for (id, progress) in &self.progress {
+                    progress.restore(world.entity_mut(*objects.get(id).ok_or("找不到变身怪物")?))?;
+                }
                 // 清掉布局提供的初值，使存档中已解除的状态也能正确恢复。
                 for &entity in objects.values() {
-                    world.entity_mut(entity).remove::<($($ty,)+)>();
+                    world.entity_mut(entity).remove::<($(($($ty,)+),)+)>();
                 }
-                $(for (id, value) in &self.$field {
+                $($(for (id, value) in &self.$field {
                     let entity = *objects.get(id).ok_or("存档组件找不到所属对象")?;
                     world.entity_mut(entity).insert(value.clone());
-                })+
+                })+)+
                 Ok(())
             }
         }
@@ -70,18 +74,26 @@ macro_rules! components {
 }
 
 components! {
-    positions: GridPosition,
-    facing: Facing,
-    level: Level,
-    health: Health,
-    attack: Attack,
-    defense: Defense,
-    shield: Shield,
-    experience: Experience,
-    gold: Gold,
-    inventory: Inventory,
-    poison: Poison,
-    weakness: Weakness,
+    {
+        positions: GridPosition,
+        facing: Facing,
+        level: Level,
+        health: Health,
+        attack: Attack,
+        defense: Defense,
+        shield: Shield,
+        experience: Experience,
+        gold: Gold,
+        inventory: Inventory,
+    }
+    {
+        poison: Poison,
+        weakness: Weakness,
+        slowness: Slowness,
+        curse: Curse,
+        hatred: Hatred,
+        progress: MonsterProgress,
+    }
 }
 
 impl Components {

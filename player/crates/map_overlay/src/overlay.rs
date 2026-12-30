@@ -1,10 +1,6 @@
 use bevy::{prelude::*, sprite::Anchor, text::FontSize};
-use mota_attributes::Attack;
-use mota_attributes::Defense;
-use mota_attributes::Health;
-use mota_attributes::Shield;
-use mota_battle::Combatant;
-use mota_battle::forecast;
+use mota_attributes::{Attack, Defense, Health};
+use mota_battle::{Battle, HeroStats, visible};
 use mota_characters::Hero;
 use mota_grid::GridSize;
 use mota_map_index::CurrentMap;
@@ -77,10 +73,10 @@ struct Labels {
 }
 
 impl Labels {
-    fn new(hero: &Combatant, monster: &Combatant, shield: Shield) -> Self {
-        let prediction = forecast(hero, monster, shield);
+    fn new(hero: HeroStats, monster: EntityRef) -> Self {
+        let prediction = Battle::from_entity(hero, monster).forecast();
         Self {
-            damage: crate::damage::label(prediction.loss, hero.health),
+            damage: crate::damage::label(prediction.loss, Health(hero.health)),
             critical: crate::critical::label(prediction.critical),
         }
     }
@@ -116,22 +112,15 @@ pub fn show_preview(
     object: EntityRef,
     sprite: Entity,
 ) {
-    fn fighter(object: EntityRef) -> Option<Combatant> {
-        Some(Combatant {
-            health: *object.get()?,
-            attack: *object.get()?,
-            defense: *object.get()?,
-        })
-    }
     let (Some(monster), Some(size)) = (object.get::<Monster>(), object.get::<GridSize>()) else {
         return;
     };
-    if let (Some(hero), Some(enemy), Some(shield)) =
-        (fighter(hero), fighter(object), hero.get::<Shield>())
-    {
-        let labels = Labels::new(&hero, &enemy, *shield);
-        spawn_layers(commands, sprite, monster, size, cell, Some(&labels));
+    if !visible(hero, object) {
+        commands.entity(sprite).insert(Visibility::Hidden);
+        return;
     }
+    let labels = Labels::new(HeroStats::read(hero), object);
+    spawn_layers(commands, sprite, monster, size, cell, Some(&labels));
 }
 
 fn spawn_layers(
@@ -182,42 +171,67 @@ fn spawn_layers(
     });
 }
 
+// 变身只替换该对象的精灵和标注，其他动画不重新开始。
+pub(super) fn refresh_forms(
+    mut commands: Commands,
+    monsters: Query<(Ref<Monster>, &Children, &ChildOf), Changed<Monster>>,
+    sprites: Query<(), With<MapSprite>>,
+) {
+    for (monster, children, parent) in &monsters {
+        if monster.is_added() {
+            continue;
+        }
+        let root = parent.parent();
+        for id in children.iter().filter(|id| sprites.contains(*id)) {
+            commands.entity(id).despawn();
+            commands.queue(move |world: &mut World| mota_map_render::show_map(world, root));
+        }
+    }
+}
+
 pub(super) fn sync(
     screen: Res<player_lifecycle::Screen>,
     current: Res<CurrentMap>,
     floors: Query<&Children>,
     cell: Res<CellSize>,
-    hero: Single<(Ref<Health>, Ref<Attack>, Ref<Defense>, Ref<Shield>), With<Hero>>,
-    monsters: Query<(&Children, Ref<Health>, Ref<Attack>, Ref<Defense>), With<Monster>>,
-    sprites: Query<(Ref<MapSprite>, &Children)>,
-    mut labels: Query<(&OverlayLayer, &mut Text2d, &mut TextFont, &mut TextColor)>,
+    hero: Single<EntityRef, With<Hero>>,
+    monsters: Query<(EntityRef, &Children, Ref<Health>, Ref<Attack>, Ref<Defense>), With<Monster>>,
+    mut sprites: Query<
+        (Ref<MapSprite>, &Children, &mut Visibility),
+        (Without<Monster>, Without<Hero>),
+    >,
+    mut labels: Query<
+        (&OverlayLayer, &mut Text2d, &mut TextFont, &mut TextColor),
+        (Without<Monster>, Without<Hero>),
+    >,
+    mut previous: Local<Option<HeroStats>>,
 ) {
     let Ok(objects) = floors.get(screen.displayed_map(current.0)) else {
         return;
     };
-    let (hp, atk, def, shield) = hero.into_inner();
-    let changed = hp.is_changed() || atk.is_changed() || def.is_changed() || shield.is_changed();
-    let hero = Combatant {
-        health: *hp,
-        attack: *atk,
-        defense: *def,
-    };
-    for (children, health, attack, defense) in monsters.iter_many(objects.iter()).flatten() {
-        for (sprite, parts) in sprites.iter_many(children.iter()).flatten() {
-            if !changed
-                && !sprite.is_added()
-                && !health.is_changed()
-                && !attack.is_changed()
-                && !defense.is_changed()
+    let stats = HeroStats::read(*hero);
+    let changed = previous.replace(stats) != Some(stats);
+    for (enemy, children, health, attack, defense) in monsters.iter_many(objects.iter()).flatten() {
+        for id in children.iter() {
+            let Ok((sprite, parts, mut visibility)) = sprites.get_mut(id) else {
+                continue;
+            };
+            let shown = visible(*hero, enemy);
+            visibility.set_if_neq(if shown {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+            if health.0 == 0
+                || (!changed
+                    && !sprite.is_added()
+                    && !health.is_changed()
+                    && !attack.is_changed()
+                    && !defense.is_changed())
             {
                 continue;
             }
-            let monster = Combatant {
-                health: *health,
-                attack: *attack,
-                defense: *defense,
-            };
-            let values = Labels::new(&hero, &monster, *shield);
+            let values = Labels::new(stats, enemy);
             let width = cell.0 - 2. * INSET;
             for part in parts.iter() {
                 let Ok((layer, mut text, mut font, mut tint)) = labels.get_mut(part) else {

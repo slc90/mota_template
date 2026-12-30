@@ -25,3 +25,15 @@ pub const TELEPORTER: ImageInfo = ImageInfo {
     name: "楼层传送器",
     image: crate::embed_image!("items/teleporter.png"),
 };
+
+/// 探知器。
+pub const DETECTOR: ImageInfo = ImageInfo {
+    name: "探知器",
+    image: crate::embed_image!("items/detector.png"),
+};
+
+/// 圣十字架。
+pub const HOLY_CROSS: ImageInfo = ImageInfo {
+    name: "圣十字架",
+    image: crate::embed_image!("items/holy_cross.png"),
+};

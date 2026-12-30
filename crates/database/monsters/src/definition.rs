@@ -1,5 +1,6 @@
 //! 怪物对象。
 
+use crate::special::SpecialAttribute;
 use bevy::prelude::*;
 use mota_animation::Animation;
 use mota_animation::Source;
@@ -30,6 +31,7 @@ impl Monster {
     }
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct Footprint {
     size: GridSize,
     monster: Monster,
@@ -51,21 +53,12 @@ impl Footprint {
 }
 
 /// 制作者为怪物编写的说明，供数据库和手册共同展示。
-#[derive(Component, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Component, Clone, Copy, Default)]
 pub struct MonsterInfo {
     /// 怪物描述。
     pub description: Option<&'static str>,
     /// 特殊属性及其效果说明。
-    pub specials: &'static [SpecialAttribute],
-}
-
-/// 特殊属性的展示文案，游戏规则仍由对象的能力组件决定。
-#[derive(PartialEq, Eq, Hash)]
-pub struct SpecialAttribute {
-    /// 属性名称。
-    pub name: &'static str,
-    /// 对玩家的影响。
-    pub effect: &'static str,
+    pub specials: &'static [&'static dyn SpecialAttribute],
 }
 
 /// 击败怪物所得的奖励。
@@ -130,6 +123,41 @@ impl ObjectDefinition for MonsterDefinition {
             template(move |_| Ok(Appearance(Source::Atlas(appearance))))
             @{info}
             @{animation}
+        }
+    }
+}
+
+/// 变身直接引用目标怪物类型，保留原对象的位置和地图事件标记。
+pub trait MonsterForm: Sync + Send {
+    /// 目标怪物名称。
+    fn name(&self) -> &'static str;
+    /// 将目标定义应用到当前位置。
+    fn apply(&self, entity: &mut EntityWorldMut);
+}
+
+impl<T: mota_object::DatabaseObject<Definition = MonsterDefinition> + Default> MonsterForm for T {
+    fn name(&self) -> &'static str {
+        T::DEFINITION.name
+    }
+
+    fn apply(&self, entity: &mut EntityWorldMut) {
+        mota_object::DatabaseType::replace::<T>(entity);
+        let d = T::DEFINITION;
+        entity.remove::<(IdleAnimation, MonsterInfo)>().insert((
+            Name::new(d.name),
+            d.health,
+            d.attack,
+            d.defense,
+            d.reward,
+            d.footprint.size,
+            d.footprint.monster,
+            Appearance(Source::Atlas(d.appearance)),
+        ));
+        if let Some(info) = d.info {
+            entity.insert(info);
+        }
+        if let Some(clip) = d.idle {
+            entity.insert(IdleAnimation(clip));
         }
     }
 }

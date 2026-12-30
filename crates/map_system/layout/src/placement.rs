@@ -1,18 +1,14 @@
 use bevy::prelude::*;
 use mota_grid::GridPosition;
+pub use mota_object::DatabaseType;
 use mota_object::PlacementMarker;
 use mota_object::{DatabaseObject, ObjectDefinition};
-use std::any::TypeId;
-
-/// 地图对象对应的数据库类型。按类型归类时不依赖名称、外观或额外的机关标记。
-#[derive(Component, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct DatabaseType(TypeId);
 
 /// 用类型的关联定义创建对象，额外挂上类型本身和方格坐标。
 pub fn object<T: DatabaseObject + Default>(x: u32, y: u32) -> impl Scene {
     bsn! {
         template(|_| Ok(T::default()))
-        template(|_| Ok(DatabaseType(TypeId::of::<T>())))
+        template(|_| Ok(DatabaseType::of::<T>()))
         @{T::DEFINITION.scene()}
         GridPosition {x: x, y: y}
     }

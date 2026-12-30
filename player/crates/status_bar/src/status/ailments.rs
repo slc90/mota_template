@@ -19,6 +19,7 @@ pub(super) fn spawn(commands: &mut Commands, bar: Entity, values: &super::Values
         .id();
     for (name, stacks, color) in [
         ("中毒", values.poison, Color::srgb_u8(156, 226, 131)),
+        ("迟缓", values.slow, Color::srgb_u8(170, 195, 255)),
         ("衰弱", values.weakness, Color::srgb_u8(255, 154, 126)),
     ] {
         if let Some(stacks) = stacks {
@@ -27,5 +28,11 @@ pub(super) fn spawn(commands: &mut Commands, bar: Entity, values: &super::Values
                 super::label(&format!("{name}  {stacks} 层"), color),
             ));
         }
+    }
+    if values.cursed {
+        commands.spawn((
+            ChildOf(bottom),
+            super::label("诅咒", Color::srgb_u8(218, 166, 255)),
+        ));
     }
 }

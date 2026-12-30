@@ -1,5 +1,7 @@
 //! 怪物对象。
 
+pub mod special;
+
 mod definition;
 pub use definition::*;
 

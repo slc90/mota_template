@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_battle = { path = "../gameplay/battle" }
 mota_game_audio = { path = "../gameplay/audio" }
 mota_ailments = { path = "../gameplay/ailments" }
 mota_event = { path = "../event_system/runtime" }

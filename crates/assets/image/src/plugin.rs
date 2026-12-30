@@ -22,6 +22,8 @@ impl Plugin for ProjectImagePlugin {
                         RED_POTION.into(),
                         BLUE_GEM.into(),
                         TELEPORTER.into(),
+                        DETECTOR.into(),
+                        HOLY_CROSS.into(),
                     ],
                 }
                 .into(),

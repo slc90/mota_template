@@ -68,6 +68,19 @@ pub fn database() -> Database {
             Category::new("怪物", [])
                 .object::<GreenSlime>()
                 .object::<SturdyGreenSlime>()
+                .object::<MaskedSlime>()
+                .object::<ToxicSlime>()
+                .object::<WatcherSlime>()
+                .object::<WardSlime>()
+                .object::<TwinSlime>()
+                .object::<PhoenixSlime>()
+                .object::<ShiftingSlime>()
+                .object::<RockSlime>()
+                .object::<MirrorSlime>()
+                .object::<BloodSlime>()
+                .object::<HexSlime>()
+                .object::<BlastSlime>()
+                .object::<FlameSlime>()
                 .object::<Bat>()
                 .object::<Dragon>(),
         ),
@@ -76,6 +89,8 @@ pub fn database() -> Database {
                 .object::<YellowKey>()
                 .object::<RedPotion>()
                 .object::<BlueGem>()
+                .object::<Detector>()
+                .object::<HolyCross>()
                 .object::<Teleporter>(),
         ),
         Section::Character(Category::new("角色", []).object::<Hero>()),

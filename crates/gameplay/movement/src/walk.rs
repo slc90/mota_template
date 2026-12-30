@@ -1,5 +1,6 @@
 use crate::{DirectionKeys, MoveInput, Movement};
 use bevy::{ecs::system::SystemParam, prelude::*};
+use mota_battle::Hazards;
 use mota_characters::{Facing, Hero, StepDuration};
 use mota_control::HeroControl;
 use mota_dialogue::DialogueQueue;
@@ -220,6 +221,7 @@ pub fn advance(
         With<Hero>,
     >,
     time: Res<Time>,
+    enemies: Query<mota_battle::HazardSource, (With<Passage>, Without<Hero>)>,
     mut floor: Floor,
     dialogue: Res<DialogueQueue>,
     travel: Res<PendingTravel>,
@@ -231,6 +233,24 @@ pub fn advance(
         let rest = step.elapsed - step.duration;
         let origin = std::mem::replace(&mut *position, step.target.clone());
         let (_, targets) = floor.inspect(&position, Passage::OnEnter);
+        if let Some(map) = &floor.current
+            && let Ok((_, children)) = floor.maps.get(map.0)
+            && let Some(hazards) = Hazards::at(
+                &position,
+                children.iter().filter_map(|e| enemies.get(e).ok()),
+            )
+        {
+            *control = HeroControl::Interacting;
+            floor.commands.entity(id).remove::<WalkStep>().insert((
+                StepInteractions {
+                    origin,
+                    current: StepTarget::Hazard(hazards.source()),
+                    remaining: targets,
+                },
+                hazards,
+            ));
+            return;
+        }
         if !targets.is_empty() {
             floor.commands.entity(id).remove::<WalkStep>();
             floor.interact(id, &mut control, &origin, targets);
@@ -263,9 +283,12 @@ pub fn advance(
 pub fn begin_interaction(
     step: Single<&StepInteractions, Added<StepInteractions>>,
     mut contacts: MessageWriter<Interact>,
+    mut commands: Commands,
 ) {
     if let StepTarget::Contact(target) = step.current {
         contacts.write(Interact(target));
+    } else if matches!(step.current, StepTarget::Hazard(_)) {
+        commands.queue(Hazards::apply);
     }
 }
 

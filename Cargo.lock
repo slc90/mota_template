@@ -3862,6 +3862,7 @@ name = "mota_ailments"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_attributes",
  "mota_characters",
  "mota_event",
  "serde",
@@ -3915,12 +3916,18 @@ name = "mota_battle"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_ailments",
  "mota_attributes",
  "mota_characters",
  "mota_control",
  "mota_event",
+ "mota_grid",
  "mota_interaction",
+ "mota_inventory",
+ "mota_map_index",
  "mota_monsters",
+ "mota_object",
+ "serde",
  "tracing",
 ]
 
@@ -4074,6 +4081,7 @@ dependencies = [
  "bevy",
  "mota_ailments",
  "mota_attributes",
+ "mota_battle",
  "mota_characters",
  "mota_control",
  "mota_dialogue",
@@ -4219,6 +4227,7 @@ name = "mota_movement"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_battle",
  "mota_characters",
  "mota_control",
  "mota_dialogue",

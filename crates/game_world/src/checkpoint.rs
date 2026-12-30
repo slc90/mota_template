@@ -158,6 +158,10 @@ fn restore_layers(
         let mut objects = HashMap::new();
         for &id in &layer.floor.objects {
             let entity = match existing.remove(&id) {
+                Some(entity) if world.get::<mota_battle::MonsterProgress>(entity).is_some() => {
+                    world.despawn(entity);
+                    recover(world, &mut templates, id)?
+                }
                 Some(entity) => entity,
                 None => recover(world, &mut templates, id)?,
             };

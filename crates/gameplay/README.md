@@ -3,7 +3,7 @@
 ```text
 gameplay/
 ├── ailments/     # 异常状态
-├── battle/       # 普通战斗
+├── battle/       # 战斗与怪物特殊属性
 ├── control/      # 勇士操作权
 ├── dialogue/     # 剧情对话
 ├── doors/        # 开门规则

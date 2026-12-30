@@ -13,6 +13,10 @@ pub struct Inventory {
     pub sword: bool,
     /// 是否持有楼层传送器。
     pub teleporter: bool,
+    /// 是否持有圣十字架。
+    pub holy_cross: bool,
+    /// 是否持有探知器。
+    pub detector: bool,
 }
 
 /// 勇士背包中供玩家查看的物品。
@@ -20,6 +24,10 @@ pub struct Inventory {
 pub enum Possession {
     /// 楼层传送器。
     Teleporter,
+    /// 圣十字架。
+    HolyCross,
+    /// 探知器。
+    Detector,
     /// 黄钥匙及剩余数量。
     YellowKeys(u32),
     /// 祭坛的宝剑。
@@ -31,6 +39,8 @@ impl Inventory {
     pub fn items(&self) -> impl Iterator<Item = Possession> {
         [
             self.teleporter.then_some(Possession::Teleporter),
+            self.holy_cross.then_some(Possession::HolyCross),
+            self.detector.then_some(Possession::Detector),
             (self.yellow_keys > 0).then_some(Possession::YellowKeys(self.yellow_keys)),
             self.sword.then_some(Possession::Sword),
         ]

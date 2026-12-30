@@ -4,15 +4,11 @@ mod list;
 use crate::handbook::Handbook;
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::theme::WidgetryTheme;
-use mota_attributes::Attack;
-use mota_attributes::Defense;
 use mota_attributes::Health;
-use mota_attributes::Shield;
-use mota_battle::Combatant;
-use mota_battle::estimate_loss;
-use mota_battle::forecast;
+use mota_battle::{Battle, HeroStats};
 use mota_characters::Hero;
 use mota_map_render::MapSprite;
+use mota_monsters::special::Stat;
 use player_lifecycle::{GameMenuChoice, Screen};
 
 const GOLD: Color = Color::srgb_u8(255, 239, 136);
@@ -30,9 +26,9 @@ pub fn show(
     mut commands: Commands,
     screen: Res<Screen>,
     theme: Res<WidgetryTheme>,
-    mut panel: Query<(Entity, &mut HandbookPanel)>,
+    mut panel: Query<(Entity, &mut HandbookPanel), Without<Hero>>,
     handbook: Handbook,
-    hero: Query<(&Health, &Attack, &Defense, &Shield), With<Hero>>,
+    hero: Query<EntityRef, With<Hero>>,
     children: Query<&Children>,
     sprites: Query<&Sprite, With<MapSprite>>,
 ) -> Result {
@@ -48,13 +44,11 @@ pub fn show(
         _ => return Ok(()),
     };
     commands.entity(root).despawn_children();
-    let entries = handbook.entries();
-    let (&health, &attack, &defense, &shield) = hero.single()?;
-    let hero = Combatant {
-        health,
-        attack,
-        defense,
-    };
+    let mut entries = handbook.entries();
+    let hero = HeroStats::read(hero.single()?);
+    for entry in &mut entries {
+        entry.reward = hero.reward(&entry.reward);
+    }
     // 只借用本层精灵的纹理和图集帧，手册不推进动画。
     let portrait = |entity| {
         let list = children.get(entity).ok()?;
@@ -67,13 +61,15 @@ pub fn show(
     };
     if let Screen::MonsterDetail(index) = *screen {
         if let Some(entry) = entries.get(index) {
-            let prediction = forecast(&hero, &entry.stats, shield);
+            let battle = Battle::new(hero, entry.stats, entry.info);
+            let prediction = battle.forecast();
             detail::draw(
                 &mut commands,
                 root,
                 entry,
                 portrait(entry.entity),
                 prediction,
+                battle.stats_now(),
             );
         }
         return Ok(());
@@ -110,7 +106,7 @@ pub fn show(
         .skip(panel.first)
         .take(list::ROWS)
     {
-        let loss = estimate_loss(&hero, &entry.stats, shield);
+        let battle = Battle::new(hero, entry.stats, entry.info);
         let background = if selected == Some(i) {
             theme.list_view.item.selected.background
         } else {
@@ -121,8 +117,9 @@ pub fn show(
             body,
             entry,
             portrait(entry.entity),
-            loss,
-            health,
+            battle.loss(),
+            Health(hero.health),
+            battle.stats_now(),
             i,
             background,
         );
@@ -179,4 +176,14 @@ fn stat(
         TextLayout::justify(Justify::Center),
         text(value, size, color),
     ));
+}
+
+impl crate::handbook::Entry<'_> {
+    fn value(&self, stat: Stat, value: impl ToString) -> String {
+        if self.info.is_some_and(|i| i.masks(stat)) {
+            "???".into()
+        } else {
+            value.to_string()
+        }
+    }
 }

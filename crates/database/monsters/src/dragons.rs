@@ -13,11 +13,8 @@ impl DatabaseObject for Dragon {
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: DRAGON_ATLAS.image.name,
         info: Some(MonsterInfo {
-            description: Some("红龙的身躯占据九格。"),
-            specials: &[SpecialAttribute {
-                name: "多格阻挡",
-                effect: "只有触碰指定方格才会触发战斗，其余方格只阻挡通行。",
-            }],
+            description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
+            specials: &[],
         }),
         idle: None,
         appearance: DRAGON_ATLAS.frame(0),
