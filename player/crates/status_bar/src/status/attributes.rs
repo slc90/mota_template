@@ -8,6 +8,7 @@ pub(super) fn spawn(
     commands: &mut Commands,
     bar: Entity,
     values: &super::Values,
+    (energy, capacity): (u32, u32),
     images: &LoadedImages,
 ) -> Result {
     let effective = if values.weakness.is_some() {
@@ -31,7 +32,6 @@ pub(super) fn spawn(
             color,
         ));
     }
-    let (energy, capacity) = values.skills.energy();
     commands.spawn(row(
         bar,
         super::label("能量", Color::srgb_u8(188, 207, 239)),

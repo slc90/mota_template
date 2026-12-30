@@ -9,7 +9,7 @@ pub(super) fn spawn(
     parent: Entity,
     images: &LoadedImages,
     values: &Values,
-) -> Result {
+) -> Result<Entity> {
     let gold = Color::srgb_u8(255, 214, 129);
     let border = BorderColor::all(gold.with_alpha(0.55));
     let bar = commands
@@ -79,5 +79,5 @@ pub(super) fn spawn(
         };
         commands.spawn((ChildOf(row), label(name, color)));
     }
-    super::skills::spawn(commands, bar, images, &values.skills)
+    Ok(bar)
 }

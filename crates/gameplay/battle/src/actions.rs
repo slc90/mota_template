@@ -53,10 +53,13 @@ impl Action<Interact> for ResolveBattle {
         }
         let result = Battle::from_entity(HeroStats::read(*hero), monster).resolve();
         commands.entity(target).insert(result.monster);
-        let mut skills = hero.components::<&crate::BattleSkills>().clone();
-        skills.finish(result.monster.0 == 0);
-        commands.entity(hero.id()).insert((result.hero, skills));
-        if result.monster.0 == 0 {
+        let victory = result.monster.0 == 0;
+        commands
+            .entity(hero.id())
+            .insert(result.hero)
+            .entry::<crate::BattleSkills>()
+            .and_modify(move |mut skills| skills.finish(victory));
+        if victory {
             let source = msg.0;
             commands
                 .entity(hero.id())
@@ -92,7 +95,7 @@ impl Action<Interact> for ResolveBattle {
             ordinal = msg.0.ordinal,
             hero_hp = result.hero.0,
             monster_hp = result.monster.0,
-            victory = result.monster.0 == 0,
+            victory,
             "战斗结算完成"
         );
         Ok(())

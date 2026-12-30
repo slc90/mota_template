@@ -6,6 +6,7 @@ mod skills;
 use bevy::{prelude::*, text::FontSize};
 use mota_ailments::{Curse, Poison, Slowness, Weakness};
 use mota_attributes::*;
+use mota_battle::BattleSkills;
 use mota_characters::Hero;
 use mota_grid::MapSize;
 use mota_inventory::{Equipped, Gear, Inventory, Slot};
@@ -23,7 +24,6 @@ pub(super) struct Values {
     experience: u32,
     gold: u32,
     keys: u32,
-    skills: mota_battle::BattleSkills,
     equipment: [Option<Gear>; Slot::ALL.len()],
     poison: Option<u32>,
     weakness: Option<u32>,
@@ -36,7 +36,6 @@ impl Values {
         let equipped = hero.get::<Equipped>()?;
         let stats = equipped.stats(hero);
         Some(Self {
-            skills: hero.get::<mota_battle::BattleSkills>()?.clone(),
             equipment: Slot::ALL.map(|slot| equipped.get(slot)),
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,
@@ -59,6 +58,7 @@ impl Values {
 pub struct PreviewStatus {
     floor: Name,
     values: Values,
+    skills: BattleSkills,
 }
 
 impl PreviewStatus {
@@ -66,6 +66,7 @@ impl PreviewStatus {
     pub fn new(floor: &Name, hero: EntityRef) -> Result<Self> {
         Ok(Self {
             floor: floor.clone(),
+            skills: hero.components::<&BattleSkills>().clone(),
             values: Values::read(hero).ok_or("存档中勇士的属性不完整")?,
         })
     }
@@ -83,37 +84,52 @@ pub(super) fn sync(
     floors: Query<&Name, With<MapSize>>,
     hero: Query<EntityRef, With<Hero>>,
     preview: Option<Res<PreviewStatus>>,
-    mut previous: Local<Option<(Name, Values)>>,
+    mut previous: Local<Option<PreviewStatus>>,
     bars: Query<Entity, With<LiveBar>>,
 ) -> Result {
     let live;
     let display = if let Some(preview) = preview.as_deref() {
-        Some((&preview.floor, &preview.values))
+        Some((&preview.floor, &preview.values, &preview.skills))
     } else if let Some(current) = current {
-        live = Values::read(hero.single()?).ok_or("勇士的属性不完整")?;
-        Some((floors.get(current.0)?, &live))
+        let hero = hero.single()?;
+        live = Values::read(hero).ok_or("勇士的属性不完整")?;
+        Some((
+            floors.get(current.0)?,
+            &live,
+            hero.components::<&BattleSkills>(),
+        ))
     } else {
         None
     };
-    if previous.as_ref().map(|(floor, values)| (floor, values)) == display {
+    if previous
+        .as_ref()
+        .map(|last| (&last.floor, &last.values, &last.skills))
+        == display
+    {
         return Ok(());
     }
     for bar in &bars {
         commands.entity(bar).despawn();
     }
     *previous = match display {
-        Some((floor, values)) => {
+        Some((floor, values, skills)) => {
             let bar = draw(
                 &mut commands,
                 canvas.root,
                 &images,
                 floor.as_str(),
                 values,
+                skills.energy(),
                 *screen == player_lifecycle::Screen::Replay,
             )?;
             commands.entity(bar).insert(LiveBar);
-            equipment::spawn(&mut commands, canvas.root, &images, values)?;
-            Some((floor.clone(), values.clone()))
+            let right = equipment::spawn(&mut commands, canvas.root, &images, values)?;
+            skills::spawn(&mut commands, right, &images, skills)?;
+            Some(PreviewStatus {
+                floor: floor.clone(),
+                values: values.clone(),
+                skills: skills.clone(),
+            })
         }
         None => None,
     };
@@ -126,6 +142,7 @@ fn draw(
     images: &mota_image::LoadedImages,
     floor: &str,
     values: &Values,
+    energy: (u32, u32),
     replay: bool,
 ) -> Result<Entity> {
     let gold = Color::srgb_u8(255, 214, 129);
@@ -189,7 +206,7 @@ fn draw(
         },
         TextColor(gold),
     ));
-    attributes::spawn(commands, bar, values, images)?;
+    attributes::spawn(commands, bar, values, energy, images)?;
     ailments::spawn(commands, bar, values);
     Ok(bar)
 }
