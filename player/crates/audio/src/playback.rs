@@ -1,10 +1,10 @@
 use crate::{AudioChannel, volume::apply_volume};
 use bevy::prelude::*;
 use mota_audio::EmbeddedAudio;
-use mota_game_audio::{BackgroundMusic, Track};
+use mota_game_audio::{BackgroundMusic, PlaySound, Track};
 use std::collections::HashMap;
 
-/// 在有音频输出的 Player 中同步本局音乐和本机音量。
+/// 在有音频输出的 Player 中播放音乐和音效，并同步本机音量。
 pub struct PlaybackPlugin;
 
 impl Plugin for PlaybackPlugin {
@@ -12,6 +12,7 @@ impl Plugin for PlaybackPlugin {
         // Bevy 在变换传播之后创建 AudioSink，先让新实体取得当前音量。
         app.register_type::<AudioChannel>()
             .register_type::<PlaybackSettings>()
+            .add_observer(play_sound)
             .add_systems(
                 PostUpdate,
                 (sync_music, apply_volume)
@@ -78,6 +79,28 @@ fn sync_music(
                 PlaybackSettings::LOOP,
             ));
         }
+    }
+}
+
+// 每个事件创建独立的播放实体。回放跳步可能在同一帧执行整段路线。
+fn play_sound(
+    request: On<PlaySound>,
+    screen: Res<player_lifecycle::Screen>,
+    mut sources: Local<Sources>,
+    mut assets: ResMut<Assets<AudioSource>>,
+    mut commands: Commands,
+) {
+    if *screen == player_lifecycle::Screen::Replay {
+        return;
+    }
+    let audio = request.0.audio;
+    if let Some(player) = sources.load(audio, &mut assets) {
+        commands.spawn((
+            Name::new(audio.path),
+            AudioChannel::Sound,
+            player,
+            PlaybackSettings::DESPAWN,
+        ));
     }
 }
 

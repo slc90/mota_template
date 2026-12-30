@@ -22,6 +22,7 @@ mota_maps = { path = "../maps" }
 mota_movement = { path = "../gameplay/movement" }
 mota_pickup = { path = "../gameplay/items" }
 mota_shop_rules = { path = "../gameplay/shops" }
+mota_sounds = { path = "../assets/sounds" }
 mota_travel = { path = "../gameplay/travel" }
 bevy.workspace = true
 tracing = "0.1"

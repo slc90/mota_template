@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_audio = { path = "../../assets/audio" }
 mota_event = { path = "../../event_system/runtime" }
 mota_music = { path = "../../assets/music" }
 bevy.workspace = true

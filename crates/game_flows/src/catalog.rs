@@ -6,7 +6,7 @@ use mota_battle::{
 use mota_dialogue::{DialogueClosed, Say};
 use mota_doors::{DoorOpened, OpenDoor, Unlock};
 use mota_event::{All, Any, ConditionText, EventRegistry, Flow, Not};
-use mota_game_audio::{BackgroundMusic, Track};
+use mota_game_audio::{BackgroundMusic, PlaySound, Track};
 use mota_interaction::{FinishInteraction, Interact, OnCurrentMap, Source};
 use mota_inventory::{GiveSword, HasKey, HasSword};
 use mota_maps::roles::*;
@@ -26,6 +26,7 @@ pub fn events() -> Result<EventRegistry> {
             f.act(Say("祭坛上放着一柄宝剑。"));
             f.wait("对话结束", DialogueClosed);
             f.act(GiveSword);
+            f.act(PlaySound(mota_sounds::SYSTEM));
         });
         f.act(EndStory);
     })?;
@@ -70,6 +71,7 @@ fn victory(f: &mut Flow<MonsterDefeated>) {
         "本层的这只怪物还没有被击败",
         PresentMonster,
         |f| {
+            f.act(PlaySound(mota_sounds::ACTION));
             f.act(GrantReward);
             f.act(RemoveMonster);
             f.when(
@@ -83,6 +85,7 @@ fn victory(f: &mut Flow<MonsterDefeated>) {
 }
 
 fn door(f: &mut Flow<DoorOpened>) {
+    f.act(PlaySound(mota_sounds::ACTION));
     f.when("主塔中央的门打开了", Source(CentralGate), |f| {
         f.act(story::<GateWarning>())
     });
