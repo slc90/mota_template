@@ -1,5 +1,6 @@
 use crate::Snapshot;
-use bevy::prelude::Resource;
+use bevy::prelude::{Resource, Result, World};
+use mota_game_audio::BackgroundMusic;
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -19,6 +20,25 @@ pub struct SavedGame {
     pub saved_at: SystemTime,
     /// 本局状态。
     pub snapshot: Snapshot,
+    music: BackgroundMusic,
+}
+
+impl SavedGame {
+    /// 手动存档额外保留当前曲目，录像的起始快照不含音乐。
+    pub fn capture(world: &mut World) -> Result<Self> {
+        Ok(Self {
+            saved_at: SystemTime::now(),
+            snapshot: Snapshot::capture(world)?,
+            music: *world.resource::<BackgroundMusic>(),
+        })
+    }
+
+    /// 读档恢复存档时的曲目，保留剧情对地图音乐的更改。
+    pub fn restore(self, world: &mut World) -> Result {
+        self.snapshot.restore(world)?;
+        world.insert_resource(self.music);
+        Ok(())
+    }
 }
 
 impl SaveDirectory {
@@ -67,12 +87,8 @@ impl SaveDirectory {
     }
 
     /// 将完整内容写入同目录的临时文件，完成后替换原存档。
-    pub fn write(&self, slot: u16, snapshot: Snapshot) -> io::Result<()> {
-        let record = SavedGame {
-            saved_at: SystemTime::now(),
-            snapshot,
-        };
-        let bytes = postcard::to_stdvec(&record).map_err(io::Error::other)?;
+    pub fn write(&self, slot: u16, record: &SavedGame) -> io::Result<()> {
+        let bytes = postcard::to_stdvec(record).map_err(io::Error::other)?;
         fs::create_dir_all(&self.0)?;
         let path = self.path(slot);
         let temp = path.with_extension("tmp");

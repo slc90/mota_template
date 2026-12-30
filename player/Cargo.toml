@@ -16,6 +16,7 @@ default = ["dev"]
 dev = ["dep:player_brp"]
 
 [dependencies]
+mota_game_audio = { path = "../crates/gameplay/audio" }
 mota_ailments = { path = "../crates/gameplay/ailments" }
 mota_atlas = { path = "../crates/database/atlases" }
 mota_attributes = { path = "../crates/database/attributes" }

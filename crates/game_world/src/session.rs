@@ -3,6 +3,7 @@ use mota_attributes::*;
 use mota_characters::Hero;
 use mota_control::{HeroControl, MenuAccess};
 use mota_dialogue::DialogueQueue;
+use mota_game_audio::BackgroundMusic;
 use mota_grid::MapSize;
 use mota_inventory::Inventory;
 use mota_map::MapDefinition;
@@ -74,6 +75,7 @@ fn begin_game(world: &mut World, hero: Entity) {
         .entity_mut(hero)
         .insert((HeroControl::Free, Inventory::default()));
     world.insert_resource(MenuAccess::Allowed);
+    world.insert_resource(BackgroundMusic::default());
     world.insert_resource(ShopPurchases::default());
     world.insert_resource(DialogueQueue::default());
     world.insert_resource(PendingTravel::default());
@@ -95,6 +97,7 @@ pub fn clear(world: &mut World) {
     world.remove_resource::<CurrentMap>();
     world.remove_resource::<MapIndex>();
     world.remove_resource::<MenuAccess>();
+    world.remove_resource::<BackgroundMusic>();
     world.remove_resource::<ShopPurchases>();
     world.remove_resource::<DialogueQueue>();
     world.remove_resource::<PendingTravel>();

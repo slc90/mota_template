@@ -1,0 +1,14 @@
+[package]
+name = "mota_game_audio"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+mota_event = { path = "../../event_system/runtime" }
+mota_music = { path = "../../assets/music" }
+bevy.workspace = true
+serde.workspace = true

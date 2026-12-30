@@ -127,6 +127,7 @@ fn run() -> Result<AppExit> {
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
         app.register_type::<player_config::PlayerConfig>()
+            .register_type::<mota_game_audio::BackgroundMusic>()
             .register_type::<mota_characters::Facing>()
             .register_type::<mota_object::Passage>()
             .register_type::<mota_characters::StepDuration>()

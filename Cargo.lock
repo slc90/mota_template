@@ -4033,6 +4033,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_game_audio"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_event",
+ "mota_music",
+ "serde",
+]
+
+[[package]]
 name = "mota_game_flows"
 version = "0.1.0"
 dependencies = [
@@ -4065,6 +4075,7 @@ dependencies = [
  "mota_control",
  "mota_dialogue",
  "mota_event",
+ "mota_game_audio",
  "mota_grid",
  "mota_interaction",
  "mota_inventory",
@@ -4220,8 +4231,10 @@ dependencies = [
 name = "mota_music"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "mota_audio",
  "mota_group",
+ "serde",
 ]
 
 [[package]]
@@ -4258,6 +4271,7 @@ dependencies = [
  "mota_control",
  "mota_dialogue",
  "mota_event",
+ "mota_game_audio",
  "mota_game_flows",
  "mota_game_world",
  "mota_image",

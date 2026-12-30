@@ -24,6 +24,7 @@ members = [
   "crates/game_flows",
   "crates/game_world",
   "crates/gameplay/ailments",
+  "crates/gameplay/audio",
   "crates/gameplay/battle",
   "crates/gameplay/control",
   "crates/gameplay/dialogue",

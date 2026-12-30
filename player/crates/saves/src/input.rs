@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use mota_game_world::{SaveDirectory, SavedGame, Snapshot};
+use mota_game_world::{SaveDirectory, SavedGame};
 use mota_map_index::CurrentMap;
 use player_keyboard::KeyChange;
 use player_lifecycle::{
@@ -146,13 +146,13 @@ fn file_error(slot: u16, operation: &str, error: io::Error) -> Failure {
 }
 
 fn save(world: &mut World, slot: u16) -> std::result::Result<(), Failure> {
-    let snapshot = Snapshot::capture(world).map_err(|error| {
+    let record = SavedGame::capture(world).map_err(|error| {
         tracing::error!(slot, %error, "无法采集游戏进度");
         Failure::File("无法保存当前游戏进度。".to_owned())
     })?;
     world
         .resource::<SaveDirectory>()
-        .write(slot, snapshot)
+        .write(slot, &record)
         .map_err(|e| file_error(slot, "保存", e))?;
     tracing::info!(slot, "存档完成");
     Ok(())
@@ -172,10 +172,7 @@ fn load(world: &mut World, slot: u16) -> std::result::Result<(), Failure> {
         .read(slot)
         .and_then(|record| record.ok_or_else(|| io::ErrorKind::NotFound.into()))
         .map_err(|e| file_error(slot, "读取", e))?;
-    let restored = saved
-        .snapshot
-        .restore(world)
-        .and_then(|()| show_current_map(world));
+    let restored = saved.restore(world).and_then(|()| show_current_map(world));
     restored.map_err(|error| {
         tracing::error!(slot, %error, "恢复游戏失败，退出 Player");
         Failure::Restore

@@ -2,6 +2,7 @@ use crate::checkpoint::{self, Checkpoint};
 use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_control::HeroControl;
+use mota_game_audio::BackgroundMusic;
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
 use mota_map_index::InstanceHandle;
 use std::collections::VecDeque;
@@ -35,7 +36,12 @@ impl Plugin for UndoPlugin {
 
 /// 本局可逐次撤回的交互记录，独立于手动存档。
 #[derive(Resource, Default)]
-pub struct UndoHistory(VecDeque<Checkpoint>);
+pub struct UndoHistory(VecDeque<UndoPoint>);
+
+struct UndoPoint {
+    checkpoint: Checkpoint,
+    music: BackgroundMusic,
+}
 
 impl UndoHistory {
     /// 玩家当前是否有可撤回的交互。
@@ -48,7 +54,7 @@ impl UndoHistory {
 #[derive(Component)]
 pub(super) struct Pending {
     targets: Vec<InstanceHandle>,
-    before: Option<Checkpoint>,
+    before: Option<UndoPoint>,
 }
 
 fn prepare(
@@ -74,9 +80,13 @@ fn prepare(
         match Checkpoint::capture(world, entity, hero, origin) {
             Ok(before) => {
                 world.init_resource::<UndoHistory>();
+                let music = *world.resource::<BackgroundMusic>();
                 world.entity_mut(entity).insert(Pending {
                     targets,
-                    before: Some(before),
+                    before: Some(UndoPoint {
+                        checkpoint: before,
+                        music,
+                    }),
                 });
             }
             Err(error) => {
@@ -148,7 +158,8 @@ pub fn undo(world: &mut World) -> Result<bool> {
         return Ok(false);
     };
     let remaining = history.0.len();
-    before.restore(world)?;
+    before.checkpoint.restore(world)?;
+    world.insert_resource(before.music);
     crate::Recording::rewind(world)?;
     tracing::debug!(remaining, "已撤回交互");
     Ok(true)
