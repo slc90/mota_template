@@ -211,7 +211,17 @@ impl Snapshot {
             let root = *roots.get(i).ok_or("存档中的楼层不存在")?;
             let mut children = Vec::new();
             for id in &floor.objects {
-                let entity = initial.remove(id).ok_or("存档中的地图对象不存在")?;
+                let entity = if id.is_drop {
+                    let source = initial
+                        .get(&InstanceHandle {
+                            is_drop: false,
+                            ..*id
+                        })
+                        .ok_or("存档中的掉落来源不存在")?;
+                    mota_battle::spawn_drop(world, *source)?
+                } else {
+                    initial.remove(id).ok_or("存档中的地图对象不存在")?
+                };
                 present.insert(*id, entity);
                 children.push(entity);
             }

@@ -203,9 +203,9 @@ fn added(previous: Option<NonZeroU32>, layers: u32) -> Option<NonZeroU32> {
     NonZeroU32::new(layers).map(|n| n.saturating_add(previous.map_or(0, NonZeroU32::get)))
 }
 
-/// 处理重生、变身或永久移除。
+/// 处理重生、变身或永久移除时的道具掉落。
 #[derive(Action)]
-#[viewer("重生怪物暂时消失，变身怪物改变形态，其余怪物消失")]
+#[viewer("重生怪物暂时消失，变身怪物改变形态，其余怪物消失并在战斗格留下指定道具")]
 pub struct RemoveMonster;
 impl Action<MonsterDefeated> for RemoveMonster {
     type Params = (Commands<'static, 'static>, FloorObjects<'static, 'static>);

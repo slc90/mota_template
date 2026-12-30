@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 use mota_attributes::Health;
-use mota_monsters::{FollowingPhases, MonsterForm, MonsterInfo, MonsterPhase};
+use mota_grid::GridPosition;
+use mota_map::MonsterDrop;
+use mota_map_index::InstanceHandle;
+use mota_monsters::{FollowingPhases, Monster, MonsterForm, MonsterInfo, MonsterPhase};
 use mota_object::Passage;
 
 /// 记录单只怪物的形态、已通过的阶段数和重生生命。
@@ -16,7 +19,7 @@ fn next(entity: &EntityWorldMut) -> Option<&'static dyn MonsterForm> {
     entity.get::<MonsterInfo>()?.defeat().form
 }
 
-pub(super) fn defeated(mut entity: EntityWorldMut) {
+pub(super) fn defeated(mut entity: EntityWorldMut) -> Result {
     let mut progress = entity.get::<MonsterProgress>().copied().unwrap_or_default();
     if progress.revive.is_some() {
         entity.remove::<Passage>();
@@ -25,8 +28,37 @@ pub(super) fn defeated(mut entity: EntityWorldMut) {
         progress.forms += 1;
         entity.insert(progress);
     } else {
+        if entity.contains::<MonsterDrop>() {
+            let source = entity.id();
+            entity.world_scope(|world| spawn_drop(world, source))?;
+        }
         entity.despawn();
     }
+    Ok(())
+}
+
+/// 从来源怪物的布局定义创建普通地图道具。战斗和进度恢复共用这一入口。
+pub fn spawn_drop(world: &mut World, source: Entity) -> Result<Entity> {
+    let monster = world.entity(source);
+    let drop = monster
+        .get::<MonsterDrop>()
+        .ok_or("来源怪物未指定掉落道具")?;
+    let (origin, monster, id, parent) =
+        monster.components::<(&GridPosition, &Monster, &InstanceHandle, &ChildOf)>();
+    let position = GridPosition {
+        x: origin.x + monster.battle_cell.x,
+        y: origin.y + monster.battle_cell.y,
+    };
+    let scene = drop.scene(position);
+    let handle = InstanceHandle {
+        is_drop: true,
+        ..*id
+    };
+    let parent = parent.parent();
+    Ok(world
+        .spawn_scene(scene)?
+        .insert((handle, ChildOf(parent)))
+        .id())
 }
 
 impl MonsterProgress {

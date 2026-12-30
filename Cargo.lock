@@ -3924,6 +3924,7 @@ dependencies = [
  "mota_grid",
  "mota_interaction",
  "mota_inventory",
+ "mota_map",
  "mota_map_index",
  "mota_monsters",
  "mota_object",

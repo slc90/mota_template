@@ -216,12 +216,21 @@ fn recover(
             *entry.insert(spawn_map(world, id.map, definition)?)
         }
     };
-    world
+    let source = InstanceHandle {
+        is_drop: false,
+        ..id
+    };
+    let entity = world
         .get::<Children>(root)
         .and_then(|children| {
             children
                 .iter()
-                .find(|&entity| world.get::<InstanceHandle>(entity) == Some(&id))
+                .find(|&entity| world.get::<InstanceHandle>(entity) == Some(&source))
         })
-        .ok_or_else(|| "撤回对象的初始定义不存在".into())
+        .ok_or("撤回对象的初始定义不存在")?;
+    if id.is_drop {
+        mota_battle::spawn_drop(world, entity)
+    } else {
+        Ok(entity)
+    }
 }
