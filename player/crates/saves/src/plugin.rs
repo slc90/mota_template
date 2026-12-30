@@ -10,6 +10,10 @@ pub fn install(app: &mut App, exe: &Path) {
         .init_resource::<input::Selection>()
         .add_systems(
             HandleInput,
+            crate::undo::handle.run_if(crate::undo::requested),
+        )
+        .add_systems(
+            HandleInput,
             input::handle.run_if(|key: Res<KeyChange>| {
                 key.pressed && matches!(key.screen, Screen::Records(_))
             }),

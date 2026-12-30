@@ -158,19 +158,24 @@ fn save(world: &mut World, slot: u16) -> std::result::Result<(), Failure> {
     Ok(())
 }
 
+pub(super) fn show_current_map(world: &mut World) -> Result {
+    if !world.contains_resource::<Headless>() {
+        let root = world.resource::<CurrentMap>().0;
+        mota_map_render::show_map(world, root)?;
+    }
+    Ok(())
+}
+
 fn load(world: &mut World, slot: u16) -> std::result::Result<(), Failure> {
     let saved = world
         .resource::<SaveDirectory>()
         .read(slot)
         .and_then(|record| record.ok_or_else(|| io::ErrorKind::NotFound.into()))
         .map_err(|e| file_error(slot, "读取", e))?;
-    let restored = saved.snapshot.restore(world).and_then(|()| {
-        if !world.contains_resource::<Headless>() {
-            let root = world.resource::<CurrentMap>().0;
-            mota_map_render::show_map(world, root)?;
-        }
-        Ok(())
-    });
+    let restored = saved
+        .snapshot
+        .restore(world)
+        .and_then(|()| show_current_map(world));
     restored.map_err(|error| {
         tracing::error!(slot, %error, "恢复游戏失败，退出 Player");
         Failure::Restore

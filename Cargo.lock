@@ -5223,6 +5223,7 @@ name = "player_game_over"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_game_world",
  "player_keyboard",
  "player_lifecycle",
  "player_window",
@@ -5317,10 +5318,13 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
  "mota_characters",
+ "mota_dialogue",
  "mota_game_world",
  "mota_grid",
  "mota_map_index",
  "mota_map_render",
+ "mota_movement",
+ "mota_travel",
  "player_keyboard",
  "player_lifecycle",
  "player_map_overlay",

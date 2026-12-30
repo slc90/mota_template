@@ -16,7 +16,7 @@ player/
     ├── map_overlay/       # 地图伤害与攻击临界
     ├── status_bar/        # 状态栏
     ├── dialogue/          # 剧情对话界面
-    ├── saves/             # 存档位选择与存读档操作
+    ├── saves/             # 存档位选择、存读档与撤回操作
     ├── shop/              # 金币商店界面
     ├── game_menu/         # 游戏内菜单
     ├── monster_handbook/  # 怪物手册

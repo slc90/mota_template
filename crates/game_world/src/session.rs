@@ -81,7 +81,7 @@ fn begin_game(world: &mut World, hero: Entity) {
 
 /// 结束本局，随各层根实体一起清理地图对象和勇士。
 pub fn clear(world: &mut World) {
-    world.remove_resource::<crate::undo::History>();
+    world.remove_resource::<crate::UndoHistory>();
     mota_event::clear_events(world);
     let roots: Vec<_> = world
         .query_filtered::<Entity, (With<MapId>, With<MapSize>)>()

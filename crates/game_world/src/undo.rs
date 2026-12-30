@@ -22,8 +22,16 @@ impl Plugin for UndoPlugin {
     }
 }
 
+/// 本局可逐次撤回的交互记录，独立于手动存档。
 #[derive(Resource, Default)]
-pub(super) struct History(Vec<Snapshot>);
+pub struct UndoHistory(Vec<Snapshot>);
+
+impl UndoHistory {
+    /// 玩家当前是否有可撤回的交互。
+    pub fn can_undo(&self) -> bool {
+        !self.0.is_empty()
+    }
+}
 
 // 同一步可能接触多个对象。只有第一个符合设置的结果会取走快照。
 #[derive(Component)]
@@ -50,7 +58,7 @@ fn prepare(
     commands.queue(
         move |world: &mut World| match Snapshot::before_step(world, hero, origin) {
             Ok(before) => {
-                world.init_resource::<History>();
+                world.init_resource::<UndoHistory>();
                 world.entity_mut(entity).insert(Pending {
                     targets,
                     before: Some(before),
@@ -68,7 +76,7 @@ fn prepare(
 fn record(
     outcome: On<InteractionOutcome>,
     mut pending: Single<&mut Pending>,
-    mut history: ResMut<History>,
+    mut history: ResMut<UndoHistory>,
 ) {
     let source = match *outcome {
         InteractionOutcome::Battle(id) if BATTLE => id,
@@ -100,7 +108,7 @@ fn discard_unused(hero: Single<(Entity, &HeroControl), With<Pending>>, mut comma
 
 /// 恢复最近一次已记录的交互前的进度。没有记录时返回 false。
 pub fn undo(world: &mut World) -> Result<bool> {
-    let Some(mut history) = world.remove_resource::<History>() else {
+    let Some(mut history) = world.remove_resource::<UndoHistory>() else {
         return Ok(false);
     };
     let Some(before) = history.0.pop() else {

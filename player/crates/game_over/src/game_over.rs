@@ -2,11 +2,29 @@ use bevy::{prelude::*, text::FontSize};
 use player_lifecycle::Screen;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
-pub(super) fn show(screen: Res<Screen>, canvas: Res<GameCanvas>, mut commands: Commands) {
+#[derive(Component)]
+pub(super) struct GameOverPanel;
+
+pub(super) fn show(
+    screen: Res<Screen>,
+    canvas: Res<GameCanvas>,
+    mut commands: Commands,
+    panels: Query<Entity, With<GameOverPanel>>,
+    history: Option<Res<mota_game_world::UndoHistory>>,
+) {
+    for panel in &panels {
+        commands.entity(panel).despawn();
+    }
     if *screen != Screen::GameOver {
         return;
     }
+    let actions = if history.is_some_and(|h| h.can_undo()) {
+        "Backspace  撤回      Enter  退出游戏"
+    } else {
+        "Enter  退出游戏"
+    };
     commands.spawn((
+        GameOverPanel,
         Name::new("GameOver"),
         ChildOf(canvas.root),
         ZIndex(2),
@@ -35,7 +53,7 @@ pub(super) fn show(screen: Res<Screen>, canvas: Res<GameCanvas>, mut commands: C
                 Pickable::IGNORE,
             ),
             (
-                Text::new("Enter  退出游戏"),
+                Text::new(actions),
                 TextFont {
                     font_size: FontSize::Px(24.),
                     ..default()
