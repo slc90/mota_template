@@ -44,11 +44,8 @@ pub fn show(
         _ => return Ok(()),
     };
     commands.entity(root).despawn_children();
-    let mut entries = handbook.entries();
+    let entries = handbook.entries();
     let hero = HeroStats::read(hero.single()?);
-    for entry in &mut entries {
-        entry.reward = hero.reward(&entry.reward);
-    }
     // 只借用本层精灵的纹理和图集帧，手册不推进动画。
     let portrait = |entity| {
         let list = children.get(entity).ok()?;

@@ -140,9 +140,10 @@ impl Action<MonsterDefeated> for GrantReward {
                 slow,
                 cursed,
             ) = hero.into_inner();
-            let reward = crate::battle_reward(reward, cursed);
-            gold.0 += reward.gold;
-            experience.0 += reward.experience;
+            if !cursed {
+                gold.0 += reward.gold;
+                experience.0 += reward.experience;
+            }
             let mut hero = commands.entity(id);
             let mut changes = Victory {
                 hatred: hatred.map_or(0, |h| h.0),

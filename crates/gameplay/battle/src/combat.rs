@@ -2,17 +2,9 @@ use bevy::prelude::*;
 use mota_ailments::{Weakness, damage_percent, effective, extra_rounds};
 use mota_attributes::{Attack, Defense, Health, Shield};
 use mota_inventory::Inventory;
+use mota_monsters::MonsterInfo;
 use mota_monsters::special::{Combat, Hits, Opponent, SpecialAttribute};
-use mota_monsters::{MonsterInfo, Reward};
 use std::fmt;
-
-pub(crate) fn battle_reward(reward: &Reward, cursed: bool) -> Reward {
-    if cursed {
-        Reward::default()
-    } else {
-        reward.clone()
-    }
-}
 
 /// 每次击败怪物增加的仇恨值。
 pub const HATRED_PER_KILL: u32 = 1;
@@ -34,15 +26,9 @@ pub struct HeroStats {
     extra_rounds: u128,
     hatred: u32,
     cross: bool,
-    cursed: bool,
 }
 
 impl HeroStats {
-    /// 本场胜利时能获得的奖励。
-    pub fn reward(&self, reward: &Reward) -> Reward {
-        battle_reward(reward, self.cursed)
-    }
-
     /// 实战、手册、地图和存档预览读取同一组战斗数据。
     pub fn read(hero: EntityRef) -> Self {
         let weakness = hero.get::<Weakness>();
@@ -54,7 +40,6 @@ impl HeroStats {
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),
-            cursed: hero.contains::<mota_ailments::Curse>(),
             cross: hero.components::<&Inventory>().holy_cross,
         }
     }
