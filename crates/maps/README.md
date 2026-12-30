@@ -7,7 +7,7 @@ src/
 ├── roles.rs             # 定义机关联动和楼梯连接使用的对象标记
 ├── main_tower.rs        # 编排主塔楼层
 ├── main_tower/          # 主塔
-│   ├── first_floor.rs   # 一楼，五阶段封印红龙与分段血条
+│   ├── first_floor.rs   # 一楼，绿头怪的不同掉落与五阶段封印红龙的分段血条
 │   └── second_floor.rs  # 二楼，毒沼绿头怪附近有解毒药和解衰药水
 ├── underground.rs       # 编排地下楼层与密室分组
 ├── underground/         # 地下区域
@@ -21,3 +21,5 @@ src/
     ├── courtyard.rs     # 庭院
     └── library.rs       # 藏书室
 ```
+
+在怪物的放置标记中写 `drops(YellowKey)` 即可指定掉落黄钥匙。未加标记的怪物没有掉落。一楼的绿头怪在 (3, 4) 掉落黄钥匙，在 (3, 7) 掉落红药水。封印红龙最后一个阶段被击败后，在 (7, 10) 留下蓝宝石。
