@@ -18,5 +18,6 @@ pub mod effects;
 pub mod items;
 pub mod monsters;
 mod plugin;
+pub mod skills;
 pub mod terrains;
 pub use plugin::ProjectImagePlugin;

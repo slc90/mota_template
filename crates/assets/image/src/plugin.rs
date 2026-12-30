@@ -35,6 +35,15 @@ impl Plugin for ProjectImagePlugin {
                 }
                 .into(),
                 ImageGroup {
+                    name: "技能",
+                    entries: vec![
+                        crate::skills::DOUBLE_SLASH.into(),
+                        crate::skills::BARRIER.into(),
+                        crate::skills::WARD.into(),
+                    ],
+                }
+                .into(),
+                ImageGroup {
                     name: "怪物",
                     entries: vec![GREEN_SLIME.into(), BAT.into(), DRAGON.into()],
                 }

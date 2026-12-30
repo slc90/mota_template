@@ -121,6 +121,8 @@ pub struct CharacterDefinition {
     pub level: Level,
     /// 从初始等级的下一级起按顺序填写，空表表示不升级。
     pub level_ups: &'static [LevelUp],
+    /// 初始技能和能量规则。
+    pub skills: crate::SkillSet,
     /// 初始生命。
     pub health: Health,
     /// 初始攻击。
@@ -185,6 +187,13 @@ impl DatabaseObject for Hero {
         walk: &HERO_WALK,
         duration: DEFAULT_STEP,
         level: Level(1),
+        skills: crate::SkillSet {
+            active: &[crate::ActiveSkill::DoubleSlash, crate::ActiveSkill::Barrier],
+            passive: &[crate::PassiveSkill::Ward],
+            initial: 5,
+            capacity: 5,
+            recovery: 1,
+        },
         level_ups: &[
             LevelUp {
                 required: Experience(10),

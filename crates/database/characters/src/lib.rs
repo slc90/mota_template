@@ -1,4 +1,7 @@
 //! 角色对象。
 
+mod skills;
+pub use skills::*;
+
 mod definition;
 pub use definition::*;
