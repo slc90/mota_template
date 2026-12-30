@@ -13,7 +13,7 @@ use std::num::NonZeroU32;
 
 /// 结算勇士与怪物的战斗。
 #[derive(Action)]
-#[viewer("结算勇士与怪物的战斗")]
+#[viewer("应用被动技能和已开启的主动技能，扣除能量并结算战斗，获胜后恢复能量")]
 pub struct ResolveBattle;
 
 impl Action<Interact> for ResolveBattle {
@@ -53,7 +53,9 @@ impl Action<Interact> for ResolveBattle {
         }
         let result = Battle::from_entity(HeroStats::read(*hero), monster).resolve();
         commands.entity(target).insert(result.monster);
-        commands.entity(hero.id()).insert(result.hero);
+        let mut skills = hero.components::<&crate::BattleSkills>().clone();
+        skills.finish(result.monster.0 == 0);
+        commands.entity(hero.id()).insert((result.hero, skills));
         if result.monster.0 == 0 {
             let source = msg.0;
             commands

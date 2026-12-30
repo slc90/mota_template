@@ -72,9 +72,12 @@ fn open_start(
 
 /// 为新游戏建立勇士的操作状态、背包和各项全局状态。
 fn begin_game(world: &mut World, hero: Entity) {
-    world
-        .entity_mut(hero)
-        .insert((HeroControl::Free, Inventory::default(), Equipped::default()));
+    world.entity_mut(hero).insert((
+        HeroControl::Free,
+        Inventory::default(),
+        Equipped::default(),
+        mota_battle::BattleSkills::default(),
+    ));
     world.insert_resource(MenuAccess::Allowed);
     world.insert_resource(BackgroundMusic::default());
     world.insert_resource(ShopPurchases::default());

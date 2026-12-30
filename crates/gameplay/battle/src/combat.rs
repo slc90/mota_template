@@ -20,6 +20,7 @@ pub struct HeroStats {
     /// 当前生命。
     pub health: u32,
     attack: u32,
+    multiplier: u32,
     defense: u32,
     shield: u32,
     damage_percent: u128,
@@ -29,14 +30,21 @@ pub struct HeroStats {
 }
 
 impl HeroStats {
+    // 临界按技能生效前的实际攻击计算，仅在交战时应用倍率。
+    fn battle_attack(self) -> u32 {
+        self.attack.saturating_mul(self.multiplier)
+    }
+
     /// 实战、手册、地图和存档预览读取同一组战斗数据。
     pub fn read(hero: EntityRef) -> Self {
+        let effects = hero.components::<&crate::BattleSkills>().effects();
         let stats = hero.components::<&mota_inventory::Equipped>().stats(hero);
         Self {
             health: hero.components::<&Health>().0,
             attack: stats.attack,
             defense: stats.defense,
-            shield: stats.shield,
+            shield: stats.shield.saturating_add(effects.shield),
+            multiplier: effects.multiplier,
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),
@@ -143,7 +151,7 @@ impl Battle {
     fn modifiers(&self, hero: HeroStats, reactive_attack: u32) -> Combat {
         let opponent = Opponent {
             health: hero.health,
-            attack: hero.attack,
+            attack: hero.battle_attack(),
             reactive_attack,
             defense: hero.defense,
             shield: hero.shield,
@@ -172,7 +180,7 @@ impl Battle {
 
     /// 计入特殊属性后的怪物数值。
     pub fn stats_now(&self) -> Combatant {
-        self.stats(&self.modifiers(self.hero, self.hero.attack))
+        self.stats(&self.modifiers(self.hero, self.hero.battle_attack()))
     }
 
     /// 击败怪物预计损失的生命。
@@ -201,7 +209,7 @@ impl Battle {
     }
 
     fn calculate(&self, hero: HeroStats) -> Calculation {
-        self.evaluate(hero, hero.attack)
+        self.evaluate(hero, hero.battle_attack())
     }
 
     // 预测临界时可以暂时固定模仿和反击所依据的攻击，估算最少出手次数。
@@ -216,7 +224,7 @@ impl Battle {
         }
         let enemy = self.stats(&combat);
         let mut hp = u128::from(enemy.health.0);
-        let hit = u128::from(hero.attack.saturating_sub(enemy.defense.0));
+        let hit = u128::from(hero.battle_attack().saturating_sub(enemy.defense.0));
         let defense = if combat.ignore_defense {
             0
         } else {
@@ -364,21 +372,22 @@ impl Battle {
             // 普通怪物只需跨过下一次整除边界。
             let defense = self.monster.defense.0;
             let remaining = self.monster.health.0 - 1;
-            let damage = hero.attack.saturating_sub(defense);
+            let damage = hero.battle_attack().saturating_sub(defense);
             let next = match remaining.checked_div(damage) {
                 None => 1,
                 Some(0) => return None,
                 Some(turns) => remaining / turns + 1,
             };
-            hero.attack = defense.checked_add(next)?;
+            hero.attack = defense.checked_add(next)?.div_ceil(hero.multiplier);
         } else {
             // 固定反击和模仿伤害后，吸血回复量不会随加攻增加。
             // 先找可能少出手的最早位置，再按真实攻防核对。
             loop {
                 let mut lo = hero.attack;
                 let mut hi = u32::MAX;
-                let possible =
-                    |attack| fewer(&self.evaluate(HeroStats { attack, ..hero }, hero.attack));
+                let possible = |attack| {
+                    fewer(&self.evaluate(HeroStats { attack, ..hero }, hero.battle_attack()))
+                };
                 if lo == hi || !possible(hi) {
                     return None;
                 }

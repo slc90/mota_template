@@ -1,5 +1,8 @@
 //! 战斗预估、结算和击败奖励。
 
+mod skills;
+pub use skills::BattleSkills;
+
 mod combat;
 pub use combat::*;
 

@@ -152,6 +152,7 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_ailments::Slowness>()
             .register_type::<mota_ailments::Curse>()
             .register_type::<mota_battle::Hatred>()
+            .register_type::<mota_battle::BattleSkills>()
             .register_type::<mota_battle::MonsterProgress>()
             .register_type::<Inventory>()
             .register_type::<mota_inventory::Equipped>()

@@ -93,6 +93,7 @@ components! {
         slowness: Slowness,
         curse: Curse,
         hatred: Hatred,
+        skills: mota_battle::BattleSkills,
         progress: MonsterProgress,
     }
 }
