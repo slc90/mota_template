@@ -9,7 +9,8 @@ impl Plugin for MapScenePlugin {
             .add_systems(Startup, crate::camera::spawn)
             .add_systems(
                 Update,
-                show_missing
+                (refresh_appearance, show_missing)
+                    .chain()
                     .after(player_lifecycle::MapActivity)
                     .run_if(resource_exists::<CurrentMap>),
             )
@@ -47,6 +48,32 @@ fn show_missing(
             .iter()
             .any(|(id, parent)| id.is_drop && parent.parent() == root)
     {
+        commands.queue(move |world: &mut World| mota_map_render::show_map(world, root));
+    }
+}
+
+// 变身、阶段切换与改门只重建外观已替换的对象，保留其他对象的动画进度。
+fn refresh_appearance(
+    mut commands: Commands,
+    current: Res<CurrentMap>,
+    objects: Query<
+        (&Children, &ChildOf, Ref<mota_appearance::Appearance>),
+        Changed<mota_appearance::Appearance>,
+    >,
+    sprites: Query<(), With<mota_map_render::MapSprite>>,
+) {
+    let root = current.0;
+    let mut refresh = false;
+    for (children, parent, appearance) in &objects {
+        if parent.parent() != root || appearance.is_added() {
+            continue;
+        }
+        for id in children.iter().filter(|id| sprites.contains(*id)) {
+            commands.entity(id).despawn();
+            refresh = true;
+        }
+    }
+    if refresh {
         commands.queue(move |world: &mut World| mota_map_render::show_map(world, root));
     }
 }

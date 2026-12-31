@@ -9,13 +9,6 @@ pub struct MapOverlayPlugin;
 
 impl Plugin for MapOverlayPlugin {
     fn build(&self, app: &mut App) {
-        // 回放首帧可能已切换阶段。先替换精灵，避免 PostUpdate 给已移除的精灵添加网格。
-        app.add_systems(
-            Update,
-            overlay::refresh_forms
-                .after(player_lifecycle::MapActivity)
-                .run_if(resource_exists::<CurrentMap>),
-        );
         // 进入楼层的第一帧就要填入数值，并赶在默认字体应用和变换传播前完成。
         app.add_systems(
             PostUpdate,

@@ -7,7 +7,7 @@ gameplay/
 ├── battle/       # 战斗、技能与能量、奖励与升级、掉落、阶段切换与怪物特殊属性
 ├── control/      # 勇士操作权
 ├── dialogue/     # 剧情对话
-├── doors/        # 开门规则
+├── doors/        # 开门与黄门转换
 ├── interaction/  # 地图交互
 ├── inventory/    # 勇士背包、穿戴状态、实际属性与解药使用
 ├── items/        # 道具拾取

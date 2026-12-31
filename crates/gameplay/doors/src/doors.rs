@@ -125,3 +125,15 @@ impl Action<DoorOpened> for FinishInteraction {
 }
 
 mota_interaction::message!(DoorOpened, "门由关闭变为打开。");
+
+/// 已被随意门改成黄门的地图对象。
+#[derive(Component, Clone, Copy, serde::Serialize, serde::Deserialize)]
+pub struct ConvertedDoor;
+
+impl ConvertedDoor {
+    /// 使用随意门或恢复地图时应用同一转换。
+    pub fn apply(mut entity: EntityWorldMut) {
+        entity.insert(Self);
+        YellowDoor::convert(entity);
+    }
+}

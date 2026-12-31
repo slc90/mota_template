@@ -173,21 +173,6 @@ fn spawn_layers(
     });
 }
 
-// 阶段切换和变身只替换该对象的精灵和标注，其他动画不重新开始。
-pub(super) fn refresh_forms(
-    mut commands: Commands,
-    monsters: Query<(&Children, &ChildOf), Changed<mota_battle::MonsterProgress>>,
-    sprites: Query<(), With<MapSprite>>,
-) {
-    for (children, parent) in &monsters {
-        let root = parent.parent();
-        for id in children.iter().filter(|id| sprites.contains(*id)) {
-            commands.entity(id).despawn();
-            commands.queue(move |world: &mut World| mota_map_render::show_map(world, root));
-        }
-    }
-}
-
 pub(super) fn sync(
     screen: Res<player_lifecycle::Screen>,
     current: Res<CurrentMap>,

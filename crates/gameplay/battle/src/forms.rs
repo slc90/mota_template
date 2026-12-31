@@ -10,6 +10,7 @@ use mota_object::Passage;
 #[derive(Component, Default, Clone, Copy, Reflect, serde::Serialize, serde::Deserialize)]
 #[reflect(Component)]
 pub struct MonsterProgress {
+    slime: bool,
     forms: u32,
     cleared: usize,
     pub(crate) revive: Option<u32>,
@@ -62,6 +63,15 @@ pub fn spawn_drop(world: &mut World, source: Entity) -> Result<Entity> {
 }
 
 impl MonsterProgress {
+    /// 神者之剑替换当前形态，清空原怪物的阶段和重生进度。
+    pub fn turn_into_slime(mut entity: EntityWorldMut) {
+        mota_monsters::GreenSlime.apply(&mut entity);
+        entity.insert(Self {
+            slime: true,
+            ..default()
+        });
+    }
+
     /// 当前形态已经通过的阶段数，供血条和阶段事件读取。
     pub fn cleared(self) -> usize {
         self.cleared
@@ -87,6 +97,9 @@ impl MonsterProgress {
 
     /// 从初始定义恢复当前形态，再由快照写回实际生命和攻防。
     pub fn restore(self, mut entity: EntityWorldMut) -> Result {
+        if self.slime {
+            mota_monsters::GreenSlime.apply(&mut entity);
+        }
         for _ in 0..self.forms {
             next(&entity)
                 .ok_or("找不到存档中的变身目标")?

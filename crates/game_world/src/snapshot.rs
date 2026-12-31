@@ -56,6 +56,9 @@ macro_rules! components {
             }
 
             pub fn apply(&self, world: &mut World, objects: &HashMap<InstanceHandle, Entity>) -> Result {
+                for (id, _) in &self.converted {
+                    mota_doors::ConvertedDoor::apply(world.entity_mut(*objects.get(id).ok_or("找不到存档中转换的黄门")?));
+                }
                 for (id, progress) in &self.progress {
                     progress.restore(world.entity_mut(*objects.get(id).ok_or("找不到存档中的怪物")?))?;
                 }
@@ -95,6 +98,7 @@ components! {
         hatred: Hatred,
         skills: mota_battle::BattleSkills,
         progress: MonsterProgress,
+        converted: mota_doors::ConvertedDoor,
         controlled: Hero,
         joined: mota_characters::Joined,
     }

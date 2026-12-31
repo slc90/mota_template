@@ -16,3 +16,4 @@ mota_map_index = { path = "../../map_system/index" }
 mota_maps = { path = "../../maps" }
 mota_terrains = { path = "../../database/terrains" }
 bevy.workspace = true
+serde.workspace = true

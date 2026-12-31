@@ -174,7 +174,10 @@ fn restore_layers(world: &mut World, changed: &[&(Entity, Arc<Layer>)]) -> Resul
         let mut objects = HashMap::new();
         for &id in &layer.floor.objects {
             let entity = match existing.remove(&id) {
-                Some(entity) if world.get::<mota_battle::MonsterProgress>(entity).is_some() => {
+                Some(entity)
+                    if world.get::<mota_battle::MonsterProgress>(entity).is_some()
+                        || world.get::<mota_doors::ConvertedDoor>(entity).is_some() =>
+                {
                     world.despawn(entity);
                     recover(world, &mut templates, id)?
                 }
