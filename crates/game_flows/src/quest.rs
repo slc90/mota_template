@@ -2,7 +2,9 @@ use crate::{
     actions::{EndStory, story},
     messages::*,
 };
-use mota_dialogue::{Answer::*, Chose, Conclude, DialogueClosed, Reveal, Say, Speaker::*, Voice};
+use mota_dialogue::{
+    Answer::*, Answered, Chose, Conclude, DialogueClosed, Reveal, Say, Speaker::*, Voice,
+};
 use mota_event::{Any, EventRegistry, Flow, Not};
 use mota_interaction::{Interact, Source};
 use mota_inventory::HasSword;
@@ -50,7 +52,7 @@ fn request(f: &mut Flow<SwordRequest>) {
     f.wait("勇士已作出回答", DialogueClosed);
     f.parallel(
         |f| {
-            f.when("勇士答应寻找宝剑", Chose(Accept), |f| {
+            f.when("勇士答应寻找宝剑", Answered(Accept), |f| {
                 f.act(Hero.voiced(Voice::Accept));
                 f.act(Guard.voiced(Voice::Directions));
                 f.act(Hero.voiced(Voice::Depart));
@@ -62,7 +64,7 @@ fn request(f: &mut Flow<SwordRequest>) {
             })
         },
         |f| {
-            f.when("勇士拒绝了委托", Chose(Decline), |f| {
+            f.when("勇士拒绝了委托", Answered(Decline), |f| {
                 f.act(Guard.say("那就不耽误你了。"));
                 f.act(Say::narrate("守卫收起了剑鞘。"));
                 f.wait("对话结束", DialogueClosed);
@@ -79,7 +81,7 @@ fn departure(f: &mut Flow<Departure>) {
             .ask(&[Stay, Leave]),
     );
     f.wait("勇士决定去留", DialogueClosed);
-    f.when("勇士选择离开魔塔", Chose(Leave), |f| {
+    f.when("勇士选择离开魔塔", Answered(Leave), |f| {
         f.parallel(
             |f| {
                 f.when("勇士曾答应守卫寻找宝剑", Chose(Accept), |f| {

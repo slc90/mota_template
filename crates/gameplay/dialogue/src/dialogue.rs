@@ -38,6 +38,13 @@ pub struct DialogueQueue {
 }
 
 impl DialogueQueue {
+    fn talk_for(&self, run: FlowId) -> Option<usize> {
+        self.active
+            .iter()
+            .find(|(id, _)| *id == run)
+            .map(|&(_, talk)| talk)
+    }
+
     /// 完成一次流程。再次触发同一段对话时创建新记录。
     pub fn finish(&mut self, id: FlowId) {
         self.active.retain(|(run, _)| *run != id);
@@ -91,7 +98,7 @@ impl<M: Sourced> Action<M> for Say {
         >,
     ) -> Result {
         let talks = Arc::make_mut(&mut book.talks);
-        let talk = if let Some(&(_, id)) = queue.active.iter().find(|(id, _)| *id == *run) {
+        let talk = if let Some(id) = queue.talk_for(*run) {
             id
         } else {
             let id = talks.len();
@@ -130,6 +137,22 @@ pub struct DialogueClosed;
 impl<M: Sourced> Condition<M> for DialogueClosed {
     fn check(&self, _: &M, w: &World) -> bool {
         w.resource::<DialogueQueue>().pending.is_empty()
+    }
+}
+
+/// 当前剧情流程中刚刚确认的回答。同一个问题再次出现时，只采用本次的选择。
+pub struct Answered(pub Answer);
+impl<M: Sourced> Condition<M> for Answered {
+    fn check(&self, _: &M, w: &World) -> bool {
+        let queue = w.resource::<DialogueQueue>();
+        let book = w.resource::<Journal>();
+        queue.talk_for(*w.resource::<FlowId>()).and_then(|talk| {
+            book.talks[talk]
+                .lines
+                .iter()
+                .rev()
+                .find_map(|line| line.answer)
+        }) == Some(self.0)
     }
 }
 
