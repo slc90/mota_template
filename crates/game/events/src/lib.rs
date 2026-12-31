@@ -3,11 +3,12 @@
 mod actions;
 mod catalog;
 mod conditions;
-mod messages;
+mod mechanisms;
 mod music;
+mod passages;
+mod seal;
 pub use actions::Join;
 pub use catalog::{events, install_events};
-pub use messages::*;
 
 mod quest;
 mod scenes;

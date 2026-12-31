@@ -1,14 +1,16 @@
-use crate::{
-    actions::{EndStory, story},
-    messages::*,
-};
+use crate::actions::{EndStory, story};
 use mota_dialogue::{
     Answer::*, Answered, Chose, Conclude, DialogueClosed, Reveal, Say, Speaker::*, Voice,
 };
-use mota_event::{Any, EventRegistry, Flow, Not};
-use mota_interaction::{Interact, Source};
-use mota_inventory::HasSword;
-use mota_maps::roles::GateWarden;
+use mota_event::{All, Any, EventRegistry, Flow, Not};
+use mota_interaction::{Interact, Source, message};
+use mota_inventory::{GiveSword, HasSword};
+use mota_maps::roles::{GateWarden, SwordAltar};
+
+message!(SwordFound, "勇士踏入西侧祭坛。", "祭坛上的宝剑");
+message!(SwordRequest, "勇士初次遇到守卫。", "守卫的委托");
+message!(SwordReminder, "勇士还没有找到宝剑。", "重逢守卫");
+message!(Departure, "勇士带着宝剑回到守卫面前。", "塔门前的抉择");
 
 pub(super) fn meet(f: &mut Flow<Interact>) {
     f.when("勇士遇到一楼守卫", Source(GateWarden), |f| {
@@ -43,6 +45,22 @@ pub(super) fn register(events: &mut EventRegistry) -> bevy::prelude::Result {
         f.act(EndStory);
     })?;
     events.define::<Departure>(&["主塔剧情"], departure)?;
+    events.define::<SwordFound>(&["主塔剧情"], |f| {
+        f.when("勇士还没有宝剑", Not(HasSword), |f| {
+            f.act(mota_cutscene::Play(&crate::scenes::ALTAR));
+            f.act(mota_cutscene::Direct::hero(&[mota_cutscene::Cue::Turn(
+                mota_characters::Facing::Up,
+            )]));
+            f.act(Say::narrate("祭坛上放着一柄宝剑。"));
+            f.wait("对话结束", DialogueClosed);
+            f.wait("宝剑已在祭坛上显现", mota_cutscene::Finished);
+            f.act(mota_cutscene::Play(&crate::scenes::RISE));
+            f.wait("金光落到勇士身上", mota_cutscene::Finished);
+            f.act(mota_cutscene::Finish);
+            f.act(GiveSword);
+        });
+        f.act(EndStory);
+    })?;
     Ok(())
 }
 
@@ -116,4 +134,12 @@ fn departure(f: &mut Flow<Departure>) {
         );
     });
     f.act(EndStory);
+}
+
+pub(super) fn altar(f: &mut Flow<Interact>) {
+    f.when(
+        "勇士来到一楼西侧的祭坛，还没有宝剑",
+        All((Source(SwordAltar), Not(HasSword))),
+        |f| f.act(story::<SwordFound>()),
+    );
 }

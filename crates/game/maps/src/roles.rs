@@ -12,6 +12,9 @@ macro_rules! role {
     };
 }
 
+/// 允许作为开门行为目标的地图角色。
+pub trait DoorTarget: EventTarget {}
+
 role!(SealGuardian, "封印守卫");
 role!(DragonSealDoor, "红龙封印之门");
 role!(CentralGate, "主塔中央门");
@@ -22,6 +25,9 @@ role!(HallSpikes, "一楼与二楼的走廊地刺");
 role!(SwordAltar, "西侧祭坛");
 role!(GateWarden, "一楼守卫");
 role!(VaultDoor, "宝库联动门");
+impl DoorTarget for DragonSealDoor {}
+impl DoorTarget for VaultDoor {}
+
 role!(TowerExit, "一楼楼梯");
 role!(TowerEntry, "二楼入口");
 role!(PassageExit, "地下通道入口");

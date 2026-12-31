@@ -1,19 +1,14 @@
 use bevy::{ecs::system::SystemParamItem, prelude::*};
 use mota_characters::Hero;
-use mota_event::{Action, Emission, EventTarget, Target};
+use mota_event::{Action, Emission, Target};
 use mota_interaction::{
     FinishInteraction, FloorObjects, Interact, InteractionOutcome, Sourced, StepInteractions,
     StepTarget,
 };
 use mota_inventory::Inventory;
 use mota_map_index::InstanceHandle;
-use mota_maps::roles::{DragonSealDoor, VaultDoor};
+use mota_maps::roles::DoorTarget;
 use mota_terrains::YellowDoor;
-
-/// 可以作为开门目标的地图标记。
-pub trait DoorTarget: EventTarget {}
-impl DoorTarget for DragonSealDoor {}
-impl DoorTarget for VaultDoor {}
 
 fn open(
     commands: &mut Commands,
