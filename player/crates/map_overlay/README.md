@@ -1,4 +1,4 @@
-# player_map_overlay · 阶段血条、地图伤害与攻击临界
+# player_map_overlay · 阶段血条、战斗伤害、攻击临界与行走伤害
 
 ```text
 src/

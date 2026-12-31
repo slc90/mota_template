@@ -105,7 +105,7 @@ impl Plugin for PlayerBrpPlugin {
             AgentTool::new(
                 "player_place_hero",
                 PLACE_HERO,
-                "游玩中直接切换地图和勇士落点，地图编号来自 player/maps，左下角为 (0, 0)，不触发交互。",
+                "游玩中直接定位勇士。地图编号来自 player/maps，左下角为 (0, 0)。定位会更新踏板及联动机关，跳过行走伤害和拾取。",
             )
             .params_schema_for::<Landing>()
             .result_schema_for::<Landing>(),

@@ -4,7 +4,7 @@ use bevy::{
 };
 use mota_map_index::CurrentMap;
 
-/// 按当前楼层的怪物实例显示阶段血条、地图伤害和攻击临界。
+/// 按当前查看的楼层和勇士状态更新战斗标注与行走伤害。
 pub struct MapOverlayPlugin;
 
 impl Plugin for MapOverlayPlugin {

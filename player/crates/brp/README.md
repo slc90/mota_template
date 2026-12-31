@@ -11,6 +11,10 @@ src/
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
 ```
 
+## 定位勇士
+
+用 `player/maps` 查询地图编号。地图左下角为 (0, 0)。调用 `player/place_hero` 后，起点和落点的踏板按实际站位更新，联动机关随之改变。定位会跳过行走伤害和拾取。核对落脚效果时，先定位到相邻方格，再用 `player/press_key` 走入目标格。
+
 ## 切换角色
 
 用 `player/press_key` 发送 `KeyU` 打开角色窗口。`player/state` 返回 `Characters` 和从零开始的选中序号。用方向键选择，按 `Enter` 确认。用 `world.query` 查询 `mota_characters::party::Joined` 可以查看已加入的勇士，`mota_characters::definition::Hero` 标记当前操控对象。
