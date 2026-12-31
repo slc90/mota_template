@@ -67,6 +67,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Ascender at (12,7);
             Descender at (11,5);
             LuckyCoin at (4,1);
+            DragonDagger at (10,1);
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },

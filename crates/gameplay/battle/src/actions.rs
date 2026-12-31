@@ -13,7 +13,7 @@ use std::num::NonZeroU32;
 
 /// 结算勇士与怪物的战斗。
 #[derive(Action)]
-#[viewer("应用被动技能和已开启的主动技能，扣除能量并结算战斗，获胜后恢复能量")]
+#[viewer("计入技能和宝物效果，扣除能量并结算战斗，获胜后恢复能量")]
 pub struct ResolveBattle;
 
 impl Action<Interact> for ResolveBattle {

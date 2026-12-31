@@ -1,5 +1,5 @@
 use crate::definition::*;
-use crate::special::{Combo, FirstStrike, SpecialAttribute};
+use crate::special::{Combo, DemonDragon, FirstStrike, SpecialAttribute};
 use bevy::prelude::*;
 use mota_atlas::DRAGON_ATLAS;
 use mota_attributes::{Attack, Defense, Health};
@@ -22,7 +22,7 @@ impl DatabaseObject for Dragon {
         first: MonsterPhase {
             info: Some(MonsterInfo {
                 description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
-                specials: &[],
+                specials: &[&DemonDragon],
             }),
             idle: None,
             appearance: DRAGON_ATLAS.frame(0),
@@ -67,12 +67,12 @@ impl DatabaseObject for SealDragon {
     type Definition = MonsterDefinition;
     const DEFINITION: MonsterDefinition = MonsterDefinition {
         name: "封印红龙",
-        first: phase(0, 12, 4, 1, &[]),
+        first: phase(0, 12, 4, 1, &[&DemonDragon]),
         following: &[
-            phase(1, 14, 5, 2, &[]),
-            phase(2, 16, 6, 2, &[&FirstStrike]),
-            phase(3, 18, 7, 3, &[&FirstStrike]),
-            phase(0, 21, 8, 3, &[&Combo(2)]),
+            phase(1, 14, 5, 2, &[&DemonDragon]),
+            phase(2, 16, 6, 2, &[&DemonDragon, &FirstStrike]),
+            phase(3, 18, 7, 3, &[&DemonDragon, &FirstStrike]),
+            phase(0, 21, 8, 3, &[&DemonDragon, &Combo(2)]),
         ],
         ..Dragon::DEFINITION
     };

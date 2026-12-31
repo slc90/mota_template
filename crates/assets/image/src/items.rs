@@ -62,6 +62,12 @@ pub const LUCKY_COIN: ImageInfo = ImageInfo {
     image: crate::embed_image!("items/lucky_coin.png"),
 };
 
+/// 屠龙匕首。
+pub const DRAGON_DAGGER: ImageInfo = ImageInfo {
+    name: "屠龙匕首",
+    image: crate::embed_image!("items/dragon_dagger.png"),
+};
+
 /// 解毒药。
 pub const ANTIDOTE: ImageInfo = ImageInfo {
     name: "解毒药",

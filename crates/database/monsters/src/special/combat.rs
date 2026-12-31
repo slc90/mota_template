@@ -14,6 +14,8 @@ pub struct Opponent {
     pub hatred: u32,
     /// 是否持有圣十字架。
     pub holy_cross: bool,
+    /// 是否持有屠龙匕首。
+    pub dragon_dagger: bool,
 }
 
 /// 属性对本场战斗的修正。防御下限在替换攻防之后统一生效。
@@ -27,6 +29,8 @@ pub struct Combat {
     pub min_defense: u32,
     /// 当前条件下无法击败怪物。
     pub blocked: bool,
+    /// 勇士每击扣除怪物防御后的伤害翻倍。
+    pub double_hero_damage: bool,
     /// 怪物攻击时无视勇士防御。
     pub ignore_defense: bool,
     /// 战斗开始时可被护盾抵扣的伤害。

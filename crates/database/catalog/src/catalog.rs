@@ -123,6 +123,7 @@ pub fn database() -> Database {
                 .object::<Detector>()
                 .object::<HolyCross>()
                 .object::<LuckyCoin>()
+                .object::<DragonDagger>()
                 .object::<Teleporter>(),
         ),
         Section::Character(

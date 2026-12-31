@@ -60,6 +60,7 @@ impl Plugin for ProjectImagePlugin {
                         DETECTOR.into(),
                         HOLY_CROSS.into(),
                         LUCKY_COIN.into(),
+                        DRAGON_DAGGER.into(),
                     ],
                 }
                 .into(),

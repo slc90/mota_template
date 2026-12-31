@@ -64,4 +64,5 @@ carried_items! {
     HolyCross, HOLY_CROSS, "圣十字架", "持有时无视怪物的无敌属性。";
     Detector, DETECTOR, "探知器", "持有时能看见探测范围内的潜伏怪物。";
     LuckyCoin, LUCKY_COIN, "幸运金币", "战斗胜利时获得双倍金币，经验不变。";
+    DragonDagger, DRAGON_DAGGER, "屠龙匕首", "对魔龙每击造成的伤害翻倍，无法破防时仍为零。";
 }

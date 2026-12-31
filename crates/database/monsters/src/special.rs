@@ -16,6 +16,9 @@ pub use solid::*;
 mod invincible;
 pub use invincible::*;
 
+mod demon_dragon;
+pub use demon_dragon::*;
+
 mod mimic;
 pub use mimic::*;
 

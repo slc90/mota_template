@@ -27,6 +27,7 @@ pub struct HeroStats {
     extra_rounds: u128,
     hatred: u32,
     cross: bool,
+    dragon_dagger: bool,
 }
 
 impl HeroStats {
@@ -37,6 +38,7 @@ impl HeroStats {
 
     /// 实战、手册、地图和存档预览读取同一组战斗数据。
     pub fn read(hero: EntityRef) -> Self {
+        let treasures = &hero.components::<&Inventory>().treasures;
         let effects = hero.components::<&crate::BattleSkills>().effects();
         let stats = hero.components::<&mota_inventory::Equipped>().stats(hero);
         Self {
@@ -48,10 +50,8 @@ impl HeroStats {
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),
-            cross: hero
-                .components::<&Inventory>()
-                .treasures
-                .contains(&Treasure::HolyCross),
+            cross: treasures.contains(&Treasure::HolyCross),
+            dragon_dagger: treasures.contains(&Treasure::DragonDagger),
         }
     }
 }
@@ -160,6 +160,7 @@ impl Battle {
             shield: hero.shield,
             hatred: hero.hatred,
             holy_cross: hero.cross,
+            dragon_dagger: hero.dragon_dagger,
         };
         let mut combat = Combat::default();
         for special in self.specials {
@@ -227,7 +228,10 @@ impl Battle {
         }
         let enemy = self.stats(&combat);
         let mut hp = u128::from(enemy.health.0);
-        let hit = u128::from(hero.battle_attack().saturating_sub(enemy.defense.0));
+        let mut hit = u128::from(hero.battle_attack().saturating_sub(enemy.defense.0));
+        if combat.double_hero_damage {
+            hit *= 2;
+        }
         let defense = if combat.ignore_defense {
             0
         } else {
