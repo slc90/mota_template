@@ -2,9 +2,31 @@
 
 [Codex 制塔手册](guide/README.md)按任务提供源码入口、修改示例与验证方法。
 
+## 生成一座新塔
+
+准备 Git、PowerShell 7 和 cargo-generate（已用 0.26.0 验证）。从存放新工程的父目录运行下列命令。
+
+```powershell
+cargo generate --git https://github.com/slc90/mota_template
+```
+
+输入工程名和游戏窗口标题，允许执行本模板的 PowerShell 初始化脚本。工程名用于目录和录像标识，标题可以用中文。保留下划线等原始拼写时加 `--force`。也可以从本地已提交的版本生成。
+
+```powershell
+cargo generate --git .\mota_template --name eternal_tower --force --define "game_title=永恒之塔"
+```
+
+新塔保留完整的示例内容、Player、Viewer、发布工具、制塔手册、开发规则和 BRP 配置。默认在新目录初始化独立 Git 仓库，启用 `.githooks`。`--init` 沿用已有目录的 Git 设置。样板维护资料 `docs/`、生成脚本和本机文件不进入新塔。
+
+素材单独准备。若本机已有样板素材，将根目录的 `assets/` 复制到新塔根目录，构建 Player 前确认 `player/build.rs` 引用的图标存在。下文的素材检查命令可列出登记的缺失项。
+
+## 维护样板
+
 ```text
 mota_template/
 ├── Cargo.toml      # Rust 工作区成员、依赖和构建配置
+├── cargo-generate.toml # 项目生成选项与替换范围
+├── .template-hooks/    # 新塔首页和仓库初始化
 ├── Cargo.lock      # 工作区依赖版本
 ├── assets/         # Player 与 Viewer 共用的外部素材
 │   ├── images/     # 图片

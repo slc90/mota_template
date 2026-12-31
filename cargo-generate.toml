@@ -1,0 +1,16 @@
+[template]
+# 新塔是独立工作区。Rust 源码未经过替换，避免在 Windows 上一次传入数百个文件。
+no_workspace = true
+fmt = false
+# 只渲染新塔的首页。Rust 宏、文档示例与源码中的花括号原样保留。
+include = [".template-hooks/project.md"]
+ignore = ["cargo-generate.toml", "docs", "assets", "魔塔样板19301", "target"]
+vcs = "None"
+
+[placeholders.game_title]
+type = "string"
+prompt = "游戏窗口标题"
+regex = '^[^\r\n]+$'
+
+[hooks]
+post = [".template-hooks/project.rhai"]
