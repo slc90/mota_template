@@ -24,6 +24,11 @@ impl AudioClip {
         }
     }
 
+    /// 文件音频在素材目录内的相对路径。合成音效无需附带文件。
+    pub fn file_path(self) -> Option<&'static str> {
+        self.synthesis.is_none().then_some(self.path)
+    }
+
     /// 由工程内的合成函数生成 WAV 音效。
     pub const fn synthesized(
         path: &'static str,

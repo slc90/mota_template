@@ -12,12 +12,13 @@ mota_template/
 ├── crates/         # 工程定义、游戏规则和共用库
 ├── player/         # 用键盘游玩、买卖和使用物品，按 U 切换勇士，用鼠标控制录像回放
 ├── viewer/         # 只读查看地图、事件、数据库和素材
+├── tools/          # 游戏发布工具
 ├── docs/           # 工程文档
 │   ├── features/   # 功能需求
 │   └── design/     # 架构和功能设计
 ├── AGENTS.md       # 工程导航与开发约定
 ├── rules/          # 常用命令、crate 划分、日志和提交规则
-├── .cargo/         # Windows 链接器配置
+├── .cargo/         # 发布命令和 Windows 链接器配置
 ├── .githooks/      # 提交前检查
 ├── .gitattributes  # Git 文件属性
 ├── .gitignore      # 本地素材与构建产物等忽略项
@@ -57,5 +58,21 @@ cargo run --bin Player
 # 查看工程
 cargo run --bin Viewer
 ```
+
+## 发布游戏
+
+在工作区根目录执行以下任一命令。
+
+```powershell
+# 默认发布到 target/release/
+cargo dist
+
+# 发布到指定目录
+cargo dist "D:\游戏\我的魔塔"
+```
+
+命令先检查素材，再单独构建 Release 版 Player，将 `Player.exe` 和登记的外部文件放到输出目录。图片、音乐、音效和语音保留在 `assets/` 下的相对路径。合成音效随程序提供。
+
+再次发布时，只覆盖内容有变化的同名文件。已有存档、配置、录像及其他文件都会保留，取消登记的旧素材也不会自动删除。需要一份干净的游戏目录时，请指定一个空目录。普通的 `cargo build --release` 只负责编译。
 
 [功能需求](docs/features/README.md) · [项目架构](docs/design/项目架构.md) · [常用命令](rules/common-commands.md)

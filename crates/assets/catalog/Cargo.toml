@@ -1,0 +1,15 @@
+[package]
+name = "mota_asset_catalog"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_image = { path = "../image" }
+mota_music = { path = "../music" }
+mota_sounds = { path = "../sounds" }
+mota_voices = { path = "../voices" }

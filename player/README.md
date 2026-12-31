@@ -2,6 +2,8 @@
 
 在 [title_bar.rs](crates/window/src/title_bar.rs) 中调整标题栏。要更换 Player.exe 和任务栏图标，修改 [build.rs](build.rs) 中的 `ICON`，指向相对 `player/` 的透明方形 PNG，再重新构建。构建时自动生成多尺寸 ICO，窗口图标随程序发布。游戏素材在运行时读取，开发构建使用工作区的 `assets/`，发布构建使用 Player.exe 旁的 `assets/`。
 
+在工作区根目录用 `cargo dist` 发布到 `target/release/`，或用 `cargo dist "D:\游戏\我的魔塔"` 指定游戏目录。发布命令同时准备 `Player.exe` 和所需的 `assets/`。
+
 在地图上停稳后按 U，使用方向键选择勇士，按 Enter 切换，按 Esc 或 X 取消。
 
 过场中按 Esc 跳过演出，遇到选项时仍需回答。
@@ -14,7 +16,7 @@
 
 ```text
 player/
-├── build.rs               # 将 PNG 制成多尺寸图标并嵌入 Player.exe
+├── build.rs               # 将 PNG 制成多尺寸图标并嵌入 Player.exe，内容不变时复用 ICO
 ├── src/                   # 程序入口
 │   └── main.rs            # 装配窗口和任务栏图标或无窗口模式，启动游戏并处理运行错误
 └── crates/                # Player 专用功能

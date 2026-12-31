@@ -1,6 +1,5 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
-mod check_assets;
 mod workspace;
 
 use bevy::{log::LogPlugin, prelude::*};
@@ -17,7 +16,11 @@ fn main() -> ExitCode {
         .nth(1)
         .is_some_and(|arg| arg == "--check-assets")
     {
-        return check_assets::check();
+        return if mota_asset_catalog::check().is_some() {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
+        };
     }
     match run() {
         Ok(AppExit::Success) => ExitCode::SUCCESS,

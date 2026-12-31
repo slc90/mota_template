@@ -1,3 +1,6 @@
+[alias]
+dist = ["run", "-p", "mota_dist", "--"]
+
 [target.x86_64-pc-windows-msvc]
 # Windows linking requires mold 3.1 or later on PATH.
 linker = "mold-link.exe"

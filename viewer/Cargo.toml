@@ -12,6 +12,7 @@ name = "Viewer"
 path = "src/main.rs"
 
 [dependencies]
+mota_asset_catalog = { path = "../crates/assets/catalog" }
 mota_atlas = { path = "../crates/database/atlases" }
 mota_game_flows = { path = "../crates/game_flows" }
 mota_image = { path = "../crates/assets/image" }

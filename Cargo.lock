@@ -3895,6 +3895,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_asset_catalog"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_image",
+ "mota_music",
+ "mota_sounds",
+ "mota_voices",
+]
+
+[[package]]
 name = "mota_asset_files"
 version = "0.1.0"
 
@@ -4040,6 +4051,15 @@ dependencies = [
  "mota_map_index",
  "mota_voices",
  "serde",
+]
+
+[[package]]
+name = "mota_dist"
+version = "0.1.0"
+dependencies = [
+ "mota_asset_catalog",
+ "mota_asset_files",
+ "serde_json",
 ]
 
 [[package]]
@@ -4469,6 +4489,7 @@ dependencies = [
  "bevy",
  "bevy_brp_runtime",
  "bevy_widgetry",
+ "mota_asset_catalog",
  "mota_atlas",
  "mota_game_flows",
  "mota_image",

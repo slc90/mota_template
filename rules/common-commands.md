@@ -110,6 +110,15 @@ cargo run --bin Viewer
 
 Viewer 使用动态链接。只有在游戏调试完成、准备发布最终版游戏可执行文件时，才使用 Release 构建。
 
+**发布游戏**
+
+用 `cargo dist` 检查素材、单独构建 Release 版 Player 并复制登记的外部素材。默认使用 Cargo 的 Release 输出目录，可以指定其他目录。相对路径从执行命令的目录算起。
+
+```powershell
+cargo dist
+cargo dist "D:\游戏\我的魔塔"
+```
+
 ## Git 提交检查
 
 首次克隆后，在当前仓库启用提交钩子。

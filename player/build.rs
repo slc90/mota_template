@@ -5,7 +5,7 @@ use image::{
     codecs::ico::{IcoEncoder, IcoFrame},
     imageops::{FilterType, resize},
 };
-use std::{env, error::Error, fs::File, path::PathBuf};
+use std::{env, error::Error, fs, path::PathBuf};
 
 const ICON: &str = "../assets/images/items/yellow_key.png";
 
@@ -25,7 +25,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         )?);
     }
     let icon = PathBuf::from(env::var("OUT_DIR")?).join("Player.ico");
-    IcoEncoder::new(File::create(&icon)?).encode_images(&frames)?;
+    let mut bytes = Vec::new();
+    IcoEncoder::new(&mut bytes).encode_images(&frames)?;
+    // Widgetry 将 ICO 注册为构建输入。内容相同时保留时间戳，避免下次发布再次链接。
+    if !fs::read(&icon).is_ok_and(|existing| existing == bytes) {
+        fs::write(&icon, bytes)?;
+    }
     bevy_widgetry_app_icon_build::set_exe_icon(icon)?;
     Ok(())
 }
