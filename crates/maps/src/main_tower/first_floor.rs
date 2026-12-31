@@ -6,7 +6,7 @@ use mota_map::MapDefinition;
 use mota_map::{drops, map};
 use mota_monsters::*;
 use mota_object::EventLayer;
-use mota_shops::GoldShop;
+use mota_shops::{GoldShop, RedMerchant};
 use mota_terrains::*;
 
 pub(crate) static MAP: MapDefinition = MapDefinition {
@@ -30,7 +30,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Wall at (4, 2..=5);
             Wall at (10, 2..=5);
             Wall at (7, 4);
-            Wall at [(1,2), (2,2), (5,2), (9,2), (12,2), (13,2)];
+            Wall at [(1,2), (2,2), (9,2), (12,2), (13,2)];
             Warrior at (7, 1) { Facing::Down Hero };
             Maiden at (9, 1) { Facing::Down Joined };
             GoldShop at (7, 3);
@@ -68,6 +68,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Descender at (11,5);
             LuckyCoin at (4,1);
             DragonDagger at (10,1);
+            RedMerchant at (5,2);
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },
