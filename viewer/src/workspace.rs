@@ -90,9 +90,13 @@ pub(super) fn mount(world: &mut World, content: Entity) -> Result {
             Page::Maps => viewer_map_view::mount(world, parent)?,
             Page::Events => viewer_event_view::mount(world, parent)?,
             Page::Database => viewer_database_view::mount(world, parent)?,
-            Page::Assets => {
-                viewer_asset_view::mount(world, parent, mota_music::music(), mota_sounds::sounds())?
-            }
+            Page::Assets => viewer_asset_view::mount(
+                world,
+                parent,
+                mota_music::music(),
+                mota_sounds::sounds(),
+                mota_voices::voices(),
+            )?,
         }
     }
     Ok(())

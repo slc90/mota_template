@@ -37,3 +37,15 @@ pub const MERCHANTS: ImageInfo = ImageInfo {
     name: "商人与人物",
     image: crate::embed_image!("characters/001-npc01.png"),
 };
+
+/// 守卫的对话立绘。
+pub const GUARD_PORTRAIT: ImageInfo = ImageInfo {
+    name: "守卫立绘",
+    image: crate::embed_image!("portraits/guard.png"),
+};
+
+/// 勇士的对话立绘。
+pub const HERO_PORTRAIT: ImageInfo = ImageInfo {
+    name: "勇士立绘",
+    image: crate::embed_image!("portraits/hero.png"),
+};

@@ -28,12 +28,19 @@ fn tab(label: &'static str, page: impl Scene) -> Box<dyn Scene> {
 }
 
 /// 在工作区挂载素材页，各选项卡保留独立的浏览状态。
-pub fn mount(world: &mut World, parent: Entity, music: MusicGroup, sounds: SoundGroup) -> Result {
+pub fn mount(
+    world: &mut World,
+    parent: Entity,
+    music: MusicGroup,
+    sounds: SoundGroup,
+    voices: SoundGroup,
+) -> Result {
     let (model, first) = pictures::model(world);
     let tabs = vec![
         tab("图片", pictures::page(model)),
         tab("音乐", music::page()),
-        tab("音效", sounds::page()),
+        tab("音效", sounds::page::<sounds::Effects>("SoundPage")),
+        tab("语音", sounds::page::<sounds::Voices>("VoicePage")),
     ];
     let root = world
         .spawn_scene(bsn! {
@@ -45,5 +52,6 @@ pub fn mount(world: &mut World, parent: Entity, music: MusicGroup, sounds: Sound
     world.entity_mut(parent).add_child(root);
     pictures::open(world, first)?;
     music::populate(world, music)?;
-    sounds::populate(world, sounds)
+    sounds::populate::<sounds::Effects>(world, sounds)?;
+    sounds::populate::<sounds::Voices>(world, voices)
 }

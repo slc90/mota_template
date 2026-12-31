@@ -33,3 +33,4 @@ tracing = "0.1"
 bevy.workspace = true
 bevy_widgetry.workspace = true
 rfd = { version = "0.18", default-features = false }
+mota_voices = { path = "../crates/assets/voices" }

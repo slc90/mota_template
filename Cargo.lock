@@ -4435,6 +4435,7 @@ dependencies = [
  "mota_music",
  "mota_runtime",
  "mota_sounds",
+ "mota_voices",
  "rfd",
  "tracing",
  "viewer_asset_view",
@@ -4444,6 +4445,15 @@ dependencies = [
  "viewer_event_view",
  "viewer_map_view",
  "viewer_window",
+]
+
+[[package]]
+name = "mota_voices"
+version = "0.1.0"
+dependencies = [
+ "mota_audio",
+ "mota_group",
+ "serde",
 ]
 
 [[package]]

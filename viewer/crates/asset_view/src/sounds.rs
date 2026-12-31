@@ -4,11 +4,11 @@ use mota_audio::{SoundGroup, SoundInfo};
 use viewer_widgets as ui;
 
 #[derive(Component, Default)]
-struct SoundList;
+pub(super) struct Effects;
+#[derive(Component, Default)]
+pub(super) struct Voices;
 #[derive(Component)]
-struct Header;
-#[derive(Component)]
-struct Page;
+struct Header<T: Component>(std::marker::PhantomData<T>);
 #[derive(Component)]
 struct Sound {
     info: SoundInfo,
@@ -27,26 +27,24 @@ pub(super) fn install(app: &mut App) {
     app.init_resource::<Audition>().add_systems(Last, update);
 }
 
-pub(super) fn page() -> impl Scene {
-    let items = list::list::<SoundList>();
+pub(super) fn page<T: Component + Default>(name: &'static str) -> impl Scene {
+    let items = list::list::<T>();
     bsn! {
-        Name("SoundPage") template(|_|Ok(Page))
+        Name(name)
         Node{width:percent(100),height:percent(100),flex_direction:FlexDirection::Column,padding:UiRect::all(px(14)),row_gap:px(6)}
         BackgroundColor(Color::srgb_u8(19,23,32))
         Children[
-            template(|_|Ok(Header)) Node{flex_direction:FlexDirection::Column,flex_shrink:0.}
+            template(|_|Ok(Header::<T>(std::marker::PhantomData))) Node{flex_direction:FlexDirection::Column,flex_shrink:0.}
             --
             @{items}
         ]
     }
 }
 
-pub(super) fn populate(world: &mut World, group: SoundGroup) -> Result {
-    let root = world
-        .query_filtered::<Entity, With<SoundList>>()
-        .single(world)?;
+pub(super) fn populate<T: Component>(world: &mut World, group: SoundGroup) -> Result {
+    let root = world.query_filtered::<Entity, With<T>>().single(world)?;
     let header = world
-        .query_filtered::<Entity, With<Header>>()
+        .query_filtered::<Entity, With<Header<T>>>()
         .single(world)?;
     list::populate(
         world,
@@ -128,7 +126,7 @@ fn update(
     mut commands: Commands,
     players: Query<Has<AudioSink>, With<AudioPlayer>>,
     mut state: ResMut<Audition>,
-    page: Single<&ComputedNode, With<Page>>,
+    nodes: Query<&ComputedNode>,
     buttons: Query<(Entity, &Sound)>,
     mut colors: Query<&mut BackgroundColor>,
     mut labels: Query<&mut Text>,
@@ -142,13 +140,19 @@ fn update(
                 if let Some(selected) = state.selected {
                     let (_, sound) = buttons.get(selected)?;
                     tracing::warn!(
-                        category = "sound",
+                        category = "audition",
                         asset_id = sound.info.audio.path,
-                        "未能创建音效播放通道"
+                        "未能创建试听通道"
                     );
                 }
             }
-            Ok(true) if page.size().min_element() <= 0. => {
+            Ok(true)
+                if state.selected.is_some_and(|button| {
+                    nodes
+                        .get(button)
+                        .is_ok_and(|node| node.size().min_element() <= 0.)
+                }) =>
+            {
                 commands.entity(id).despawn();
                 state.playback = None;
             }

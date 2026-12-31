@@ -8,5 +8,5 @@ src/
 ├── audio_list.rs  # 生成音频分组、表头和文件信息
 ├── music.rs       # 浏览曲目，选择试听对象
 ├── player.rs      # 控制音乐播放、进度和音量
-└── sounds.rs      # 逐行试听音效
+└── sounds.rs      # 逐行试听音效和台词
 ```

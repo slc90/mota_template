@@ -5,6 +5,7 @@ members = [
   "crates/assets/image",
   "crates/assets/music",
   "crates/assets/sounds",
+  "crates/assets/voices",
   "crates/config",
   "crates/database/animations",
   "crates/database/appearance",

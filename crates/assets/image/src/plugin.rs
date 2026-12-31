@@ -94,6 +94,8 @@ impl Plugin for ProjectImagePlugin {
                         MAIDEN_WALK.into(),
                         STATUES.into(),
                         MERCHANTS.into(),
+                        GUARD_PORTRAIT.into(),
+                        HERO_PORTRAIT.into(),
                     ],
                 }
                 .into(),

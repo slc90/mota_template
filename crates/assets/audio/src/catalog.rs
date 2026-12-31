@@ -29,16 +29,16 @@ pub struct MusicInfo {
     pub audio: EmbeddedAudio,
 }
 
-/// 音效定义。
+/// 单次播放的音效或语音。
 #[derive(Clone, Copy)]
 pub struct SoundInfo {
-    /// 工程内的音效名。
+    /// 音效名称或台词。
     pub name: &'static str,
-    /// 音效文件。
+    /// 音效或语音文件。
     pub audio: EmbeddedAudio,
 }
 
 /// 工程的音乐目录。
 pub type MusicGroup = Group<MusicInfo>;
-/// 工程的音效目录。
+/// 工程的音效或语音目录。
 pub type SoundGroup = Group<SoundInfo>;

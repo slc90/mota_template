@@ -9,7 +9,7 @@ viewer/
     ├── config/         # Viewer 本机配置
     ├── window/         # 创建主窗口和标题栏下方的内容区
     ├── widgets/        # 复用分组、按钮、文字和详情卡片
-    ├── asset_view/     # 按类别浏览图片、试听音乐和音效
+    ├── asset_view/     # 按类别浏览图片、试听音乐、音效和语音
     ├── database_view/  # 查看对象定义、图集切分和动画帧
     ├── map_view/       # 浏览地图，切换图层并查看方格详情
     ├── event_catalog/  # 提取可见流程和地图对象之间的关联

@@ -7,7 +7,8 @@ mota_template/
 ├── assets/         # 本地素材，需在编译前准备
 │   ├── images/     # 图片
 │   ├── music/      # 音乐
-│   └── sounds/     # 音效
+│   ├── sounds/     # 音效
+│   └── voices/     # 对话语音
 ├── crates/         # 工程定义、游戏规则和共用库
 ├── player/         # 用键盘游玩、买卖和使用物品，按 U 切换勇士，用鼠标控制录像回放
 ├── viewer/         # 只读查看地图、事件、数据库和素材
@@ -27,7 +28,7 @@ mota_template/
 
 ## 运行
 
-本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)和[音效](crates/assets/sounds/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
+本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
 
 开发和验证 Player 时，使用 BRP 的 [`brp_launch`](rules/common-commands.md#通过-brp-启动-player) 启动游戏。
 
