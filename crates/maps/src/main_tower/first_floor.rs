@@ -66,6 +66,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             SymmetryFlyer at (2,7);
             Ascender at (12,7);
             Descender at (11,5);
+            LuckyCoin at (4,1);
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },

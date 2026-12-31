@@ -56,6 +56,12 @@ pub const HOLY_CROSS: ImageInfo = ImageInfo {
     image: crate::embed_image!("items/holy_cross.png"),
 };
 
+/// 幸运金币。
+pub const LUCKY_COIN: ImageInfo = ImageInfo {
+    name: "幸运金币",
+    image: crate::embed_image!("items/lucky_coin.png"),
+};
+
 /// 解毒药。
 pub const ANTIDOTE: ImageInfo = ImageInfo {
     name: "解毒药",

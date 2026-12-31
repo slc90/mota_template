@@ -6,11 +6,14 @@ use mota_characters::CharacterDefinition;
 use mota_characters::Hero;
 use mota_event::Action;
 use mota_interaction::FloorObjects;
+use mota_inventory::{Inventory, Treasure};
 use mota_monsters::{Monster, Reward};
 
 /// 在本场战后效果生效前发放整只怪物的奖励。
 #[derive(Action)]
-#[viewer("勇士未受诅咒时获得金币和经验，累计经验足够时自动升级并领取每一级的奖励")]
+#[viewer(
+    "勇士未受诅咒时获得金币和经验，持有幸运金币时金币翻倍。累计经验足够时自动升级并领取每一级的奖励"
+)]
 pub struct GrantRewards;
 
 impl Action<MonsterDefeated> for GrantRewards {
@@ -27,6 +30,7 @@ impl Action<MonsterDefeated> for GrantRewards {
                 &'static mut Defense,
                 &'static mut Shield,
                 Has<Curse>,
+                &'static Inventory,
                 &'static CharacterDefinition,
             ),
             With<Hero>,
@@ -49,6 +53,7 @@ impl Action<MonsterDefeated> for GrantRewards {
             mut defense,
             mut shield,
             cursed,
+            inventory,
             definition,
         ) = hero.into_inner();
         if cursed {
@@ -58,7 +63,12 @@ impl Action<MonsterDefeated> for GrantRewards {
             return Ok(());
         };
         let reward = rewards.get(entity)?;
-        gold.0 += reward.gold;
+        let multiplier = if inventory.treasures.contains(&Treasure::LuckyCoin) {
+            2
+        } else {
+            1
+        };
+        gold.0 += reward.gold * multiplier;
         if reward.experience == 0 {
             return Ok(());
         }

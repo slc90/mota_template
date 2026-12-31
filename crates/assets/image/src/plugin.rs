@@ -59,6 +59,7 @@ impl Plugin for ProjectImagePlugin {
                         TELEPORTER.into(),
                         DETECTOR.into(),
                         HOLY_CROSS.into(),
+                        LUCKY_COIN.into(),
                     ],
                 }
                 .into(),

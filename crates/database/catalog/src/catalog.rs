@@ -122,6 +122,7 @@ pub fn database() -> Database {
                 .object::<BlueGem>()
                 .object::<Detector>()
                 .object::<HolyCross>()
+                .object::<LuckyCoin>()
                 .object::<Teleporter>(),
         ),
         Section::Character(
