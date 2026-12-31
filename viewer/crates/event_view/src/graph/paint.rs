@@ -39,7 +39,7 @@ fn line(c: &mut Commands, parent: Entity, a: Vec2, b: Vec2, color: Color) {
 }
 
 fn arrow(c: &mut Commands, parent: Entity, a: Vec2, b: Vec2, color: Color) {
-    let mid = (a.y + b.y) * 0.5;
+    let mid = ((a.y + b.y) * 0.5).max(b.y - 32.);
     line(c, parent, a, Vec2::new(a.x, mid), color);
     line(c, parent, Vec2::new(a.x, mid), Vec2::new(b.x, mid), color);
     line(c, parent, Vec2::new(b.x, mid), b, color);
@@ -84,7 +84,7 @@ pub(super) fn draw(
         }
         if item.kind == Kind::Check {
             let to = layout.bypass(entry, i);
-            let side = pos.x + WIDTH * 0.5 + 57.;
+            let side = layout.bypass_x[i];
             let from = pos + Vec2::X * WIDTH * 0.5;
             line(c, root, from, Vec2::new(side, pos.y), LINE);
             line(
