@@ -9,6 +9,7 @@ use bevy_remote::{RemoteMethodSystemId, RemoteMethods};
 const AUDIO: &str = "player/audio";
 const ANIMATIONS: &str = "player/animations";
 const RECORDING: &str = "player/recording";
+const HERO: &str = "player/hero";
 const MAPS: &str = "player/maps";
 const PLACE_HERO: &str = "player/place_hero";
 const STATE: &str = "player/state";
@@ -71,10 +72,12 @@ impl Plugin for PlayerBrpPlugin {
         let down = app.world_mut().register_system(key_down);
         let up = app.world_mut().register_system(key_up);
         let press = app.world_mut().register_system(press_key);
+        let hero = app.world_mut().register_system(crate::hero::hero);
         let list = app.world_mut().register_system(maps);
         let place = app.world_mut().register_system(place_hero);
         let mut methods = app.world_mut().resource_mut::<RemoteMethods>();
         methods.insert(RECORDING, RemoteMethodSystemId::Instant(recording));
+        methods.insert(HERO, RemoteMethodSystemId::Instant(hero));
         methods.insert(MAPS, RemoteMethodSystemId::Instant(list));
         methods.insert(PLACE_HERO, RemoteMethodSystemId::Instant(place));
         methods.insert(STATE, RemoteMethodSystemId::Instant(read));
@@ -97,6 +100,10 @@ impl Plugin for PlayerBrpPlugin {
                     .result_schema_for::<State>(),
             );
         }
+        app.register_agent_tool(
+            AgentTool::new("player_hero", HERO, "查询当前操控勇士的实体、姓名、实际楼层、坐标、朝向、操作状态、生命和是否有撤回记录。未开局时返回 null。")
+            .result_schema_for::<Option<crate::hero::HeroState>>(),
+        );
         app.register_agent_tool(
             AgentTool::new("player_maps", MAPS, "查询本局的地图编号和分组路径")
                 .result_schema_for::<Vec<Floor>>(),

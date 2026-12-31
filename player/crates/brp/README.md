@@ -6,6 +6,7 @@ src/
 ├── plugin.rs     # 按运行模式启动服务，注册查询和操作方法
 ├── methods.rs    # 查询当前界面、对话手册阅读位置、物品焦点、装备部位和选中项，处理按下、松开和单次按键请求
 ├── recording.rs # 开始、查询、保存和取消路线录像
+├── hero.rs       # 读取操控角色、实际位置、生命、操作状态和撤回记录
 ├── maps.rs       # 列出地图编号和分组路径，处理勇士定位
 ├── audio.rs      # 读取音频播放实体、素材路径、进度与实际音量
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
@@ -14,6 +15,10 @@ src/
 新游戏开场期间 `player/state` 返回 `Opening`。发送 `Escape` 跳过演出，切换到 `Playing` 后再操作勇士。
 
 对话可以发送 `KeyA`、`ControlLeft` 或 `ControlRight`，翻页可用 `PageUp` 和 `PageDown`。
+
+## 查询勇士
+
+调用 player/hero 查询当前操控勇士的 entity、name、map_id、path、x、y、facing、control、health 和 can_undo。未开局返回 null。配合 player/state 区分自由游玩、商店与剧情。楼传预览和跨层镜头不会改变查询到的勇士位置。
 
 ## 定位勇士
 
