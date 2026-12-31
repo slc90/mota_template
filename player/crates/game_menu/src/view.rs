@@ -29,6 +29,7 @@ impl Plugin for GameMenuPlugin {
                 mount.run_if(resource_changed::<Screen>),
                 paint,
                 player_monster_handbook::show,
+                crate::book::show,
                 crate::items::show,
                 crate::equipment::show,
                 crate::settings::show,
@@ -52,6 +53,7 @@ fn mount(
             | Screen::GameSettings(_)
             | Screen::Equipment(_)
             | Screen::Items(_)
+            | Screen::DialogueBook(_)
             | Screen::MonsterHandbook(_)
     ) {
         for root in &roots {
@@ -148,6 +150,7 @@ fn paint(
         Screen::GameSettings(_) => Some(GameMenuChoice::Settings),
         Screen::Equipment(_) => Some(GameMenuChoice::Equipment),
         Screen::Items(_) => Some(GameMenuChoice::Items),
+        Screen::DialogueBook(_) => Some(GameMenuChoice::DialogueBook),
         Screen::MonsterHandbook(_) => Some(GameMenuChoice::MonsterHandbook),
         _ => return,
     };

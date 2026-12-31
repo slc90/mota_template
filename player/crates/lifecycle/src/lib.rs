@@ -8,6 +8,6 @@ pub use records::{Prompt, RecordMode, Records, SlotState};
 
 pub use plugin::LifecyclePlugin;
 pub use screen::{
-    EquipmentSelection, GameMenuChoice, Headless, ItemFocus, ItemSelection, MapActivity, Screen,
-    Setting, StartGame, TitleChoice,
+    BookSelection, BookTab, EquipmentSelection, GameMenuChoice, Headless, ItemFocus, ItemSelection,
+    MapActivity, Screen, Setting, StartGame, TitleChoice,
 };

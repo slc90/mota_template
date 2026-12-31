@@ -21,6 +21,7 @@ enum Page {
     GameMenu,
     GameSettings,
     MonsterHandbook,
+    DialogueBook,
     Items,
     Equipment,
     FloorSelect,
@@ -36,6 +37,7 @@ enum Selection {
     Setting(player_lifecycle::Setting),
     GameMenu(GameMenuChoice),
     Entry(usize),
+    Book(player_lifecycle::BookSelection),
     Item(player_lifecycle::ItemSelection),
     Equipment(player_lifecycle::EquipmentSelection),
     MapEntity(u64),
@@ -51,6 +53,7 @@ fn snapshot(screen: Screen) -> BrpResult {
         Screen::Replay => (Page::Replay, None),
         Screen::GameMenu(choice) => (Page::GameMenu, choice.map(Selection::GameMenu)),
         Screen::GameSettings(setting) => (Page::GameSettings, Some(Selection::Setting(setting))),
+        Screen::DialogueBook(pos) => (Page::DialogueBook, Some(Selection::Book(pos))),
         Screen::MonsterHandbook(index) => (Page::MonsterHandbook, Some(Selection::Entry(index))),
         Screen::Items(selection) if selection.focus == player_lifecycle::ItemFocus::Sidebar => (
             Page::GameMenu,

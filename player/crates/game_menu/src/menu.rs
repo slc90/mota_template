@@ -14,6 +14,10 @@ pub(super) const ITEMS: &[Item] = &[
         label: "怪物手册",
     },
     Item {
+        choice: GameMenuChoice::DialogueBook,
+        label: "对话手册",
+    },
+    Item {
         choice: GameMenuChoice::Items,
         label: "物品",
     },
@@ -58,6 +62,7 @@ pub fn navigate(
                 GameMenuChoice::Save => Records::open(RecordMode::Save),
                 GameMenuChoice::Load => Records::open(RecordMode::Load),
                 GameMenuChoice::Settings => Screen::GameSettings(Setting::Music),
+                GameMenuChoice::DialogueBook => Screen::DialogueBook(Default::default()),
                 GameMenuChoice::MonsterHandbook => handbook.open(),
                 GameMenuChoice::Items => Screen::Items(Default::default()),
             };

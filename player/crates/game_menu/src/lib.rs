@@ -1,5 +1,6 @@
 //! 游戏内菜单的键盘导航与左右分栏画面。
 
+mod book;
 mod equipment;
 mod items;
 mod list;

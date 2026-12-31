@@ -46,6 +46,8 @@ pub enum Setting {
 pub enum GameMenuChoice {
     /// 查看本层怪物和战斗损失。
     MonsterHandbook,
+    /// 回顾对话和线索。
+    DialogueBook,
     /// 查看勇士持有的物品。
     Items,
     /// 查看和更换装备。
@@ -110,6 +112,8 @@ pub enum Screen {
     GameSettings(Setting),
     /// 在菜单右栏浏览怪物，记录从零开始的条目序号。
     MonsterHandbook(usize),
+    /// 对话手册的阅读位置。
+    DialogueBook(BookSelection),
     /// 在菜单右栏预览或操作物品。
     Items(ItemSelection),
     /// 在右栏选择部位或替换装备。
@@ -141,3 +145,28 @@ impl Screen {
 /// 在无窗口主循环中使用同一套操作和游戏规则。
 #[derive(Resource)]
 pub struct Headless;
+
+/// 对话手册当前标签。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub enum BookTab {
+    /// 按时间倒序列出对话。
+    #[default]
+    Talks,
+    /// 已解锁的提示。
+    Clues,
+}
+
+/// 目录和正文共用的阅读位置。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "schema", derive(serde::Serialize, schemars::JsonSchema))]
+pub struct BookSelection {
+    /// 当前标签。
+    pub tab: BookTab,
+    /// 当前目录条目，从零开始。
+    pub entry: usize,
+    /// 正文页码，从零开始。
+    pub page: usize,
+    /// 正在回听时选中的页内台词，浏览目录时为空。
+    pub line: Option<usize>,
+}

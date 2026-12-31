@@ -25,3 +25,4 @@ player_settings = { path = "../settings" }
 player_window = { path = "../window" }
 bevy.workspace = true
 bevy_widgetry.workspace = true
+player_audio = { path = "../audio" }

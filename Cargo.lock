@@ -5302,6 +5302,7 @@ dependencies = [
  "mota_inventory",
  "mota_movement",
  "mota_travel",
+ "player_audio",
  "player_config",
  "player_floor_travel",
  "player_keyboard",
