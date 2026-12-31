@@ -8,8 +8,13 @@ use player_window::GameCanvas;
 
 const CELLS: f32 = 15.;
 
+/// 地图相机完成定位，叠加特效可以换算画面位置。
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PositionCamera;
+
+/// 显示地图的相机。
 #[derive(Component)]
-pub(super) struct MapCamera;
+pub struct MapCamera;
 
 pub(super) fn spawn(mut commands: Commands, canvas: Res<GameCanvas>, cell: Res<CellSize>) {
     commands.spawn((

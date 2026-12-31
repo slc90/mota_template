@@ -51,6 +51,11 @@ pub enum Scenery {
     Black(Transition),
     /// 月夜中的魔塔。
     Night,
+    /// 地图上显现宝剑，随后播放升起和归入勇士的动作。
+    Altar {
+        /// 是否已读完祭坛旁白。
+        rising: bool,
+    },
 }
 
 /// 多个镜头之间的黑场，可分别指定三个阶段时长。

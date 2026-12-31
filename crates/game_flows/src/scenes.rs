@@ -13,6 +13,21 @@ const fn line(start: f32, text: &'static str) -> Layer {
     }
 }
 
+pub(super) static ALTAR: Clip = Clip {
+    name: "宝剑在祭坛上显现",
+    duration: 0.6,
+    scenery: Scenery::Altar { rising: false },
+    layers: &[],
+    sounds: &[],
+};
+pub(super) static RISE: Clip = Clip {
+    name: "宝剑升起，剑鸣后化作金光",
+    duration: 2.9,
+    scenery: Scenery::Altar { rising: true },
+    layers: &[],
+    sounds: &[(1.64, mota_sounds::BLADE)],
+};
+
 /// 每幕淡入、淡出各 0.7 秒，中间完整显示三秒。
 pub static OPENING: Clip = Clip {
     name: "沉默的晨钟",

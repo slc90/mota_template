@@ -99,6 +99,7 @@ pub(super) fn close(world: &mut World) {
     {
         world.despawn(panel);
     }
+    world.insert_resource(mota_cutscene::Stage::default());
     mota_game_world::clear(world);
     world.insert_resource(Screen::Title(TitleChoice::Replay));
 }

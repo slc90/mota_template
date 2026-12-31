@@ -22,6 +22,7 @@ impl Plugin for MapScenePlugin {
             .add_systems(
                 PostUpdate,
                 crate::camera::position
+                    .in_set(crate::PositionCamera)
                     .after(mota_map_render::UpdateOffsets)
                     .before(TransformSystems::Propagate)
                     .before(bevy::camera::CameraUpdateSystems),

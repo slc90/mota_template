@@ -41,6 +41,9 @@ pub(super) fn display(
     mut images: ResMut<Assets<Image>>,
     canvas: Res<GameCanvas>,
     loaded: Res<LoadedImages>,
+    hero: Query<&mota_grid::GridPosition, With<mota_characters::Hero>>,
+    camera: Single<&Transform, With<player_map_scene::MapCamera>>,
+    cell: Res<mota_map_render::CellSize>,
     roots: Query<Entity, With<ProjectionRoot>>,
     mut commands: Commands,
 ) -> Result {
@@ -128,6 +131,15 @@ pub(super) fn display(
     let mut frame = Frame(image.data.as_deref_mut().ok_or("过场画布没有像素数据")?);
     match clip.scenery {
         Scenery::Night => frame.night(t, clip.duration),
+        Scenery::Altar { rising } => {
+            let hero = hero.single()?;
+            let offset = Vec2::new(hero.x as f32 + 0.5, hero.y as f32 + 0.5)
+                - camera.translation.truncate() / cell.0;
+            let xy = (Vec2::new(200., 120.) + offset * Vec2::new(16., -16.))
+                .round()
+                .as_ivec2();
+            frame.altar(xy.x, xy.y, t, rising);
+        }
         Scenery::Map => frame.0.fill(0),
         Scenery::Solid(color) => frame.fill(color),
         Scenery::Black(fade) => {

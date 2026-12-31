@@ -60,7 +60,9 @@ impl Plugin for CutscenePlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            crate::view::display.before(bevy::ui::UiSystems::Prepare),
+            crate::view::display
+                .after(player_map_scene::PositionCamera)
+                .before(bevy::ui::UiSystems::Prepare),
         );
     }
 }

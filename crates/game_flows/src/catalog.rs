@@ -63,10 +63,14 @@ pub fn events() -> Result<EventRegistry> {
     crate::quest::register(&mut registry)?;
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
+            f.act(mota_cutscene::Play(&crate::scenes::ALTAR));
             f.act(Say::narrate("祭坛上放着一柄宝剑。"));
             f.wait("对话结束", DialogueClosed);
+            f.wait("宝剑已在祭坛上显现", mota_cutscene::Finished);
+            f.act(mota_cutscene::Play(&crate::scenes::RISE));
+            f.wait("金光落到勇士身上", mota_cutscene::Finished);
+            f.act(mota_cutscene::Finish);
             f.act(GiveSword);
-            f.act(PlaySound(mota_sounds::SYSTEM));
         });
         f.act(EndStory);
     })?;

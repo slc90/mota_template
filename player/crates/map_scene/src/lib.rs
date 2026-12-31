@@ -3,6 +3,6 @@
 mod camera;
 mod impact;
 mod plugin;
-pub use camera::PreviewFocus;
+pub use camera::{MapCamera, PositionCamera, PreviewFocus};
 pub use impact::clear_impacts;
 pub use plugin::MapScenePlugin;

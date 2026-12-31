@@ -111,6 +111,7 @@ impl Playback {
 
     fn seek_to(&mut self, world: &mut World, target: usize) -> Result {
         let previous = world.resource::<CurrentMap>().0;
+        world.insert_resource(mota_cutscene::Stage::default());
         Route::restore(world, target)?;
         let current = world.resource::<CurrentMap>().0;
         if previous != current {
@@ -168,6 +169,9 @@ impl Playback {
         let mut tick = Time::<()>::default();
         tick.advance_by(delta);
         world.insert_resource(tick);
+        if seeking {
+            world.resource_mut::<mota_cutscene::Stage>().skip(None);
+        }
         world.run_schedule(mota_event::GameTick);
         let control = *world.get::<HeroControl>(hero).ok_or("录像中找不到勇士")?;
         let dialogue = world.resource::<DialogueQueue>();
