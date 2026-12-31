@@ -148,6 +148,10 @@ pub trait Action<M: GameEvent>: Describe {
     type Params: SystemParam + 'static;
     /// 在本次事件的上下文中执行。
     fn execute(&self, message: &M, params: SystemParamItem<'_, '_, Self::Params>) -> Result;
+    /// 该行为携带的对白录音，供查看器直接试听。
+    fn voice(&self) -> Option<mota_audio::EmbeddedAudio> {
+        None
+    }
     /// 将地图实例与本步骤关联。
     fn targets(&self) -> Vec<Target> {
         Vec::new()

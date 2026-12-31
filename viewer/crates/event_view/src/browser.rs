@@ -9,6 +9,7 @@ impl Plugin for EventViewPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Selection>()
             .add_observer(open)
+            .add_systems(Last, details::stop_hidden)
             .add_systems(
                 Update,
                 (sidebar::refresh, details::refresh, graph::refresh)

@@ -4002,6 +4002,7 @@ name = "mota_dialogue"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_audio",
  "mota_event",
  "mota_image",
  "mota_interaction",
@@ -4031,6 +4032,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "inventory",
+ "mota_audio",
  "mota_event_derive",
  "mota_map_index",
  "postcard",
@@ -6984,6 +6986,7 @@ name = "viewer_event_catalog"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_audio",
  "mota_event",
  "mota_map_index",
 ]
@@ -6994,7 +6997,9 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_audio",
  "mota_map_index",
+ "tracing",
  "viewer_event_catalog",
  "viewer_widgets",
 ]

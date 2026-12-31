@@ -275,13 +275,11 @@ fn card(
         )
     };
     let short = if item.kind == Kind::Check { 10 } else { 23 };
-    let title = if item.title.chars().count() > short {
-        format!(
-            "{}…",
-            item.title.chars().take(short - 1).collect::<String>()
-        )
+    let caption = item.title.lines().next().unwrap_or_default();
+    let title = if caption.chars().count() > short {
+        format!("{}…", caption.chars().take(short - 1).collect::<String>())
     } else {
-        item.title.clone()
+        caption.to_owned()
     };
     ui::text(c, body, label, 13., tint);
     let text = ui::text(c, body, title, 16., ui::INK);

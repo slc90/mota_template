@@ -13,7 +13,7 @@ viewer/
     ├── database_view/  # 查看对象定义、图集切分和动画帧
     ├── map_view/       # 浏览地图，切换图层并查看方格详情
     ├── event_catalog/  # 提取可见流程和地图对象之间的关联
-    └── event_view/     # 展示事件树、流程图和节点详情
+    └── event_view/     # 展示事件树、流程图和节点详情，试听剧情语音
 ```
 
 在工作区根目录运行 `cargo run --bin Viewer`。

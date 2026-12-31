@@ -34,6 +34,8 @@ pub enum Kind {
 pub struct Node {
     /// 显示名称。
     pub title: String,
+    /// 发言节点附带的语音。
+    pub voice: Option<mota_audio::EmbeddedAudio>,
     /// 节点语义。
     pub kind: Kind,
     /// 直接前驱。
@@ -73,6 +75,7 @@ impl EventCatalog {
             let Some(title) = flow.title else { continue };
             let mut nodes = vec![Node {
                 title: title.into(),
+                voice: None,
                 kind: Kind::Entry,
                 after: vec![],
                 guard: None,
@@ -158,6 +161,7 @@ fn convert(step: &Step, index: &MapIndex) -> Result<Node> {
     };
     Ok(Node {
         title: step.label.clone(),
+        voice: step.voice,
         kind,
         details: step.explanation.iter().cloned().collect(),
         objects,

@@ -31,6 +31,11 @@ pub(super) fn refresh(
     let card = ui::column(&mut c, root);
     ui::text(&mut c, card, label, 14., ui::BLUE);
     ui::text(&mut c, card, &item.title, 17., ui::INK);
+    if let Some(voice) = item.voice {
+        let button = ui::button(&mut c, card, "PlayDialogue", ui::SELECTED);
+        ui::text(&mut c, button, "试听语音", 15., ui::INK);
+        c.entity(button).insert(Clip(voice)).observe(audition);
+    }
     if item.kind == Kind::Entry && !item.details.is_empty() {
         ui::text(&mut c, root, "触发条件", 15., ui::MUTED);
         for (i, description) in item.details.iter().enumerate() {
@@ -94,6 +99,56 @@ pub(super) fn refresh(
                         c.trigger(ShowEvent { event, node: 0 });
                     }
                 });
+        }
+    }
+}
+
+#[derive(Component)]
+struct Clip(mota_audio::EmbeddedAudio);
+
+#[derive(Component)]
+pub(super) struct Audition;
+
+fn audition(
+    click: On<PointerClick>,
+    clips: Query<&Clip>,
+    mut c: Commands,
+    mut assets: ResMut<Assets<AudioSource>>,
+    playing: Query<Entity, With<Audition>>,
+) -> Result {
+    if click.button != PointerButton::Primary {
+        return Ok(());
+    }
+    let clip = clips.get(click.entity)?.0;
+    for id in &playing {
+        c.entity(id).try_despawn();
+    }
+    match clip.load(&mut assets) {
+        Ok(loaded) => {
+            c.spawn((
+                Name::new(clip.path),
+                ChildOf(click.entity),
+                Audition,
+                AudioPlayer::new(loaded.source),
+                PlaybackSettings::DESPAWN,
+            ));
+        }
+        Err(error) => tracing::warn!(asset_id=clip.path,%error,"无法试听台词"),
+    }
+    Ok(())
+}
+
+pub(super) fn stop_hidden(
+    mut c: Commands,
+    nodes: Query<&ComputedNode>,
+    playing: Query<(Entity, &ChildOf), With<Audition>>,
+) {
+    for (id, button) in &playing {
+        if nodes
+            .get(button.parent())
+            .is_ok_and(|node| node.size().min_element() <= 0.)
+        {
+            c.entity(id).try_despawn();
         }
     }
 }

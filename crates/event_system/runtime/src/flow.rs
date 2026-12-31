@@ -20,6 +20,8 @@ pub struct Step {
     pub label: String,
     /// 条件较复杂时，在节点详情中补充完整说明。
     pub explanation: Option<String>,
+    /// 当前台词可试听的语音。
+    pub voice: Option<mota_audio::EmbeddedAudio>,
     /// 步骤语义。
     pub operation: Operation,
     /// 直接前置步骤在流程中的下标。
@@ -91,6 +93,7 @@ impl<'a, M: GameEvent> Flow<'a, M> {
         let step = Step {
             label: action.describe(),
             explanation: None,
+            voice: action.voice(),
             operation: Operation::Act,
             after: self.tail.clone(),
             guard: self.guard,
@@ -146,6 +149,7 @@ impl<'a, M: GameEvent> Flow<'a, M> {
         let step = Step {
             label: text.title,
             explanation: text.explanation,
+            voice: None,
             operation,
             after: self.tail.clone(),
             guard: self.guard,

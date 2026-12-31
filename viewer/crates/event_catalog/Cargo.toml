@@ -11,3 +11,4 @@ workspace = true
 mota_event = { path = "../../../crates/event_system/runtime" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 bevy.workspace = true
+mota_audio = { path = "../../../crates/assets/audio" }
