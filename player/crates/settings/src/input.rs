@@ -3,12 +3,13 @@ use player_config::{PlayerConfig, SCALE_FACTORS, VOLUME_STEP};
 use player_keyboard::{HandleInput, KeyChange};
 use player_lifecycle::{GameMenuChoice, Screen, Setting, TitleChoice};
 
-pub(super) const ITEMS: [Setting; 5] = [
+pub(super) const ITEMS: [Setting; 6] = [
     Setting::Music,
     Setting::Sound,
     Setting::Scale,
     Setting::MapDamage,
     Setting::AttackCritical,
+    Setting::WalkDamage,
 ];
 
 /// 注册设置页按键。无窗口模式下同样可以通过 BRP 操作。
@@ -68,6 +69,11 @@ fn adjust(mut config: Mut<PlayerConfig>, selected: Setting, increase: bool) -> b
         Setting::AttackCritical => {
             return config
                 .map_unchanged(|values| &mut values.show_attack_critical)
+                .set_if_neq(increase);
+        }
+        Setting::WalkDamage => {
+            return config
+                .map_unchanged(|values| &mut values.show_walk_damage)
                 .set_if_neq(increase);
         }
         Setting::Scale => {

@@ -12,7 +12,7 @@ impl Plugin for MapOverlayPlugin {
         // 进入楼层的第一帧就要填入数值，并赶在默认字体应用和变换传播前完成。
         app.add_systems(
             PostUpdate,
-            (overlay::spawn, overlay::sync)
+            (overlay::spawn, overlay::sync, crate::walk::sync)
                 .chain()
                 .run_if(resource_exists::<CurrentMap>)
                 .before(TransformSystems::Propagate)

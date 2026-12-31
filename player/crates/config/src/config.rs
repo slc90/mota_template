@@ -22,6 +22,8 @@ pub struct PlayerConfig {
     pub show_map_damage: bool,
     /// 在地图上显示攻击临界。
     pub show_attack_critical: bool,
+    /// 在可通行的方格显示行走伤害。
+    pub show_walk_damage: bool,
     /// 是否在开发构建中启动 Bevy 远程调试服务。
     pub brp_enabled: bool,
     /// 主世界的 BRP 端口。
@@ -38,6 +40,7 @@ impl Default for PlayerConfig {
             sound_volume: 100,
             show_map_damage: true,
             show_attack_critical: true,
+            show_walk_damage: true,
             brp_enabled: true,
             brp_port: 15704,
             brp_render_port: 15705,

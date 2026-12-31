@@ -50,6 +50,7 @@ pub fn draw(
             Setting::Scale => "画面缩放",
             Setting::MapDamage => "显示地图伤害",
             Setting::AttackCritical => "显示攻击临界",
+            Setting::WalkDamage => "显示行走伤害",
         };
         commands.spawn((
             ChildOf(row),
@@ -75,6 +76,7 @@ pub fn draw(
             }
             Setting::MapDamage => switch(commands, row, config.show_map_damage, accent),
             Setting::AttackCritical => switch(commands, row, config.show_attack_critical, accent),
+            Setting::WalkDamage => switch(commands, row, config.show_walk_damage, accent),
         }
     }
 }

@@ -5,6 +5,8 @@ mod damage;
 mod overlay;
 mod phase_bar;
 mod plugin;
+mod walk;
+pub use walk::show_walk_preview;
 
 pub use overlay::show_preview;
 pub use plugin::MapOverlayPlugin;

@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+player_config = { path = "../config" }
 mota_image = { path = "../../../crates/assets/image" }
 mota_characters = { path = "../../../crates/database/characters" }
 mota_dialogue = { path = "../../../crates/gameplay/dialogue" }

@@ -84,7 +84,7 @@ impl<'w> HazardSource<'w> {
     }
 
     /// 地刺始终可见，潜伏怪物只在被探测到时参加预览。
-    pub fn known(&self, hero: EntityRef) -> bool {
+    pub(super) fn known(&self, hero: EntityRef) -> bool {
         matches!(self.attack, Attack::Spikes(_)) || visible(hero, self.object)
     }
 }
@@ -175,7 +175,7 @@ impl Hazards {
     }
 
     /// 只计算伤害，不改变生命或怪物位置。
-    pub fn damage(&self, world: &World, stats: HeroStats) -> u64 {
+    pub(super) fn damage(&self, world: &World, stats: HeroStats) -> u64 {
         self.resolve(world, stats).damage
     }
 

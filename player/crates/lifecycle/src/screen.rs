@@ -34,6 +34,8 @@ pub enum Setting {
     MapDamage,
     /// 显示攻击临界。
     AttackCritical,
+    /// 显示行走伤害。
+    WalkDamage,
 }
 
 /// 游戏内可选择的功能。
