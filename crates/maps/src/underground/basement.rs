@@ -28,7 +28,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             YellowDoor at (8,14) { VaultDoor };
             RedPotion at [(1,11), (9,6)];
             Stairs at (1,1) { PassageEntry };
-            Stairs at (9,15) { VaultExit };
+            Stairs at (9,15) { VaultExit StairLanding::FromAbove };
             SlownessCure at (4,7);
             CurseCure at (5,7);
         };

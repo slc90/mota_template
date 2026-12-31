@@ -15,7 +15,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             border Wall;
             Wall at (1..=3, 3);
             Wall at (5..=7, 3);
-            Stairs at (4,1) { VaultEntry };
+            Stairs at (4,1) { VaultEntry StairLanding::FromBelow };
             YellowDoor at (4,3) { VaultDoor };
             GreenSlime at [(2,2), (6,2)];
             BlueGem at (2..=6, 7);

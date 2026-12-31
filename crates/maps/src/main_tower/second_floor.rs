@@ -21,7 +21,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             Wall at (14..=16, 7..=9);
             Wall at (10, 1..=5);
             Wall at (10, 7..=11);
-            Stairs at (1,1) { TowerEntry };
+            Stairs at (1,1) { TowerEntry StairLanding::FromBelow };
             Stairs at (19,11) { PassageExit };
             GoldShop at (3,2);
             YellowKey at (2,10);

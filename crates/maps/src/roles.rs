@@ -23,3 +23,17 @@ role!(PassageExit, "地下通道入口");
 role!(PassageEntry, "地下一层入口");
 role!(VaultExit, "宝库通道");
 role!(VaultEntry, "宝库入口");
+
+/// 上下楼器与楼梯共用的到达位置。
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub enum StairLanding {
+    /// 从下一层上来。
+    FromBelow,
+    /// 从上一层下来。
+    FromAbove,
+}
+impl mota_object::PlacementMarker for StairLanding {}
+
+/// 在该楼层禁止使用上楼器和下楼器。
+#[derive(Component, Default)]
+pub struct NoFloorTools;

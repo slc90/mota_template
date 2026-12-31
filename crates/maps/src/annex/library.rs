@@ -24,6 +24,10 @@ pub(super) static MAP: MapDefinition = MapDefinition {
             GreenSlime at [(2,3), (11,4)];
             Bat at (7,6);
         };
-        Box::new((layout, destination(Tower::Annex, 2, 6, 1)))
+        Box::new((
+            layout,
+            bevy::prelude::template(|_| Ok(crate::roles::NoFloorTools)),
+            destination(Tower::Annex, 2, 6, 1),
+        ))
     },
 };

@@ -9,4 +9,6 @@ pub use travel::*;
 mod arrival;
 mod placement;
 pub use arrival::*;
-pub use placement::{MapEntered, MapFocused, PrepareTravel, focus_map, place_hero};
+pub use placement::{
+    MapEntered, MapFocused, PrepareTravel, adjacent_landing, focus_map, place_hero,
+};

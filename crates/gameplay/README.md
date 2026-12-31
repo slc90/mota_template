@@ -13,5 +13,5 @@ gameplay/
 ├── items/        # 道具拾取
 ├── movement/     # 移动规则
 ├── shops/        # 金币商店交易
-└── travel/       # 楼梯与楼层传送
+└── travel/       # 楼梯、上下楼器落点与楼层传送
 ```

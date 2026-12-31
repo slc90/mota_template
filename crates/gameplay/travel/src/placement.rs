@@ -89,3 +89,40 @@ pub fn focus_map(world: &mut World, root: Entity) -> Result {
 /// 因角色切换而查看另一楼层。
 #[derive(Event)]
 pub struct MapFocused(pub Entity);
+
+/// 找到同塔相邻楼层的楼梯落点，无需事先访问。
+pub fn adjacent_landing(
+    world: &World,
+    root: Entity,
+    direction: mota_maps::roles::StairLanding,
+) -> Result<(MapId, GridPosition), &'static str> {
+    use mota_maps::{
+        Destination,
+        roles::{NoFloorTools, StairLanding},
+    };
+    let floor = world.entity(root);
+    if floor.contains::<NoFloorTools>() {
+        return Err("本层禁止使用上楼器和下楼器");
+    }
+    let source = floor.components::<&Destination>();
+    let (offset, reason) = match direction {
+        StairLanding::FromBelow => (1, "本塔没有更高一层"),
+        StairLanding::FromAbove => (-1, "本塔没有更低一层"),
+    };
+    let order = source.order.checked_add_signed(offset).ok_or(reason)?;
+    let mut floors = world
+        .try_query::<(&MapId, &Destination, &Children)>()
+        .ok_or(reason)?;
+    let (&map, _, children) = floors
+        .iter(world)
+        .find(|(_, dest, _)| dest.tower == source.tower && dest.order == order)
+        .ok_or(reason)?;
+    let position = children
+        .iter()
+        .find_map(|id| {
+            (world.get::<StairLanding>(id) == Some(&direction))
+                .then(|| world.entity(id).components::<&GridPosition>().clone())
+        })
+        .ok_or("相邻楼层没有对应的楼梯落点")?;
+    Ok((map, position))
+}

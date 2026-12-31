@@ -48,7 +48,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             YellowDoor at [(2,9), (12,9)];
             YellowDoor at (7,9) { CentralGate EventLayer };
             SealDragon at (6, 10) { SealGuardian EventLayer PhaseBar(7, 14) drops(BlueGem) };
-            Stairs at (7, 13) { TowerExit };
+            Stairs at (7, 13) { TowerExit StairLanding::FromAbove };
             StoryTrigger at (7, 5) { SwordAltar };
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
