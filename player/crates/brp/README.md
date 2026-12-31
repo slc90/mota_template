@@ -11,6 +11,8 @@ src/
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
 ```
 
+新游戏开场期间 `player/state` 返回 `Opening`。发送 `Escape` 跳过演出，切换到 `Playing` 后再操作勇士。
+
 对话可以发送 `KeyA`、`ControlLeft` 或 `ControlRight`，翻页可用 `PageUp` 和 `PageDown`。
 
 ## 定位勇士

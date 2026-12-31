@@ -15,6 +15,7 @@ pub(super) struct State {
 enum Page {
     Title,
     TitleSettings,
+    Opening,
     Playing,
     Characters,
     Replay,
@@ -48,6 +49,7 @@ fn snapshot(screen: Screen) -> BrpResult {
     let (screen, selected) = match screen {
         Screen::Title(choice) => (Page::Title, Some(Selection::Title(choice))),
         Screen::TitleSettings(setting) => (Page::TitleSettings, Some(Selection::Setting(setting))),
+        Screen::Opening => (Page::Opening, None),
         Screen::Playing => (Page::Playing, None),
         Screen::Characters(index) => (Page::Characters, Some(Selection::Entry(index))),
         Screen::Replay => (Page::Replay, None),

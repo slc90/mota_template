@@ -32,7 +32,7 @@ fn sync(
 ) {
     for (root, mut visibility, camera) in &mut roots {
         let visible = match *screen {
-            Screen::Title(_) | Screen::TitleSettings(_) => true,
+            Screen::Opening | Screen::Title(_) | Screen::TitleSettings(_) => true,
             Screen::Records(_) | Screen::Replay => false,
             _ => {
                 commands.entity(root).despawn();

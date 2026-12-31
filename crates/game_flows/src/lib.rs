@@ -10,3 +10,5 @@ pub use catalog::{events, install_events};
 pub use messages::*;
 
 mod quest;
+mod scenes;
+pub use scenes::OPENING;

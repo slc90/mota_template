@@ -1,6 +1,6 @@
 use bevy::{ecs::schedule::ScheduleLabel, prelude::*};
 
-/// 仅在标题界面确认「开始游戏」时运行。由 Player 装配本局的创建流程。
+/// 开始新游戏的开场流程完成时运行。由 Player 装配本局的创建流程。
 #[derive(ScheduleLabel, Clone, Debug, Hash, PartialEq, Eq)]
 pub struct StartGame;
 
@@ -100,6 +100,8 @@ pub enum Screen {
     Title(TitleChoice),
     /// 标题菜单打开的独立设置页。
     TitleSettings(Setting),
+    /// 新游戏开场，地图尚未创建。
+    Opening,
     /// 游玩中。
     Playing,
     /// 角色选择窗口中高亮的条目。

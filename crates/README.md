@@ -10,7 +10,7 @@ crates/
 ├── maps/            # 区域与楼层
 ├── event_system/    # 事件定义与调度
 ├── gameplay/        # 玩法规则
-├── game_flows/      # 游戏流程
+├── game_flows/      # 游戏流程与剧情演出编排
 ├── game_world/      # 游戏世界、角色切换、交易、剧情和菜单操作记录与进度恢复
 ├── details/         # 对象详情
 ├── details_derive/  # 对象详情派生宏

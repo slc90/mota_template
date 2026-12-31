@@ -23,6 +23,7 @@ image = { version = "0.25", default-features = false, features = [
 ] }
 
 [dependencies]
+player_cutscene = { path = "crates/cutscene" }
 mota_game_audio = { path = "../crates/gameplay/audio" }
 mota_ailments = { path = "../crates/gameplay/ailments" }
 mota_atlas = { path = "../crates/database/atlases" }

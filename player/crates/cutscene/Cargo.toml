@@ -1,0 +1,18 @@
+[package]
+name = "player_cutscene"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy.workspace = true
+mota_cutscene = { path = "../../../crates/gameplay/cutscene" }
+mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
+mota_event = { path = "../../../crates/event_system/runtime" }
+mota_image = { path = "../../../crates/assets/image" }
+player_lifecycle = { path = "../lifecycle" }
+player_keyboard = { path = "../keyboard" }
+player_window = { path = "../window" }

@@ -1,0 +1,27 @@
+use bevy::prelude::*;
+use mota_cutscene::{Clip, Content, Layer, Scenery};
+
+const fn line(start: f32, text: &'static str) -> Layer {
+    Layer {
+        content: Content::Caption(text, 44.),
+        from: Vec2::new(0., 405.),
+        to: Vec2::new(0., 405.),
+        size: Vec2::new(1600., 150.),
+        start,
+        duration: 4.4,
+        fade: Vec2::splat(0.7),
+    }
+}
+
+/// 每幕淡入、淡出各 0.7 秒，中间完整显示三秒。
+pub static OPENING: Clip = Clip {
+    name: "沉默的晨钟",
+    scenery: Scenery::Night,
+    duration: 14.6,
+    layers: &[
+        line(0.7, "从前，塔顶的钟每天清晨都会响。"),
+        line(5.1, "自从守卫丢了佩剑，镇上的人就再没听见过晨钟。"),
+        line(9.5, "今夜，守卫怀里的空剑鞘，忽然轻轻响了一声。"),
+    ],
+    sounds: &[(10.2, mota_sounds::BLADE)],
+};

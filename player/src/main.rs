@@ -86,6 +86,7 @@ fn run() -> Result<AppExit> {
         player_game_over::install_input,
     ));
     app.add_systems(Last, mota_game_world::clear.run_if(on_message::<AppExit>));
+    player_cutscene::install(&mut app, Some(&mota_game_flows::OPENING));
     player_saves::install(&mut app, &std::env::current_exe()?);
     mota_game_flows::install_events(&mut app)?;
     app.add_systems(
@@ -203,6 +204,7 @@ fn finish_game(
 }
 
 fn finish_start(In(result): In<Result>, world: &mut World) {
+    world.insert_resource(Screen::Title(player_lifecycle::TitleChoice::Start));
     match result {
         Ok(()) => {
             if !world.contains_resource::<player_lifecycle::Headless>() {
@@ -251,6 +253,7 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
         player_game_over::GameOverPlugin,
         player_status_bar::StatusBarPlugin,
     ));
+    app.add_plugins(player_cutscene::CutscenePlugin);
     app.configure_sets(
         Update,
         mota_map_render::AnimateMap.in_set(player_lifecycle::MapActivity),

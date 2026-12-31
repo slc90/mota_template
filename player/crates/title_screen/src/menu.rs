@@ -1,7 +1,7 @@
 use crate::plugin::TitleRoot;
 use bevy::{prelude::*, text::FontSize};
 use player_keyboard::MenuAction;
-use player_lifecycle::{RecordMode, Records, Screen, Setting, StartGame, TitleChoice};
+use player_lifecycle::{RecordMode, Records, Screen, Setting, TitleChoice};
 use player_window::GameCanvas;
 
 const GOLD: Color = Color::srgb_u8(255, 214, 129);
@@ -32,10 +32,7 @@ pub fn navigate(choice: TitleChoice, action: MenuAction, commands: &mut Commands
             Screen::Title(OPTIONS[(index + delta) % OPTIONS.len()].0)
         }
         MenuAction::Confirm => match choice {
-            TitleChoice::Start => {
-                commands.run_schedule(StartGame);
-                Screen::Title(choice)
-            }
+            TitleChoice::Start => Screen::Opening,
             TitleChoice::Load => Records::open(RecordMode::TitleLoad),
             TitleChoice::Settings => Screen::TitleSettings(Setting::Music),
             TitleChoice::Replay => {
@@ -67,9 +64,8 @@ pub(super) enum Panel {
 pub(super) fn show_panel(screen: Res<Screen>, mut panels: Query<(&Panel, &mut Node)>) {
     for (panel, mut node) in &mut panels {
         node.display = match (panel, *screen) {
-            (Panel::Menu, Screen::Title(_)) | (Panel::Settings, Screen::TitleSettings(_)) => {
-                Display::Flex
-            }
+            (Panel::Menu, Screen::Title(_) | Screen::Opening)
+            | (Panel::Settings, Screen::TitleSettings(_)) => Display::Flex,
             _ => Display::None,
         };
     }

@@ -3989,6 +3989,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_cutscene"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_audio",
+ "mota_dialogue",
+ "mota_event",
+ "mota_game_audio",
+ "mota_image",
+]
+
+[[package]]
 name = "mota_details"
 version = "0.1.0"
 dependencies = [
@@ -4076,6 +4088,7 @@ dependencies = [
  "mota_battle",
  "mota_characters",
  "mota_control",
+ "mota_cutscene",
  "mota_dialogue",
  "mota_doors",
  "mota_event",
@@ -4344,6 +4357,7 @@ dependencies = [
  "player_audio",
  "player_brp",
  "player_config",
+ "player_cutscene",
  "player_dialogue",
  "player_floor_travel",
  "player_game_menu",
@@ -5268,6 +5282,20 @@ dependencies = [
  "bevy",
  "mota_config",
  "serde",
+]
+
+[[package]]
+name = "player_cutscene"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "mota_cutscene",
+ "mota_dialogue",
+ "mota_event",
+ "mota_image",
+ "player_keyboard",
+ "player_lifecycle",
+ "player_window",
 ]
 
 [[package]]
