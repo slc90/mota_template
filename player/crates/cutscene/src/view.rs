@@ -130,6 +130,8 @@ pub(super) fn display(
     let mut image = images.get_mut(&state.picture).ok_or("过场画布不存在")?;
     let mut frame = Frame(image.data.as_deref_mut().ok_or("过场画布没有像素数据")?);
     match clip.scenery {
+        Scenery::Belfry => frame.dawn(t, clip.duration, true),
+        Scenery::Road => frame.dawn(t, clip.duration, false),
         Scenery::Night => frame.night(t, clip.duration),
         Scenery::Altar { rising } => {
             let hero = hero.single()?;

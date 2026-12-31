@@ -28,6 +28,21 @@ pub(super) static RISE: Clip = Clip {
     sounds: &[(1.64, mota_sounds::BLADE)],
 };
 
+pub(super) static BELL: Clip = Clip {
+    name: "塔门外的黎明 · 晨钟与飞鸟",
+    duration: 10.5,
+    scenery: Scenery::Belfry,
+    layers: &[],
+    sounds: &[(5.9, mota_sounds::BELL)],
+};
+pub(super) static ROAD: Clip = Clip {
+    name: "塔门外的黎明 · 佩剑远行",
+    duration: 9.,
+    scenery: Scenery::Road,
+    layers: &[],
+    sounds: &[(6.4, mota_sounds::BLADE)],
+};
+
 /// 每幕淡入、淡出各 0.7 秒，中间完整显示三秒。
 pub static OPENING: Clip = Clip {
     name: "沉默的晨钟",

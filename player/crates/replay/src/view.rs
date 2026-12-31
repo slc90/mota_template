@@ -86,6 +86,7 @@ pub(super) fn spawn(world: &mut World) {
         .spawn((
             Panel,
             Name::new("ReplayControls"),
+            BackgroundColor(Color::srgba_u8(15, 20, 36, 237)),
             ChildOf(parent),
             ZIndex(3),
             Node {

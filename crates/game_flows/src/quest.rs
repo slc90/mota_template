@@ -74,6 +74,14 @@ fn request(f: &mut Flow<SwordRequest>) {
     f.act(EndStory);
 }
 
+fn finale(f: &mut Flow<Departure>, clip: &'static mota_cutscene::Clip, ending: &'static str) {
+    f.act(mota_game_audio::BackgroundMusic::Stopped);
+    f.act(mota_cutscene::Play(clip));
+    f.wait("片尾播放完毕", mota_cutscene::Finished);
+    f.act(mota_cutscene::Finish);
+    f.act(Conclude(ending));
+}
+
 fn departure(f: &mut Flow<Departure>) {
     f.act(
         Guard
@@ -89,7 +97,7 @@ fn departure(f: &mut Flow<Departure>) {
                     f.act(Say::narrate("宝剑归鞘，塔门外响起了久违的晨钟。"));
                     f.wait("勇士把剑交还守卫", DialogueClosed);
                     f.act(mota_inventory::ReturnSword);
-                    f.act(Conclude("守诺之人"));
+                    finale(f, &crate::scenes::BELL, "守诺之人");
                 })
             },
             |f| {
@@ -101,7 +109,7 @@ fn departure(f: &mut Flow<Departure>) {
                         f.act(Echo.say("愿它为你照亮下一段路。"));
                         f.act(Say::narrate("守卫让开去路。勇士带着宝剑走进了晨雾。"));
                         f.wait("勇士带剑离开", DialogueClosed);
-                        f.act(Conclude("远行之剑"));
+                        finale(f, &crate::scenes::ROAD, "远行之剑");
                     },
                 )
             },
