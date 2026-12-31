@@ -8,7 +8,7 @@ src/
 ├── main_tower.rs        # 编排主塔楼层
 ├── main_tower/          # 主塔
 │   ├── first_floor.rs   # 一楼，勇士和女子的初始位置、铁剑、铁盾、霜刃、绿头怪的不同掉落与五阶段封印红龙的分段血条
-│   └── second_floor.rs  # 二楼，毒沼绿头怪附近有解毒药和解衰药水
+│   └── second_floor.rs  # 二楼，北侧地刺走廊经过潜伏怪物和蓝宝石，毒沼绿头怪附近有解毒药和解衰药水
 ├── underground.rs       # 编排地下楼层与密室分组
 ├── underground/         # 地下区域
 │   ├── basement.rs      # 地下一层，咒术绿头怪附近有解慢药水和解咒药水

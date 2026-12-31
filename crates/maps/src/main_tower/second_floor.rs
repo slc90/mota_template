@@ -49,6 +49,7 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             RedDoor at (13,9);
             IronDoor at (17,9);
             Net at (12,9);
+            CorridorSpikes at (6..=8, 10);
         };
         Box::new((layout, destination(Tower::Main, 2, 2, 1)))
     },
