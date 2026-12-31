@@ -14,8 +14,14 @@ pub fn install_input(app: &mut App) {
     );
 }
 
-fn handle(mut queue: ResMut<mota_dialogue::DialogueQueue>) {
-    if !queue.0.is_empty() {
-        queue.0.pop_front();
+fn handle(
+    mut queue: ResMut<mota_dialogue::DialogueQueue>,
+    mut journal: ResMut<mota_dialogue::Journal>,
+    mut commands: Commands,
+) {
+    if !queue.pending.is_empty()
+        && let Some(answer) = queue.advance(&mut journal)
+    {
+        commands.trigger(answer);
     }
 }

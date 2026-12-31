@@ -413,5 +413,5 @@ pub fn on_placement(
 
 /// 地图输入需要等待对话和传送交还操作权。
 pub fn can_act(control: HeroControl, dialogue: &DialogueQueue, travel: &PendingTravel) -> bool {
-    control == HeroControl::Free && dialogue.0.is_empty() && travel.0.is_none()
+    control == HeroControl::Free && dialogue.pending.is_empty() && travel.0.is_none()
 }

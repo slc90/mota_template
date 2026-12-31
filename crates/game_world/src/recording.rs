@@ -2,12 +2,13 @@ use crate::Snapshot;
 use bevy::prelude::*;
 use mota_characters::{Facing, Hero};
 use mota_control::HeroControl;
-use mota_dialogue::DialogueQueue;
+use mota_dialogue::{Answer, DialogueQueue};
 use mota_map_index::MapId;
 use mota_movement::Movement;
 use mota_shop_rules::ShopVisit;
 use mota_travel::{PendingTravel, Teleport};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::{fs, io::Write, path::Path, time::SystemTime};
 
 const PROJECT: &str = "魔塔样板";
@@ -56,6 +57,8 @@ pub struct Replay {
     pub start: Snapshot,
     /// 从起点开始实际执行的操作。
     pub steps: Vec<Step>,
+    /// 以操作步数为键，同一步内的回答按确认顺序保存。
+    pub answers: BTreeMap<usize, Vec<Answer>>,
 }
 
 impl Replay {
@@ -90,6 +93,7 @@ impl Recording {
                 recorded_at: SystemTime::now(),
                 start,
                 steps: Vec::new(),
+                answers: BTreeMap::new(),
             },
             undo: Vec::new(),
         });
@@ -152,6 +156,7 @@ impl Recording {
         };
         if let Some(index) = recording.undo.pop() {
             recording.replay.steps.truncate(index);
+            recording.replay.answers.retain(|step, _| *step <= index);
         } else {
             // 撤回到了本段起点之前，原路线已不再经过当前进度。
             world.remove_resource::<Self>();
@@ -166,10 +171,22 @@ pub struct RecordingPlugin;
 
 impl Plugin for RecordingPlugin {
     fn build(&self, app: &mut App) {
-        app.add_observer(movement).add_systems(
+        app.add_observer(answer).add_observer(movement).add_systems(
             mota_event::GameTick,
             choices.before(mota_event::AdvanceEvents),
         );
+    }
+}
+
+fn answer(event: On<Answer>, recording: Option<ResMut<Recording>>) {
+    if let Some(mut recording) = recording {
+        let step = recording.steps();
+        recording
+            .replay
+            .answers
+            .entry(step)
+            .or_default()
+            .push(*event);
     }
 }
 

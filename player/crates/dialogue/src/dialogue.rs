@@ -8,6 +8,7 @@ pub(super) struct DialogueBox;
 // 只在队列变化时替换地图上的对话框。
 pub(super) fn sync(
     queue: Res<DialogueQueue>,
+    journal: Res<mota_dialogue::Journal>,
     canvas: Res<GameCanvas>,
     panels: Query<Entity, With<DialogueBox>>,
     mut commands: Commands,
@@ -18,7 +19,7 @@ pub(super) fn sync(
     for panel in &panels {
         commands.entity(panel).despawn();
     }
-    let Some(line) = queue.0.front() else {
+    let Some(line) = queue.pending.front() else {
         return;
     };
     let gold = Color::srgb_u8(255, 214, 129);
@@ -46,7 +47,7 @@ pub(super) fn sync(
     commands.spawn((
         ChildOf(panel),
         Pickable::IGNORE,
-        Text::new(line.clone()),
+        Text::new(line.line(&journal).text.clone()),
         TextFont {
             font_size: FontSize::Px(28.),
             ..default()

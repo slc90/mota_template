@@ -1,21 +1,122 @@
+use crate::{Answer, Clue, Conversation, Journal, Line, Say};
 use bevy::prelude::*;
-use mota_event::{Action, Condition};
+use mota_event::{Action, Condition, Describe, FlowId};
 use mota_interaction::Sourced;
-use std::collections::VecDeque;
+use mota_map_index::{CurrentMap, MapId, MapIndex};
+use std::{collections::VecDeque, sync::Arc};
 
-/// 依次等待展示的对话，关闭当前对话时移除首条。
+/// 一句待显示台词在手册中的位置和可选回答。
+#[derive(Reflect)]
+pub struct Prompt {
+    talk: usize,
+    line: usize,
+    /// 由上至下的回答。
+    pub answers: Vec<Answer>,
+    /// 当前高亮的回答。
+    pub selected: usize,
+}
+
+impl Prompt {
+    /// 使用手册中的原始台词。
+    pub fn line<'a>(&self, book: &'a Journal) -> &'a Line {
+        &book.talks[self.talk].lines[self.line]
+    }
+    /// 本次发言的位置，用于区分连续出现的同一句台词。
+    pub fn position(&self) -> (usize, usize) {
+        (self.talk, self.line)
+    }
+}
+
+/// 剧情执行期间的阅读位置。不将运行中的流程句柄写入手册。
 #[derive(Resource, Default, Reflect)]
 #[reflect(Resource)]
-pub struct DialogueQueue(pub VecDeque<String>);
+pub struct DialogueQueue {
+    /// 当前台词在队首。
+    pub pending: VecDeque<Prompt>,
+    #[reflect(ignore)]
+    active: Vec<(FlowId, usize)>,
+}
 
-/// 显示对话「指定目标」。
-#[derive(Action)]
-#[viewer("显示对话「{0}」")]
-pub struct Say(pub &'static str);
+impl DialogueQueue {
+    /// 完成一次流程。再次触发同一段对话时创建新记录。
+    pub fn finish(&mut self, id: FlowId) {
+        self.active.retain(|(run, _)| *run != id);
+    }
+
+    /// 只跳过连续发言，在第一个问题前停下。
+    pub fn skip(&mut self) {
+        while self.pending.front().is_some_and(|p| p.answers.is_empty()) {
+            self.pending.pop_front();
+        }
+    }
+
+    /// 确认当前台词，按实际选择记录回答。
+    pub fn advance(&mut self, book: &mut Journal) -> Option<Answer> {
+        let prompt = self.pending.pop_front()?;
+        let answer = *prompt.answers.get(prompt.selected)?;
+        Arc::make_mut(&mut book.talks)[prompt.talk].lines[prompt.line].answer = Some(answer);
+        Some(answer)
+    }
+}
+
+impl Describe for Say {
+    fn describe(&self) -> String {
+        let who = self.speaker.map_or("旁白", |s| s.profile().name);
+        let mut label = format!("{who}「{}」", self.text);
+        for answer in self.answers {
+            label.push_str(&format!("\n・{}", answer.text()));
+        }
+        label
+    }
+}
+
 impl<M: Sourced> Action<M> for Say {
-    type Params = ResMut<'static, DialogueQueue>;
-    fn execute(&self, _: &M, mut state: ResMut<DialogueQueue>) -> Result {
-        state.0.push_back(self.0.to_owned());
+    type Params = (
+        ResMut<'static, DialogueQueue>,
+        ResMut<'static, Journal>,
+        Res<'static, FlowId>,
+        Res<'static, MapIndex>,
+        Res<'static, CurrentMap>,
+        Query<'static, 'static, &'static MapId>,
+    );
+    fn execute(
+        &self,
+        _: &M,
+        (mut queue, mut book, run, index, current, maps): bevy::ecs::system::SystemParamItem<
+            Self::Params,
+        >,
+    ) -> Result {
+        let talks = Arc::make_mut(&mut book.talks);
+        let talk = if let Some(&(_, id)) = queue.active.iter().find(|(id, _)| *id == *run) {
+            id
+        } else {
+            let id = talks.len();
+            let floor = index
+                .map(*maps.get(current.0)?)
+                .ok_or("找不到对话楼层")?
+                .0
+                .name;
+            talks.push(Conversation {
+                title: M::TITLE.unwrap_or("对话").into(),
+                floor: floor.into(),
+                lines: vec![],
+            });
+            queue.active.push((*run, id));
+            id
+        };
+        let lines = &mut talks[talk].lines;
+        queue.pending.push_back(Prompt {
+            talk,
+            line: lines.len(),
+            answers: self.answers.to_vec(),
+            selected: 0,
+        });
+        lines.push(Line {
+            speaker: self.speaker,
+            text: self.text.into(),
+            voice: self.voice,
+            answer: None,
+        });
         Ok(())
     }
 }
@@ -24,6 +125,46 @@ impl<M: Sourced> Action<M> for Say {
 pub struct DialogueClosed;
 impl<M: Sourced> Condition<M> for DialogueClosed {
     fn check(&self, _: &M, w: &World) -> bool {
-        w.resource::<DialogueQueue>().0.is_empty()
+        w.resource::<DialogueQueue>().pending.is_empty()
+    }
+}
+
+/// 玩家在本局选过的回答。
+pub struct Chose(pub Answer);
+impl<M: Sourced> Condition<M> for Chose {
+    fn check(&self, _: &M, w: &World) -> bool {
+        w.resource::<Journal>()
+            .talks
+            .iter()
+            .rev()
+            .any(|talk| talk.lines.iter().any(|line| line.answer == Some(self.0)))
+    }
+}
+
+/// 在流程指定的位置将线索写入本局手册。
+#[derive(Action)]
+#[viewer("获得线索「{0}」：{1}")]
+pub struct Reveal(pub &'static str, pub &'static str);
+impl<M: Sourced> Action<M> for Reveal {
+    type Params = ResMut<'static, Journal>;
+    fn execute(&self, _: &M, mut book: ResMut<Journal>) -> Result {
+        Arc::make_mut(&mut book.clues).push(Clue {
+            title: self.0.into(),
+            text: self.1.into(),
+            source: M::TITLE.unwrap_or("对话").into(),
+        });
+        Ok(())
+    }
+}
+
+/// 在结局内容读完后结束本局。
+#[derive(Action)]
+#[viewer("达成结局「{0}」")]
+pub struct Conclude(pub &'static str);
+impl<M: Sourced> Action<M> for Conclude {
+    type Params = ResMut<'static, Journal>;
+    fn execute(&self, _: &M, mut book: ResMut<Journal>) -> Result {
+        book.ending = Some(self.0.into());
+        Ok(())
     }
 }

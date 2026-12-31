@@ -166,6 +166,7 @@ fn run() -> Result<AppExit> {
             .register_type::<HeroControl>()
             .register_type::<MenuAccess>()
             .register_type::<DialogueQueue>()
+            .register_type::<mota_dialogue::Journal>()
             .register_type::<PendingTravel>()
             .register_type::<MonsterDefeated>()
             .register_type_data::<MonsterDefeated, ReflectMessage>()

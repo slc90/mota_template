@@ -77,6 +77,7 @@ fn begin_game(world: &mut World, hero: Entity) {
     world.insert_resource(BackgroundMusic::default());
     world.insert_resource(ShopPurchases::default());
     world.insert_resource(DialogueQueue::default());
+    world.init_resource::<mota_dialogue::Journal>();
     world.insert_resource(PendingTravel::default());
 }
 
@@ -99,5 +100,6 @@ pub fn clear(world: &mut World) {
     world.remove_resource::<BackgroundMusic>();
     world.remove_resource::<ShopPurchases>();
     world.remove_resource::<DialogueQueue>();
+    world.remove_resource::<mota_dialogue::Journal>();
     world.remove_resource::<PendingTravel>();
 }

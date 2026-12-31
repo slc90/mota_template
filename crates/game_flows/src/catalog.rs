@@ -62,7 +62,7 @@ pub fn events() -> Result<EventRegistry> {
     registry.define::<DoorOpened>(&[], door)?;
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
-            f.act(Say("祭坛上放着一柄宝剑。"));
+            f.act(Say::narrate("祭坛上放着一柄宝剑。"));
             f.wait("对话结束", DialogueClosed);
             f.act(GiveSword);
             f.act(PlaySound(mota_sounds::SYSTEM));
@@ -72,12 +72,12 @@ pub fn events() -> Result<EventRegistry> {
     // 未分组的事件从一楼中央门进入。
     registry.define::<GateWarning>(&[], |f| {
         f.act(BackgroundMusic::Playing(Track::Gale));
-        f.act(Say("前方是红龙的领地。"));
+        f.act(Say::narrate("前方是红龙的领地。"));
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
     registry.define::<DragonAwakened>(&["红龙封印"], |f| {
-        f.act(Say("红龙张开双翼，下一次交手时它会抢先出击！"));
+        f.act(Say::narrate("红龙张开双翼，下一次交手时它会抢先出击！"));
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
@@ -85,13 +85,13 @@ pub fn events() -> Result<EventRegistry> {
         f.act(BackgroundMusic::Stopped);
         f.parallel(
             |f| f.act(OpenDoor::one(DragonSealDoor)),
-            |f| f.act(Say("红龙的封印消散了。")),
+            |f| f.act(Say::narrate("红龙的封印消散了。")),
         );
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
     registry.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {
-        f.act(Say("门后传来遥远的回声。"));
+        f.act(Say::narrate("门后传来遥远的回声。"));
         f.wait("对话结束", DialogueClosed);
         let threshold = 100;
         f.when(

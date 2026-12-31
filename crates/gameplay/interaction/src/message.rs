@@ -56,6 +56,8 @@ pub enum InteractionOutcome {
     Pickup(InstanceHandle),
     /// 已用钥匙开门。
     Unlock(InstanceHandle),
+    /// 直接触发剧情的交互。
+    Story(InstanceHandle),
     /// 已完成交易。
     Purchase(InstanceHandle),
 }

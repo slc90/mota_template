@@ -18,6 +18,7 @@ const PICKUP: bool = true;
 const UNLOCK: bool = true;
 const MECHANISM: bool = true;
 const PURCHASE: bool = true;
+const STORY: bool = true;
 pub(super) const TRADE: bool = true;
 pub(super) const EQUIPMENT: bool = true;
 
@@ -134,6 +135,7 @@ fn record(
         InteractionOutcome::Unlock(id) if UNLOCK => id,
         InteractionOutcome::Mechanism(id) if MECHANISM => id,
         InteractionOutcome::Purchase(id) if PURCHASE => id,
+        InteractionOutcome::Story(id) if STORY => id,
         _ => return,
     };
     let (entity, control, mut pending) = hero.into_inner();

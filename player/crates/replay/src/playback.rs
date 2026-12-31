@@ -26,6 +26,7 @@ pub(super) struct Playback {
     pub dragging: bool,
     speed: usize,
     phase: Phase,
+    answered: usize,
     remaining: Duration,
     single: bool,
     pub seek: Option<usize>,
@@ -130,6 +131,7 @@ impl Playback {
         let mut hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
         match self.phase {
             Phase::Ready => {
+                self.answered = 0;
                 hero = begin(world, hero, step)?;
                 self.phase = Phase::Acting;
                 let millis = world.get::<StepDuration>(hero).ok_or("勇士缺少步长")?.0;
@@ -141,7 +143,9 @@ impl Playback {
                     return Ok(());
                 }
                 if matches!(self.phase, Phase::Dialogue) {
-                    world.resource_mut::<DialogueQueue>().0.pop_front();
+                    world.resource_scope(|world, mut queue: Mut<DialogueQueue>| {
+                        queue.advance(&mut world.resource_mut::<mota_dialogue::Journal>());
+                    });
                 } else if world.get::<mota_shop_rules::TradeVisit>(hero).is_some() {
                     if matches!(step, Step::Trade { .. }) && !mota_game_world::trade(world, hero)? {
                         return Err("录像中购买物品的金币不足".into());
@@ -169,7 +173,17 @@ impl Playback {
         let dialogue = world.resource::<DialogueQueue>();
         if control == HeroControl::Defeated {
             return Err("回放中勇士战败，无法继续".into());
-        } else if !dialogue.0.is_empty() {
+        } else if let Some(prompt) = dialogue.pending.front() {
+            if !prompt.answers.is_empty() {
+                let answer = world.resource::<Route>().answer(self.answered)?;
+                let selected = prompt
+                    .answers
+                    .iter()
+                    .position(|&a| a == answer)
+                    .ok_or("录像中的回答不在当前选项中")?;
+                world.resource_mut::<DialogueQueue>().pending[0].selected = selected;
+                self.answered += 1;
+            }
             self.phase = Phase::Dialogue;
             self.remaining = Duration::from_millis(1800);
         } else if control == HeroControl::Shopping {

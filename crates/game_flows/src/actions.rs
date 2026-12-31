@@ -85,6 +85,9 @@ impl<M: Sourced, T: Sourced + From<InstanceHandle>> Action<M> for StartStory<T> 
             tracing::error!(hero=?id,holder=?*control,request=%*request,"勇士当前无法进入剧情");
             return Ok(());
         }
+        if std::any::TypeId::of::<M>() == std::any::TypeId::of::<mota_interaction::Interact>() {
+            commands.trigger(mota_interaction::InteractionOutcome::Story(msg.source()));
+        }
         let instance = FlowId::of(writer.write(T::from(msg.source())));
         *control = HeroControl::Story;
         commands
@@ -117,14 +120,16 @@ impl<M: Sourced> Action<M> for EndStory {
             With<Hero>,
         >,
         Res<'static, FlowId>,
+        ResMut<'static, mota_dialogue::DialogueQueue>,
         Commands<'static, 'static>,
     );
     fn execute(
         &self,
         _: &M,
-        (hero, run, mut commands): bevy::ecs::system::SystemParamItem<Self::Params>,
+        (hero, run, mut queue, mut commands): bevy::ecs::system::SystemParamItem<Self::Params>,
     ) -> Result {
         let (id, mut control, owner) = hero.into_inner();
+        queue.finish(*run);
         if let Some(mut owner) = owner
             && owner.release(*run)
         {

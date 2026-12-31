@@ -6,6 +6,7 @@ use mota_characters::Hero;
 #[derive(Resource)]
 pub struct Route {
     steps: Vec<Step>,
+    answers: std::collections::BTreeMap<usize, Vec<mota_dialogue::Answer>>,
     completed: usize,
     checkpoints: Vec<Checkpoint>,
 }
@@ -17,6 +18,7 @@ impl Route {
         let start = capture(world)?;
         world.insert_resource(Self {
             steps: replay.steps,
+            answers: replay.answers,
             completed: 0,
             checkpoints: vec![start],
         });
@@ -31,6 +33,15 @@ impl Route {
     /// 录像中的操作总数。
     pub fn total(&self) -> usize {
         self.steps.len()
+    }
+
+    /// 这次操作触发的第几次选择，从零开始。
+    pub fn answer(&self, index: usize) -> Result<mota_dialogue::Answer> {
+        self.answers
+            .get(&(self.completed + 1))
+            .and_then(|answers| answers.get(index))
+            .copied()
+            .ok_or_else(|| "录像缺少当前问题的回答".into())
     }
 
     /// 尚未完成的第一步，到达末尾时为空。

@@ -29,6 +29,7 @@ pub(super) struct Globals {
     purchases: ShopPurchases,
     access: MenuAccess,
     events: EventSnapshot,
+    journal: mota_dialogue::Journal,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -120,6 +121,7 @@ impl Globals {
         world.flush();
         Ok(Self {
             events: EventSnapshot::capture(world)?,
+            journal: world.resource::<mota_dialogue::Journal>().clone(),
             purchases: world.resource::<ShopPurchases>().clone(),
             access: *world.resource::<MenuAccess>(),
         })
@@ -128,6 +130,7 @@ impl Globals {
     pub fn restore(self, world: &mut World, roots: &[Entity]) -> Result {
         world.insert_resource(self.purchases);
         world.insert_resource(self.access);
+        world.insert_resource(self.journal);
         world.insert_resource(DialogueQueue::default());
         world.insert_resource(PendingTravel::default());
         self.events.restore(world, roots)
