@@ -6,5 +6,5 @@ src/
 ├── atlas.rs        # 切分定义、帧引用与像素范围
 ├── scene.rs        # 从帧引用创建 BSN 外观
 ├── loader.rs       # 根据已加载图片校验和复用布局
-└── definitions.rs  # 定义角色、怪物和特效图片的切分规则
+└── definitions.rs  # 定义角色、怪物、攻击和辅助特效图片的切分规则
 ```

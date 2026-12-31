@@ -83,12 +83,19 @@ pub const ATTACK_ATLAS: AtlasInfo = AtlasInfo {
     },
 };
 
+/// 领域伤害使用的紫色漩涡与辅助特效。
+pub const SUPPORT_ATLAS: AtlasInfo = AtlasInfo {
+    image: mota_image::effects::SUPPORT,
+    layout: ATTACK_ATLAS.layout,
+};
+
 /// 供布局加载和数据库浏览共用的图集目录。
 pub const ATLASES: &[AtlasInfo] = &[
     GREEN_SLIME_ATLAS,
     BAT_ATLAS,
     DRAGON_ATLAS,
     ATTACK_ATLAS,
+    SUPPORT_ATLAS,
     HERO_ATLAS,
     MAIDEN_ATLAS,
     STATUE_ATLAS,
