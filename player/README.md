@@ -24,7 +24,7 @@ player/
     ├── dialogue/          # 剧情对话界面
     ├── replay/            # 打开录像、按步回放与鼠标进度控制
     ├── saves/             # 存档位选择、存读档与撤回操作
-    ├── shop/              # 金币商店界面
+    ├── shop/              # 金币商店与全窗口物品商店界面
     ├── game_menu/         # 游戏内菜单、物品分类与使用、装备穿脱
     ├── monster_handbook/  # 本层怪物列表与同步更新的详情
     ├── floor_travel/      # 楼层传送界面

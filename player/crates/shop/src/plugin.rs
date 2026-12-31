@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-/// 装配金币商店。
+/// 装配金币商店和物品商店。
 pub struct ShopPlugin;
 impl Plugin for ShopPlugin {
     fn build(&self, app: &mut App) {
@@ -11,6 +11,10 @@ impl Plugin for ShopPlugin {
                 }
             })
             .run_if(resource_removed::<mota_map_index::CurrentMap>),
+        );
+        app.add_systems(
+            PostUpdate,
+            crate::merchant::sync.before(bevy::ui::UiSystems::Prepare),
         );
         app.add_systems(
             PostUpdate,

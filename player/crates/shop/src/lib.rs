@@ -1,4 +1,6 @@
-//! 金币商店。
+//! 金币商店和物品商店。
+
+mod merchant;
 
 mod plugin;
 mod shop;

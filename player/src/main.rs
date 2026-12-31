@@ -144,6 +144,7 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_shops::GoldShop>()
             .register_type::<ShopPurchases>()
             .register_type::<mota_shop_rules::ShopVisit>()
+            .register_type::<mota_shop_rules::TradeVisit>()
             .register_type::<Level>()
             .register_type::<Health>()
             .register_type::<Attack>()

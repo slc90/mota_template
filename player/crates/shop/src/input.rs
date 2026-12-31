@@ -8,7 +8,7 @@ use player_lifecycle::Screen;
 pub fn install_input(app: &mut App) {
     app.add_systems(
         HandleInput,
-        handle.run_if(|key: Res<KeyChange>| {
+        (handle, merchant).run_if(|key: Res<KeyChange>| {
             key.screen == Screen::Playing
                 && matches!(key.control, Some(mota_control::HeroControl::Shopping))
                 && key.pressed
@@ -33,4 +33,53 @@ fn shop_action(visit: ShopVisit, action: MenuAction) -> ShopVisit {
         (Choosing(_), MenuAction::ToggleMenu) | (Insufficient, MenuAction::Confirm) => Leave,
         _ => visit,
     }
+}
+
+fn merchant(
+    key: Res<KeyChange>,
+    hero: Single<
+        (
+            Entity,
+            &mut mota_shop_rules::TradeVisit,
+            &mota_inventory::Inventory,
+            &mota_attributes::Gold,
+        ),
+        With<mota_characters::Hero>,
+    >,
+    merchants: Query<&mota_shops::Merchant>,
+    mut commands: Commands,
+) -> Result {
+    use mota_shop_rules::Side;
+    let (id, mut visit, bag, gold) = hero.into_inner();
+    let shop = merchants.get(visit.merchant)?;
+    match (visit.selected, key.key) {
+        (None, KeyCode::ArrowLeft | KeyCode::ArrowRight) => {
+            visit.side = match visit.side {
+                Side::Buy => Side::Sell,
+                Side::Sell => Side::Buy,
+            };
+        }
+        (None, KeyCode::Enter) => {
+            if visit.side.list(shop, bag, *gold).next().is_some() {
+                visit.selected = Some(0);
+            }
+        }
+        (Some(i), KeyCode::ArrowUp | KeyCode::ArrowDown) => {
+            let len = visit.side.list(shop, bag, *gold).count();
+            visit.selected = Some(if key.key == KeyCode::ArrowUp {
+                (i + len - 1) % len
+            } else {
+                (i + 1) % len
+            });
+        }
+        (Some(_), KeyCode::Enter) => {
+            commands.queue(move |world: &mut World| mota_game_world::trade(world, id).map(|_| ()))
+        }
+        (Some(_), KeyCode::Escape | KeyCode::KeyX) => visit.selected = None,
+        (None, KeyCode::Escape | KeyCode::KeyX) => {
+            commands.queue(move |world: &mut World| mota_game_world::leave_merchant(world, id))
+        }
+        _ => {}
+    }
+    Ok(())
 }

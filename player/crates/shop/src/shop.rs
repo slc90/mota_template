@@ -6,8 +6,8 @@ use mota_shop_rules::ShopVisit;
 use mota_shops::GOLD_SHOP;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
-const GOLD: Color = Color::srgb_u8(255, 214, 129);
-const INK: Color = Color::srgb_u8(17, 24, 48);
+pub(super) const GOLD: Color = Color::srgb_u8(255, 214, 129);
+pub(super) const INK: Color = Color::srgb_u8(17, 24, 48);
 
 #[derive(Component)]
 pub(super) struct ShopPanel;
@@ -118,7 +118,7 @@ pub(super) fn sync(
     }
 }
 
-fn label(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
+pub(super) fn label(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
     (
         Pickable::IGNORE,
         Text::new(value.into()),
