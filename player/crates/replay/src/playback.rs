@@ -141,6 +141,12 @@ impl Playback {
             Phase::Dialogue | Phase::Shop => {
                 self.remaining = self.remaining.saturating_sub(delta);
                 if !seeking && !self.remaining.is_zero() {
+                    // 台词停留期间，和它同时开始的过场动作仍按回放速度推进。
+                    if matches!(self.phase, Phase::Dialogue)
+                        && world.resource::<mota_cutscene::Stage>().clip().is_some()
+                    {
+                        tick(world, delta);
+                    }
                     return Ok(());
                 }
                 if matches!(self.phase, Phase::Dialogue) {
@@ -166,13 +172,10 @@ impl Playback {
             Phase::Acting => {}
         }
         self.remaining = self.remaining.saturating_sub(delta);
-        let mut tick = Time::<()>::default();
-        tick.advance_by(delta);
-        world.insert_resource(tick);
         if seeking {
             world.resource_mut::<mota_cutscene::Stage>().skip(None);
         }
-        world.run_schedule(mota_event::GameTick);
+        tick(world, delta);
         let control = *world.get::<HeroControl>(hero).ok_or("录像中找不到勇士")?;
         let dialogue = world.resource::<DialogueQueue>();
         if control == HeroControl::Defeated {
@@ -212,6 +215,13 @@ impl Playback {
         }
         Ok(())
     }
+}
+
+fn tick(world: &mut World, delta: Duration) {
+    let mut time = Time::<()>::default();
+    time.advance_by(delta);
+    world.insert_resource(time);
+    world.run_schedule(mota_event::GameTick);
 }
 
 fn begin(world: &mut World, hero: Entity, step: Step) -> Result<Entity> {

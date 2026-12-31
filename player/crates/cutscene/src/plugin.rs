@@ -32,7 +32,13 @@ pub fn install(app: &mut App, opening: Option<&'static Clip>) {
             (mota_cutscene::direct, advance)
                 .chain()
                 .before(AdvanceEvents)
-                .run_if(in_game),
+                .run_if(in_game)
+                .run_if(|queue: Option<Res<DialogueQueue>>| {
+                    queue
+                        .as_deref()
+                        .and_then(|q| q.pending.front())
+                        .is_none_or(|p| p.answers.is_empty())
+                }),
         )
         .add_systems(GameTick, skip_lines.after(AdvanceEvents).run_if(in_game));
 }
