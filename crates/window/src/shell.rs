@@ -2,12 +2,9 @@ use bevy::{
     camera::visibility::RenderLayers, prelude::*, ui::IsDefaultUiCamera, window::PrimaryWindow,
 };
 use bevy::{render::RenderPlugin, tasks::block_on};
-use bevy_widgetry::{
-    text::WidgetryText,
-    window::{
-        WidgetryWindowBackground, WidgetryWindowControlsConfig, WidgetryWindowTitle, WindowFailure,
-        transparent_render_creation, widgetry_window,
-    },
+use bevy_widgetry::window::{
+    WidgetryWindowBackground, WidgetryWindowControlsConfig, WindowFailure,
+    transparent_render_creation, widgetry_window,
 };
 
 /// 在原生窗口创建前配置 Widgetry 所需的透明呈现方式。
@@ -22,8 +19,12 @@ pub fn renderer() -> Result<RenderPlugin> {
 #[derive(Component)]
 struct Content;
 
-/// 将 Widgetry 外框绑定到主窗口，返回标题栏下方的内容容器。
-pub fn open(world: &mut World, controls: WidgetryWindowControlsConfig) -> Result<Entity> {
+/// 将应用提供的标题栏内容放在窗口控制按钮左侧，返回标题栏下方的内容容器。
+pub fn open(
+    world: &mut World,
+    controls: WidgetryWindowControlsConfig,
+    title_bar: impl SceneList,
+) -> Result<Entity> {
     let native = world
         .query_filtered::<Entity, With<PrimaryWindow>>()
         .single(world)?;
@@ -35,10 +36,6 @@ pub fn open(world: &mut World, controls: WidgetryWindowControlsConfig) -> Result
             RenderLayers::none(),
         ))
         .id();
-    let title = bsn_list! {
-        WidgetryWindowTitle WidgetryText Pickable::IGNORE
-        Node { margin: UiRect::left(px(16)) }
-    };
     let content = bsn_list! {
         template(|_| Ok(Content))
         Node { flex_grow: 1.0, min_height: px(0), min_width: px(0), overflow: Overflow::clip(),
@@ -50,7 +47,7 @@ pub fn open(world: &mut World, controls: WidgetryWindowControlsConfig) -> Result
         controls,
         WidgetryWindowBackground::Theme,
         default(),
-        title,
+        title_bar,
         content,
     ))?;
     Ok(world

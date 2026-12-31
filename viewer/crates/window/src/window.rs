@@ -1,10 +1,17 @@
 use bevy::prelude::*;
 use bevy::window::{MonitorSelection, WindowPosition, WindowResolution};
-use bevy_widgetry::window::prepare_native_window;
+use bevy_widgetry::{
+    text::WidgetryText,
+    window::{WidgetryWindowTitle, prepare_native_window},
+};
 
 /// 打开带完整窗口控件的 Viewer，返回工作区容器。
 pub fn open(world: &mut World) -> Result<Entity> {
-    let content = mota_window::open(world, default())?;
+    let title = bsn_list! {
+        WidgetryWindowTitle WidgetryText Pickable::IGNORE
+        Node { margin: UiRect::left(px(16)) }
+    };
+    let content = mota_window::open(world, default(), title)?;
     world.entity_mut(content).insert(Name::new("ViewerContent"));
     Ok(content)
 }

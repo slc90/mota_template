@@ -15,7 +15,7 @@ crates/
 ├── details/         # 对象详情
 ├── details_derive/  # 对象详情派生宏
 ├── config/          # 本机配置
-├── window/          # 共用窗口外框
+├── window/          # 共用窗口外框，接收各程序的标题栏内容
 └── runtime/         # Viewer 动态链接
 ```
 

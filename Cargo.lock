@@ -5538,6 +5538,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_widgetry",
+ "mota_image",
  "mota_window",
  "player_config",
 ]

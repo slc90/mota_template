@@ -15,7 +15,7 @@ player/
 └── crates/                # Player 专用功能
     ├── config/            # Player 本机配置
     ├── audio/             # 播放背景音乐、音效和语音，分别控制音量
-    ├── window/            # 游戏窗口与画布
+    ├── window/            # 游戏窗口、自定义标题栏与画布
     ├── lifecycle/         # 界面状态与退出
     ├── keyboard/          # 键盘输入
     ├── brp/               # 开发调试

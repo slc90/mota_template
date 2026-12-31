@@ -7,7 +7,7 @@ viewer/
 │   └── workspace.rs    # 切换地图、事件、数据库和素材浏览页
 └── crates/             # Viewer 专用功能
     ├── config/         # Viewer 本机配置
-    ├── window/         # 创建主窗口和标题栏下方的内容区
+    ├── window/         # 创建主窗口、文字标题栏和下方的内容区
     ├── widgets/        # 复用分组、按钮、文字和详情卡片
     ├── asset_view/     # 按类别浏览图片、试听音乐、音效和语音
     ├── database_view/  # 查看对象定义、图集切分和动画帧

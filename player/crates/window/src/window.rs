@@ -1,3 +1,4 @@
+use crate::title_bar;
 use bevy::{
     camera::{RenderTarget, ScalingMode, Viewport},
     prelude::*,
@@ -93,7 +94,7 @@ fn canvas_layout(scale: f32) -> (UVec2, Viewport) {
 /// 窗口尺寸由玩家选择的缩放比例决定，关闭请求交给游戏生命周期处理。
 pub fn install(app: &mut App, scale_factor: f32) -> Result {
     let window = prepare_native_window(Window {
-        title: "魔塔".into(),
+        title: title_bar::TITLE.into(),
         resolution: resolution(scale_factor),
         position: WindowPosition::Centered(MonitorSelection::Primary),
         resizable: false,
@@ -116,6 +117,10 @@ pub fn install(app: &mut App, scale_factor: f32) -> Result {
     .add_plugins(WidgetryWindowPlugin)
     .add_systems(PreStartup, open)
     .add_systems(
+        Startup,
+        title_bar::load_images.after(mota_image::LoadImages),
+    )
+    .add_systems(
         PostUpdate,
         resize
             .run_if(resource_changed::<PlayerConfig>)
@@ -134,6 +139,7 @@ fn open(world: &mut World) -> Result {
             double_click_maximize: false,
             ..default()
         },
+        title_bar::content(),
     )?;
     let window = world
         .query_filtered::<&Window, With<PrimaryWindow>>()
