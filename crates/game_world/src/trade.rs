@@ -26,7 +26,7 @@ pub fn trade(world: &mut World, hero: Entity) -> Result<bool> {
         return Ok(false);
     }
     let playing = !world.contains_resource::<Route>();
-    if playing && undo::TRADE {
+    if playing && mota_settings::undo::TRADE {
         undo::record_current(world, hero)?;
     }
     let (mut bag, mut gold, mut health, mut defense, mut current) = world
@@ -50,7 +50,7 @@ pub fn trade(world: &mut World, hero: Entity) -> Result<bool> {
                 side: visit.side,
                 row,
             },
-            undo::TRADE,
+            mota_settings::undo::TRADE,
         );
     }
     Ok(true)

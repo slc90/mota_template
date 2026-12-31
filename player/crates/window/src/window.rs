@@ -94,7 +94,7 @@ fn canvas_layout(scale: f32) -> (UVec2, Viewport) {
 /// 窗口尺寸由玩家选择的缩放比例决定，关闭请求交给游戏生命周期处理。
 pub fn install(app: &mut App, scale_factor: f32) -> Result {
     let window = prepare_native_window(Window {
-        title: title_bar::TITLE.into(),
+        title: mota_settings::TITLE.into(),
         resolution: resolution(scale_factor),
         position: WindowPosition::Centered(MonitorSelection::Primary),
         resizable: false,

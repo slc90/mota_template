@@ -4159,6 +4159,7 @@ dependencies = [
  "mota_maps",
  "mota_movement",
  "mota_pickup",
+ "mota_settings",
  "mota_shop_rules",
  "mota_shops",
  "mota_terrains",
@@ -4417,6 +4418,10 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
 ]
+
+[[package]]
+name = "mota_settings"
+version = "0.1.0"
 
 [[package]]
 name = "mota_shop_rules"
@@ -5616,6 +5621,7 @@ dependencies = [
  "bevy",
  "bevy_widgetry",
  "mota_image",
+ "mota_settings",
  "mota_window",
  "player_config",
 ]

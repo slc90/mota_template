@@ -1,6 +1,6 @@
 # mota_player · Player 程序入口
 
-在 [title_bar.rs](crates/window/src/title_bar.rs) 中调整标题栏。要更换 Player.exe 和任务栏图标，修改 [build.rs](build.rs) 中的 `ICON`，指向相对 `player/` 的透明方形 PNG，再重新构建。构建时自动生成多尺寸 ICO，窗口图标随程序发布。游戏素材在运行时读取，开发构建使用工作区的 `assets/`，发布构建使用 Player.exe 旁的 `assets/`。
+在 [title.txt](../crates/game/settings/title.txt) 修改窗口名称。在 [title_bar.rs](crates/window/src/title_bar.rs) 中调整标题栏。要更换 Player.exe 和任务栏图标，修改 [build.rs](build.rs) 中的 `ICON`，指向相对 `player/` 的透明方形 PNG，再重新构建。构建时自动生成多尺寸 ICO，窗口图标随程序发布。游戏素材在运行时读取，开发构建使用工作区的 `assets/`，发布构建使用 Player.exe 旁的 `assets/`。
 
 在工作区根目录用 `cargo dist` 发布到 `target/release/`，或用 `cargo dist "D:\游戏\我的魔塔"` 指定游戏目录。发布命令同时准备 `Player.exe` 和所需的 `assets/`。
 

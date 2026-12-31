@@ -2,7 +2,6 @@ use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::window::WidgetryWindowTitle;
 use mota_image::{ImageInfo, items::YELLOW_KEY};
 
-pub(super) const TITLE: &str = "魔塔";
 const INK: Color = Color::srgb_u8(15, 20, 36);
 const GOLD: Color = Color::srgb_u8(255, 214, 129);
 

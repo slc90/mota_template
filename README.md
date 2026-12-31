@@ -29,7 +29,7 @@ mota_template/
 
 ## 自定义游戏窗口
 
-在 [Player 标题栏](player/crates/window/src/title_bar.rs)中编排左侧内容。在 [Player 构建脚本](player/build.rs)中选择一张 PNG，供 Player.exe 和 Windows 任务栏共用。样板三处都使用黄钥匙。
+在[本塔设定](crates/game/settings/README.md)修改窗口名称、录像标识与撤回规则。在 [Player 标题栏](player/crates/window/src/title_bar.rs)中编排左侧内容。在 [Player 构建脚本](player/build.rs)中选择一张 PNG，供 Player.exe 和 Windows 任务栏共用。样板三处都使用黄钥匙。
 
 ## 一楼剧情
 

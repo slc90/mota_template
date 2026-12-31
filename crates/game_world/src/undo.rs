@@ -5,22 +5,8 @@ use mota_control::HeroControl;
 use mota_game_audio::BackgroundMusic;
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
 use mota_map_index::InstanceHandle;
+use mota_settings::undo::*;
 use std::collections::VecDeque;
-
-// 本局最多保留的手动撤回步数。
-const MAX_UNDO_STEPS: usize = 100;
-
-// 本塔按交互种类设置撤回范围，所有道具共用拾取开关。
-const BATTLE: bool = true;
-// 战斗允许撤回时，战败后立即恢复战前进度。
-const AUTO_UNDO_DEFEAT: bool = true;
-const PICKUP: bool = true;
-const UNLOCK: bool = true;
-const MECHANISM: bool = true;
-const PURCHASE: bool = true;
-const STORY: bool = true;
-pub(super) const TRADE: bool = true;
-pub(super) const EQUIPMENT: bool = true;
 
 /// 记录勇士直接触发的交互，后续机关和剧情不单独记录。
 pub struct UndoPlugin;

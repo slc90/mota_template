@@ -5,13 +5,12 @@ use mota_control::HeroControl;
 use mota_dialogue::{Answer, DialogueQueue};
 use mota_map_index::MapId;
 use mota_movement::Movement;
+use mota_settings::PROJECT;
 use mota_shop_rules::ShopVisit;
 use mota_travel::{PendingTravel, Teleport};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::{fs, io::Write, path::Path, time::SystemTime};
-
-const PROJECT: &str = "魔塔样板";
 
 /// 一次实际行动。事件结果由回放时的游戏规则产生。
 #[derive(Clone, Copy, Serialize, Deserialize)]

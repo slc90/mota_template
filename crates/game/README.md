@@ -2,6 +2,7 @@
 
 | 目录 | 修改入口 |
 | --- | --- |
+| [settings](settings/README.md) | 窗口标题、录像工程标识、撤回设置 |
 | [assets](assets/README.md) | 图片、音频和语音的定义及发布清单 |
 | [database](database/README.md) | 可复用的对象、属性、图集与动画 |
 | [maps](maps/README.md) | 起点、区域、楼层、实例和标记 |

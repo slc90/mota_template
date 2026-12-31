@@ -26,6 +26,7 @@ members = [
   "crates/game/database/terrains",
   "crates/game/events",
   "crates/game/maps",
+  "crates/game/settings",
   "crates/game_world",
   "crates/gameplay/ailments",
   "crates/gameplay/audio",
