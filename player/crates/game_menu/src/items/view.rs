@@ -95,6 +95,7 @@ pub(crate) fn show(
     panel: Query<Entity, With<crate::view::RightPanel>>,
     hero: Query<EntityRef, With<Hero>>,
     images: Res<LoadedImages>,
+    preview: Option<Res<super::Preview>>,
 ) -> Result {
     let Screen::Items(ItemSelection {
         focus,
@@ -189,10 +190,16 @@ pub(crate) fn show(
         ))
         .id();
     let active = focus == ItemFocus::List;
-    let middle = column(&mut commands, body, 394., "物品", &theme);
-    let right = column(&mut commands, body, 0., "物品详情", &theme);
-    // 每页九行，长列表始终显示当前选择。
     const PAGE: usize = 9;
+    let count = entries(&bag, group).count();
+    let title = if count > PAGE {
+        format!("物品  {}/{}", index / PAGE + 1, count.div_ceil(PAGE))
+    } else {
+        "物品".to_owned()
+    };
+    let middle = column(&mut commands, body, 394., &title, &theme);
+    let right = column(&mut commands, body, 0., "物品详情", &theme);
+
     let first = index / PAGE * PAGE;
     for (i, entry) in entries(&bag, group).enumerate().skip(first).take(PAGE) {
         let item = Item::new(entry, hero);
@@ -233,13 +240,22 @@ pub(crate) fn show(
             ));
         }
         if i == index {
-            detail(&mut commands, right, &item, normal.foreground);
+            let reason = preview
+                .as_ref()
+                .and_then(|p| p.action.as_ref().err().copied());
+            detail(&mut commands, right, &item, normal.foreground, reason);
         }
     }
     Ok(())
 }
 
-fn detail(commands: &mut Commands, parent: Entity, item: &Item, color: Color) {
+fn detail(
+    commands: &mut Commands,
+    parent: Entity,
+    item: &Item,
+    color: Color,
+    reason: Option<&str>,
+) {
     let body = commands
         .spawn((
             ChildOf(parent),
@@ -254,4 +270,10 @@ fn detail(commands: &mut Commands, parent: Entity, item: &Item, color: Color) {
     commands.spawn((ChildOf(body), label(item.name, 32., FOCUS_COLOR)));
     commands.spawn((ChildOf(body), label(item.description, 23., color)));
     commands.spawn((ChildOf(body), label(item.usage, 22., color)));
+    if let Some(reason) = reason {
+        commands.spawn((
+            ChildOf(body),
+            label(reason, 22., Color::srgb_u8(255, 102, 102)),
+        ));
+    }
 }

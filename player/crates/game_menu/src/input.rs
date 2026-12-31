@@ -5,6 +5,7 @@ use player_lifecycle::{GameMenuChoice, ItemFocus, Screen};
 
 /// 注册当前功能的按键处理。
 pub fn install_input(app: &mut App) {
+    app.add_systems(player_keyboard::AfterInput, crate::items::preview);
     app.add_systems(
         HandleInput,
         handle.run_if(|key: Res<KeyChange>| {

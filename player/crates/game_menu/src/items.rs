@@ -64,6 +64,37 @@ fn entries(bag: &Inventory, category: Category) -> impl Iterator<Item = Possessi
     bag.items().filter(move |&item| category.includes(item))
 }
 
+// 地图在菜单期间暂停。焦点切换与重绘不改变选中道具的目标。
+#[derive(Resource)]
+pub(super) struct Preview {
+    item: Possession,
+    action: Result<mota_game_world::ToolUse, &'static str>,
+}
+
+pub(super) fn preview(
+    world: &World,
+    screen: Res<Screen>,
+    hero: Query<(Entity, Ref<Inventory>), With<mota_characters::Hero>>,
+    current: Option<Res<Preview>>,
+    mut commands: Commands,
+) {
+    if let Screen::Items(selection) = *screen
+        && let Ok((id, bag)) = hero.single()
+        && let Some(group) = categories(&bag).nth(selection.category)
+        && let Some(item @ Possession::Tool(kind, _)) = entries(&bag, group).nth(selection.index)
+    {
+        if !bag.is_changed() && current.is_some_and(|old| old.item == item) {
+            return;
+        }
+        commands.insert_resource(Preview {
+            item,
+            action: mota_game_world::ToolUse::prepare(world, id, kind),
+        });
+    } else if current.is_some() {
+        commands.remove_resource::<Preview>();
+    }
+}
+
 pub(super) fn browse_items(
     mut selection: ItemSelection,
     key: KeyCode,
@@ -100,6 +131,19 @@ pub(super) fn browse_items(
             };
         }
         (ItemFocus::List, KeyCode::Enter) => match entries(bag, group).nth(index) {
+            Some(Possession::Tool(..)) => {
+                commands.queue(|world: &mut World| -> Result {
+                    if world.resource::<Preview>().action.is_ok()
+                        && let Some(Preview {
+                            action: Ok(action), ..
+                        }) = world.remove_resource::<Preview>()
+                    {
+                        mota_game_world::use_tool(world, action)?;
+                        *world.resource_mut::<Screen>() = Screen::Playing;
+                    }
+                    Ok(())
+                });
+            }
             Some(Possession::Teleporter) => {
                 return open_teleporter().unwrap_or(Screen::Items(selection));
             }
