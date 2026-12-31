@@ -94,13 +94,29 @@ impl<'w> HazardSource<'w> {
 pub struct Hazards {
     source: InstanceHandle,
     effects: Vec<(Entity, IVec2, &'static dyn StepEffect)>,
-    spikes: u64,
+    spikes: Option<(Entity, u64)>,
+}
+
+/// 一步中实际造成伤害的攻击。多个怪物合并通知，地刺只在轮到它结算时通知。
+#[derive(Event, Clone, Copy)]
+pub enum HazardHit {
+    /// 领域、夹击或阻击命中的勇士。
+    Monster(Entity),
+    /// 刺伤勇士的地刺。
+    Spikes(Entity),
 }
 
 #[derive(Default)]
 struct Outcome {
-    damage: u64,
+    monster_damage: u64,
+    spikes: Option<(Entity, u64)>,
     retreats: Vec<(Entity, IVec2)>,
+}
+
+impl Outcome {
+    fn damage(&self) -> u64 {
+        self.monster_damage + self.spikes.map_or(0, |(_, amount)| amount)
+    }
 }
 
 impl Hazards {
@@ -114,12 +130,12 @@ impl Hazards {
         let here = position(cell);
         let mut effects = Vec::new();
         let mut source = None;
-        let mut spikes = 0;
+        let mut spikes = None;
         for enemy in sources {
             let delta = enemy.at - here;
             match enemy.attack {
                 Attack::Spikes(amount) if delta == IVec2::ZERO => {
-                    spikes += u64::from(amount);
+                    spikes.get_or_insert((enemy.object.id(), 0)).1 += u64::from(amount);
                     source.get_or_insert(*enemy.object.components::<&InstanceHandle>());
                 }
                 Attack::Spikes(_) => {}
@@ -161,7 +177,7 @@ impl Hazards {
                         Loss::Infinite => None,
                     },
                 );
-            result.damage += u64::from(amount);
+            result.monster_damage += u64::from(amount);
             stats.health = stats.health.saturating_sub(amount);
             if stats.health == 0 {
                 return result;
@@ -170,13 +186,13 @@ impl Hazards {
                 result.retreats.push((id, delta));
             }
         }
-        result.damage += self.spikes;
+        result.spikes = self.spikes.filter(|&(_, amount)| amount > 0);
         result
     }
 
     /// 只计算伤害，不改变生命或怪物位置。
     pub(super) fn damage(&self, world: &World, stats: HeroStats) -> u64 {
-        self.resolve(world, stats).damage
+        self.resolve(world, stats).damage()
     }
 
     /// 在撤回记录采集之后、拾取等落脚交互之前结算。
@@ -188,20 +204,28 @@ impl Hazards {
             .ok_or("缺少落脚伤害")?;
         let stats = HeroStats::read(world.entity(hero));
         let result = hazards.resolve(world, stats);
+        let damage = result.damage();
         let mut moved = false;
         for (id, delta) in result.retreats {
             moved |= retreat(world, id, delta);
         }
-        let mut hero = world.entity_mut(hero);
-        let health = u64::from(stats.health).saturating_sub(result.damage) as u32;
-        hero.insert(Health(health));
+        let mut actor = world.entity_mut(hero);
+        let health = u64::from(stats.health).saturating_sub(damage) as u32;
+        actor.insert(Health(health));
         if health == 0 {
-            hero.insert(HeroControl::Defeated);
+            actor.insert(HeroControl::Defeated);
         }
-        hero.get_mut::<StepInteractions>()
+        actor
+            .get_mut::<StepInteractions>()
             .ok_or("落脚交互已结束")?
             .current = StepTarget::Done;
-        if moved || result.damage != 0 {
+        if result.monster_damage > 0 {
+            world.trigger(HazardHit::Monster(hero));
+        }
+        if let Some((trap, _)) = result.spikes {
+            world.trigger(HazardHit::Spikes(trap));
+        }
+        if moved || damage != 0 {
             world.trigger(InteractionOutcome::Hazard(hazards.source));
         }
         Ok(())
