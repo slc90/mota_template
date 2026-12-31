@@ -9,6 +9,7 @@ pub(super) use view::show;
 enum Category {
     All,
     Treasure,
+    Tools,
     Keys,
     Story,
     Equipment,
@@ -20,6 +21,7 @@ impl Category {
         match self {
             Self::All => "全部",
             Self::Treasure => "宝物",
+            Self::Tools => "道具",
             Self::Keys => "钥匙",
             Self::Story => "剧情物品",
             Self::Equipment => "装备",
@@ -34,6 +36,7 @@ impl Category {
                     Possession::Detector | Possession::HolyCross | Possession::Teleporter => {
                         Self::Treasure
                     }
+                    Possession::Tool(..) => Self::Tools,
                     Possession::YellowKeys(_) => Self::Keys,
                     Possession::Sword => Self::Story,
                     Possession::Gear(..) => Self::Equipment,
@@ -47,6 +50,7 @@ fn categories(bag: &Inventory) -> impl Iterator<Item = Category> {
     [
         Category::All,
         Category::Treasure,
+        Category::Tools,
         Category::Keys,
         Category::Story,
         Category::Equipment,

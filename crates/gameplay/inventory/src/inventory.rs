@@ -2,13 +2,15 @@ use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
-use mota_items::{Gear, Remedy};
+use mota_items::{Gear, Remedy, Tool};
 use std::collections::BTreeMap;
 
 /// 勇士随身携带的物品。
 #[derive(serde::Serialize, serde::Deserialize, Clone, Component, Default, Reflect)]
 #[reflect(Component)]
 pub struct Inventory {
+    /// 主动道具的剩余份数。
+    pub tools: BTreeMap<Tool, u32>,
     /// 未消耗的黄钥匙。
     pub yellow_keys: u32,
     /// 是否已取得祭坛的宝剑。
@@ -28,6 +30,8 @@ pub struct Inventory {
 /// 勇士背包中供玩家查看的物品。
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Possession {
+    /// 主动道具及剩余份数。
+    Tool(Tool, u32),
     /// 楼层传送器。
     Teleporter,
     /// 圣十字架。
@@ -56,6 +60,11 @@ impl Inventory {
         ]
         .into_iter()
         .flatten()
+        .chain(
+            self.tools
+                .iter()
+                .map(|(&kind, &count)| Possession::Tool(kind, count)),
+        )
         .chain(
             self.gear
                 .iter()

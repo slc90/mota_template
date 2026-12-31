@@ -37,6 +37,7 @@ impl Action<Interact> for Collect {
             commands.entity(entity).despawn();
             let (mut health, mut defense, mut inventory) = hero.into_inner();
             match effect.0 {
+                Effect::Tool(tool) => *inventory.tools.entry(tool).or_default() += 1,
                 Effect::Gear(item) => *inventory.gear.entry(item).or_default() += 1,
                 Effect::Remedy(kind) => *inventory.remedies.entry(kind).or_default() += 1,
                 Effect::Detector => inventory.detector = true,

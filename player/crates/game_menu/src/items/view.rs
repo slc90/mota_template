@@ -24,6 +24,13 @@ struct Item {
 impl Item {
     fn new(item: Possession, hero: EntityRef) -> Self {
         match item {
+            Possession::Tool(kind, count) => Self {
+                name: kind.image().name,
+                image: Some(kind.image()),
+                count,
+                description: kind.description(),
+                usage: "按 Enter 使用一份",
+            },
             Possession::Gear(item, count) => Self {
                 name: item.image().name,
                 image: Some(item.image()),
@@ -184,7 +191,10 @@ pub(crate) fn show(
     let active = focus == ItemFocus::List;
     let middle = column(&mut commands, body, 394., "物品", &theme);
     let right = column(&mut commands, body, 0., "物品详情", &theme);
-    for (i, entry) in entries(&bag, group).enumerate() {
+    // 每页九行，长列表始终显示当前选择。
+    const PAGE: usize = 9;
+    let first = index / PAGE * PAGE;
+    for (i, entry) in entries(&bag, group).enumerate().skip(first).take(PAGE) {
         let item = Item::new(entry, hero);
         let style = if i == index {
             list.item.selected

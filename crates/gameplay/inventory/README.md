@@ -1,4 +1,4 @@
-# mota_inventory · 勇士背包
+# mota_inventory · 勇士共用背包
 
 ```text
 src/
