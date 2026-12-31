@@ -10,7 +10,7 @@ gameplay/
 ├── doors/        # 开门与黄门转换
 ├── interaction/  # 地图交互
 ├── inventory/    # 勇士背包、穿戴状态、实际属性与解药使用
-├── items/        # 道具拾取
+├── items/        # 道具拾取与主动使用
 ├── movement/     # 移动规则
 ├── shops/        # 金币商店交易
 └── travel/       # 楼梯、上下楼器落点与楼层传送

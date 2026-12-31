@@ -28,6 +28,8 @@ pub enum Step {
     Face(Facing),
     /// 使用楼层传送器前往指定楼层。
     Teleport(MapId),
+    /// 以当前勇士的位置和朝向使用道具。
+    UseTool(mota_items::Tool),
     /// 从背包使用一份解药。
     UseRemedy(mota_items::Remedy),
     /// 切换一个已掌握的主动技能。

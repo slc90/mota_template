@@ -21,3 +21,7 @@ pub use storage::{SaveDirectory, SavedGame};
 pub use session::{clear, start};
 pub use snapshot::Snapshot;
 pub use undo::{AutoUndoDefeat, UndoHistory, UndoPlugin, undo};
+
+mod tool;
+pub use mota_pickup::ToolUse;
+pub use tool::use_tool;

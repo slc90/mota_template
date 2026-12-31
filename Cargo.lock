@@ -4098,6 +4098,7 @@ dependencies = [
  "mota_map_index",
  "mota_maps",
  "mota_movement",
+ "mota_pickup",
  "mota_shop_rules",
  "mota_travel",
  "postcard",
@@ -4272,11 +4273,20 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_attributes",
+ "mota_battle",
  "mota_characters",
+ "mota_doors",
  "mota_event",
+ "mota_grid",
  "mota_interaction",
  "mota_inventory",
  "mota_items",
+ "mota_map_index",
+ "mota_maps",
+ "mota_monsters",
+ "mota_object",
+ "mota_terrains",
+ "mota_travel",
 ]
 
 [[package]]

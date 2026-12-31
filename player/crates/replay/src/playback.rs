@@ -211,6 +211,11 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result<Entity> {
             }
         }
         Step::ChangeGear(change) => mota_game_world::change_gear(world, hero, change)?,
+        Step::UseTool(kind) => {
+            let action = mota_game_world::ToolUse::prepare(world, hero, kind)
+                .map_err(|reason| format!("录像中无法使用{}，{reason}", kind.image().name))?;
+            mota_game_world::use_tool(world, action)?;
+        }
         Step::UseRemedy(kind) => {
             if !mota_game_world::use_remedy(world, hero, kind)? {
                 return Err(format!("录像中无法使用{}", kind.image().name).into());

@@ -8,6 +8,15 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_battle = { path = "../battle" }
+mota_doors = { path = "../doors" }
+mota_grid = { path = "../../grid" }
+mota_map_index = { path = "../../map_system/index" }
+mota_maps = { path = "../../maps" }
+mota_monsters = { path = "../../database/monsters" }
+mota_object = { path = "../../database/object" }
+mota_terrains = { path = "../../database/terrains" }
+mota_travel = { path = "../travel" }
 mota_attributes = { path = "../../database/attributes" }
 mota_characters = { path = "../../database/characters" }
 mota_event = { path = "../../event_system/runtime" }
