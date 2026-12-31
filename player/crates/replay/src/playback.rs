@@ -241,7 +241,7 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result<Entity> {
                 .get_mut::<mota_battle::BattleSkills>(hero)
                 .ok_or("录像中找不到勇士技能")?;
             if !skills.toggle(skill) {
-                return Err(format!("录像中无法切换{}", skill.icon().name).into());
+                return Err(format!("录像中无法切换{}", skill.info().icon.name).into());
             }
         }
         Step::Trade {

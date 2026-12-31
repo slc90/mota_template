@@ -4,6 +4,34 @@ use bevy::prelude::Reflect;
 use mota_image::{ImageInfo, skills};
 use serde::{Deserialize, Serialize};
 
+/// 本塔已有的单场效果。倍率相乘，护盾相加。
+#[derive(Clone, Copy)]
+pub enum SkillEffect {
+    /// 攻击倍率。
+    AttackMultiplier(u32),
+    /// 附加护盾。
+    Shield(u32),
+}
+
+/// 被动技能的图标和战斗效果。
+#[derive(Clone, Copy)]
+pub struct PassiveInfo {
+    /// 图标及名称。
+    pub icon: ImageInfo,
+    /// 战斗预估和实际结算共用的加成。
+    pub effect: SkillEffect,
+}
+
+/// 主动技能的消耗与收益。
+pub struct ActiveInfo {
+    /// 开战时扣除的能量。
+    pub cost: u32,
+    /// 图标及名称。
+    pub icon: ImageInfo,
+    /// 本场生效的技能加成。
+    pub effect: SkillEffect,
+}
+
 /// 开战时消耗能量的主动技能。
 #[derive(Clone, Copy, PartialEq, Eq, Reflect, Serialize, Deserialize)]
 pub enum ActiveSkill {
@@ -14,19 +42,19 @@ pub enum ActiveSkill {
 }
 
 impl ActiveSkill {
-    /// 单场消耗。
-    pub const fn cost(self) -> u32 {
+    /// 在此调整主动技能图标、消耗和效果。
+    pub const fn info(self) -> ActiveInfo {
         match self {
-            Self::DoubleSlash => 3,
-            Self::Barrier => 2,
-        }
-    }
-
-    /// 技能名称与图标。
-    pub const fn icon(self) -> ImageInfo {
-        match self {
-            Self::DoubleSlash => skills::DOUBLE_SLASH,
-            Self::Barrier => skills::BARRIER,
+            Self::DoubleSlash => ActiveInfo {
+                cost: 3,
+                icon: skills::DOUBLE_SLASH,
+                effect: SkillEffect::AttackMultiplier(2),
+            },
+            Self::Barrier => ActiveInfo {
+                cost: 2,
+                icon: skills::BARRIER,
+                effect: SkillEffect::Shield(10),
+            },
         }
     }
 }
@@ -39,10 +67,13 @@ pub enum PassiveSkill {
 }
 
 impl PassiveSkill {
-    /// 技能名称与图标。
-    pub const fn icon(self) -> ImageInfo {
+    /// 在此调整被动技能图标和效果。
+    pub const fn info(self) -> PassiveInfo {
         match self {
-            Self::Ward => skills::WARD,
+            Self::Ward => PassiveInfo {
+                icon: skills::WARD,
+                effect: SkillEffect::Shield(5),
+            },
         }
     }
 }

@@ -38,17 +38,18 @@ pub(super) fn spawn(
         ))
         .id();
     for (index, &(skill, enabled)) in skills.active().iter().enumerate() {
+        let info = skill.info();
         cell(
             commands,
             grid,
             images,
-            skill.icon(),
-            Some((index, skill.cost())),
+            info.icon,
+            Some((index, info.cost)),
             enabled,
         )?;
     }
     for &skill in skills.passive() {
-        cell(commands, grid, images, skill.icon(), None, false)?;
+        cell(commands, grid, images, skill.info().icon, None, false)?;
     }
     Ok(())
 }

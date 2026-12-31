@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use mota_characters::{ActiveSkill, PassiveSkill, SkillSet};
+use mota_characters::{ActiveSkill, PassiveSkill, SkillEffect, SkillSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -49,7 +49,7 @@ impl BattleSkills {
     }
 
     fn cost(&self) -> u32 {
-        self.enabled().map(ActiveSkill::cost).sum()
+        self.enabled().map(|skill| skill.info().cost).sum()
     }
 
     /// 切换已掌握的主动技能。能量不足时保持原样并返回 false。
@@ -58,7 +58,7 @@ impl BattleSkills {
         let Some((_, on)) = self.active.iter_mut().find(|(s, _)| *s == skill) else {
             return false;
         };
-        if !*on && available < skill.cost() {
+        if !*on && available < skill.info().cost {
             return false;
         }
         *on = !*on;
@@ -71,15 +71,12 @@ impl BattleSkills {
             multiplier: 1,
             shield: 0,
         };
-        for skill in self.enabled() {
-            match skill {
-                ActiveSkill::DoubleSlash => effects.multiplier *= 2,
-                ActiveSkill::Barrier => effects.shield += 10,
-            }
-        }
-        for skill in &self.passive {
-            match skill {
-                PassiveSkill::Ward => effects.shield += 5,
+        let active = self.enabled().map(|skill| skill.info().effect);
+        let passive = self.passive.iter().map(|skill| skill.info().effect);
+        for effect in active.chain(passive) {
+            match effect {
+                SkillEffect::AttackMultiplier(factor) => effects.multiplier *= factor,
+                SkillEffect::Shield(points) => effects.shield += points,
             }
         }
         effects
