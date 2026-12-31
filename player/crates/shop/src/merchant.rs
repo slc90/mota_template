@@ -51,11 +51,9 @@ pub(super) fn sync(
                 width: percent(100),
                 height: percent(100),
                 flex_direction: FlexDirection::Column,
-                border: UiRect::all(px(3)),
-                padding: UiRect::axes(px(64), px(24)),
+                padding: UiRect::axes(px(67), px(27)),
                 ..default()
             },
-            BorderColor::all(GOLD),
             BackgroundColor(INK),
         ))
         .id();
