@@ -31,3 +31,9 @@ pub const MAIDEN_WALK: ImageInfo = ImageInfo {
     name: "女子行走",
     image: crate::embed_image!("characters/016-Braver06.png"),
 };
+
+/// 红衣商人所在的人物图集。
+pub const MERCHANTS: ImageInfo = ImageInfo {
+    name: "商人与人物",
+    image: crate::embed_image!("characters/001-npc01.png"),
+};

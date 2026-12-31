@@ -86,6 +86,7 @@ impl Plugin for ProjectImagePlugin {
                         MAIDEN.into(),
                         MAIDEN_WALK.into(),
                         STATUES.into(),
+                        MERCHANTS.into(),
                     ],
                 }
                 .into(),

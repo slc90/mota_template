@@ -33,6 +33,12 @@ pub const STATUE_ATLAS: AtlasInfo = AtlasInfo {
     },
 };
 
+/// 商人与人物图集。
+pub const MERCHANT_ATLAS: AtlasInfo = AtlasInfo {
+    image: mota_image::characters::MERCHANTS,
+    layout: STATUE_ATLAS.layout,
+};
+
 /// 绿头怪图集。
 pub const GREEN_SLIME_ATLAS: AtlasInfo = AtlasInfo {
     image: GREEN_SLIME,
@@ -86,6 +92,7 @@ pub const ATLASES: &[AtlasInfo] = &[
     HERO_ATLAS,
     MAIDEN_ATLAS,
     STATUE_ATLAS,
+    MERCHANT_ATLAS,
 ];
 
 /// 在地图场景实例化之前准备本塔的图集。

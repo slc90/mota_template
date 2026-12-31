@@ -11,5 +11,6 @@ workspace = true
 mota_animation = { path = "../animations" }
 mota_appearance = { path = "../appearance" }
 mota_atlas = { path = "../atlases" }
+mota_items = { path = "../items" }
 mota_object = { path = "../object" }
 bevy = { workspace = true, features = ["bevy_scene"] }

@@ -5,7 +5,7 @@ use mota_characters::{CharacterDefinition, Maiden, Warrior};
 use mota_items::*;
 use mota_monsters::*;
 use mota_object::DatabaseObject;
-use mota_shops::{GoldShop, ShopDefinition};
+use mota_shops::{GoldShop, Merchant, RedMerchant, ShopDefinition};
 use mota_terrains::*;
 
 /// 保留每个分类的定义类型和条目顺序。
@@ -20,6 +20,8 @@ pub enum Section {
     Character(Category<CharacterDefinition>),
     /// 商店。
     Shop(Category<ShopDefinition>),
+    /// 物品商店。
+    Merchant(Category<Merchant>),
     /// 图集。
     Atlas(Category<AtlasInfo>),
     /// 动画。
@@ -132,6 +134,7 @@ pub fn database() -> Database {
                 .object::<Maiden>(),
         ),
         Section::Shop(Category::new("商店", []).object::<GoldShop>()),
+        Section::Merchant(Category::new("物品商店", []).object::<RedMerchant>()),
         Section::Atlas(Category::new("图集", ATLASES.iter().copied())),
         Section::Animation(Category::new("动画", ANIMATIONS.iter().copied())),
     ]

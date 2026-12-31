@@ -14,6 +14,7 @@ pub(super) fn browse() -> Database {
             Section::Item(c) => section(c, |d| d.image.name.into(), objects::item),
             Section::Character(c) => section(c, |d| d.name.into(), objects::character),
             Section::Shop(c) => section(c, |d| d.name.into(), objects::shop),
+            Section::Merchant(c) => section(c, |d| d.name.into(), objects::merchant),
             Section::Atlas(c) => section(c, pictures::atlas_name, pictures::atlas),
             Section::Animation(c) => section(c, |d| d.name.into(), animation::details),
         })

@@ -4372,6 +4372,7 @@ dependencies = [
  "mota_animation",
  "mota_appearance",
  "mota_atlas",
+ "mota_items",
  "mota_object",
 ]
 

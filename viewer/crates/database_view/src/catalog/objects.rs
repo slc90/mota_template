@@ -105,3 +105,18 @@ pub(super) fn shop(d: &ShopDefinition) -> Vec<Detail> {
     );
     details
 }
+
+pub(super) fn merchant(d: &mota_shops::Merchant) -> Vec<Detail> {
+    let mut details = pictures::frame(d.appearance);
+    for goods in d.goods {
+        for (label, price) in [("玩家买入", goods.buy), ("玩家卖出", goods.sell)] {
+            if let Some(price) = price {
+                details.push(Detail::Field(
+                    label,
+                    format!("{}  {price} 金币", goods.item.image.name),
+                ));
+            }
+        }
+    }
+    details
+}
