@@ -39,5 +39,17 @@ fn layer((index, layer): (usize, &Layer)) -> Detail {
         "偏移",
         format!("水平 {} px · 垂直 {} px", layer.offset.x, layer.offset.y),
     ));
+    if let Some(size) = layer.size {
+        fields.push(Detail::Field(
+            "显示尺寸",
+            format!("{} × {} px", size.x, size.y),
+        ));
+    }
+    if layer.opacity != 255 {
+        fields.push(Detail::Field(
+            "不透明度",
+            format!("{} / 255", layer.opacity),
+        ));
+    }
     Detail::Group(format!("图层 {}", index + 1), fields)
 }

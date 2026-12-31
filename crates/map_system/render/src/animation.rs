@@ -43,7 +43,9 @@ impl MapAnimation {
                 for frame in sequence {
                     let mut layers = Vec::new();
                     for layer in frame.content {
-                        let sprite = crate::visual::sprite(layer.source, world)?;
+                        let mut sprite = crate::visual::sprite(layer.source, world)?;
+                        sprite.custom_size = layer.size.map(|size| size.as_vec2());
+                        sprite.color.set_alpha(f32::from(layer.opacity) / 255.);
                         layers.push((sprite, layer.offset.as_vec2()));
                     }
                     frames.push(layers);

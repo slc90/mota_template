@@ -20,10 +20,7 @@ pub const SLIME_IDLE: Animation = Animation {
 };
 
 const fn bat(frame: usize, x: i32, y: i32) -> Layer {
-    Layer {
-        source: Source::Atlas(BAT_ATLAS.frame(frame)),
-        offset: IVec2::new(x, y),
-    }
+    Layer::new(Source::Atlas(BAT_ATLAS.frame(frame)), IVec2::new(x, y))
 }
 
 /// 只描述蝙蝠的俯冲轨迹，受击对象由战斗场景决定。

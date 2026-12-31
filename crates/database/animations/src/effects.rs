@@ -2,10 +2,7 @@ use crate::{Animation, Frame, Frames, Layer, Repeat, Source};
 use bevy::math::IVec2;
 use mota_atlas::ATTACK_ATLAS;
 const fn spark(index: usize, x: i32, y: i32) -> Layer {
-    Layer {
-        source: Source::Atlas(ATTACK_ATLAS.frame(index)),
-        offset: IVec2::new(x, y),
-    }
+    Layer::new(Source::Atlas(ATTACK_ATLAS.frame(index)), IVec2::new(x, y))
 }
 
 /// 光环下方先出现斩击，随后闪光向外扩散。

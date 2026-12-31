@@ -19,10 +19,10 @@ impl Playback {
             Frames::Atlas { atlas, sequence } => sequence
                 .iter()
                 .map(|frame| Frame {
-                    content: Cow::Owned(vec![Layer {
-                        source: Source::Atlas(atlas.frame(frame.content)),
-                        offset: IVec2::ZERO,
-                    }]),
+                    content: Cow::Owned(vec![Layer::new(
+                        Source::Atlas(atlas.frame(frame.content)),
+                        IVec2::ZERO,
+                    )]),
                     duration: frame.duration,
                 })
                 .collect(),

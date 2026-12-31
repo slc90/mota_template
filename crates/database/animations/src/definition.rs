@@ -1,4 +1,4 @@
-use bevy::math::IVec2;
+use bevy::math::{IVec2, UVec2};
 use mota_atlas::{AtlasFrame, AtlasInfo};
 use mota_image::ImageInfo;
 use std::time::Duration;
@@ -63,6 +63,22 @@ pub struct Layer {
     pub source: Source,
     /// 相对动画基准点的像素偏移，向右、向上为正。
     pub offset: IVec2,
+    /// 指定图层显示的宽高，未指定时沿用原图或图集帧尺寸。
+    pub size: Option<UVec2>,
+    /// 不透明度，255 为完全不透明。
+    pub opacity: u8,
+}
+
+impl Layer {
+    /// 按素材原始尺寸和透明度显示。
+    pub const fn new(source: Source, offset: IVec2) -> Self {
+        Self {
+            source,
+            offset,
+            size: None,
+            opacity: 255,
+        }
+    }
 }
 
 /// 一个图层使用的素材或图集帧。

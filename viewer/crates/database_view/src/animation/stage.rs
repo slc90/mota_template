@@ -25,11 +25,15 @@ fn resolve(layer: &Layer, loaded: &LoadedImages, images: &Assets<Image>) -> Opti
     };
     let handle = loaded.image(info)?;
     let image = images.get(handle)?;
-    let size = rect.map_or_else(|| image.size().as_vec2(), |rect| rect.size());
+    let size = layer.size.map_or_else(
+        || rect.map_or_else(|| image.size().as_vec2(), |rect| rect.size()),
+        |size| size.as_vec2(),
+    );
     let offset = layer.offset.as_vec2() * Vec2::new(1., -1.);
     Some(Picture {
         image: ImageNode {
             image: handle.clone(),
+            color: Color::WHITE.with_alpha(f32::from(layer.opacity) / 255.),
             rect,
             ..default()
         },
@@ -46,7 +50,7 @@ pub(super) fn mount(
     loaded: &LoadedImages,
     images: &Assets<Image>,
 ) -> Option<Vec<Entity>> {
-    let frames: Vec<Vec<Picture>> = playback
+    let mut frames: Vec<Vec<Picture>> = playback
         .frames()
         .map(|(_, layers)| {
             layers
@@ -55,6 +59,11 @@ pub(super) fn mount(
                 .collect()
         })
         .collect::<Option<_>>()?;
+    // 地图精灵以底边中点对齐。各帧共用基准线，改变高度时保留脚下的落点。
+    let height = frames.iter().flatten().map(|p| p.size.y).fold(0., f32::max);
+    for picture in frames.iter_mut().flatten() {
+        picture.offset.y += (height - picture.size.y) * 0.5;
+    }
     let extent = frames
         .iter()
         .flatten()
