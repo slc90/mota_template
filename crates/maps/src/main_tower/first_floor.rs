@@ -50,6 +50,22 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             SealDragon at (6, 10) { SealGuardian EventLayer PhaseBar(7, 14) drops(BlueGem) };
             Stairs at (7, 13) { TowerExit StairLanding::FromAbove };
             StoryTrigger at (7, 5) { SwordAltar };
+            Pickaxe at [(6,2), (8,2)];
+            IcePick at (5,3);
+            FrostBadge at (9,3);
+            IceWall at (5,4);
+            Lava at (9,4);
+            DarkWall at (6,4);
+            PortalWall at (8,4);
+            DoorWand at [(6,5), (8,5)];
+            Bomb at (2,3);
+            HolyHammer at (12,3);
+            DivineSword at (11,3);
+            Earthquake at (1,5);
+            MasterKey at (13,5);
+            SymmetryFlyer at (2,7);
+            Ascender at (12,7);
+            Descender at (11,5);
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },
