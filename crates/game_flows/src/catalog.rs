@@ -128,6 +128,11 @@ fn interact(f: &mut Flow<Interact>) {
 fn interact_here(f: &mut Flow<Interact>) {
     f.act(Collect);
     f.act(Unlock);
+    f.when(
+        "勇士面对本层的物品商人",
+        mota_shop_rules::AtMerchant,
+        |f| f.act(mota_shop_rules::OpenMerchant),
+    );
     f.when("勇士面对本层的金币商店", AtGoldShop, |f| {
         f.act(OpenShop);
         f.wait("勇士已选好要提升的属性或决定离开", ShopAnswered);

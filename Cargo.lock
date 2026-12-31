@@ -4359,6 +4359,7 @@ dependencies = [
  "mota_control",
  "mota_event",
  "mota_interaction",
+ "mota_inventory",
  "mota_shops",
  "serde",
  "tracing",

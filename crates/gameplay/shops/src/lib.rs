@@ -3,6 +3,8 @@
 mod actions;
 mod conditions;
 mod state;
+mod trade;
+pub use trade::*;
 
 pub use actions::{CloseShop, OpenShop};
 pub use conditions::{AtGoldShop, ShopAnswered};

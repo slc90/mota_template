@@ -14,6 +14,7 @@ mota_characters = { path = "../../database/characters" }
 mota_control = { path = "../control" }
 mota_event = { path = "../../event_system/runtime" }
 mota_interaction = { path = "../interaction" }
+mota_inventory = { path = "../inventory" }
 mota_shops = { path = "../../database/shops" }
 bevy.workspace = true
 tracing = "0.1"
