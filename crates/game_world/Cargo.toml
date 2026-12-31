@@ -28,6 +28,7 @@ mota_map = { path = "../map_system/layout" }
 mota_map_index = { path = "../map_system/index" }
 mota_movement = { path = "../gameplay/movement" }
 mota_maps = { path = "../maps" }
+mota_shops = { path = "../database/shops" }
 mota_shop_rules = { path = "../gameplay/shops" }
 mota_travel = { path = "../gameplay/travel" }
 bevy = { workspace = true, features = ["bevy_scene"] }

@@ -10,7 +10,9 @@ mod route;
 mod session;
 mod snapshot;
 mod storage;
+mod trade;
 mod undo;
+pub use trade::{leave_merchant, replay_trade, trade};
 
 pub use equipment::change_gear;
 pub use recording::{Recording, RecordingPlugin, Replay, Step};

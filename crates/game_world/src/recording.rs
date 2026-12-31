@@ -36,6 +36,15 @@ pub enum Step {
     ToggleSkill(mota_characters::ActiveSkill),
     /// 穿戴或卸下一件装备。
     ChangeGear(mota_inventory::GearChange),
+    /// 在指定商人处完成一笔交易。
+    Trade {
+        /// 商人的地图实例。
+        merchant: mota_map_index::InstanceHandle,
+        /// 玩家买入或卖出。
+        side: mota_shop_rules::Side,
+        /// 成交前该方向列表中的物品序号。
+        row: usize,
+    },
 }
 
 /// 从一份独立游戏进度开始的录像。

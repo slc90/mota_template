@@ -4100,6 +4100,7 @@ dependencies = [
  "mota_movement",
  "mota_pickup",
  "mota_shop_rules",
+ "mota_shops",
  "mota_travel",
  "postcard",
  "serde",

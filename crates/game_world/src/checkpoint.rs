@@ -140,6 +140,7 @@ impl Checkpoint {
             AutoUndoDefeat,
             mota_control::ControlOwner,
             mota_shop_rules::ShopVisit,
+            mota_shop_rules::TradeVisit,
             mota_interaction::StepInteractions,
             mota_movement::WalkStep,
             mota_movement::DirectionKeys,

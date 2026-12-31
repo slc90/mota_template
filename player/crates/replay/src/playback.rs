@@ -141,6 +141,11 @@ impl Playback {
                 }
                 if matches!(self.phase, Phase::Dialogue) {
                     world.resource_mut::<DialogueQueue>().0.pop_front();
+                } else if world.get::<mota_shop_rules::TradeVisit>(hero).is_some() {
+                    if matches!(step, Step::Trade { .. }) && !mota_game_world::trade(world, hero)? {
+                        return Err("录像中购买物品的金币不足".into());
+                    }
+                    mota_game_world::leave_merchant(world, hero);
                 } else {
                     let answer = match step {
                         Step::Move {
@@ -210,6 +215,11 @@ fn begin(world: &mut World, hero: Entity, step: Step) -> Result<Entity> {
                 return Err(format!("录像中无法切换{}", skill.icon().name).into());
             }
         }
+        Step::Trade {
+            merchant,
+            side,
+            row,
+        } => mota_game_world::replay_trade(world, hero, merchant, side, row)?,
         Step::ChangeGear(change) => mota_game_world::change_gear(world, hero, change)?,
         Step::UseTool(kind) => {
             let action = mota_game_world::ToolUse::prepare(world, hero, kind)
