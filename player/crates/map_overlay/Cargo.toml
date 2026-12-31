@@ -8,16 +8,16 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_object = { path = "../../../crates/database/object" }
-mota_terrains = { path = "../../../crates/database/terrains" }
+mota_object = { path = "../../../crates/game/database/object" }
+mota_terrains = { path = "../../../crates/game/database/terrains" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
-mota_attributes = { path = "../../../crates/database/attributes" }
+mota_attributes = { path = "../../../crates/game/database/attributes" }
 mota_battle = { path = "../../../crates/gameplay/battle" }
-mota_characters = { path = "../../../crates/database/characters" }
+mota_characters = { path = "../../../crates/game/database/characters" }
 mota_grid = { path = "../../../crates/grid" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
-mota_monsters = { path = "../../../crates/database/monsters" }
+mota_monsters = { path = "../../../crates/game/database/monsters" }
 player_config = { path = "../config" }
 player_lifecycle = { path = "../lifecycle" }
 bevy.workspace = true

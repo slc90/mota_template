@@ -12,15 +12,15 @@ mota_battle = { path = "../battle" }
 mota_doors = { path = "../doors" }
 mota_grid = { path = "../../grid" }
 mota_map_index = { path = "../../map_system/index" }
-mota_maps = { path = "../../maps" }
-mota_monsters = { path = "../../database/monsters" }
-mota_object = { path = "../../database/object" }
-mota_terrains = { path = "../../database/terrains" }
+mota_maps = { path = "../../game/maps" }
+mota_monsters = { path = "../../game/database/monsters" }
+mota_object = { path = "../../game/database/object" }
+mota_terrains = { path = "../../game/database/terrains" }
 mota_travel = { path = "../travel" }
-mota_attributes = { path = "../../database/attributes" }
-mota_characters = { path = "../../database/characters" }
+mota_attributes = { path = "../../game/database/attributes" }
+mota_characters = { path = "../../game/database/characters" }
 mota_event = { path = "../../event_system/runtime" }
 mota_interaction = { path = "../interaction" }
 mota_inventory = { path = "../inventory" }
-mota_items = { path = "../../database/items" }
+mota_items = { path = "../../game/database/items" }
 bevy.workspace = true

@@ -8,12 +8,12 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_characters = { path = "../../database/characters" }
+mota_characters = { path = "../../game/database/characters" }
 mota_event = { path = "../../event_system/runtime" }
 mota_interaction = { path = "../interaction" }
 mota_inventory = { path = "../inventory" }
 mota_map_index = { path = "../../map_system/index" }
-mota_maps = { path = "../../maps" }
-mota_terrains = { path = "../../database/terrains" }
+mota_maps = { path = "../../game/maps" }
+mota_terrains = { path = "../../game/database/terrains" }
 bevy.workspace = true
 serde.workspace = true

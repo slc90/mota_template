@@ -10,7 +10,7 @@ workspace = true
 [dependencies]
 mota_grid = { path = "../../../crates/grid" }
 mota_map_render = { path = "../../../crates/map_system/render" }
-mota_characters = { path = "../../../crates/database/characters" }
+mota_characters = { path = "../../../crates/game/database/characters" }
 player_map_scene = { path = "../map_scene" }
 bevy.workspace = true
 mota_cutscene = { path = "../../../crates/gameplay/cutscene" }

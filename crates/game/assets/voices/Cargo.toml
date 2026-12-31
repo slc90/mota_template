@@ -1,5 +1,5 @@
 [package]
-name = "mota_sounds"
+name = "mota_voices"
 publish = false
 version.workspace = true
 edition.workspace = true
@@ -9,4 +9,5 @@ workspace = true
 
 [dependencies]
 mota_audio = { path = "../audio" }
-mota_group = { path = "../../group" }
+mota_group = { path = "../../../group" }
+serde.workspace = true

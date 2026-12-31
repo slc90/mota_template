@@ -8,10 +8,10 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_characters = { path = "../../../crates/database/characters" }
+mota_characters = { path = "../../../crates/game/database/characters" }
 mota_control = { path = "../../../crates/gameplay/control" }
 mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
-mota_image = { path = "../../../crates/assets/image" }
+mota_image = { path = "../../../crates/game/assets/image" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
 mota_movement = { path = "../../../crates/gameplay/movement" }

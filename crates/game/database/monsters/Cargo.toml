@@ -1,5 +1,5 @@
 [package]
-name = "mota_items"
+name = "mota_monsters"
 publish = false
 version.workspace = true
 edition.workspace = true
@@ -8,10 +8,11 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-serde.workspace = true
 mota_animation = { path = "../animations" }
 mota_appearance = { path = "../appearance" }
-mota_details = { path = "../../details" }
-mota_image = { path = "../../assets/image" }
+mota_atlas = { path = "../atlases" }
+mota_attributes = { path = "../attributes" }
+mota_details = { path = "../../../details" }
+mota_grid = { path = "../../../grid" }
 mota_object = { path = "../object" }
 bevy = { workspace = true, features = ["bevy_scene"] }

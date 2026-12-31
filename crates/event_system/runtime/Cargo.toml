@@ -14,4 +14,4 @@ mota_event_derive = { path = "../derive" }
 mota_map_index = { path = "../../map_system/index" }
 bevy.workspace = true
 inventory = "0.3"
-mota_audio = { path = "../../assets/audio" }
+mota_audio = { path = "../../game/assets/audio" }

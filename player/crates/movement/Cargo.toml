@@ -9,7 +9,7 @@ workspace = true
 
 [dependencies]
 mota_cutscene = { path = "../../../crates/gameplay/cutscene" }
-mota_characters = { path = "../../../crates/database/characters" }
+mota_characters = { path = "../../../crates/game/database/characters" }
 mota_control = { path = "../../../crates/gameplay/control" }
 mota_event = { path = "../../../crates/event_system/runtime" }
 mota_map_render = { path = "../../../crates/map_system/render" }

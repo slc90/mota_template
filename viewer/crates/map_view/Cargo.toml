@@ -14,7 +14,7 @@ mota_group = { path = "../../../crates/group" }
 mota_map = { path = "../../../crates/map_system/layout" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
-mota_object = { path = "../../../crates/database/object" }
+mota_object = { path = "../../../crates/game/database/object" }
 viewer_event_catalog = { path = "../event_catalog" }
 bevy = { workspace = true, features = ["bevy_scene"] }
 bevy_widgetry.workspace = true

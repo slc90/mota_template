@@ -8,8 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_items = { path = "../../database/items" }
+mota_items = { path = "../../game/database/items" }
 mota_grid = { path = "../../grid" }
 mota_group = { path = "../../group" }
-mota_object = { path = "../../database/object" }
+mota_object = { path = "../../game/database/object" }
 bevy = { workspace = true, features = ["bevy_scene"] }

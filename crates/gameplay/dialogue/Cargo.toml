@@ -11,8 +11,8 @@ workspace = true
 mota_event = { path = "../../event_system/runtime" }
 mota_interaction = { path = "../interaction" }
 bevy.workspace = true
-mota_image = { path = "../../assets/image" }
-mota_voices = { path = "../../assets/voices" }
+mota_image = { path = "../../game/assets/image" }
+mota_voices = { path = "../../game/assets/voices" }
 mota_map_index = { path = "../../map_system/index" }
 serde = { workspace = true, features = ["rc"] }
-mota_audio = { path = "../../assets/audio" }
+mota_audio = { path = "../../game/assets/audio" }

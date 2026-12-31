@@ -9,7 +9,7 @@ mota_template/
 │   ├── music/      # 音乐
 │   ├── sounds/     # 音效
 │   └── voices/     # 对话语音
-├── crates/         # 工程定义、游戏规则和共用库
+├── crates/         # game/ 下的制塔内容、游戏规则和共用库
 ├── player/         # 用键盘游玩、买卖和使用物品，按 U 切换勇士，用鼠标控制录像回放
 ├── viewer/         # 只读查看地图、事件、数据库和素材
 ├── tools/          # 游戏发布工具
@@ -41,7 +41,7 @@ mota_template/
 
 ## 运行
 
-本地素材不随 Git 提交。构建 Player 前需准备窗口图标。运行前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
+本地素材不随 Git 提交。构建 Player 前需准备窗口图标。运行前按[图片](crates/game/assets/image/src)、[音乐](crates/game/assets/music/src/catalog.rs)、[音效](crates/game/assets/sounds/src/catalog.rs)和[语音](crates/game/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
 
 开发构建直接读取工作区的 `assets/`，发布构建读取可执行文件旁的同名目录。替换已有文件后重启程序即可，修改 Rust 中的登记路径或更换 Windows 程序图标需要重新构建。
 

@@ -10,6 +10,6 @@ workspace = true
 [dependencies]
 mota_asset_files = { path = "../files" }
 rodio = { version = "0.22", default-features = false }
-mota_group = { path = "../../group" }
+mota_group = { path = "../../../group" }
 bevy.workspace = true
 tracing = "0.1"

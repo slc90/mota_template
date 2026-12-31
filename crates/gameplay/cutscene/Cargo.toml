@@ -8,12 +8,12 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_animation = { path = "../../database/animations" }
-mota_characters = { path = "../../database/characters" }
+mota_animation = { path = "../../game/database/animations" }
+mota_characters = { path = "../../game/database/characters" }
 mota_grid = { path = "../../grid" }
 bevy.workspace = true
-mota_audio = { path = "../../assets/audio" }
-mota_image = { path = "../../assets/image" }
+mota_audio = { path = "../../game/assets/audio" }
+mota_image = { path = "../../game/assets/image" }
 mota_event = { path = "../../event_system/runtime" }
 mota_game_audio = { path = "../audio" }
 mota_dialogue = { path = "../dialogue" }

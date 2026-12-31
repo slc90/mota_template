@@ -13,5 +13,5 @@ viewer_event_catalog = { path = "../event_catalog" }
 viewer_widgets = { path = "../widgets" }
 bevy = { workspace = true, features = ["bevy_scene"] }
 bevy_widgetry.workspace = true
-mota_audio = { path = "../../../crates/assets/audio" }
+mota_audio = { path = "../../../crates/game/assets/audio" }
 tracing = "0.1"

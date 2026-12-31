@@ -8,8 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_animation = { path = "../../database/animations" }
-mota_appearance = { path = "../../database/appearance" }
+mota_animation = { path = "../../game/database/animations" }
+mota_appearance = { path = "../../game/database/appearance" }
 mota_grid = { path = "../../grid" }
 bevy.workspace = true
 tracing = "0.1"

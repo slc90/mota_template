@@ -10,5 +10,5 @@ workspace = true
 [dependencies]
 mota_asset_files = { path = "../files" }
 image = { version = "0.25", default-features = false, features = ["png"] }
-mota_group = { path = "../../group" }
+mota_group = { path = "../../../group" }
 bevy = { workspace = true, features = ["bevy_scene"] }

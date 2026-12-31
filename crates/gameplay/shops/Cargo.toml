@@ -9,12 +9,12 @@ workspace = true
 
 [dependencies]
 serde.workspace = true
-mota_attributes = { path = "../../database/attributes" }
-mota_characters = { path = "../../database/characters" }
+mota_attributes = { path = "../../game/database/attributes" }
+mota_characters = { path = "../../game/database/characters" }
 mota_control = { path = "../control" }
 mota_event = { path = "../../event_system/runtime" }
 mota_interaction = { path = "../interaction" }
 mota_inventory = { path = "../inventory" }
-mota_shops = { path = "../../database/shops" }
+mota_shops = { path = "../../game/database/shops" }
 bevy.workspace = true
 tracing = "0.1"

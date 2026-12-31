@@ -8,8 +8,8 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_attributes = { path = "../../database/attributes" }
+mota_attributes = { path = "../../game/database/attributes" }
 serde.workspace = true
-mota_characters = { path = "../../database/characters" }
+mota_characters = { path = "../../game/database/characters" }
 mota_event = { path = "../../event_system/runtime" }
 bevy.workspace = true

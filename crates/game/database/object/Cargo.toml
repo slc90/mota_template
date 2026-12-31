@@ -11,4 +11,4 @@ workspace = true
 bevy = { workspace = true, features = ["bevy_scene"] }
 
 [dev-dependencies]
-mota_grid = { path = "../../grid" }
+mota_grid = { path = "../../../grid" }

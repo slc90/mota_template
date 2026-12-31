@@ -35,7 +35,7 @@ MonsterInfo {
 
 ## 修改或新增属性
 
-每个属性在 [special/](src/special/) 下有一个文件，类型字段保存参数，`name` 和 `effect` 提供手册与 Viewer 的文案。修改[破甲](src/special/armor_break.rs)的比例时，只需修改文件中的 `PERCENT`，伤害计算和说明都会使用新值。
+每个属性在 [special/](src/special) 下有一个文件，类型字段保存参数，`name` 和 `effect` 提供手册与 Viewer 的文案。修改[破甲](src/special/armor_break.rs)的比例时，只需修改文件中的 `PERCENT`，伤害计算和说明都会使用新值。
 
 新增属性时，在独立文件中实现 [SpecialAttribute](src/special.rs)，在 `special.rs` 中声明模块并导出类型，再将属性加入怪物定义。根据触发时机实现所需的方法。
 
@@ -50,7 +50,7 @@ MonsterInfo {
 
 同一种属性可以参与多个阶段。例如[仇恨](src/special/hatred.rs)在 `combat` 中追加绕过护盾的伤害，在 `victory` 中减半已有仇恨。战斗预估只读取战斗参数，结算胜利时才改变勇士的状态。
 
-[战斗规则](../../gameplay/battle/README.md)统一处理攻击顺序、护盾抵扣和状态写回。新增属性需要新的结算时机或新的持久状态时，再扩展相应的玩法规则和存档。
+[战斗规则](../../../gameplay/battle/README.md)统一处理攻击顺序、护盾抵扣和状态写回。新增属性需要新的结算时机或新的持久状态时，再扩展相应的玩法规则和存档。
 
 ## 地图示例
 

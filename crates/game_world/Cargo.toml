@@ -8,7 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_terrains = { path = "../database/terrains" }
+mota_terrains = { path = "../game/database/terrains" }
 mota_pickup = { path = "../gameplay/items" }
 mota_doors = { path = "../gameplay/doors" }
 mota_battle = { path = "../gameplay/battle" }
@@ -17,19 +17,19 @@ mota_ailments = { path = "../gameplay/ailments" }
 mota_event = { path = "../event_system/runtime" }
 serde.workspace = true
 postcard.workspace = true
-mota_attributes = { path = "../database/attributes" }
-mota_characters = { path = "../database/characters" }
+mota_attributes = { path = "../game/database/attributes" }
+mota_characters = { path = "../game/database/characters" }
 mota_control = { path = "../gameplay/control" }
 mota_dialogue = { path = "../gameplay/dialogue" }
 mota_grid = { path = "../grid" }
 mota_interaction = { path = "../gameplay/interaction" }
 mota_inventory = { path = "../gameplay/inventory" }
-mota_items = { path = "../database/items" }
+mota_items = { path = "../game/database/items" }
 mota_map = { path = "../map_system/layout" }
 mota_map_index = { path = "../map_system/index" }
 mota_movement = { path = "../gameplay/movement" }
-mota_maps = { path = "../maps" }
-mota_shops = { path = "../database/shops" }
+mota_maps = { path = "../game/maps" }
+mota_shops = { path = "../game/database/shops" }
 mota_shop_rules = { path = "../gameplay/shops" }
 mota_travel = { path = "../gameplay/travel" }
 bevy = { workspace = true, features = ["bevy_scene"] }

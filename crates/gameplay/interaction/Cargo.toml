@@ -9,8 +9,8 @@ workspace = true
 
 [dependencies]
 mota_control = { path = "../control" }
-mota_terrains = { path = "../../database/terrains" }
-mota_characters = { path = "../../database/characters" }
+mota_terrains = { path = "../../game/database/terrains" }
+mota_characters = { path = "../../game/database/characters" }
 mota_grid = { path = "../../grid" }
 mota_event = { path = "../../event_system/runtime" }
 mota_map_index = { path = "../../map_system/index" }

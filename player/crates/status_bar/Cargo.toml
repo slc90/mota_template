@@ -9,13 +9,13 @@ workspace = true
 
 [dependencies]
 mota_ailments = { path = "../../../crates/gameplay/ailments" }
-mota_attributes = { path = "../../../crates/database/attributes" }
+mota_attributes = { path = "../../../crates/game/database/attributes" }
 mota_battle = { path = "../../../crates/gameplay/battle" }
-mota_characters = { path = "../../../crates/database/characters" }
+mota_characters = { path = "../../../crates/game/database/characters" }
 mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
 mota_game_world = { path = "../../../crates/game_world" }
 mota_grid = { path = "../../../crates/grid" }
-mota_image = { path = "../../../crates/assets/image" }
+mota_image = { path = "../../../crates/game/assets/image" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_movement = { path = "../../../crates/gameplay/movement" }

@@ -12,16 +12,16 @@ name = "Viewer"
 path = "src/main.rs"
 
 [dependencies]
-mota_asset_catalog = { path = "../crates/assets/catalog" }
-mota_atlas = { path = "../crates/database/atlases" }
-mota_game_flows = { path = "../crates/game_flows" }
-mota_image = { path = "../crates/assets/image" }
+mota_asset_catalog = { path = "../crates/game/assets/catalog" }
+mota_atlas = { path = "../crates/game/database/atlases" }
+mota_game_flows = { path = "../crates/game/events" }
+mota_image = { path = "../crates/game/assets/image" }
 mota_map_index = { path = "../crates/map_system/index" }
 mota_map_render = { path = "../crates/map_system/render" }
-mota_maps = { path = "../crates/maps" }
-mota_music = { path = "../crates/assets/music" }
+mota_maps = { path = "../crates/game/maps" }
+mota_music = { path = "../crates/game/assets/music" }
 mota_runtime = { path = "../crates/runtime" }
-mota_sounds = { path = "../crates/assets/sounds" }
+mota_sounds = { path = "../crates/game/assets/sounds" }
 viewer_asset_view = { path = "crates/asset_view" }
 viewer_config = { path = "crates/config" }
 viewer_database_view = { path = "crates/database_view" }
@@ -34,4 +34,4 @@ tracing = "0.1"
 bevy.workspace = true
 bevy_widgetry.workspace = true
 rfd = { version = "0.18", default-features = false }
-mota_voices = { path = "../crates/assets/voices" }
+mota_voices = { path = "../crates/game/assets/voices" }
