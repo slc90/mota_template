@@ -33,7 +33,7 @@ pub fn visible(hero: EntityRef, enemy: EntityRef) -> bool {
     let detector = (hero.get::<ChildOf>() == enemy.get::<ChildOf>()
         && hero
             .get::<Inventory>()
-            .is_some_and(|bag| bag.treasures.contains(&Treasure::Detector)))
+            .is_some_and(|bag| bag.treasures.contains_key(&Treasure::Detector)))
     .then(|| center(enemy) - position(hero.components::<&GridPosition>()));
     info.specials
         .iter()

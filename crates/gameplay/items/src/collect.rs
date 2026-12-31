@@ -4,7 +4,7 @@ use mota_characters::Hero;
 use mota_event::Action;
 use mota_interaction::{FloorObjects, Interact, InteractionOutcome};
 use mota_inventory::Inventory;
-use mota_items::{Effect, ItemEffect};
+use mota_items::ItemEffect;
 
 /// 拾取道具。
 #[derive(Action)]
@@ -36,18 +36,7 @@ impl Action<Interact> for Collect {
         {
             commands.entity(entity).despawn();
             let (mut health, mut defense, mut inventory) = hero.into_inner();
-            match effect.0 {
-                Effect::Tool(tool) => *inventory.tools.entry(tool).or_default() += 1,
-                Effect::Gear(item) => *inventory.gear.entry(item).or_default() += 1,
-                Effect::Remedy(kind) => *inventory.remedies.entry(kind).or_default() += 1,
-                Effect::Treasure(item) => {
-                    inventory.treasures.insert(item);
-                }
-                Effect::Teleporter => inventory.teleporter = true,
-                Effect::UnlockYellowDoor => inventory.yellow_keys += 1,
-                Effect::Health(n) => health.0 += n,
-                Effect::Defense(n) => defense.0 += n,
-            }
+            inventory.receive(effect.0, &mut health, &mut defense);
             commands.trigger(InteractionOutcome::Pickup(msg.0));
         }
         Ok(())

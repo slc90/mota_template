@@ -50,8 +50,8 @@ impl HeroStats {
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),
-            cross: treasures.contains(&Treasure::HolyCross),
-            dragon_dagger: treasures.contains(&Treasure::DragonDagger),
+            cross: treasures.contains_key(&Treasure::HolyCross),
+            dragon_dagger: treasures.contains_key(&Treasure::DragonDagger),
         }
     }
 }

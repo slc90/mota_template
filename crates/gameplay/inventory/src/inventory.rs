@@ -3,7 +3,7 @@ use mota_characters::Hero;
 use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
 use mota_items::{Gear, Remedy, Tool, Treasure};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 /// 勇士随身携带的物品。
 #[derive(serde::Serialize, serde::Deserialize, Clone, Component, Default, Reflect)]
@@ -15,10 +15,10 @@ pub struct Inventory {
     pub yellow_keys: u32,
     /// 是否已取得祭坛的宝剑。
     pub sword: bool,
-    /// 是否持有楼层传送器。
-    pub teleporter: bool,
+    /// 楼层传送器数量。
+    pub teleporter: u32,
     /// 持有即生效的宝物，同种宝物只生效一次。
-    pub treasures: BTreeSet<Treasure>,
+    pub treasures: BTreeMap<Treasure, u32>,
     /// 尚未穿戴的装备和件数。
     pub gear: BTreeMap<Gear, u32>,
     /// 按种类保存尚未用完的解药。
@@ -31,9 +31,9 @@ pub enum Possession {
     /// 主动道具及剩余份数。
     Tool(Tool, u32),
     /// 楼层传送器。
-    Teleporter,
+    Teleporter(u32),
     /// 持续生效的宝物。
-    Treasure(Treasure),
+    Treasure(Treasure, u32),
     /// 黄钥匙及剩余数量。
     YellowKeys(u32),
     /// 祭坛的宝剑。
@@ -47,10 +47,14 @@ pub enum Possession {
 impl Inventory {
     /// 按物品栏顺序列出当前持有的物品。
     pub fn items(&self) -> impl Iterator<Item = Possession> {
-        self.teleporter
-            .then_some(Possession::Teleporter)
+        (self.teleporter > 0)
+            .then_some(Possession::Teleporter(self.teleporter))
             .into_iter()
-            .chain(self.treasures.iter().copied().map(Possession::Treasure))
+            .chain(
+                self.treasures
+                    .iter()
+                    .map(|(&kind, &count)| Possession::Treasure(kind, count)),
+            )
             .chain(
                 [
                     (self.yellow_keys > 0).then_some(Possession::YellowKeys(self.yellow_keys)),

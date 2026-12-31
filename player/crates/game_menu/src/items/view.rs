@@ -39,16 +39,16 @@ impl Item {
                 count,
                 description: kind.description(),
             },
-            Possession::Teleporter => Self {
+            Possession::Teleporter(count) => Self {
                 name: TELEPORTER.name,
                 image: Some(TELEPORTER),
-                count: 1,
+                count,
                 description: "在本局去过的楼层之间传送。",
             },
-            Possession::Treasure(kind) => Self {
+            Possession::Treasure(kind, count) => Self {
                 name: kind.image().name,
                 image: Some(kind.image()),
-                count: 1,
+                count,
                 description: kind.description(),
             },
             Possession::YellowKeys(count) => Self {

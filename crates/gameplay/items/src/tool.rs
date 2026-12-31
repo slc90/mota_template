@@ -65,7 +65,7 @@ impl ToolUse {
             if target.contains::<Boss>() {
                 return Err("这件道具对首领无效");
             }
-            if !bag.treasures.contains(&Treasure::HolyCross)
+            if !bag.treasures.contains_key(&Treasure::HolyCross)
                 && target
                     .get::<MonsterInfo>()
                     .is_some_and(|info| info.specials.iter().any(|s| s.requires_cross()))

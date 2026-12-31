@@ -63,7 +63,7 @@ impl Action<MonsterDefeated> for GrantRewards {
             return Ok(());
         };
         let reward = rewards.get(entity)?;
-        let multiplier = if inventory.treasures.contains(&Treasure::LuckyCoin) {
+        let multiplier = if inventory.treasures.contains_key(&Treasure::LuckyCoin) {
             2
         } else {
             1

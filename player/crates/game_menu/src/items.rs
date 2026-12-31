@@ -33,7 +33,7 @@ impl Category {
         self == Self::All
             || self
                 == match item {
-                    Possession::Treasure(_) | Possession::Teleporter => Self::Treasure,
+                    Possession::Treasure(..) | Possession::Teleporter(_) => Self::Treasure,
                     Possession::Tool(..) => Self::Tools,
                     Possession::YellowKeys(_) => Self::Keys,
                     Possession::Sword => Self::Story,
@@ -142,7 +142,7 @@ pub(super) fn browse_items(
                     Ok(())
                 });
             }
-            Some(Possession::Teleporter) => {
+            Some(Possession::Teleporter(_)) => {
                 return open_teleporter().unwrap_or(Screen::Items(selection));
             }
             Some(Possession::Remedy(kind, _)) => {

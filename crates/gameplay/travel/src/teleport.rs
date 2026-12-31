@@ -24,7 +24,7 @@ pub struct Destinations<'w, 's> {
 impl Destinations<'_, '_> {
     /// 勇士是否持有楼层传送器。
     fn unlocked(&self) -> bool {
-        self.inventory.single().is_ok_and(|bag| bag.teleporter)
+        self.inventory.single().is_ok_and(|bag| bag.teleporter > 0)
     }
 
     /// 打开楼传和确认传送时检查同一份访问记录。
