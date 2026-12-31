@@ -6,6 +6,9 @@ pub use message::*;
 mod state;
 pub use state::*;
 
+mod mechanism;
+pub use mechanism::*;
+
 mod actions;
 pub use actions::*;
 

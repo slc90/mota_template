@@ -20,6 +20,12 @@ pub fn events() -> Result<EventRegistry> {
     let mut registry = EventRegistry::default();
     registry.define::<Teleport>(&[], |f| f.act(UseTeleporter))?;
     registry.define::<Interact>(&[], interact)?;
+    registry.define::<mota_interaction::PlateChanged>(&["地图机关"], |f| {
+        f.act(FinishInteraction);
+    })?;
+    registry.define::<mota_interaction::SwitchChanged>(&["地图机关"], |f| {
+        f.act(FinishInteraction);
+    })?;
     registry.define::<PhaseCleared>(&[], phase_cleared)?;
     registry.define::<MonsterDefeated>(&[], victory)?;
     registry.define::<DoorOpened>(&[], door)?;

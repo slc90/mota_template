@@ -8,6 +8,8 @@ pub enum StepTarget {
     Hazard(mota_map_index::InstanceHandle),
     /// 正在接触该对象。
     Contact(mota_map_index::InstanceHandle),
+    /// 等待机关联动完成。
+    Mechanism(mota_map_index::InstanceHandle),
     /// 门已经打开，等待对应的开门事件。
     Opened(mota_map_index::InstanceHandle),
     /// 已经获胜，等待怪物的击败事件。

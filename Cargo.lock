@@ -4139,9 +4139,11 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_characters",
+ "mota_control",
  "mota_event",
  "mota_grid",
  "mota_map_index",
+ "mota_terrains",
 ]
 
 [[package]]

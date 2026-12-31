@@ -52,6 +52,16 @@ pub struct Floor<'w, 's> {
         (&'static ChildOf, &'static GridPosition),
         (With<mota_characters::Joined>, Without<Hero>),
     >,
+    plates: Query<
+        'w,
+        's,
+        (
+            &'static ChildOf,
+            &'static GridPosition,
+            &'static InstanceHandle,
+        ),
+        (With<mota_terrains::Plate>, Without<Hero>),
+    >,
     contacts: MessageWriter<'w, Interact>,
     commands: Commands<'w, 's>,
 }
@@ -249,7 +259,17 @@ pub fn advance(
     while step.elapsed >= step.duration {
         let rest = step.elapsed - step.duration;
         let origin = std::mem::replace(&mut *position, step.target.clone());
-        let (_, targets) = floor.inspect(&position, Passage::OnEnter);
+        let (_, mut targets) = floor.inspect(&position, Passage::OnEnter);
+        // 即使楼梯会结束本次移动，也要先松开起点，再压下落点。
+        if let Some(map) = &floor.current {
+            for cell in [&*position, &origin] {
+                for (parent, at, &plate) in &floor.plates {
+                    if parent.parent() == map.0 && at.x == cell.x && at.y == cell.y {
+                        targets.push_front(plate);
+                    }
+                }
+            }
+        }
         if let Some(map) = &floor.current
             && let Ok((_, children)) = floor.maps.get(map.0)
             && let Some(hazards) = Hazards::at(

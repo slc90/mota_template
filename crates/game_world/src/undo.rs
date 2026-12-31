@@ -16,6 +16,7 @@ const BATTLE: bool = true;
 const AUTO_UNDO_DEFEAT: bool = true;
 const PICKUP: bool = true;
 const UNLOCK: bool = true;
+const MECHANISM: bool = true;
 const PURCHASE: bool = true;
 pub(super) const TRADE: bool = true;
 pub(super) const EQUIPMENT: bool = true;
@@ -131,6 +132,7 @@ fn record(
         InteractionOutcome::Hazard(id) | InteractionOutcome::Battle(id) if BATTLE => id,
         InteractionOutcome::Pickup(id) if PICKUP => id,
         InteractionOutcome::Unlock(id) if UNLOCK => id,
+        InteractionOutcome::Mechanism(id) if MECHANISM => id,
         InteractionOutcome::Purchase(id) if PURCHASE => id,
         _ => return,
     };

@@ -50,6 +50,8 @@ pub enum InteractionOutcome {
     Battle(InstanceHandle),
     /// 落脚时触发怪物攻击或地刺。
     Hazard(InstanceHandle),
+    /// 踏板或开关已改变状态。
+    Mechanism(InstanceHandle),
     /// 已拾取道具。
     Pickup(InstanceHandle),
     /// 已用钥匙开门。

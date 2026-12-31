@@ -21,7 +21,7 @@ pub struct PrepareTravel {
     pub result: Result,
 }
 
-/// 直接将勇士放到指定楼层的方格，不触发移动和地图交互。
+/// 直接将勇士放到指定楼层的方格，只更新踏板，不触发沿途伤害或拾取。
 pub fn place_hero(world: &mut World, map: MapId, position: GridPosition) -> Result {
     let root = world
         .query_filtered::<(Entity, &MapId), With<MapSize>>()
@@ -54,6 +54,7 @@ pub(super) fn place_on(world: &mut World, root: Entity, position: GridPosition) 
         );
     }
     world.entity_mut(hero).insert(position);
+    world.run_system_cached(mota_interaction::relocated)?;
     if old != root {
         world.trigger(MapEntered(root));
     }
