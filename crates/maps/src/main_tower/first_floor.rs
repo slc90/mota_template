@@ -69,6 +69,10 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             LuckyCoin at (4,1);
             DragonDagger at (10,1);
             RedMerchant at (5,2);
+            Plate at (2,5) { WestPlate EventLayer };
+            Gate at (3,6) { WestGate };
+            Switch at (12,4) { SpikeSwitch EventLayer };
+            CorridorSpikes at (11..=13,8) { HallSpikes };
         };
         Box::new((layout, destination(Tower::Main, 1, 7, 1)))
     },

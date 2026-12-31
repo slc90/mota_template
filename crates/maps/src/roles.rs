@@ -15,6 +15,10 @@ macro_rules! role {
 role!(SealGuardian, "封印守卫");
 role!(DragonSealDoor, "红龙封印之门");
 role!(CentralGate, "主塔中央门");
+role!(WestPlate, "一楼西侧踏板");
+role!(WestGate, "西侧闸门");
+role!(SpikeSwitch, "一楼东侧开关");
+role!(HallSpikes, "一楼与二楼的走廊地刺");
 role!(SwordAltar, "走廊祭坛");
 role!(VaultDoor, "宝库联动门");
 role!(TowerExit, "一楼楼梯");
