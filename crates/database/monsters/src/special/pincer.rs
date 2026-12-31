@@ -1,4 +1,4 @@
-use super::{Nearby, SpecialAttribute, StepEffect};
+use super::{Nearby, SpecialAttribute, StepEffect, StepOrder};
 use crate::MonsterInfo;
 use bevy::prelude::IVec2;
 
@@ -37,6 +37,14 @@ impl SpecialAttribute for Pincer {
 }
 
 impl StepEffect for Pincer {
+    fn order(&self, offset: bevy::prelude::IVec2) -> StepOrder {
+        if offset.x != 0 {
+            StepOrder::Horizontal
+        } else {
+            StepOrder::Vertical
+        }
+    }
+
     fn loss(&self, health: u32, forecast: &dyn Fn() -> Option<u64>) -> u32 {
         let damage = if self.damage == 0 {
             health / 2

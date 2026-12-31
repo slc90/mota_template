@@ -3928,6 +3928,7 @@ dependencies = [
  "mota_map_index",
  "mota_monsters",
  "mota_object",
+ "mota_terrains",
  "serde",
  "tracing",
 ]
@@ -4248,6 +4249,7 @@ dependencies = [
  "mota_map_index",
  "mota_monsters",
  "mota_object",
+ "mota_terrains",
  "mota_travel",
 ]
 

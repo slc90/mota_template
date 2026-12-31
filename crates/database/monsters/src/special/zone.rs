@@ -1,4 +1,4 @@
-use super::{Nearby, SpecialAttribute, StepEffect};
+use super::{Nearby, SpecialAttribute, StepEffect, StepOrder};
 use crate::MonsterInfo;
 
 /// 领域相对战斗格的范围。
@@ -40,6 +40,10 @@ impl SpecialAttribute for Zone {
 }
 
 impl StepEffect for Zone {
+    fn order(&self, _: bevy::prelude::IVec2) -> StepOrder {
+        StepOrder::Zone
+    }
+
     fn loss(&self, _: u32, _: &dyn Fn() -> Option<u64>) -> u32 {
         self.1
     }

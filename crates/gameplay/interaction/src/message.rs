@@ -48,7 +48,7 @@ message!(Interact, "勇士与一个具体地图对象交互。");
 pub enum InteractionOutcome {
     /// 已结算战斗，包括勇士战败。
     Battle(InstanceHandle),
-    /// 落脚时触发怪物属性。
+    /// 落脚时触发怪物攻击或地刺。
     Hazard(InstanceHandle),
     /// 已拾取道具。
     Pickup(InstanceHandle),

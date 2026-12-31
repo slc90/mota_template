@@ -231,7 +231,14 @@ pub fn advance(
         With<Hero>,
     >,
     time: Res<Time>,
-    enemies: Query<mota_battle::HazardSource, (With<Passage>, Without<Hero>)>,
+    sources: Query<
+        EntityRef,
+        (
+            Without<Hero>,
+            Without<bevy::ecs::resource::IsResource>,
+            Or<(With<Monster>, With<mota_terrains::Mechanism>)>,
+        ),
+    >,
     mut floor: Floor,
     dialogue: Res<DialogueQueue>,
     travel: Res<PendingTravel>,
@@ -247,7 +254,11 @@ pub fn advance(
             && let Ok((_, children)) = floor.maps.get(map.0)
             && let Some(hazards) = Hazards::at(
                 &position,
-                children.iter().filter_map(|e| enemies.get(e).ok()),
+                &sources
+                    .iter_many(children.iter())
+                    .flatten()
+                    .filter_map(mota_battle::HazardSource::read)
+                    .collect::<Vec<_>>(),
             )
         {
             *control = HeroControl::Interacting;

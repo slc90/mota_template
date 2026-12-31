@@ -40,71 +40,119 @@ pub fn visible(hero: EntityRef, enemy: EntityRef) -> bool {
         .all(|special| special.visible(detector))
 }
 
-/// 落脚判定只读取在场怪物的位置、类型和属性。
-pub type HazardSource<'a> = (
-    Entity,
-    &'a InstanceHandle,
-    &'a DatabaseType,
-    &'a GridPosition,
-    &'a Monster,
-    &'a MonsterInfo,
-);
+/// 只从在场怪物与伸出的地刺收集伤害来源。预览时额外排除未探测到的怪物。
+#[derive(Clone, Copy)]
+pub struct HazardSource<'w> {
+    object: EntityRef<'w>,
+    at: IVec2,
+    kind: DatabaseType,
+    attack: Attack<'w>,
+}
+
+#[derive(Clone, Copy)]
+enum Attack<'w> {
+    Monster(&'w MonsterInfo),
+    Spikes(u32),
+}
+
+impl<'w> HazardSource<'w> {
+    /// 读取实际在场的危险来源。暂停重生的怪物没有通行组件。
+    pub fn read(object: EntityRef<'w>) -> Option<Self> {
+        let (at, attack) = if let Some(info) = object.get::<MonsterInfo>() {
+            object.get::<Passage>()?;
+            (center(object), Attack::Monster(info))
+        } else {
+            let mota_terrains::Mechanism::Spikes(amount) =
+                *object.get::<mota_terrains::Mechanism>()?
+            else {
+                return None;
+            };
+            if !object.components::<&mota_terrains::Active>().0 {
+                return None;
+            }
+            (
+                position(object.components::<&GridPosition>()),
+                Attack::Spikes(amount),
+            )
+        };
+        Some(Self {
+            object,
+            at,
+            kind: *object.components::<&DatabaseType>(),
+            attack,
+        })
+    }
+
+    /// 地刺始终可见，潜伏怪物只在被探测到时参加预览。
+    pub fn known(&self, hero: EntityRef) -> bool {
+        matches!(self.attack, Attack::Spikes(_)) || visible(hero, self.object)
+    }
+}
 
 /// 落脚时先确定所有来源，避免一只怪物后退改变同一步的夹击判定。
 #[derive(Component)]
 pub struct Hazards {
     source: InstanceHandle,
     effects: Vec<(Entity, IVec2, &'static dyn StepEffect)>,
+    spikes: u64,
+}
+
+#[derive(Default)]
+struct Outcome {
+    damage: u64,
+    retreats: Vec<(Entity, IVec2)>,
 }
 
 impl Hazards {
-    /// 第一个触发的怪物标识，用于将整步合并到同一条撤回记录。
+    /// 用首个触发对象标识整步撤回记录。
     pub fn source(&self) -> InstanceHandle {
         self.source
     }
 
-    /// 只在走完一步时检查当前楼层。
-    pub fn at<'a>(
-        cell: &GridPosition,
-        enemies: impl Iterator<Item = HazardSource<'a>> + Clone,
-    ) -> Option<Self> {
+    /// 按落脚格收集攻击，夹击双方必须同时在来源列表内。
+    pub fn at(cell: &GridPosition, sources: &[HazardSource]) -> Option<Self> {
         let here = position(cell);
         let mut effects = Vec::new();
         let mut source = None;
-        for (entity, handle, kind, at, monster, info) in enemies.clone() {
-            let delta = position(at) + monster.battle_cell.as_ivec2() - here;
-            let nearby = Nearby {
-                offset: delta,
-                opposite: &|| {
-                    enemies.clone().any(|(_, _, other, at, m, _)| {
-                        other == kind && position(at) + m.battle_cell.as_ivec2() == here - delta
-                    })
-                },
-            };
-            for special in info.specials {
-                if let Some(effect) = special.on_step(&nearby) {
-                    source.get_or_insert(*handle);
-                    effects.push((entity, delta, effect));
+        let mut spikes = 0;
+        for enemy in sources {
+            let delta = enemy.at - here;
+            match enemy.attack {
+                Attack::Spikes(amount) if delta == IVec2::ZERO => {
+                    spikes += u64::from(amount);
+                    source.get_or_insert(*enemy.object.components::<&InstanceHandle>());
+                }
+                Attack::Spikes(_) => {}
+                Attack::Monster(info) => {
+                    let nearby = Nearby {
+                        offset: delta,
+                        opposite: &|| {
+                            sources
+                                .iter()
+                                .any(|other| other.kind == enemy.kind && other.at == here - delta)
+                        },
+                    };
+                    for special in info.specials {
+                        if let Some(effect) = special.on_step(&nearby) {
+                            source.get_or_insert(*enemy.object.components::<&InstanceHandle>());
+                            effects.push((enemy.object.id(), delta, effect));
+                        }
+                    }
                 }
             }
         }
+        let source = source?;
+        effects.sort_by_key(|(_, delta, effect)| effect.order(*delta));
         Some(Self {
-            source: source?,
+            source,
             effects,
+            spikes,
         })
     }
 
-    /// 在撤回记录采集之后、拾取等落脚交互之前结算。
-    pub fn apply(world: &mut World) -> Result {
-        let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
-        let hazards = world
-            .entity_mut(hero)
-            .take::<Self>()
-            .ok_or("缺少落脚时触发的怪物属性")?;
-        let mut stats = HeroStats::read(world.entity(hero));
-        let before = stats.health;
-        let mut moved = false;
-        for (id, delta, effect) in hazards.effects {
+    fn resolve(&self, world: &World, mut stats: HeroStats) -> Outcome {
+        let mut result = Outcome::default();
+        for &(id, delta, effect) in &self.effects {
             let amount =
                 effect.loss(
                     stats.health,
@@ -113,23 +161,47 @@ impl Hazards {
                         Loss::Infinite => None,
                     },
                 );
+            result.damage += u64::from(amount);
             stats.health = stats.health.saturating_sub(amount);
             if stats.health == 0 {
-                break;
+                return result;
             }
             if effect.retreat() {
-                moved |= retreat(world, id, delta);
+                result.retreats.push((id, delta));
             }
         }
+        result.damage += self.spikes;
+        result
+    }
+
+    /// 只计算伤害，不改变生命或怪物位置。
+    pub fn damage(&self, world: &World, stats: HeroStats) -> u64 {
+        self.resolve(world, stats).damage
+    }
+
+    /// 在撤回记录采集之后、拾取等落脚交互之前结算。
+    pub fn apply(world: &mut World) -> Result {
+        let hero = world.query_filtered::<Entity, With<Hero>>().single(world)?;
+        let hazards = world
+            .entity_mut(hero)
+            .take::<Self>()
+            .ok_or("缺少落脚伤害")?;
+        let stats = HeroStats::read(world.entity(hero));
+        let result = hazards.resolve(world, stats);
+        let mut moved = false;
+        for (id, delta) in result.retreats {
+            moved |= retreat(world, id, delta);
+        }
         let mut hero = world.entity_mut(hero);
-        hero.insert(Health(stats.health));
-        if stats.health == 0 {
+        let health = u64::from(stats.health).saturating_sub(result.damage) as u32;
+        hero.insert(Health(health));
+        if health == 0 {
             hero.insert(HeroControl::Defeated);
         }
         hero.get_mut::<StepInteractions>()
             .ok_or("落脚交互已结束")?
             .current = StepTarget::Done;
-        if moved || before != stats.health {
+        if moved || result.damage != 0 {
             world.trigger(InteractionOutcome::Hazard(hazards.source));
         }
         Ok(())
@@ -148,7 +220,10 @@ fn retreat(world: &mut World, id: Entity, delta: IVec2) -> bool {
         return false;
     }
     for other in world.entity(root).components::<&Children>().iter() {
-        if other == id || world.get::<Passage>(other).is_none() {
+        if other == id
+            || (world.get::<Passage>(other).is_none()
+                && !world.entity(other).contains::<mota_characters::Joined>())
+        {
             continue;
         }
         let at = position(world.entity(other).components::<&GridPosition>());

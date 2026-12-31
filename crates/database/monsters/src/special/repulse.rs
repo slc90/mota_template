@@ -1,4 +1,4 @@
-use super::{Nearby, SpecialAttribute, StepEffect};
+use super::{Nearby, SpecialAttribute, StepEffect, StepOrder};
 use crate::MonsterInfo;
 
 /// 阻击。
@@ -22,6 +22,10 @@ impl SpecialAttribute for Repulse {
 }
 
 impl StepEffect for Repulse {
+    fn order(&self, _: bevy::prelude::IVec2) -> StepOrder {
+        StepOrder::Repulse
+    }
+
     fn loss(&self, _: u32, _: &dyn Fn() -> Option<u64>) -> u32 {
         self.0
     }

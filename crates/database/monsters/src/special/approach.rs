@@ -15,8 +15,24 @@ impl Nearby<'_> {
     }
 }
 
+/// 同一落脚格的怪物攻击顺序。
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub enum StepOrder {
+    /// 所有领域先扣血。
+    Zone,
+    /// 再按剩余生命结算横向夹击。
+    Horizontal,
+    /// 纵向夹击。
+    Vertical,
+    /// 最后处理阻击。
+    Repulse,
+}
+
 /// 已经触发的落脚效果。依次结算，每项都使用勇士最新的生命。
 pub trait StepEffect: Send + Sync {
+    /// 按触发方向确定结算次序。
+    fn order(&self, offset: IVec2) -> StepOrder;
+
     /// 本次生命损失。需要限制伤害时才估算单场战斗损失。
     fn loss(&self, health: u32, forecast: &dyn Fn() -> Option<u64>) -> u32;
 

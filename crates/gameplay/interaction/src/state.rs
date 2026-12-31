@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 /// 接触目标后，等待对应的后续流程决定是否进入剧情。
 #[derive(Reflect, PartialEq, Eq)]
 pub enum StepTarget {
-    /// 先处理落脚时触发的怪物属性。
+    /// 先处理落脚时触发的行走伤害。
     Hazard(mota_map_index::InstanceHandle),
     /// 正在接触该对象。
     Contact(mota_map_index::InstanceHandle),
