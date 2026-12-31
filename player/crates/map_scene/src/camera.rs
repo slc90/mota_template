@@ -39,6 +39,8 @@ fn center(length: u32, hero: f32) -> f32 {
 pub struct PreviewFocus(pub MapSize, pub GridPosition);
 
 pub(super) fn position(
+    stage: Res<mota_cutscene::Stage>,
+    positions: Query<&GridPosition>,
     preview: Option<Res<PreviewFocus>>,
     current: Option<Res<CurrentMap>>,
     maps: Query<(&MapSize, Option<&mota_maps::Destination>)>,
@@ -52,6 +54,14 @@ pub(super) fn position(
     let active = preview.is_some() || current.is_some();
     if active != camera.is_active {
         camera.is_active = active;
+    }
+    if let Some(focus) = stage.focus.filter(|_| !stage.skipping)
+        && let Ok((map, _)) = maps.get(focus.map)
+    {
+        let pos = focus.center(stage.elapsed, crate::shot::subject(&stage, &positions));
+        let center = Vec2::new(center(map.width, pos.x), center(map.height, pos.y));
+        transform.translation = (center * cell.0).extend(0.);
+        return;
     }
     let (map, position, offset) = if let Some(preview) = preview.as_deref() {
         (&preview.0, &preview.1, Vec2::ZERO)

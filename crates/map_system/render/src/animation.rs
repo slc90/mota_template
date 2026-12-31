@@ -13,6 +13,7 @@ pub struct MapAnimation {
     playback: Playback,
     frames: Visuals,
     layers: Vec<Entity>,
+    layer_anchor: Anchor,
 }
 
 enum Visuals {
@@ -57,7 +58,14 @@ impl MapAnimation {
             playback,
             frames,
             layers: Vec::new(),
+            layer_anchor: Anchor::BOTTOM_CENTER,
         })
+    }
+
+    /// 以各图层中心对准特效位置，保留动画定义中的相对偏移。
+    pub fn centered(mut self) -> Self {
+        self.layer_anchor = Anchor::CENTER;
+        self
     }
 
     /// 当前在动画序列中的位置，重复使用同一张图时仍可区分。
@@ -110,9 +118,7 @@ impl MapAnimation {
                     let layer = if let Some(&child) = self.layers.get(i) {
                         child
                     } else {
-                        let child = commands
-                            .spawn((ChildOf(entity), Anchor::BOTTOM_CENTER))
-                            .id();
+                        let child = commands.spawn((ChildOf(entity), self.layer_anchor)).id();
                         self.layers.push(child);
                         child
                     };

@@ -4,6 +4,14 @@ use mota_control::{ControlOwner, HeroControl};
 use mota_event::{Condition, FlowId};
 use mota_interaction::Interact;
 
+pub(super) struct Sealed;
+impl Condition<crate::DragonSealReleased> for Sealed {
+    fn check(&self, _: &crate::DragonSealReleased, w: &World) -> bool {
+        w.try_query_filtered::<(), With<mota_maps::roles::DragonSealDoor>>()
+            .is_some_and(|mut q| q.single(w).is_ok())
+    }
+}
+
 /// 直接发送的交互消息也要遵守剧情、商店和换层的操作限制。
 pub(super) struct CanInteract;
 

@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_animation = { path = "../database/animations" }
 mota_cutscene = { path = "../gameplay/cutscene" }
 mota_battle = { path = "../gameplay/battle" }
 mota_characters = { path = "../database/characters" }

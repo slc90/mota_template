@@ -36,6 +36,8 @@ mota_template/
 
 在一楼 (9, 2) 找守卫，选择是否接下寻剑委托。在西侧踏板东边一格 (3, 5) 观看宝剑升起的演出，取得宝剑后再找守卫，选择继续探索或离开魔塔。离塔时，最初的回答决定宝剑的归属和结局。还剑后观看「守诺之人」的钟楼与飞鸟，带剑离开则观看「远行之剑」的晨雾小路。
 
+携带宝剑击败一楼红龙时，镜头切到二楼展示封印门打开的过程。勇士留在一楼。
+
 ## 运行
 
 本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。

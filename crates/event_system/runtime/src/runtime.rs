@@ -120,6 +120,20 @@ impl<M: GameEvent> Active<M> {
     }
 }
 
+/// 等待指定类型的后续事件处理完毕，包括已发出、下次调度才会接收的消息。
+pub fn settled<M: GameEvent>() -> Settled<M> {
+    Settled::<M>(std::marker::PhantomData)
+}
+
+/// 指定事件类型的处理进度。
+pub struct Settled<M>(std::marker::PhantomData<M>);
+impl<M: GameEvent, N: GameEvent> crate::Condition<N> for Settled<M> {
+    fn check(&self, _: &N, world: &World) -> bool {
+        let active = world.resource::<Active<M>>();
+        active.runs.is_empty() && active.cursor.is_empty(world.resource::<Messages<M>>())
+    }
+}
+
 pub(crate) fn install<M: SaveEvent>(app: &mut App, count: usize) {
     crate::snapshot::register::<M>(app);
     app.add_message::<M>()

@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_cutscene = { path = "../../../crates/gameplay/cutscene" }
 mota_characters = { path = "../../../crates/database/characters" }
 mota_control = { path = "../../../crates/gameplay/control" }
 mota_event = { path = "../../../crates/event_system/runtime" }

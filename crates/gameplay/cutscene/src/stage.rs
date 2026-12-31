@@ -9,6 +9,11 @@ use mota_game_audio::PlaySound;
 #[reflect(Resource)]
 pub struct Stage {
     #[reflect(ignore)]
+    pub(super) actors: Vec<crate::actors::Route>,
+    /// 当前过场临时取景的位置。
+    #[reflect(ignore)]
+    pub focus: Option<crate::Focus>,
+    #[reflect(ignore)]
     clip: Option<&'static Clip>,
     /// 当前镜头已经播放的秒数。
     pub elapsed: f32,
@@ -19,6 +24,7 @@ pub struct Stage {
 impl Stage {
     /// 保留同一次过场的跳过请求。
     pub fn play(&mut self, clip: &'static Clip) {
+        self.focus = None;
         self.clip = Some(clip);
         self.elapsed = 0.;
     }
@@ -79,7 +85,8 @@ impl<M: GameEvent> Action<M> for Play {
 pub struct Finished;
 impl<M: GameEvent> Condition<M> for Finished {
     fn check(&self, _: &M, w: &World) -> bool {
-        w.resource::<Stage>().done()
+        let stage = w.resource::<Stage>();
+        stage.done() && stage.actors.is_empty()
     }
 }
 

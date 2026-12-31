@@ -27,7 +27,13 @@ pub fn install(app: &mut App, opening: Option<&'static Clip>) {
                 .after(ReadKeyboard)
                 .run_if(resource_equals(Screen::Opening)),
         )
-        .add_systems(GameTick, advance.before(AdvanceEvents).run_if(in_game))
+        .add_systems(
+            GameTick,
+            (mota_cutscene::direct, advance)
+                .chain()
+                .before(AdvanceEvents)
+                .run_if(in_game),
+        )
         .add_systems(GameTick, skip_lines.after(AdvanceEvents).run_if(in_game));
 }
 fn in_game(screen: Res<Screen>) -> bool {

@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_cutscene = { path = "../../../crates/gameplay/cutscene" }
 mota_audio = { path = "../../../crates/assets/audio" }
 mota_game_audio = { path = "../../../crates/gameplay/audio" }
 tracing = "0.1"

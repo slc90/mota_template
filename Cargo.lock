@@ -3993,10 +3993,13 @@ name = "mota_cutscene"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_animation",
  "mota_audio",
+ "mota_characters",
  "mota_dialogue",
  "mota_event",
  "mota_game_audio",
+ "mota_grid",
  "mota_image",
 ]
 
@@ -4085,6 +4088,7 @@ name = "mota_game_flows"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_animation",
  "mota_battle",
  "mota_characters",
  "mota_control",
@@ -5245,6 +5249,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_audio",
+ "mota_cutscene",
  "mota_game_audio",
  "mota_voices",
  "player_config",
@@ -5418,6 +5423,7 @@ dependencies = [
  "mota_appearance",
  "mota_battle",
  "mota_characters",
+ "mota_cutscene",
  "mota_game_audio",
  "mota_grid",
  "mota_map_index",
@@ -5453,6 +5459,7 @@ dependencies = [
  "bevy",
  "mota_characters",
  "mota_control",
+ "mota_cutscene",
  "mota_event",
  "mota_map_render",
  "mota_movement",

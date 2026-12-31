@@ -8,6 +8,9 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_animation = { path = "../../database/animations" }
+mota_characters = { path = "../../database/characters" }
+mota_grid = { path = "../../grid" }
 bevy.workspace = true
 mota_audio = { path = "../../assets/audio" }
 mota_image = { path = "../../assets/image" }

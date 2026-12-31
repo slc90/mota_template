@@ -64,6 +64,9 @@ pub fn events() -> Result<EventRegistry> {
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
             f.act(mota_cutscene::Play(&crate::scenes::ALTAR));
+            f.act(mota_cutscene::Direct::hero(&[mota_cutscene::Cue::Turn(
+                mota_characters::Facing::Up,
+            )]));
             f.act(Say::narrate("祭坛上放着一柄宝剑。"));
             f.wait("对话结束", DialogueClosed);
             f.wait("宝剑已在祭坛上显现", mota_cutscene::Finished);
@@ -88,11 +91,36 @@ pub fn events() -> Result<EventRegistry> {
     })?;
     registry.define::<DragonSealReleased>(&["红龙封印"], |f| {
         f.act(BackgroundMusic::Stopped);
+        f.when(
+            "二楼的封印门还没有打开",
+            crate::conditions::Sealed,
+            |f| {
+                f.act(
+                    mota_cutscene::Shot::on(DragonSealDoor, &crate::scenes::DOOR)
+                        .pan(Vec2::new(-3., 0.), 1.),
+                );
+                f.wait("镜头移到封印门前", mota_cutscene::Finished);
+                f.act(
+                    mota_cutscene::Shot::on(DragonSealDoor, &crate::scenes::FLASH)
+                        .with_effect(mota_animation::FLASH_STRIKE),
+                );
+                f.wait("门上的闪光扩散开来", mota_cutscene::Elapsed(0.24));
+            },
+        );
         f.parallel(
             |f| f.act(OpenDoor::one(DragonSealDoor)),
             |f| f.act(Say::narrate("红龙的封印消散了。")),
         );
         f.wait("对话结束", DialogueClosed);
+        f.wait(
+            "封印门的回响结束",
+            All((
+                mota_event::settled::<DoorOpened>(),
+                mota_event::settled::<SealEcho>(),
+            )),
+        );
+        f.wait("封印的光芒消散", mota_cutscene::Finished);
+        f.act(mota_cutscene::Finish);
         f.act(EndStory);
     })?;
     registry.define::<SealEcho>(&["红龙封印", "主塔剧情"], |f| {

@@ -11,6 +11,13 @@ impl Plugin for MapScenePlugin {
                 Update,
                 crate::impact::animate.after(player_lifecycle::MapActivity),
             )
+            .add_systems(
+                Update,
+                (crate::shot::display, crate::shot::animate)
+                    .chain()
+                    .after(show_missing)
+                    .after(player_lifecycle::MapActivity),
+            )
             .add_systems(Startup, crate::camera::spawn)
             .add_systems(
                 Update,

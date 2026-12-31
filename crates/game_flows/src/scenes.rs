@@ -43,6 +43,21 @@ pub(super) static ROAD: Clip = Clip {
     sounds: &[(6.4, mota_sounds::BLADE)],
 };
 
+pub(super) static DOOR: Clip = Clip {
+    name: "二楼封印门",
+    duration: 1.15,
+    scenery: Scenery::Map,
+    layers: &[],
+    sounds: &[],
+};
+pub(super) static FLASH: Clip = Clip {
+    name: "封印解除",
+    duration: 0.65,
+    scenery: Scenery::Map,
+    layers: &[],
+    sounds: &[],
+};
+
 /// 每幕淡入、淡出各 0.7 秒，中间完整显示三秒。
 pub static OPENING: Clip = Clip {
     name: "沉默的晨钟",

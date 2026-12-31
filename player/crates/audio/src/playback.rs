@@ -91,12 +91,13 @@ fn sync_music(
 // 每个事件创建独立的播放实体。回放跳步可能在同一帧执行整段路线。
 fn play_sound(
     request: On<PlaySound>,
+    stage: Res<mota_cutscene::Stage>,
     screen: Res<player_lifecycle::Screen>,
     mut sources: Local<Sources>,
     mut assets: ResMut<Assets<AudioSource>>,
     mut commands: Commands,
 ) {
-    if *screen == player_lifecycle::Screen::Replay {
+    if *screen == player_lifecycle::Screen::Replay || stage.skipping {
         return;
     }
     let audio = request.0.audio;
