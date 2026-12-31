@@ -18,71 +18,58 @@ struct Item {
     image: Option<ImageInfo>,
     count: u32,
     description: &'static str,
-    usage: &'static str,
 }
 
 impl Item {
-    fn new(item: Possession, hero: EntityRef) -> Self {
+    fn new(item: Possession) -> Self {
         match item {
             Possession::Tool(kind, count) => Self {
                 name: kind.image().name,
                 image: Some(kind.image()),
                 count,
                 description: kind.description(),
-                usage: "按 Enter 使用一份",
             },
             Possession::Gear(item, count) => Self {
                 name: item.image().name,
                 image: Some(item.image()),
                 count,
                 description: item.slot().name(),
-                usage: "在「装备」菜单中穿戴",
             },
             Possession::Remedy(kind, count) => Self {
                 name: kind.image().name,
                 image: Some(kind.image()),
                 count,
                 description: kind.description(),
-                usage: if mota_inventory::Treatment::prepare(hero, kind).is_some() {
-                    "使用时消耗一份"
-                } else {
-                    "当前没有对应的异常状态"
-                },
             },
             Possession::Teleporter => Self {
                 name: TELEPORTER.name,
                 image: Some(TELEPORTER),
                 count: 1,
                 description: "在本局去过的楼层之间传送。",
-                usage: "使用时选择楼层",
             },
             Possession::Detector => Self {
                 name: DETECTOR.name,
                 image: Some(DETECTOR),
                 count: 1,
                 description: "探测附近潜伏的怪物。",
-                usage: "持有时生效",
             },
             Possession::HolyCross => Self {
                 name: HOLY_CROSS.name,
                 image: Some(HOLY_CROSS),
                 count: 1,
                 description: "解除怪物的无敌属性。",
-                usage: "持有时生效",
             },
             Possession::YellowKeys(count) => Self {
                 name: YELLOW_KEY.name,
                 image: Some(YELLOW_KEY),
                 count,
                 description: "每打开一扇黄门，消耗一把黄钥匙。",
-                usage: "开门时自动使用",
             },
             Possession::Sword => Self {
                 name: "宝剑",
                 image: None,
                 count: 1,
                 description: "带着宝剑击败红龙，可以解除封印。",
-                usage: "剧情物品",
             },
         }
     }
@@ -202,7 +189,7 @@ pub(crate) fn show(
 
     let first = index / PAGE * PAGE;
     for (i, entry) in entries(&bag, group).enumerate().skip(first).take(PAGE) {
-        let item = Item::new(entry, hero);
+        let item = Item::new(entry);
         let style = if i == index {
             list.item.selected
         } else {
@@ -240,9 +227,16 @@ pub(crate) fn show(
             ));
         }
         if i == index {
-            let reason = preview
-                .as_ref()
-                .and_then(|p| p.action.as_ref().err().copied());
+            let reason = match entry {
+                Possession::Remedy(kind, _)
+                    if mota_inventory::Treatment::prepare(hero, kind).is_none() =>
+                {
+                    Some("当前没有对应的异常状态")
+                }
+                _ => preview
+                    .as_ref()
+                    .and_then(|p| p.action.as_ref().err().copied()),
+            };
             detail(&mut commands, right, &item, normal.foreground, reason);
         }
     }
@@ -269,7 +263,6 @@ fn detail(
         .id();
     commands.spawn((ChildOf(body), label(item.name, 32., FOCUS_COLOR)));
     commands.spawn((ChildOf(body), label(item.description, 23., color)));
-    commands.spawn((ChildOf(body), label(item.usage, 22., color)));
     if let Some(reason) = reason {
         commands.spawn((
             ChildOf(body),
