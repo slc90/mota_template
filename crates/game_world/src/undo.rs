@@ -48,15 +48,34 @@ impl UndoHistory {
     }
 }
 
-// 物品交易、用药或换装时勇士停在原地，没有移动交互的起点和目标。
-pub(super) fn record_current(world: &mut World, hero: Entity) -> Result {
-    let before = UndoPoint {
-        checkpoint: Checkpoint::current(world, hero)?,
-        music: *world.resource::<BackgroundMusic>(),
+/// 在菜单操作通过可用性判断后调用。回放只执行操作，游玩时成功后才提交撤回点和录像步骤。
+pub(super) fn menu_action(
+    world: &mut World,
+    hero: Entity,
+    step: crate::Step,
+    undoable: bool,
+    apply: impl FnOnce(&mut World) -> Result,
+) -> Result {
+    if world.contains_resource::<crate::Route>() {
+        return apply(world);
+    }
+    let before = if undoable {
+        Some(UndoPoint {
+            checkpoint: Checkpoint::current(world, hero)?,
+            music: *world.resource::<BackgroundMusic>(),
+        })
+    } else {
+        None
     };
-    world
-        .get_resource_or_init::<UndoHistory>()
-        .push(before, false);
+    apply(world)?;
+    if let Some(point) = before {
+        world
+            .get_resource_or_init::<UndoHistory>()
+            .push(point, false);
+    }
+    if let Some(mut recording) = world.get_resource_mut::<crate::Recording>() {
+        recording.menu_action(step, undoable);
+    }
     Ok(())
 }
 

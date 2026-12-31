@@ -1,4 +1,4 @@
-use crate::{Recording, Route, Step, undo};
+use crate::{Step, undo};
 use bevy::prelude::*;
 use mota_attributes::{Defense, Gold, Health};
 use mota_control::HeroControl;
@@ -25,34 +25,33 @@ pub fn trade(world: &mut World, hero: Entity) -> Result<bool> {
     if quote.balance.is_err() {
         return Ok(false);
     }
-    let playing = !world.contains_resource::<Route>();
-    if playing && mota_settings::undo::TRADE {
-        undo::record_current(world, hero)?;
-    }
-    let (mut bag, mut gold, mut health, mut defense, mut current) = world
-        .query::<(
-            &mut Inventory,
-            &mut Gold,
-            &mut Health,
-            &mut Defense,
-            &mut TradeVisit,
-        )>()
-        .get_mut(world, hero)?;
-    quote.settle(&mut bag, &mut gold, &mut health, &mut defense)?;
-    if visit.side == Side::Sell && quote.count == Some(1) {
-        let remaining = visit.side.list(&merchant, &bag, *gold).count();
-        current.selected = remaining.checked_sub(1).map(|last| last.min(row));
-    }
-    if playing && let Some(mut recording) = world.get_resource_mut::<Recording>() {
-        recording.menu_action(
-            Step::Trade {
-                merchant: id,
-                side: visit.side,
-                row,
-            },
-            mota_settings::undo::TRADE,
-        );
-    }
+    undo::menu_action(
+        world,
+        hero,
+        Step::Trade {
+            merchant: id,
+            side: visit.side,
+            row,
+        },
+        mota_settings::undo::TRADE,
+        |world| {
+            let (mut bag, mut gold, mut health, mut defense, mut current) = world
+                .query::<(
+                    &mut Inventory,
+                    &mut Gold,
+                    &mut Health,
+                    &mut Defense,
+                    &mut TradeVisit,
+                )>()
+                .get_mut(world, hero)?;
+            quote.settle(&mut bag, &mut gold, &mut health, &mut defense)?;
+            if visit.side == Side::Sell && quote.count == Some(1) {
+                let remaining = visit.side.list(&merchant, &bag, *gold).count();
+                current.selected = remaining.checked_sub(1).map(|last| last.min(row));
+            }
+            Ok(())
+        },
+    )?;
     Ok(true)
 }
 

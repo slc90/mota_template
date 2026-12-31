@@ -1,4 +1,4 @@
-use crate::{Recording, Route, undo};
+use crate::{Step, undo};
 use bevy::prelude::*;
 use mota_inventory::Treatment;
 use mota_items::Remedy;
@@ -8,12 +8,8 @@ pub fn use_remedy(world: &mut World, hero: Entity, kind: Remedy) -> Result<bool>
     let Some(treatment) = Treatment::prepare(world.entity(hero), kind) else {
         return Ok(false);
     };
-    if !world.contains_resource::<Route>() {
-        undo::record_current(world, hero)?;
-        if let Some(mut recording) = world.get_resource_mut::<Recording>() {
-            recording.menu_action(crate::Step::UseRemedy(kind), true);
-        }
-    }
-    treatment.apply(world.entity_mut(hero))?;
+    undo::menu_action(world, hero, Step::UseRemedy(kind), true, |world| {
+        treatment.apply(world.entity_mut(hero))
+    })?;
     Ok(true)
 }
