@@ -32,10 +32,8 @@ pub enum Effect {
     Defense(u32),
     /// 获得楼层传送器。
     Teleporter,
-    /// 圣十字架。
-    HolyCross,
-    /// 探知器。
-    Detector,
+    /// 放入背包后持续生效。
+    Treasure(crate::Treasure),
 }
 
 impl fmt::Display for Effect {
@@ -46,8 +44,7 @@ impl fmt::Display for Effect {
             Self::Remedy(kind) => f.write_str(kind.description()),
             Self::UnlockYellowDoor => f.write_str("开启一扇黄门"),
             Self::Health(value) => write!(f, "生命 +{value}"),
-            Self::Detector => f.write_str("探测附近潜伏的怪物"),
-            Self::HolyCross => f.write_str("解除怪物的无敌属性"),
+            Self::Treasure(item) => f.write_str(item.description()),
             Self::Teleporter => f.write_str("在去过的楼层之间传送"),
             Self::Defense(value) => write!(f, "防御 +{value}"),
         }
@@ -119,31 +116,5 @@ impl DatabaseObject for Teleporter {
     const DEFINITION: ItemDefinition = ItemDefinition {
         image: TELEPORTER,
         effect: ItemEffect(Effect::Teleporter),
-    };
-}
-
-/// 探知器。
-#[derive(Component, Default, Clone, Copy)]
-#[require(mota_appearance::SpriteSize = mota_appearance::SpriteSize(Vec2::splat(64.)))]
-pub struct Detector;
-
-impl DatabaseObject for Detector {
-    type Definition = ItemDefinition;
-    const DEFINITION: ItemDefinition = ItemDefinition {
-        image: DETECTOR,
-        effect: ItemEffect(Effect::Detector),
-    };
-}
-
-/// 圣十字架。
-#[derive(Component, Default, Clone, Copy)]
-#[require(mota_appearance::SpriteSize = mota_appearance::SpriteSize(Vec2::splat(64.)))]
-pub struct HolyCross;
-
-impl DatabaseObject for HolyCross {
-    type Definition = ItemDefinition;
-    const DEFINITION: ItemDefinition = ItemDefinition {
-        image: HOLY_CROSS,
-        effect: ItemEffect(Effect::HolyCross),
     };
 }

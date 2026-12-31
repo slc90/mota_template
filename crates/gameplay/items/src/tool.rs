@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use mota_characters::{Facing, Joined, PARTY_MODE, PartyMode};
 use mota_doors::{ConvertedDoor, DoorOpened};
 use mota_grid::{GridPosition, GridSize, MapSize};
-use mota_inventory::Inventory;
+use mota_inventory::{Inventory, Treasure};
 use mota_items::Tool;
 use mota_map_index::{InstanceHandle, MapId};
 use mota_maps::roles::StairLanding;
@@ -65,7 +65,7 @@ impl ToolUse {
             if target.contains::<Boss>() {
                 return Err("这件道具对首领无效");
             }
-            if !bag.holy_cross
+            if !bag.treasures.contains(&Treasure::HolyCross)
                 && target
                     .get::<MonsterInfo>()
                     .is_some_and(|info| info.specials.iter().any(|s| s.requires_cross()))

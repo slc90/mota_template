@@ -5,7 +5,7 @@ use mota_characters::Hero;
 use mota_control::HeroControl;
 use mota_grid::{GridPosition, GridSize, MapSize};
 use mota_interaction::{InteractionOutcome, StepInteractions, StepTarget};
-use mota_inventory::Inventory;
+use mota_inventory::{Inventory, Treasure};
 use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_monsters::{
     Monster, MonsterInfo,
@@ -31,7 +31,9 @@ pub fn visible(hero: EntityRef, enemy: EntityRef) -> bool {
         return true;
     };
     let detector = (hero.get::<ChildOf>() == enemy.get::<ChildOf>()
-        && hero.get::<Inventory>().is_some_and(|bag| bag.detector))
+        && hero
+            .get::<Inventory>()
+            .is_some_and(|bag| bag.treasures.contains(&Treasure::Detector)))
     .then(|| center(enemy) - position(hero.components::<&GridPosition>()));
     info.specials
         .iter()

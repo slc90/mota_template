@@ -40,8 +40,9 @@ impl Action<Interact> for Collect {
                 Effect::Tool(tool) => *inventory.tools.entry(tool).or_default() += 1,
                 Effect::Gear(item) => *inventory.gear.entry(item).or_default() += 1,
                 Effect::Remedy(kind) => *inventory.remedies.entry(kind).or_default() += 1,
-                Effect::Detector => inventory.detector = true,
-                Effect::HolyCross => inventory.holy_cross = true,
+                Effect::Treasure(item) => {
+                    inventory.treasures.insert(item);
+                }
                 Effect::Teleporter => inventory.teleporter = true,
                 Effect::UnlockYellowDoor => inventory.yellow_keys += 1,
                 Effect::Health(n) => health.0 += n,

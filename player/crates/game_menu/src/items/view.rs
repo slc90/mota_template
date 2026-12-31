@@ -4,8 +4,6 @@ use crate::view::FOCUS_COLOR;
 use bevy::prelude::*;
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_characters::Hero;
-use mota_image::items::DETECTOR;
-use mota_image::items::HOLY_CROSS;
 use mota_image::items::TELEPORTER;
 use mota_image::items::YELLOW_KEY;
 use mota_image::{ImageInfo, LoadedImages};
@@ -47,17 +45,11 @@ impl Item {
                 count: 1,
                 description: "在本局去过的楼层之间传送。",
             },
-            Possession::Detector => Self {
-                name: DETECTOR.name,
-                image: Some(DETECTOR),
+            Possession::Treasure(kind) => Self {
+                name: kind.image().name,
+                image: Some(kind.image()),
                 count: 1,
-                description: "探测附近潜伏的怪物。",
-            },
-            Possession::HolyCross => Self {
-                name: HOLY_CROSS.name,
-                image: Some(HOLY_CROSS),
-                count: 1,
-                description: "解除怪物的无敌属性。",
+                description: kind.description(),
             },
             Possession::YellowKeys(count) => Self {
                 name: YELLOW_KEY.name,

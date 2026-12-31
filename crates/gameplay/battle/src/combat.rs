@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use mota_ailments::{damage_percent, extra_rounds};
 use mota_attributes::{Attack, Defense, Health};
-use mota_inventory::Inventory;
+use mota_inventory::{Inventory, Treasure};
 use mota_monsters::MonsterInfo;
 use mota_monsters::special::{Combat, Hits, Opponent, SpecialAttribute};
 use std::fmt;
@@ -48,7 +48,10 @@ impl HeroStats {
             damage_percent: damage_percent(hero.get()),
             extra_rounds: extra_rounds(hero.get()),
             hatred: hero.get::<Hatred>().map_or(0, |v| v.0),
-            cross: hero.components::<&Inventory>().holy_cross,
+            cross: hero
+                .components::<&Inventory>()
+                .treasures
+                .contains(&Treasure::HolyCross),
         }
     }
 }

@@ -2,12 +2,12 @@ use bevy::prelude::*;
 use mota_characters::Hero;
 use mota_event::{Action, Condition};
 use mota_interaction::{Sourced, hero_component};
-use mota_items::{Gear, Remedy, Tool};
-use std::collections::BTreeMap;
+use mota_items::{Gear, Remedy, Tool, Treasure};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// 勇士随身携带的物品。
 #[derive(serde::Serialize, serde::Deserialize, Clone, Component, Default, Reflect)]
-#[reflect(Component)]
+#[reflect(Component, Serialize, Deserialize)]
 pub struct Inventory {
     /// 主动道具的剩余份数。
     pub tools: BTreeMap<Tool, u32>,
@@ -17,10 +17,8 @@ pub struct Inventory {
     pub sword: bool,
     /// 是否持有楼层传送器。
     pub teleporter: bool,
-    /// 是否持有圣十字架。
-    pub holy_cross: bool,
-    /// 是否持有探知器。
-    pub detector: bool,
+    /// 持有即生效的宝物，同种宝物只生效一次。
+    pub treasures: BTreeSet<Treasure>,
     /// 尚未穿戴的装备和件数。
     pub gear: BTreeMap<Gear, u32>,
     /// 按种类保存尚未用完的解药。
@@ -34,10 +32,8 @@ pub enum Possession {
     Tool(Tool, u32),
     /// 楼层传送器。
     Teleporter,
-    /// 圣十字架。
-    HolyCross,
-    /// 探知器。
-    Detector,
+    /// 持续生效的宝物。
+    Treasure(Treasure),
     /// 黄钥匙及剩余数量。
     YellowKeys(u32),
     /// 祭坛的宝剑。
@@ -51,30 +47,33 @@ pub enum Possession {
 impl Inventory {
     /// 按物品栏顺序列出当前持有的物品。
     pub fn items(&self) -> impl Iterator<Item = Possession> {
-        [
-            self.teleporter.then_some(Possession::Teleporter),
-            self.holy_cross.then_some(Possession::HolyCross),
-            self.detector.then_some(Possession::Detector),
-            (self.yellow_keys > 0).then_some(Possession::YellowKeys(self.yellow_keys)),
-            self.sword.then_some(Possession::Sword),
-        ]
-        .into_iter()
-        .flatten()
-        .chain(
-            self.tools
-                .iter()
-                .map(|(&kind, &count)| Possession::Tool(kind, count)),
-        )
-        .chain(
-            self.gear
-                .iter()
-                .map(|(&item, &count)| Possession::Gear(item, count)),
-        )
-        .chain(
-            self.remedies
-                .iter()
-                .map(|(&kind, &count)| Possession::Remedy(kind, count)),
-        )
+        self.teleporter
+            .then_some(Possession::Teleporter)
+            .into_iter()
+            .chain(self.treasures.iter().copied().map(Possession::Treasure))
+            .chain(
+                [
+                    (self.yellow_keys > 0).then_some(Possession::YellowKeys(self.yellow_keys)),
+                    self.sword.then_some(Possession::Sword),
+                ]
+                .into_iter()
+                .flatten(),
+            )
+            .chain(
+                self.tools
+                    .iter()
+                    .map(|(&kind, &count)| Possession::Tool(kind, count)),
+            )
+            .chain(
+                self.gear
+                    .iter()
+                    .map(|(&item, &count)| Possession::Gear(item, count)),
+            )
+            .chain(
+                self.remedies
+                    .iter()
+                    .map(|(&kind, &count)| Possession::Remedy(kind, count)),
+            )
     }
 }
 

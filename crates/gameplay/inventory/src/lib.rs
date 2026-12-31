@@ -5,5 +5,5 @@ mod inventory;
 mod remedy;
 pub use equipment::*;
 pub use inventory::*;
-pub use mota_items::{Gear, Slot};
+pub use mota_items::{Gear, Slot, Treasure};
 pub use remedy::Treatment;
