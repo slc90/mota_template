@@ -19,6 +19,24 @@ pub const ACTION: SoundInfo = SoundInfo {
     audio: embed_sounds!("086-Action01.ogg"),
 };
 
+/// 祭坛宝剑与开场剑鞘共用的轻鸣。
+pub const BLADE: SoundInfo = SoundInfo {
+    name: "剑鸣",
+    audio: mota_audio::EmbeddedAudio {
+        path: "blade.wav",
+        bytes: include_bytes!(concat!(env!("OUT_DIR"), "/blade.wav")),
+    },
+};
+
+/// 塔顶铜钟的一次撞击声。
+pub const BELL: SoundInfo = SoundInfo {
+    name: "晨钟",
+    audio: mota_audio::EmbeddedAudio {
+        path: "bell.wav",
+        bytes: include_bytes!(concat!(env!("OUT_DIR"), "/bell.wav")),
+    },
+};
+
 /// 按浏览顺序列出音效。
 pub fn sounds() -> SoundGroup {
     SoundGroup {
@@ -31,7 +49,7 @@ pub fn sounds() -> SoundGroup {
             .into(),
             SoundGroup {
                 name: "动作",
-                entries: vec![Item(ACTION)],
+                entries: vec![Item(ACTION), Item(BLADE), Item(BELL)],
             }
             .into(),
         ],
