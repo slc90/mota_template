@@ -3,5 +3,8 @@
 mod definition;
 pub use definition::*;
 
+mod mechanism;
+pub use mechanism::*;
+
 mod obstacle;
 pub use obstacle::*;

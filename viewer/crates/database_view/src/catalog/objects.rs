@@ -17,6 +17,17 @@ fn fields(value: &impl ViewerDetails) -> Vec<Detail> {
 }
 
 pub(super) fn terrain(d: &TerrainDefinition) -> Vec<Detail> {
+    if let TerrainDefinition::Device(kind, active) = *d {
+        let mut details = pictures::original(kind.image(active));
+        if let mota_terrains::Mechanism::Spikes(damage) = kind {
+            details.push(Detail::Field("踩中伤害", damage.to_string()));
+        }
+        details.push(Detail::Group(
+            "切换后".into(),
+            pictures::original(kind.image(!active)),
+        ));
+        return details;
+    }
     d.image()
         .map(pictures::original)
         .unwrap_or_else(|| vec![Detail::Field("外观", "无图片".into())])

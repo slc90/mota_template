@@ -8,6 +8,7 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_terrains = { path = "../database/terrains" }
 mota_pickup = { path = "../gameplay/items" }
 mota_doors = { path = "../gameplay/doors" }
 mota_battle = { path = "../gameplay/battle" }

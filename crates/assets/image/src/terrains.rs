@@ -97,3 +97,45 @@ pub const IRON_DOOR: ImageInfo = ImageInfo {
     name: "铁门",
     image: crate::embed_image!("terrains/iron_door.png"),
 };
+
+/// 踏板。
+pub const PLATE_UP: ImageInfo = ImageInfo {
+    name: "踏板",
+    image: crate::embed_image!("terrains/plate_up.png"),
+};
+
+/// 按下的踏板。
+pub const PLATE_DOWN: ImageInfo = ImageInfo {
+    name: "按下的踏板",
+    image: crate::embed_image!("terrains/plate_down.png"),
+};
+
+/// 关闭的开关。
+pub const SWITCH_OFF: ImageInfo = ImageInfo {
+    name: "关闭的开关",
+    image: crate::embed_image!("terrains/switch_off.png"),
+};
+
+/// 打开的开关。
+pub const SWITCH_ON: ImageInfo = ImageInfo {
+    name: "打开的开关",
+    image: crate::embed_image!("terrains/switch_on.png"),
+};
+
+/// 升起的闸门。
+pub const GATE_OPEN: ImageInfo = ImageInfo {
+    name: "升起的闸门",
+    image: crate::embed_image!("terrains/gate_open.png"),
+};
+
+/// 地刺。
+pub const SPIKES_UP: ImageInfo = ImageInfo {
+    name: "地刺",
+    image: crate::embed_image!("terrains/spikes_up.png"),
+};
+
+/// 收起的地刺。
+pub const SPIKES_DOWN: ImageInfo = ImageInfo {
+    name: "收起的地刺",
+    image: crate::embed_image!("terrains/spikes_down.png"),
+};

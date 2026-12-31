@@ -4101,6 +4101,7 @@ dependencies = [
  "mota_pickup",
  "mota_shop_rules",
  "mota_shops",
+ "mota_terrains",
  "mota_travel",
  "postcard",
  "serde",
@@ -4395,6 +4396,7 @@ dependencies = [
  "mota_appearance",
  "mota_image",
  "mota_object",
+ "serde",
 ]
 
 [[package]]

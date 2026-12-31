@@ -99,6 +99,7 @@ components! {
         skills: mota_battle::BattleSkills,
         progress: MonsterProgress,
         converted: mota_doors::ConvertedDoor,
+        active: mota_terrains::Active,
         controlled: Hero,
         joined: mota_characters::Joined,
     }

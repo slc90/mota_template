@@ -73,6 +73,10 @@ pub fn database() -> Database {
                 .object::<RedDoor>()
                 .object::<GreenDoor>()
                 .object::<IronDoor>()
+                .object::<Plate>()
+                .object::<Switch>()
+                .object::<Gate>()
+                .object::<CorridorSpikes>()
                 .object::<Stairs>()
                 .object::<YellowDoor>()
                 .object::<StoryTrigger>(),

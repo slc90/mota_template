@@ -15,6 +15,8 @@ pub enum TerrainDefinition {
     Static(ImageInfo, RenderOrder),
     /// 可交互的场景。
     Interactive(ImageInfo, RenderOrder),
+    /// 机关及初始状态。
+    Device(crate::Mechanism, bool),
     /// 没有图片的独立触发点。
     Trigger,
 }
@@ -24,32 +26,44 @@ impl TerrainDefinition {
     pub fn image(&self) -> Option<ImageInfo> {
         match *self {
             Self::Static(image, _) | Self::Interactive(image, _) => Some(image),
+            Self::Device(kind, active) => Some(kind.image(active)),
             Self::Trigger => None,
         }
     }
 
     /// 数据库名称。
     pub fn name(&self) -> &'static str {
-        self.image().map_or("剧情触发点", |i| i.name)
+        match self {
+            Self::Device(crate::Mechanism::Gate, _) => "闸门",
+            Self::Device(crate::Mechanism::Switch, _) => "开关",
+            _ => self.image().map_or("剧情触发点", |i| i.name),
+        }
     }
 }
 
 impl ObjectDefinition for TerrainDefinition {
     fn scene(self) -> impl Scene {
         let name = self.name();
-        let appearance = self.image().map(|image| {
+        let device = if let Self::Device(kind, active) = self {
+            Some(bsn! { template(move |_| Ok(kind)) template(move |_| Ok(crate::Active(active))) })
+        } else {
+            None
+        };
+        let appearance = self.image().filter(|_| device.is_none()).map(|image| {
             bsn! {
                 template(move |_| Ok(Appearance(Source::Image(image))))
             }
         });
         let order = match self {
             Self::Static(_, order) | Self::Interactive(_, order) => order,
+            Self::Device(kind, _) => kind.order(),
             Self::Trigger => RenderOrder::default(),
         };
         let background = matches!(self, Self::Static(..)).then(|| bsn! {StaticLayer});
-        let action = matches!(self, Self::Interactive(..)).then(|| bsn! {InteractiveLayer});
+        let action = matches!(self, Self::Interactive(..) | Self::Device(..))
+            .then(|| bsn! {InteractiveLayer});
         let trigger = matches!(self, Self::Trigger).then(|| bsn! {EventLayer});
-        bsn! { Name(name) @{background} @{action} @{trigger} template(move |_|Ok(order)) @{appearance} }
+        bsn! { Name(name) @{background} @{action} @{trigger} template(move |_|Ok(order)) @{appearance} @{device} }
     }
 }
 
