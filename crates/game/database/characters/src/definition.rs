@@ -3,12 +3,10 @@ use bevy::prelude::*;
 use mota_animation::HeroWalk;
 use mota_animation::Source;
 use mota_appearance::{Appearance, RenderOrder, SpriteSize};
-use mota_atlas::HERO_ATLAS;
 use mota_attributes::{Attack, Defense, Experience, Gold, Health, Level, Shield};
 use mota_image::ImageInfo;
-use mota_image::characters::HERO;
 use mota_object::InteractiveLayer;
-use mota_object::{DatabaseObject, ObjectDefinition};
+use mota_object::ObjectDefinition;
 use std::num::NonZeroU32;
 
 /// 角色在地图上的朝向。
@@ -38,8 +36,6 @@ pub enum Facing {
 }
 
 impl mota_object::PlacementMarker for Facing {}
-
-const DEFAULT_STEP: StepDuration = StepDuration(NonZeroU32::new(125).unwrap());
 
 /// 每走一格所需的毫秒数。
 #[derive(Component, Clone, Copy, Reflect)]
@@ -88,30 +84,6 @@ impl CharacterDefinition {
     }
 }
 
-/// 勇士的行走动画与每格耗时共用同一参数。
-pub static HERO_WALK: HeroWalk = mota_animation::hero_walk(
-    HERO_ATLAS,
-    [
-        "勇士向下行走",
-        "勇士向左行走",
-        "勇士向右行走",
-        "勇士向上行走",
-    ],
-    DEFAULT_STEP.0.get(),
-);
-
-/// 女子的四向行走动画。
-pub static MAIDEN_WALK: HeroWalk = mota_animation::hero_walk(
-    mota_atlas::MAIDEN_ATLAS,
-    [
-        "女子向下行走",
-        "女子向左行走",
-        "女子向右行走",
-        "女子向上行走",
-    ],
-    DEFAULT_STEP.0.get(),
-);
-
 /// 升一级所需的累计经验与该级的固定奖励。
 pub struct LevelUp {
     /// 累计经验门槛。
@@ -133,7 +105,7 @@ pub struct CharacterDefinition {
     pub name: &'static str,
     /// 正面图片。
     pub image: ImageInfo,
-    walk: &'static HeroWalk,
+    pub(super) walk: &'static HeroWalk,
     /// 每格耗时。
     pub duration: StepDuration,
     /// 初始等级。
@@ -201,73 +173,3 @@ impl ObjectDefinition for CharacterDefinition {
 pub struct Hero;
 
 impl mota_object::PlacementMarker for Hero {}
-
-/// 勇士的初始角色定义。
-#[derive(Component, Default, Clone, Copy, Reflect)]
-#[reflect(Component)]
-pub struct Warrior;
-
-impl DatabaseObject for Warrior {
-    type Definition = CharacterDefinition;
-    const DEFINITION: CharacterDefinition = CharacterDefinition {
-        name: "勇士",
-        image: HERO,
-        walk: &HERO_WALK,
-        duration: DEFAULT_STEP,
-        level: Level(1),
-        skills: crate::SkillSet {
-            active: &[crate::ActiveSkill::DoubleSlash, crate::ActiveSkill::Barrier],
-            passive: &[crate::PassiveSkill::Ward],
-            initial: 5,
-            capacity: 5,
-            recovery: 1,
-        },
-        level_ups: &[
-            LevelUp {
-                required: Experience(10),
-                health: Health(0),
-                attack: Attack(2),
-                defense: Defense(0),
-                shield: Shield(0),
-            },
-            LevelUp {
-                required: Experience(25),
-                health: Health(0),
-                attack: Attack(0),
-                defense: Defense(3),
-                shield: Shield(0),
-            },
-        ],
-        health: Health(100),
-        attack: Attack(10),
-        defense: Defense(0),
-        shield: Shield(0),
-        experience: Experience(0),
-        gold: Gold(0),
-    };
-}
-
-/// 在塔中与勇士同行的女子。
-#[derive(Component, Default, Clone, Copy, Reflect)]
-#[reflect(Component)]
-pub struct Maiden;
-
-impl DatabaseObject for Maiden {
-    type Definition = CharacterDefinition;
-    const DEFINITION: CharacterDefinition = CharacterDefinition {
-        name: "女子",
-        image: mota_image::characters::MAIDEN,
-        walk: &MAIDEN_WALK,
-        health: Health(80),
-        attack: Attack(12),
-        defense: Defense(2),
-        skills: crate::SkillSet {
-            active: &[crate::ActiveSkill::Barrier],
-            passive: &[],
-            initial: 3,
-            capacity: 3,
-            recovery: 1,
-        },
-        ..Warrior::DEFINITION
-    };
-}

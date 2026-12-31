@@ -9,6 +9,9 @@ pub use skills::*;
 mod definition;
 pub use definition::*;
 
+mod roster;
+pub use roster::*;
+
 mod party;
 pub use party::*;
 

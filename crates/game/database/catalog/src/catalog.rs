@@ -1,7 +1,7 @@
 use crate::animations::ANIMATIONS;
 use mota_animation::Animation;
 use mota_atlas::{ATLASES, AtlasInfo};
-use mota_characters::{CharacterDefinition, Maiden, Warrior};
+use mota_characters::{CharacterDefinition, characters, walk_animations};
 use mota_items::*;
 use mota_monsters::*;
 use mota_object::DatabaseObject;
@@ -100,15 +100,14 @@ pub fn database() -> Database {
                 .chain(Treasure::definitions())
                 .chain([Teleporter::DEFINITION]),
         )),
-        Section::Character(
-            Category::new("角色", [])
-                .object::<Warrior>()
-                .object::<Maiden>(),
-        ),
+        Section::Character(Category::new("角色", characters())),
         Section::Npc(Category::new("剧情人物", []).object::<mota_characters::Guard>()),
         Section::Shop(Category::new("商店", []).object::<GoldShop>()),
         Section::Merchant(Category::new("物品商店", []).object::<RedMerchant>()),
         Section::Atlas(Category::new("图集", ATLASES.iter().copied())),
-        Section::Animation(Category::new("动画", ANIMATIONS.iter().copied())),
+        Section::Animation(Category::new(
+            "动画",
+            ANIMATIONS.iter().copied().chain(walk_animations()),
+        )),
     ]
 }

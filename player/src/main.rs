@@ -128,6 +128,7 @@ fn run() -> Result<AppExit> {
         use mota_travel::PendingTravel;
 
         // 开发时通过 BRP 观察本局状态，并按实例句柄发起地图交互。
+        mota_characters::register_characters(&mut app);
         app.register_type::<player_config::PlayerConfig>()
             .register_type::<mota_game_audio::BackgroundMusic>()
             .register_type::<mota_characters::Facing>()
@@ -139,8 +140,6 @@ fn run() -> Result<AppExit> {
             .register_type::<mota_map_render::SpriteOffset>()
             .register_type::<mota_characters::Hero>()
             .register_type::<mota_characters::Joined>()
-            .register_type::<mota_characters::Warrior>()
-            .register_type::<mota_characters::Maiden>()
             .register_type::<mota_monsters::Monster>()
             .register_type::<mota_shops::GoldShop>()
             .register_type::<ShopPurchases>()
