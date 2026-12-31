@@ -4,7 +4,6 @@ use bevy::{
     prelude::*,
     scene::{ResolveContext, ResolveSceneError, ResolvedScene},
 };
-use mota_image::LoadedImages;
 
 impl Scene for AtlasFrame {
     fn resolve(
@@ -18,14 +17,10 @@ impl Scene for AtlasFrame {
 }
 
 impl AtlasFrame {
-    /// 用已加载的原图和布局创建精灵，供静态外观和动画帧共用。
+    /// 用原图和已验证的布局创建精灵，供静态外观和动画帧共用。
     pub fn sprite(self, world: &World) -> Result<Sprite> {
         let Self { atlas, index } = self;
-        let path = atlas.image.image.path;
-        let image = world
-            .resource::<LoadedImages>()
-            .image(atlas.image)
-            .ok_or_else(|| format!("图集原图未加载：{path}，帧索引 {index}"))?;
+        let path = atlas.image.path;
         let layout = world.resource::<Layouts>().get(atlas).ok_or_else(|| {
             format!(
                 "图集 {path} 缺少有效布局 {:?}，帧索引 {index}",
@@ -37,7 +32,7 @@ impl AtlasFrame {
             return Err(format!("图集 {path} 只有 {count} 帧，无法显示索引 {index}").into());
         }
         Ok(Sprite::from_atlas_image(
-            image.clone(),
+            atlas.image.load(world.resource::<AssetServer>()),
             TextureAtlas {
                 layout: layout.clone(),
                 index,

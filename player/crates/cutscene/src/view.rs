@@ -6,7 +6,6 @@ use bevy::{
     text::FontSize,
 };
 use mota_cutscene::{Content, Scenery, Stage, progress};
-use mota_image::LoadedImages;
 use player_window::GameCanvas;
 
 #[derive(Component)]
@@ -40,7 +39,7 @@ pub(super) fn display(
     mut state: Local<Display>,
     mut images: ResMut<Assets<Image>>,
     canvas: Res<GameCanvas>,
-    loaded: Res<LoadedImages>,
+    server: Res<AssetServer>,
     hero: Query<&mota_grid::GridPosition, With<mota_characters::Hero>>,
     camera: Single<&Transform, With<player_map_scene::MapCamera>>,
     cell: Res<mota_map_render::CellSize>,
@@ -117,10 +116,7 @@ pub(super) fn display(
                     )
                 }
                 Content::Picture(info) => {
-                    let handle = loaded
-                        .image(info)
-                        .ok_or_else(|| format!("找不到过场图片「{}」", info.name))?;
-                    node.insert(ImageNode::new(handle.clone()));
+                    node.insert(ImageNode::new(info.load(&server)));
                     None
                 }
             };

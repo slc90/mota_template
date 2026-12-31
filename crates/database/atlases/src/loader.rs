@@ -1,9 +1,8 @@
 use crate::{AtlasInfo, AtlasLayout};
 use bevy::prelude::*;
-use mota_image::{LoadImages, LoadedImages};
 use std::collections::HashMap;
 
-/// 注册工程数据库提供的布局，放在图片加载之后、场景创建之前。
+/// 注册工程数据库提供的布局，在场景创建前读取图集尺寸。
 pub struct AtlasPlugin(pub &'static [AtlasInfo]);
 
 /// 在 Startup 中创建使用图集的场景时，排在此集合之后。
@@ -15,7 +14,7 @@ pub(crate) struct Layouts(HashMap<(&'static str, AtlasLayout), Handle<TextureAtl
 
 impl Layouts {
     pub fn get(&self, atlas: AtlasInfo) -> Option<&Handle<TextureAtlasLayout>> {
-        self.0.get(&(atlas.image.image.path, atlas.layout))
+        self.0.get(&(atlas.image.path, atlas.layout))
     }
 }
 
@@ -26,34 +25,32 @@ impl Plugin for AtlasPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Catalog(self.0))
             .init_resource::<Layouts>()
-            .add_systems(Startup, prepare.in_set(LoadAtlases).after(LoadImages));
+            .add_systems(Startup, prepare.in_set(LoadAtlases));
     }
 }
 
 fn prepare(
     catalog: Res<Catalog>,
-    loaded: Res<LoadedImages>,
-    images: Res<Assets<Image>>,
     mut assets: ResMut<Assets<TextureAtlasLayout>>,
     mut layouts: ResMut<Layouts>,
 ) {
     for &atlas in catalog.0 {
-        let path = atlas.image.image.path;
+        let path = atlas.image.path;
         let grid = atlas.layout;
-        let Some(image) = loaded
-            .image(atlas.image)
-            .and_then(|handle| images.get(handle))
-        else {
-            tracing::error!(asset_id = path, ?grid, "图集原图未加载");
-            continue;
+        let size = match atlas.image.dimensions() {
+            Ok(size) => size,
+            Err(error) => {
+                tracing::error!(asset_id = path, %error, "无法读取图集尺寸");
+                continue;
+            }
         };
         let fits = |size: u32, count: u32, limit: u32| {
             size.checked_mul(count).is_some_and(|n| n > 0 && n <= limit)
         };
-        if !fits(grid.frame_width, grid.columns, image.width())
-            || !fits(grid.frame_height, grid.rows, image.height())
+        if !fits(grid.frame_width, grid.columns, size.x)
+            || !fits(grid.frame_height, grid.rows, size.y)
         {
-            tracing::error!(asset_id = path, ?grid, size = ?image.size(), "图集切分为空或超出原图");
+            tracing::error!(asset_id = path, ?grid, ?size, "图集切分为空或超出原图");
             continue;
         }
         layouts.0.entry((path, grid)).or_insert_with(|| {
@@ -64,7 +61,7 @@ fn prepare(
                 None,
                 None,
             );
-            layout.size = image.size();
+            layout.size = size;
             assets.add(layout)
         });
     }

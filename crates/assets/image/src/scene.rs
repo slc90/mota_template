@@ -1,4 +1,4 @@
-use crate::{ImageInfo, LoadedImages};
+use crate::ImageInfo;
 use bevy::{
     ecs::template::template,
     prelude::*,
@@ -12,13 +12,8 @@ impl Scene for ImageInfo {
         scene: &mut ResolvedScene,
     ) -> Result<(), ResolveSceneError> {
         let sprite = template(move |context| {
-            let image = context
-                .entity
-                .world()
-                .resource::<LoadedImages>()
-                .image(self)
-                .ok_or_else(|| format!("图片未加载：{}", self.image.path))?;
-            Ok(Sprite::from_image(image.clone()))
+            let image = self.load(context.entity.world().resource::<AssetServer>());
+            Ok(Sprite::from_image(image))
         });
         bsn! { ~{sprite} }.resolve(context, scene)
     }

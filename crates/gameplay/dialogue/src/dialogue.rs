@@ -78,7 +78,7 @@ impl Describe for Say {
 }
 
 impl<M: Sourced> Action<M> for Say {
-    fn voice(&self) -> Option<mota_audio::EmbeddedAudio> {
+    fn voice(&self) -> Option<mota_audio::AudioClip> {
         self.voice.map(|v| v.clip().audio)
     }
 

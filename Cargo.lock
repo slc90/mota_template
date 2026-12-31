@@ -3895,6 +3895,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "mota_asset_files"
+version = "0.1.0"
+
+[[package]]
 name = "mota_atlas"
 version = "0.1.0"
 dependencies = [
@@ -3917,7 +3921,10 @@ name = "mota_audio"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_asset_files",
  "mota_group",
+ "rodio",
+ "tracing",
 ]
 
 [[package]]
@@ -4161,8 +4168,9 @@ name = "mota_image"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "image",
+ "mota_asset_files",
  "mota_group",
- "tracing",
 ]
 
 [[package]]
@@ -4235,7 +4243,6 @@ dependencies = [
  "mota_animation",
  "mota_appearance",
  "mota_grid",
- "mota_image",
  "tracing",
 ]
 
@@ -5251,6 +5258,7 @@ dependencies = [
  "mota_audio",
  "mota_cutscene",
  "mota_game_audio",
+ "mota_sounds",
  "mota_voices",
  "player_config",
  "player_lifecycle",
@@ -5299,7 +5307,6 @@ dependencies = [
  "mota_dialogue",
  "mota_event",
  "mota_grid",
- "mota_image",
  "mota_map_render",
  "player_keyboard",
  "player_lifecycle",
@@ -5313,7 +5320,6 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "mota_dialogue",
- "mota_image",
  "mota_map_index",
  "player_audio",
  "player_keyboard",
@@ -5504,7 +5510,6 @@ dependencies = [
  "mota_dialogue",
  "mota_game_world",
  "mota_grid",
- "mota_image",
  "mota_map_index",
  "mota_map_render",
  "mota_movement",
@@ -5539,7 +5544,6 @@ dependencies = [
  "mota_characters",
  "mota_control",
  "mota_game_world",
- "mota_image",
  "mota_inventory",
  "mota_map_index",
  "mota_shop_rules",

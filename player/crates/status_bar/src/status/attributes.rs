@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use mota_image::{LoadedImages, items::YELLOW_KEY};
+use mota_image::items::YELLOW_KEY;
 
 const VALUE: Color = Color::srgb_u8(255, 247, 221);
 const WEAKENED: Color = Color::srgb_u8(255, 91, 91);
@@ -9,7 +9,7 @@ pub(super) fn spawn(
     bar: Entity,
     values: &super::Values,
     (energy, capacity): (u32, u32),
-    images: &LoadedImages,
+    images: &AssetServer,
 ) -> Result {
     let effective = if values.weakness.is_some() {
         WEAKENED
@@ -38,12 +38,12 @@ pub(super) fn spawn(
         format!("{energy}/{capacity}"),
         Color::srgb_u8(113, 224, 255),
     ));
-    let key = images.image(YELLOW_KEY).ok_or("状态栏黄钥匙图片未加载")?;
+    let key = YELLOW_KEY.load(images);
     commands.spawn(row(
         bar,
         (
             Pickable::IGNORE,
-            ImageNode::new(key.clone()),
+            ImageNode::new(key),
             Node {
                 width: px(44),
                 height: px(44),

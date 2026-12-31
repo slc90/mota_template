@@ -1,9 +1,9 @@
 use crate::input::Reading;
 use bevy::{prelude::*, text::FontSize};
 use mota_dialogue::{DialogueQueue, Journal, Side};
-use mota_image::LoadedImages;
 use player_lifecycle::Screen;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
+use std::collections::HashMap;
 
 #[derive(Component)]
 pub(super) struct DialogueBox;
@@ -25,11 +25,12 @@ pub(super) fn sync(
     book: Res<Journal>,
     reading: Res<Reading>,
     screen: Res<Screen>,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
     canvas: Res<GameCanvas>,
     panels: Query<Entity, With<DialogueBox>>,
     mut commands: Commands,
     mut previous: Local<bool>,
+    mut portraits: Local<HashMap<&'static str, Handle<Image>>>,
 ) {
     if !queue.is_changed() && *previous == reading.automatic {
         return;
@@ -39,8 +40,18 @@ pub(super) fn sync(
         commands.entity(panel).despawn();
     }
     let Some(prompt) = queue.pending.front() else {
+        portraits.clear();
         return;
     };
+    // 显示当前台词时预取下一句的立绘。对话结束后一起释放。
+    if let Some(next) = queue.pending.get(1)
+        && let Some(speaker) = next.line(&book).speaker
+        && let Some((info, _)) = speaker.profile().portrait
+    {
+        portraits
+            .entry(info.path)
+            .or_insert_with(|| info.load(&images));
+    }
     let line = prompt.line(&book);
     let gold = Color::srgb_u8(255, 214, 129);
     let ink = Color::srgb_u8(245, 246, 255);
@@ -73,9 +84,7 @@ pub(super) fn sync(
             ChildOf(panel),
             label(profile.name, 26., Color::srgb_u8(r, g, b)),
         ));
-        if let Some((portrait, side)) = profile.portrait
-            && let Some(image) = images.image(portrait)
-        {
+        if let Some((portrait, side)) = profile.portrait {
             let mut node = Node {
                 position_type: PositionType::Absolute,
                 width: px(304),
@@ -92,7 +101,12 @@ pub(super) fn sync(
                 Name::new(portrait.name),
                 Pickable::IGNORE,
                 node,
-                ImageNode::new(image.clone()),
+                ImageNode::new(
+                    portraits
+                        .entry(portrait.path)
+                        .or_insert_with(|| portrait.load(&images))
+                        .clone(),
+                ),
             ));
         }
     }

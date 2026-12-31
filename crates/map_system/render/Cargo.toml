@@ -11,6 +11,5 @@ workspace = true
 mota_animation = { path = "../../database/animations" }
 mota_appearance = { path = "../../database/appearance" }
 mota_grid = { path = "../../grid" }
-mota_image = { path = "../../assets/image" }
 bevy.workspace = true
 tracing = "0.1"

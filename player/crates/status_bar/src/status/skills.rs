@@ -1,6 +1,6 @@
 use bevy::{prelude::*, text::FontSize};
 use mota_battle::BattleSkills;
-use mota_image::{ImageInfo, LoadedImages};
+use mota_image::ImageInfo;
 
 const GOLD: Color = Color::srgb_u8(255, 214, 129);
 const CYAN: Color = Color::srgb_u8(113, 224, 255);
@@ -8,7 +8,7 @@ const CYAN: Color = Color::srgb_u8(113, 224, 255);
 pub(super) fn spawn(
     commands: &mut Commands,
     bar: Entity,
-    images: &LoadedImages,
+    images: &AssetServer,
     skills: &BattleSkills,
 ) -> Result {
     commands.spawn((
@@ -56,7 +56,7 @@ pub(super) fn spawn(
 fn cell(
     commands: &mut Commands,
     grid: Entity,
-    images: &LoadedImages,
+    images: &AssetServer,
     icon: ImageInfo,
     shortcut: Option<(usize, u32)>,
     enabled: bool,
@@ -87,7 +87,7 @@ fn cell(
     commands.spawn((
         ChildOf(tile),
         Pickable::IGNORE,
-        ImageNode::new(images.image(icon).ok_or("技能图标未加载")?.clone()),
+        ImageNode::new(icon.load(images)),
         Node {
             width: px(48),
             height: px(48),

@@ -1,6 +1,6 @@
 use crate::{audio_list as list, player};
 use bevy::prelude::*;
-use mota_audio::{LoadedAudio, MusicGroup, MusicInfo};
+use mota_audio::{MusicGroup, MusicInfo};
 use std::time::Duration;
 use viewer_widgets as ui;
 
@@ -13,7 +13,7 @@ pub(super) struct Page;
 #[derive(Component)]
 pub(super) struct Track {
     pub info: MusicInfo,
-    pub audio: Option<LoadedAudio>,
+    pub duration: Option<Duration>,
 }
 
 pub(super) fn page() -> impl Scene {
@@ -51,25 +51,17 @@ pub(super) fn populate(world: &mut World, group: MusicGroup) -> Result {
         header,
         "文件大小",
         &group,
-        |info| info.audio,
-        |c, parent, info, audio| {
-            let duration = audio.as_ref().and_then(|a| a.duration);
+        |c, parent, info| {
             let row = ui::button(c, parent, format!("Track({})", info.name), Color::NONE);
-            list::cells(
-                c,
-                row,
-                info.name,
-                info.audio,
-                duration.map(time).unwrap_or_else(|| "—".into()),
-            );
-            let kb = info.audio.bytes.len() as f64 / 1024.;
-            let size = if kb >= 1024. {
-                format!("{:.2} MB", kb / 1024.)
-            } else {
-                format!("{kb:.1} KB")
-            };
-            list::cell(c, row, size, 120., ui::MUTED);
-            c.entity(row).insert(Track { info, audio }).observe(select);
+            let time = list::cells(c, row, info.name, info.path);
+            let size = list::cell(c, row, "—", 120., ui::MUTED);
+            c.entity(time).insert(list::Pending::Music { row, size });
+            c.entity(row)
+                .insert(Track {
+                    info,
+                    duration: None,
+                })
+                .observe(select);
             first.get_or_insert(row);
         },
     );

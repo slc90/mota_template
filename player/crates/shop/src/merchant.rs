@@ -2,7 +2,6 @@ use crate::shop::{GOLD, INK, label};
 use bevy::prelude::*;
 use mota_attributes::Gold;
 use mota_characters::Hero;
-use mota_image::LoadedImages;
 use mota_inventory::Inventory;
 use mota_shop_rules::{Quote, Side, TradeVisit};
 use mota_shops::Merchant;
@@ -19,7 +18,7 @@ pub(super) fn sync(
     hero: Option<Single<(Ref<TradeVisit>, Ref<Inventory>, Ref<Gold>), With<Hero>>>,
     merchants: Query<&Merchant>,
     panels: Query<Entity, With<MerchantPanel>>,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
     canvas: Res<GameCanvas>,
     mut commands: Commands,
 ) -> Result {
@@ -96,7 +95,7 @@ pub(super) fn sync(
             Color::WHITE
         };
         let item = quote.goods.item.image;
-        let icon = images.image(item).ok_or("商品图标未加载")?.clone();
+        let icon = item.load(&images);
         let count = quote
             .count
             .map_or_else(|| "—".to_owned(), |n| n.to_string());
@@ -156,17 +155,12 @@ fn header(
     commands: &mut Commands,
     panel: Entity,
     shop: &Merchant,
-    images: &LoadedImages,
+    images: &AssetServer,
     gold: u32,
     visit: &TradeVisit,
 ) -> Result {
     let frame = shop.appearance;
-    let mut portrait = ImageNode::new(
-        images
-            .image(frame.atlas.image)
-            .ok_or("商人图片未加载")?
-            .clone(),
-    );
+    let mut portrait = ImageNode::new(frame.atlas.image.load(images));
     portrait.rect = Some(frame.region().ok_or("商人图集帧无效")?.as_rect());
     commands.spawn((
         ChildOf(panel),

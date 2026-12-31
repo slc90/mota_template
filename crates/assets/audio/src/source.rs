@@ -1,30 +1,36 @@
-use crate::EmbeddedAudio;
+use crate::AudioClip;
 use bevy::{audio::Source, prelude::*};
-use std::{io::Cursor, time::Duration};
+use rodio::Decoder;
+use std::{
+    fs::{self, File},
+    io::Cursor,
+    time::Duration,
+};
 
-/// 同一音频文件在目录和播放实体中共用的资源。
-#[derive(Clone)]
-pub struct LoadedAudio {
-    /// 交给 Bevy 音频播放器的资源句柄。
-    pub source: Handle<AudioSource>,
-    /// 解码器报告的总时长。部分格式可能无法确定时长。
-    pub duration: Option<Duration>,
-}
+impl AudioClip {
+    /// 只探测时长，浏览列表时不保留音源或文件句柄。
+    pub fn duration(self) -> Result<Option<Duration>> {
+        if let Some(synth) = self.synthesis {
+            return Ok(Some(synth.duration));
+        }
+        let file = File::open(mota_asset_files::root()?.join(self.path))?;
+        Ok(Decoder::try_from(file)?.total_duration())
+    }
 
-impl EmbeddedAudio {
-    /// 先检查嵌入的音频，再将可解码的文件注册为 Bevy 资源。
-    pub fn load(self, assets: &mut Assets<AudioSource>) -> Result<LoadedAudio> {
-        let source = AudioSource {
-            bytes: self.bytes.into(),
+    /// 读取短音频并检查能否解码，生命周期由播放实体或音效缓存决定。
+    pub fn load(self, assets: &mut Assets<AudioSource>) -> Result<Handle<AudioSource>> {
+        let bytes = match self.synthesis {
+            Some(synth) => (synth.generate)(synth.duration),
+            None => fs::read(mota_asset_files::root()?.join(self.path))?,
         };
-        // AudioSource::decoder 遇到无效文件会 panic。用同一解码器的可失败入口探测时长。
-        let decoder = <AudioSource as Decodable>::Decoder::builder()
-            .with_byte_len(self.bytes.len() as u64)
+        let source = AudioSource {
+            bytes: bytes.into(),
+        };
+        // Bevy 的 AudioSource::decoder 遇到无效数据会 panic，先使用可失败的入口。
+        Decoder::builder()
+            .with_byte_len(source.bytes.len() as u64)
             .with_data(Cursor::new(source.clone()))
             .build()?;
-        Ok(LoadedAudio {
-            source: assets.add(source),
-            duration: decoder.total_duration(),
-        })
+        Ok(assets.add(source))
     }
 }

@@ -22,7 +22,7 @@ impl Voice {
             ($name:literal, $path:literal) => {
                 SoundInfo {
                     name: $name,
-                    audio: mota_audio::embed_audio!(root = "../../../assets/voices", $path),
+                    audio: mota_audio::AudioClip::file(concat!("voices/", $path)),
                 }
             };
         }

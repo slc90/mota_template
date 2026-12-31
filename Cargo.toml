@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/assets/audio",
+  "crates/assets/files",
   "crates/assets/image",
   "crates/assets/music",
   "crates/assets/sounds",

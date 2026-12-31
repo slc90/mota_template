@@ -10,7 +10,6 @@ workspace = true
 [dependencies]
 mota_attributes = { path = "../../../crates/database/attributes" }
 mota_game_world = { path = "../../../crates/game_world" }
-mota_image = { path = "../../../crates/assets/image" }
 mota_inventory = { path = "../../../crates/gameplay/inventory" }
 mota_characters = { path = "../../../crates/database/characters" }
 mota_control = { path = "../../../crates/gameplay/control" }

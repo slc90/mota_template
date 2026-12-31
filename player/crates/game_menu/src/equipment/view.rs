@@ -5,7 +5,6 @@ use crate::{
 use bevy::prelude::*;
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_characters::Hero;
-use mota_image::LoadedImages;
 use mota_inventory::{EffectiveStats, Equipped, Gear, GearChange, Inventory, Slot};
 use player_lifecycle::{GameMenuChoice, Screen};
 
@@ -15,7 +14,7 @@ pub(crate) fn show(
     theme: Res<WidgetryTheme>,
     panel: Query<Entity, With<RightPanel>>,
     hero: Query<EntityRef, With<Hero>>,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
 ) -> Result {
     if !screen.is_changed() && !theme.is_changed() {
         return Ok(());
@@ -114,7 +113,7 @@ pub(crate) fn show(
 fn item(
     commands: &mut Commands,
     line: Entity,
-    images: &LoadedImages,
+    images: &AssetServer,
     gear: Option<Gear>,
     empty: &str,
     color: Color,
@@ -129,9 +128,7 @@ fn item(
     ));
     let name = if let Some(gear) = gear {
         let info = gear.image();
-        icon.insert(ImageNode::new(
-            images.image(info).ok_or("装备图片未加载")?.clone(),
-        ));
+        icon.insert(ImageNode::new(info.load(images)));
         info.name
     } else {
         empty

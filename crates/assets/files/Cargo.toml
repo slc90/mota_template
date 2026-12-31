@@ -1,0 +1,8 @@
+[package]
+name = "mota_asset_files"
+publish = false
+version.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true

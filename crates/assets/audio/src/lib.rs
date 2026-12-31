@@ -2,6 +2,7 @@
 
 mod catalog;
 mod source;
+mod stream;
 
 pub use catalog::*;
-pub use source::LoadedAudio;
+pub use stream::MusicStream;

@@ -35,7 +35,7 @@ pub struct Node {
     /// 显示名称。
     pub title: String,
     /// 发言节点附带的语音。
-    pub voice: Option<mota_audio::EmbeddedAudio>,
+    pub voice: Option<mota_audio::AudioClip>,
     /// 节点语义。
     pub kind: Kind,
     /// 直接前驱。

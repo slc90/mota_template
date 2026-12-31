@@ -1,5 +1,6 @@
 //! 魔塔工程查看器的启动入口，负责加载配置和装配插件。
 
+mod check_assets;
 mod workspace;
 
 use bevy::{log::LogPlugin, prelude::*};
@@ -12,6 +13,12 @@ use std::process::ExitCode;
 use viewer_config::ViewerConfig;
 
 fn main() -> ExitCode {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--check-assets")
+    {
+        return check_assets::check();
+    }
     match run() {
         Ok(AppExit::Success) => ExitCode::SUCCESS,
         Ok(AppExit::Error(code)) => ExitCode::from(code.get()),
@@ -47,6 +54,7 @@ fn run() -> Result<AppExit> {
                 .build()
                 .disable::<LogPlugin>()
                 .set(viewer_window::renderer()?)
+                .set(mota_image::asset_plugin()?)
                 .set(viewer_window::primary()),
         );
     mota_map_render::prepare_sprite_shader(app.world())?;
@@ -63,18 +71,17 @@ fn run() -> Result<AppExit> {
         brp_render_port = config.brp_render_port,
         "已加载 Viewer 配置"
     );
-    app.add_plugins((
-        bevy_widgetry::window::WidgetryWindowPlugin,
-        mota_image::ImagePlugin,
-        mota_image::ProjectImagePlugin,
-        mota_atlas::ProjectAtlasPlugin,
-        viewer_map_view::MapViewPlugin,
-        viewer_event_view::EventViewPlugin,
-        viewer_asset_view::AssetViewPlugin,
-        viewer_database_view::DatabaseViewPlugin,
-    ))
-    .add_plugins(workspace::install)
-    .add_systems(PostStartup, open_viewer);
+    app.insert_resource(mota_image::pictures())
+        .add_plugins((
+            bevy_widgetry::window::WidgetryWindowPlugin,
+            mota_atlas::ProjectAtlasPlugin,
+            viewer_map_view::MapViewPlugin,
+            viewer_event_view::EventViewPlugin,
+            viewer_asset_view::AssetViewPlugin,
+            viewer_database_view::DatabaseViewPlugin,
+        ))
+        .add_plugins(workspace::install)
+        .add_systems(PostStartup, open_viewer);
     let exit = app.run();
     // 等待后台日志写入完成，让写入失败也能反映到进程退出状态。
     guard.finish()?;

@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 use mota_animation::{Layer, Playback, Source};
-use mota_image::LoadedImages;
 use viewer_widgets as ui;
 
 struct Picture {
@@ -9,7 +8,7 @@ struct Picture {
     size: Vec2,
 }
 
-fn resolve(layer: &Layer, loaded: &LoadedImages, images: &Assets<Image>) -> Option<Picture> {
+fn resolve(layer: &Layer, server: &AssetServer) -> Option<Picture> {
     let (info, rect) = match layer.source {
         Source::Image(info) => (info, None),
         Source::Atlas(frame) => {
@@ -23,16 +22,15 @@ fn resolve(layer: &Layer, loaded: &LoadedImages, images: &Assets<Image>) -> Opti
             )
         }
     };
-    let handle = loaded.image(info)?;
-    let image = images.get(handle)?;
-    let size = layer.size.map_or_else(
-        || rect.map_or_else(|| image.size().as_vec2(), |rect| rect.size()),
-        |size| size.as_vec2(),
-    );
+    let size = match (layer.size, rect) {
+        (Some(size), _) => size.as_vec2(),
+        (_, Some(rect)) => rect.size(),
+        _ => info.dimensions().ok()?.as_vec2(),
+    };
     let offset = layer.offset.as_vec2() * Vec2::new(1., -1.);
     Some(Picture {
         image: ImageNode {
-            image: handle.clone(),
+            image: info.load(server),
             color: Color::WHITE.with_alpha(f32::from(layer.opacity) / 255.),
             rect,
             ..default()
@@ -47,17 +45,11 @@ pub(super) fn mount(
     c: &mut Commands,
     parent: Entity,
     playback: &Playback,
-    loaded: &LoadedImages,
-    images: &Assets<Image>,
+    server: &AssetServer,
 ) -> Option<Vec<Entity>> {
     let mut frames: Vec<Vec<Picture>> = playback
         .frames()
-        .map(|(_, layers)| {
-            layers
-                .iter()
-                .map(|layer| resolve(layer, loaded, images))
-                .collect()
-        })
+        .map(|(_, layers)| layers.iter().map(|layer| resolve(layer, server)).collect())
         .collect::<Option<_>>()?;
     // 地图精灵以底边中点对齐。各帧共用基准线，改变高度时保留脚下的落点。
     let height = frames.iter().flatten().map(|p| p.size.y).fold(0., f32::max);

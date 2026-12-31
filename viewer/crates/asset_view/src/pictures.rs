@@ -8,7 +8,7 @@ use bevy_widgetry::{
     },
 };
 use mota_group::GroupEntry;
-use mota_image::{ImageGroup, ImageInfo, LoadedImages};
+use mota_image::{ImageGroup, ImageInfo};
 use std::path::Path;
 use viewer_widgets as ui;
 
@@ -160,32 +160,28 @@ fn refresh(
     header: Single<Entity, With<Info>>,
     canvas: Single<Ref<ComputedNode>, With<Canvas>>,
     original: Single<(&mut Node, &mut ImageNode), With<Original>>,
-    loaded: Res<LoadedImages>,
+    server: Res<AssetServer>,
+    mut pending: Local<bool>,
     images: Res<Assets<Image>>,
 ) {
-    if !selected.is_changed() && !canvas.is_changed() {
+    if !selected.is_changed() && !canvas.is_changed() && !*pending {
         return;
     }
     let (mut node, mut picture) = original.into_inner();
-    if selected.is_changed() {
-        c.entity(*header).despawn_children();
-        node.display = Display::None;
+    if selected.is_changed() || *pending {
         let Some(Item::Picture(info)) = selected.0.and_then(|id| items.get(id).ok()) else {
+            c.entity(*header).despawn_children();
             ui::text(&mut c, *header, "暂无图片", 16., ui::MUTED);
             return;
         };
-        ui::text(&mut c, *header, info.name, 18., ui::INK);
-        let file = info.image;
-        let format = Path::new(file.path)
-            .extension()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_uppercase();
-        let handle = loaded.image(*info);
-        if let Some(handle) = handle
-            && let Some(image) = images.get(handle)
-        {
-            picture.image = handle.clone();
+        if selected.is_changed() {
+            node.display = Display::None;
+            picture.image = info.load(&server);
+            c.entity(*header).despawn_children();
+            ui::text(&mut c, *header, info.name, 18., ui::INK);
+            *pending = true;
+        }
+        if let Some(image) = images.get(&picture.image) {
             node.display = Display::Flex;
             ui::text(
                 &mut c,
@@ -194,17 +190,30 @@ fn refresh(
                 15.,
                 ui::BLUE,
             );
-        } else {
+        } else if matches!(
+            server.load_state(picture.image.id()),
+            bevy::asset::LoadState::Failed(_)
+        ) {
             ui::text(&mut c, *header, "无法加载图片", 15., ui::MUTED);
+        } else {
+            return;
         }
+        *pending = false;
+        let format = Path::new(info.path)
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_uppercase();
         ui::text(&mut c, *header, format, 15., ui::MUTED);
-        ui::text(
-            &mut c,
-            *header,
-            format!("{:.1} KB", file.bytes.len() as f64 / 1024.),
-            15.,
-            ui::MUTED,
-        );
+        if let Ok(meta) = info.file().and_then(std::fs::metadata) {
+            ui::text(
+                &mut c,
+                *header,
+                format!("{:.1} KB", meta.len() as f64 / 1024.),
+                15.,
+                ui::MUTED,
+            );
+        }
     }
     if node.display == Display::None || canvas.size().min_element() <= 0. {
         return;

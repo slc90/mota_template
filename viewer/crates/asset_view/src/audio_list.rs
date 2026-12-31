@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 use bevy_widgetry::scroll_area::WidgetryScrollArea;
-use mota_audio::{EmbeddedAudio, LoadedAudio};
 use mota_group::{Group, GroupEntry};
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 use viewer_widgets as ui;
 
 pub(super) fn list<M: Component + Default>() -> impl Scene {
@@ -23,7 +22,7 @@ pub(super) fn cell(
     label: impl Into<String>,
     width: f32,
     color: Color,
-) {
+) -> Entity {
     let id = ui::text(c, row, label, 16., color);
     c.entity(id).insert(if width == 0. {
         Node {
@@ -39,6 +38,7 @@ pub(super) fn cell(
             ..default()
         }
     });
+    id
 }
 
 fn header(c: &mut Commands, parent: Entity, last: &str) {
@@ -59,39 +59,17 @@ fn header(c: &mut Commands, parent: Entity, last: &str) {
     }
 }
 
-// 每个类别单独缓存，音乐和音效可以使用相同的相对路径。
 pub(super) fn populate<T: Copy>(
     world: &mut World,
     root: Entity,
     heading: Entity,
     last: &str,
     group: &Group<T>,
-    file: impl Fn(T) -> EmbeddedAudio,
-    mut render: impl FnMut(&mut Commands, Entity, T, Option<LoadedAudio>),
+    mut render: impl FnMut(&mut Commands, Entity, T),
 ) {
-    world.resource_scope(|world, mut assets: Mut<Assets<AudioSource>>| {
-        let mut cache = HashMap::new();
-        let mut c = world.commands();
-        header(&mut c, heading, last);
-        rows(&mut c, root, group, &mut |c, parent, item| {
-            let audio = file(item);
-            let loaded = cache
-                .entry(audio.path)
-                .or_insert_with(|| match audio.load(&mut assets) {
-                    Ok(loaded) => Some(loaded),
-                    Err(error) => {
-                        tracing::warn!(
-                            category = group.name,
-                            asset_id = audio.path,
-                            %error,
-                            "无法加载音频"
-                        );
-                        None
-                    }
-                });
-            render(c, parent, item, loaded.clone());
-        });
-    });
+    let mut c = world.commands();
+    header(&mut c, heading, last);
+    rows(&mut c, root, group, &mut render);
     world.flush();
 }
 
@@ -112,19 +90,77 @@ fn rows<T: Copy>(
     }
 }
 
-pub(super) fn cells(
-    c: &mut Commands,
-    row: Entity,
-    name: &'static str,
-    file: EmbeddedAudio,
-    time: String,
-) {
+pub(super) fn cells(c: &mut Commands, row: Entity, name: &'static str, path: &str) -> Entity {
     cell(c, row, name, 0., ui::INK);
-    let ext = Path::new(file.path)
+    let ext = Path::new(path)
         .extension()
         .unwrap_or_default()
         .to_string_lossy()
         .to_uppercase();
     cell(c, row, ext, 112., ui::MUTED);
-    cell(c, row, time, 140., ui::MUTED);
+    cell(c, row, "—", 140., ui::MUTED)
+}
+
+// 列表行首次进入可见区域时读取文件信息。折叠的分组和屏幕外的台词不打开文件。
+#[derive(Component)]
+pub(super) enum Pending {
+    Clip(mota_audio::AudioClip),
+    Music { row: Entity, size: Entity },
+}
+
+pub(super) fn metadata(
+    mut c: Commands,
+    mut tracks: Query<&mut crate::music::Track>,
+    mut texts: Query<&mut Text>,
+    cells: Query<
+        (
+            Entity,
+            &Pending,
+            &ComputedNode,
+            &UiGlobalTransform,
+            Option<&bevy::ui::CalculatedClip>,
+        ),
+        Or<(
+            Changed<ComputedNode>,
+            Changed<UiGlobalTransform>,
+            Changed<bevy::ui::CalculatedClip>,
+        )>,
+    >,
+) -> Result {
+    for (id, pending, node, transform, clip) in &cells {
+        if node.size().min_element() <= 0.
+            || clip.is_some_and(|clip| !clip.contains_point(transform.translation))
+        {
+            continue;
+        }
+        c.entity(id).remove::<Pending>();
+        match *pending {
+            Pending::Clip(audio) => match audio.duration() {
+                Ok(Some(time)) => texts.get_mut(id)?.0 = format!("{:.2} 秒", time.as_secs_f64()),
+                Ok(None) => {}
+                Err(error) => tracing::warn!(asset_id = audio.path, %error, "无法读取音频时长"),
+            },
+            Pending::Music { row, size } => {
+                let mut track = tracks.get_mut(row)?;
+                match track.info.metadata() {
+                    Ok((bytes, duration)) => {
+                        track.duration = duration;
+                        if let Some(time) = duration {
+                            texts.get_mut(id)?.0 = crate::music::time(time);
+                        }
+                        let kb = bytes as f64 / 1024.;
+                        texts.get_mut(size)?.0 = if kb >= 1024. {
+                            format!("{:.2} MB", kb / 1024.)
+                        } else {
+                            format!("{kb:.1} KB")
+                        };
+                    }
+                    Err(error) => {
+                        tracing::warn!(asset_id = track.info.path, %error, "无法读取音乐信息")
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
 }

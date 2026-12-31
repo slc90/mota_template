@@ -1,6 +1,6 @@
 use bevy::{prelude::*, text::FontSize};
 use bevy_widgetry::window::WidgetryWindowTitle;
-use mota_image::{ImageInfo, LoadedImages, items::YELLOW_KEY};
+use mota_image::{ImageInfo, items::YELLOW_KEY};
 
 pub(super) const TITLE: &str = "魔塔";
 const INK: Color = Color::srgb_u8(15, 20, 36);
@@ -28,19 +28,15 @@ pub(super) fn content() -> impl SceneList {
     }
 }
 
-/// 窗口在 PreStartup 创建，等工程图片加载后再挂上原图句柄。
+/// 窗口在 PreStartup 创建，在启动时请求图标。
 pub(super) fn load_images(
     mut commands: Commands,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
     icons: Query<(Entity, &TitleImage)>,
-) -> Result {
+) {
     for (entity, icon) in &icons {
-        let image = images
-            .image(icon.0)
-            .ok_or_else(|| format!("标题栏图片未加载：{}", icon.0.image.path))?;
         commands
             .entity(entity)
-            .insert(ImageNode::new(image.clone()));
+            .insert(ImageNode::new(icon.0.load(&images)));
     }
-    Ok(())
 }

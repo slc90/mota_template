@@ -4,7 +4,7 @@ use crate::{
     selection::{EntryRow, Selection},
 };
 use bevy::{prelude::*, ui::ScrollPosition};
-use mota_image::{ImageInfo, LoadedImages};
+use mota_image::ImageInfo;
 use viewer_widgets as ui;
 
 #[derive(Resource)]
@@ -18,8 +18,7 @@ pub(super) fn refresh(
     panel: Res<Panel>,
     entries: Query<&EntryRow>,
     mut offsets: Query<(&mut ScrollPosition, &mut pane::Offset)>,
-    loaded: Res<LoadedImages>,
-    images: Res<Assets<Image>>,
+    server: Res<AssetServer>,
     mut c: Commands,
 ) -> Result {
     let pane = &panel.pane;
@@ -40,8 +39,7 @@ pub(super) fn refresh(
     });
     let preview = Preview {
         header: panel.header,
-        loaded: &loaded,
-        images: &images,
+        server: &server,
     };
     let details = entry.details();
     for group in
@@ -87,14 +85,7 @@ fn block(
                         block(c, card, Some(&label), &describe(layers), preview)
                     })
                     .collect();
-                animation::mount(
-                    c,
-                    preview.header,
-                    playback,
-                    cards,
-                    preview.loaded,
-                    preview.images,
-                );
+                animation::mount(c, preview.header, playback, cards, preview.server);
             }
             Detail::Picture(info, region) => {
                 let row = c
@@ -157,22 +148,17 @@ fn field(c: &mut Commands, parent: Entity, key: &str, value: &str) {
 
 struct Preview<'a> {
     header: Entity,
-    loaded: &'a LoadedImages,
-    images: &'a Assets<Image>,
+    server: &'a AssetServer,
 }
 
 impl Preview<'_> {
     fn draw(&self, c: &mut Commands, parent: Entity, info: ImageInfo, region: Option<URect>) {
-        let Some((handle, image)) = self
-            .loaded
-            .image(info)
-            .and_then(|h| Some((h, self.images.get(h)?)))
-        else {
+        let Ok(dimensions) = info.dimensions() else {
             ui::text(c, parent, "无法加载图片", 15., ui::MUTED);
             return;
         };
         let rect = region.map(|r| Rect::from_corners(r.min.as_vec2(), r.max.as_vec2()));
-        let size = rect.map_or_else(|| image.size().as_vec2(), |r| r.size());
+        let size = rect.map_or_else(|| dimensions.as_vec2(), |r| r.size());
         if size.min_element() <= 0. {
             return;
         }
@@ -194,7 +180,7 @@ impl Preview<'_> {
         c.spawn((
             ChildOf(canvas),
             ImageNode {
-                image: handle.clone(),
+                image: info.load(self.server),
                 rect,
                 ..default()
             },

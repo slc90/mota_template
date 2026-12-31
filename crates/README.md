@@ -2,7 +2,7 @@
 
 ```text
 crates/
-├── assets/          # 图片、音乐、音效和语音
+├── assets/          # 素材根目录、图片、音乐、音效和语音
 ├── database/        # 魔塔数据库
 ├── grid/            # 方格几何
 ├── group/           # 有序分组
@@ -19,4 +19,4 @@ crates/
 └── runtime/         # Viewer 动态链接
 ```
 
-目录职责见[项目架构](../docs/design/项目架构.md)。编译前在工作区根目录的 `assets/` 下准备 `images/`、`music/`、`sounds/`、`voices/`，这些本地文件不随 Git 提交。
+目录职责见[项目架构](../docs/design/项目架构.md)。开发运行时在工作区根目录的 `assets/` 下准备 `images/`、`music/`、`sounds/`、`voices/`，这些本地文件不随 Git 提交。

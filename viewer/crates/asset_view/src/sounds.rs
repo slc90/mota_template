@@ -12,7 +12,6 @@ struct Header<T: Component>(std::marker::PhantomData<T>);
 #[derive(Component)]
 struct Sound {
     info: SoundInfo,
-    source: Option<Handle<AudioSource>>,
     label: Entity,
     row: Entity,
 }
@@ -46,62 +45,46 @@ pub(super) fn populate<T: Component>(world: &mut World, group: SoundGroup) -> Re
     let header = world
         .query_filtered::<Entity, With<Header<T>>>()
         .single(world)?;
-    list::populate(
-        world,
-        root,
-        header,
-        "试听",
-        &group,
-        |info| info.audio,
-        |c, parent, info, audio| {
-            let duration = audio
-                .as_ref()
-                .and_then(|a| a.duration)
-                .map(|d| format!("{:.2} 秒", d.as_secs_f64()))
-                .unwrap_or_else(|| "—".into());
-            let row = c
-                .spawn((
-                    ChildOf(parent),
-                    Name::new(info.name),
-                    Node {
-                        padding: UiRect::axes(px(10), px(4)),
-                        align_items: AlignItems::Center,
-                        column_gap: px(8),
-                        flex_shrink: 0.,
-                        ..default()
-                    },
-                    BackgroundColor(Color::NONE),
-                ))
-                .id();
-            list::cells(c, row, info.name, info.audio, duration);
-            let slot = c
-                .spawn((
-                    ChildOf(row),
-                    Node {
-                        width: px(120),
-                        flex_shrink: 0.,
-                        ..default()
-                    },
-                ))
-                .id();
-            let button = ui::button(c, slot, "PlaySound", ui::SELECTED);
-            let label = ui::text(c, button, "试听", 15., ui::INK);
-            c.entity(button)
-                .insert(Sound {
-                    info,
-                    source: audio.map(|a| a.source),
-                    label,
-                    row,
-                })
-                .observe(play);
-        },
-    );
+    list::populate(world, root, header, "试听", &group, |c, parent, info| {
+        let row = c
+            .spawn((
+                ChildOf(parent),
+                Name::new(info.name),
+                Node {
+                    padding: UiRect::axes(px(10), px(4)),
+                    align_items: AlignItems::Center,
+                    column_gap: px(8),
+                    flex_shrink: 0.,
+                    ..default()
+                },
+                BackgroundColor(Color::NONE),
+            ))
+            .id();
+        let time = list::cells(c, row, info.name, info.audio.path);
+        c.entity(time).insert(list::Pending::Clip(info.audio));
+        let slot = c
+            .spawn((
+                ChildOf(row),
+                Node {
+                    width: px(120),
+                    flex_shrink: 0.,
+                    ..default()
+                },
+            ))
+            .id();
+        let button = ui::button(c, slot, "PlaySound", ui::SELECTED);
+        let label = ui::text(c, button, "试听", 15., ui::INK);
+        c.entity(button)
+            .insert(Sound { info, label, row })
+            .observe(play);
+    });
     Ok(())
 }
 
 fn play(
     e: On<PointerClick>,
     rows: Query<&Sound>,
+    mut assets: ResMut<Assets<AudioSource>>,
     mut commands: Commands,
     mut state: ResMut<Audition>,
 ) -> Result {
@@ -113,11 +96,17 @@ fn play(
     if let Some(id) = state.playback.take() {
         commands.entity(id).try_despawn();
     }
-    state.playback = sound.source.as_ref().map(|source| {
-        commands
-            .spawn((AudioPlayer::new(source.clone()), PlaybackSettings::DESPAWN))
-            .id()
-    });
+    state.playback = match sound.info.audio.load(&mut assets) {
+        Ok(source) => Some(
+            commands
+                .spawn((AudioPlayer::new(source), PlaybackSettings::DESPAWN))
+                .id(),
+        ),
+        Err(error) => {
+            tracing::warn!(asset_id = sound.info.audio.path, %error, "无法试听音频");
+            None
+        }
+    };
     state.failed = state.playback.is_none();
     Ok(())
 }

@@ -1,13 +1,12 @@
 use super::{LiveBar, Values, label};
 use bevy::prelude::*;
-use mota_image::LoadedImages;
 use mota_inventory::Slot;
 use player_window::SIDEBAR_WIDTH;
 
 pub(super) fn spawn(
     commands: &mut Commands,
     parent: Entity,
-    images: &LoadedImages,
+    images: &AssetServer,
     values: &Values,
 ) -> Result<Entity> {
     let gold = Color::srgb_u8(255, 214, 129);
@@ -70,9 +69,7 @@ pub(super) fn spawn(
         ));
         let (name, color) = if let Some(gear) = item {
             let info = gear.image();
-            icon.insert(ImageNode::new(
-                images.image(info).ok_or("装备图片未加载")?.clone(),
-            ));
+            icon.insert(ImageNode::new(info.load(images)));
             (info.name, Color::WHITE)
         } else {
             ("未装备", Color::srgb_u8(159, 172, 198))

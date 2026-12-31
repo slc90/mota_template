@@ -4,9 +4,9 @@ use crate::view::FOCUS_COLOR;
 use bevy::prelude::*;
 use bevy_widgetry::theme::WidgetryTheme;
 use mota_characters::Hero;
+use mota_image::ImageInfo;
 use mota_image::items::TELEPORTER;
 use mota_image::items::YELLOW_KEY;
-use mota_image::{ImageInfo, LoadedImages};
 use mota_inventory::Inventory;
 use mota_inventory::Possession;
 use player_lifecycle::{ItemFocus, ItemSelection, Screen};
@@ -73,7 +73,7 @@ pub(crate) fn show(
     theme: Res<WidgetryTheme>,
     panel: Query<Entity, With<crate::view::RightPanel>>,
     hero: Query<EntityRef, With<Hero>>,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
     preview: Option<Res<super::Preview>>,
 ) -> Result {
     let Screen::Items(ItemSelection {
@@ -201,8 +201,8 @@ pub(crate) fn show(
             },
         ));
         if let Some(info) = item.image {
-            let handle = images.image(info).ok_or("物品图片未加载")?;
-            icon.insert(ImageNode::new(handle.clone()));
+            let handle = info.load(&images);
+            icon.insert(ImageNode::new(handle));
         }
         commands.spawn((
             ChildOf(line),

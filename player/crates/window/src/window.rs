@@ -107,6 +107,7 @@ pub fn install(app: &mut App, scale_factor: f32) -> Result {
     app.add_plugins(
         DefaultPlugins
             .set(mota_window::renderer()?)
+            .set(mota_image::asset_plugin()?)
             .set(WindowPlugin {
                 primary_window: Some(window),
                 close_when_requested: false,
@@ -116,10 +117,7 @@ pub fn install(app: &mut App, scale_factor: f32) -> Result {
     )
     .add_plugins(WidgetryWindowPlugin)
     .add_systems(PreStartup, open)
-    .add_systems(
-        Startup,
-        title_bar::load_images.after(mota_image::LoadImages),
-    )
+    .add_systems(Startup, title_bar::load_images)
     .add_systems(
         PostUpdate,
         resize

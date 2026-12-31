@@ -1,6 +1,7 @@
 use crate::{AudioChannel, volume::apply_volume};
+use bevy::audio::AddAudioSource;
 use bevy::prelude::*;
-use mota_audio::EmbeddedAudio;
+use mota_audio::{AudioClip, MusicStream};
 use mota_game_audio::{BackgroundMusic, PlaySound, Track};
 use std::collections::HashMap;
 
@@ -14,8 +15,11 @@ pub struct PrepareAudio;
 impl Plugin for PlaybackPlugin {
     fn build(&self, app: &mut App) {
         // Bevy 在变换传播之后创建 AudioSink，先让新实体取得当前音量。
-        app.register_type::<AudioChannel>()
+        app.add_audio_source::<MusicStream>()
+            .register_type::<AudioChannel>()
             .register_type::<PlaybackSettings>()
+            .init_resource::<Effects>()
+            .add_systems(Startup, preload)
             .add_observer(play_sound)
             .add_observer(voice)
             .add_systems(
@@ -29,27 +33,25 @@ impl Plugin for PlaybackPlugin {
     }
 }
 
-// 按素材路径复用解码检查和音源句柄。每个播放系统有各自的缓存。
-#[derive(Default)]
-struct Sources(HashMap<&'static str, Option<Handle<AudioSource>>>);
+// 常用短音效在启动时准备，可并发播放。语音仅由播放实体持有。
+#[derive(Resource, Default)]
+struct Effects(HashMap<&'static str, Handle<AudioSource>>);
 
-impl Sources {
-    fn load(
-        &mut self,
-        audio: EmbeddedAudio,
-        assets: &mut Assets<AudioSource>,
-    ) -> Option<AudioPlayer> {
-        self.0
-            .entry(audio.path)
-            .or_insert_with(|| match audio.load(assets) {
-                Ok(loaded) => Some(loaded.source),
-                Err(error) => {
-                    tracing::warn!(asset_id = audio.path, %error, "无法加载音频");
-                    None
-                }
-            })
-            .clone()
-            .map(AudioPlayer::new)
+fn preload(mut assets: ResMut<Assets<AudioSource>>, mut effects: ResMut<Effects>) {
+    for sound in mota_sounds::PRELOADED {
+        if let Some(source) = load(sound.audio, &mut assets) {
+            effects.0.insert(sound.audio.path, source);
+        }
+    }
+}
+
+fn load(audio: AudioClip, assets: &mut Assets<AudioSource>) -> Option<Handle<AudioSource>> {
+    match audio.load(assets) {
+        Ok(source) => Some(source),
+        Err(error) => {
+            tracing::warn!(asset_id = audio.path, %error, "无法加载音频");
+            None
+        }
     }
 }
 
@@ -59,8 +61,7 @@ struct PlayingMusic(Track);
 fn sync_music(
     music: Option<Res<BackgroundMusic>>,
     current: Option<Single<(Entity, &PlayingMusic)>>,
-    mut sources: Local<Sources>,
-    mut assets: ResMut<Assets<AudioSource>>,
+    mut assets: ResMut<Assets<MusicStream>>,
     mut commands: Commands,
 ) {
     if music.as_ref().is_some_and(|m| !m.is_changed()) {
@@ -76,15 +77,13 @@ fn sync_music(
     }
     if let BackgroundMusic::Playing(track) = desired {
         let info = track.info();
-        if let Some(player) = sources.load(info.audio, &mut assets) {
-            commands.spawn((
-                Name::new(info.audio.path),
-                PlayingMusic(track),
-                AudioChannel::Music,
-                player,
-                PlaybackSettings::LOOP,
-            ));
-        }
+        commands.spawn((
+            Name::new(info.path),
+            PlayingMusic(track),
+            AudioChannel::Music,
+            AudioPlayer(assets.add(MusicStream::Background(info))),
+            PlaybackSettings::DESPAWN,
+        ));
     }
 }
 
@@ -93,7 +92,7 @@ fn play_sound(
     request: On<PlaySound>,
     stage: Res<mota_cutscene::Stage>,
     screen: Res<player_lifecycle::Screen>,
-    mut sources: Local<Sources>,
+    effects: Res<Effects>,
     mut assets: ResMut<Assets<AudioSource>>,
     mut commands: Commands,
 ) {
@@ -101,17 +100,22 @@ fn play_sound(
         return;
     }
     let audio = request.0.audio;
-    if let Some(player) = sources.load(audio, &mut assets) {
+    if let Some(source) = effects
+        .0
+        .get(audio.path)
+        .cloned()
+        .or_else(|| load(audio, &mut assets))
+    {
         commands.spawn((
             Name::new(audio.path),
             AudioChannel::Sound,
-            player,
+            AudioPlayer::new(source),
             PlaybackSettings::DESPAWN,
         ));
     }
 }
 
-// 嵌入文件在创建播放实体前已经加载。无输出设备时 Bevy 不会产生播放通道。
+// 音源与播放实体同时创建。无输出设备时 Bevy 不会产生播放通道。
 fn discard_unplayed(
     pending: Query<(Entity, &Name), (Added<AudioChannel>, Without<AudioSink>)>,
     mut commands: Commands,
@@ -133,7 +137,6 @@ pub struct PlayingVoice;
 fn voice(
     request: On<VoicePlayback>,
     mut last: Local<Option<Entity>>,
-    mut sources: Local<Sources>,
     mut assets: ResMut<Assets<AudioSource>>,
     mut commands: Commands,
 ) {
@@ -142,14 +145,14 @@ fn voice(
     }
     if let Some(clip) = request.0 {
         let audio = clip.clip().audio;
-        if let Some(player) = sources.load(audio, &mut assets) {
+        if let Some(source) = load(audio, &mut assets) {
             *last = Some(
                 commands
                     .spawn((
                         Name::new(audio.path),
                         PlayingVoice,
                         AudioChannel::Voice,
-                        player,
+                        AudioPlayer::new(source),
                         PlaybackSettings::DESPAWN,
                     ))
                     .id(),

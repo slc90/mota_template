@@ -60,11 +60,7 @@ fn show(world: &mut World, slot: u16) -> Result<Preview> {
         .query_filtered::<EntityRef, With<Hero>>()
         .single(&source)?;
     let floor = source.entity(map);
-    let status = PreviewStatus::new(
-        floor.get::<Name>().ok_or("楼层缺少名称")?,
-        hero,
-        world.resource::<mota_image::LoadedImages>(),
-    )?;
+    let status = PreviewStatus::new(floor.get::<Name>().ok_or("楼层缺少名称")?, hero)?;
     let focus = PreviewFocus(
         floor.get::<MapSize>().ok_or("楼层缺少尺寸")?.clone(),
         hero.get::<GridPosition>().ok_or("勇士缺少位置")?.clone(),

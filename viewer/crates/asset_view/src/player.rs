@@ -1,4 +1,5 @@
 use crate::music::{self, Page, Track};
+use bevy::audio::AddAudioSource;
 use bevy::audio::Volume;
 use bevy::{
     picking::cursor::EntityCursor, prelude::*, text::FontSize, ui_widgets::ValueChange,
@@ -11,6 +12,7 @@ use bevy_widgetry::{
     },
     text::WidgetryText,
 };
+use mota_audio::MusicStream;
 use std::time::Duration;
 use viewer_widgets as ui;
 
@@ -52,7 +54,9 @@ enum Label {
 }
 
 pub(super) fn install(app: &mut App) {
-    app.add_plugins(WidgetrySliderPlugin)
+    app.add_audio_source::<MusicStream>()
+        .add_plugins(WidgetrySliderPlugin)
+        .add_systems(Last, crate::audio_list::metadata.before(update))
         .insert_resource(Player {
             selected: None,
             playback: None,
@@ -98,6 +102,7 @@ fn toggle(
     mut state: ResMut<Player>,
     tracks: Query<&Track>,
     sinks: Query<&AudioSink>,
+    mut streams: ResMut<Assets<MusicStream>>,
 ) {
     if event.button != PointerButton::Primary {
         return;
@@ -111,7 +116,8 @@ fn toggle(
     let Some(track) = state.selected.and_then(|id| tracks.get(id).ok()) else {
         return;
     };
-    let Some(audio) = &track.audio else {
+    if let Err(error) = track.info.metadata() {
+        tracing::warn!(asset_id = track.info.path, %error, "无法试听音乐");
         state.failed = true;
         return;
     };
@@ -121,7 +127,10 @@ fn toggle(
         .paused();
     state.playback = Some(
         commands
-            .spawn((AudioPlayer::new(audio.source.clone()), settings))
+            .spawn((
+                AudioPlayer(streams.add(MusicStream::Preview(track.info))),
+                settings,
+            ))
             .id(),
     );
     state.failed = false;
@@ -161,7 +170,7 @@ fn end_seek(
     let Some(track) = state.selected.and_then(|id| tracks.get(id).ok()) else {
         return;
     };
-    let Some(duration) = track.audio.as_ref().and_then(|a| a.duration) else {
+    let Some(duration) = track.duration else {
         return;
     };
     let target = duration.mul_f32(event.value).min(duration);
@@ -178,7 +187,7 @@ fn seek(sink: &AudioSink, track: &Track, target: Duration) {
     if let Err(error) = sink.try_seek(target) {
         tracing::warn!(
             category = "music",
-            asset_id = track.info.audio.path,
+            asset_id = track.info.path,
             %error,
             "无法定位音乐"
         );
@@ -190,14 +199,14 @@ fn update(
     mut state: ResMut<Player>,
     page: Single<&ComputedNode, With<Page>>,
     tracks: Query<&Track>,
-    players: Query<Option<Ref<AudioSink>>, With<AudioPlayer>>,
+    players: Query<Option<Ref<AudioSink>>, With<AudioPlayer<MusicStream>>>,
     progress: Single<(Entity, &WidgetrySliderState), With<Progress>>,
     mut labels: Query<(&Label, &mut Text)>,
-    mut last: Local<Option<(u64, &'static str)>>,
+    mut last: Local<Option<(u64, &'static str, Option<Duration>)>>,
 ) {
     let hidden = page.size().min_element() <= 0.;
     let track = state.selected.and_then(|id| tracks.get(id).ok());
-    // 音源已在内存中。Bevy 在 PostUpdate 创建 AudioSink，或在播完后移除实体。
+    // Bevy 在 PostUpdate 创建 AudioSink，或在播完后移除实体。
     let playback = state.playback.and_then(|id| match players.get(id) {
         Ok(Some(sink)) => {
             if sink.is_added() {
@@ -221,7 +230,7 @@ fn update(
             if let Some(track) = track {
                 tracing::warn!(
                     category = "music",
-                    asset_id = track.info.audio.path,
+                    asset_id = track.info.path,
                     "未能创建音乐播放通道"
                 );
             }
@@ -237,7 +246,7 @@ fn update(
         *last = None;
         return;
     }
-    let total = track.and_then(|t| t.audio.as_ref()?.duration);
+    let total = track.and_then(|t| t.duration);
     let (id, slider) = *progress;
     let mut position = playback
         .as_ref()
@@ -260,7 +269,7 @@ fn update(
     } else {
         "播放"
     };
-    let display = (position.as_secs(), action);
+    let display = (position.as_secs(), action, total);
     if !state.is_changed() && *last == Some(display) {
         return;
     }

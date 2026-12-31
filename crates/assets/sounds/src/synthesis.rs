@@ -1,22 +1,20 @@
-//! 合成两次独立的金属撞击，供 Player 和 Viewer 共用。
+use std::{f32::consts::TAU, time::Duration};
 
-use std::{env, f32::consts::TAU, fs, io, path::PathBuf};
-
-fn main() -> io::Result<()> {
-    println!("cargo:rerun-if-changed=build.rs");
+pub(super) fn blade(length: Duration) -> Vec<u8> {
     strike(
-        "blade.wav",
-        1.6,
+        length.as_secs_f32(),
         &[
             (1520., 0.42, 4.),
             (2341., 0.26, 3.),
             (3983., 0.18, 6.),
             (7650., 0.10, 16.),
         ],
-    )?;
+    )
+}
+
+pub(super) fn bell(length: Duration) -> Vec<u8> {
     strike(
-        "bell.wav",
-        4.6,
+        length.as_secs_f32(),
         &[
             (143., 0.21, 0.98),
             (286., 0.24, 1.1),
@@ -31,7 +29,7 @@ fn main() -> io::Result<()> {
 }
 
 // 每个分音独立衰减。钟体微小的不对称使相近的两个分音产生拍频。
-fn strike(name: &str, length: f32, modes: &[(f32, f32, f32)]) -> io::Result<()> {
+fn strike(length: f32, modes: &[(f32, f32, f32)]) -> Vec<u8> {
     const RATE: u32 = 44100;
     let count = (length * RATE as f32) as u32;
     let mut wav = b"RIFF".to_vec();
@@ -51,6 +49,5 @@ fn strike(name: &str, length: f32, modes: &[(f32, f32, f32)]) -> io::Result<()> 
         let envelope = (t * 320.).min(1.) * ((length - t) * 6.).min(1.);
         wav.extend(((sample * envelope * 32767.) as i16).to_le_bytes());
     }
-    let out = env::var_os("OUT_DIR").ok_or_else(|| io::Error::other("缺少音效输出目录"))?;
-    fs::write(PathBuf::from(out).join(name), wav)
+    wav
 }

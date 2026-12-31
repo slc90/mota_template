@@ -2,7 +2,6 @@ mod stage;
 
 use bevy::{picking::cursor::EntityCursor, prelude::*, window::SystemCursorIcon};
 use mota_animation::Playback;
-use mota_image::LoadedImages;
 use viewer_widgets as ui;
 
 #[derive(Component)]
@@ -54,8 +53,7 @@ pub(super) fn mount(
     header: Entity,
     playback: Playback,
     cards: Vec<Entity>,
-    loaded: &LoadedImages,
-    images: &Assets<Image>,
+    server: &AssetServer,
 ) {
     let player = c
         .spawn((
@@ -69,7 +67,7 @@ pub(super) fn mount(
             },
         ))
         .id();
-    let Some(frames) = stage::mount(c, player, &playback, loaded, images) else {
+    let Some(frames) = stage::mount(c, player, &playback, server) else {
         ui::text(c, player, "动画图片或图集帧不可用", 16., ui::MUTED);
         return;
     };

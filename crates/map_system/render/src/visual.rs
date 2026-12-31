@@ -3,7 +3,6 @@ use bevy::prelude::*;
 use mota_animation::Source;
 use mota_appearance::{Appearance, IdleAnimation, RenderOrder, SpriteSize};
 use mota_grid::{GridPosition, GridSize, MapSize};
-use mota_image::LoadedImages;
 
 /// 游戏对象的主精灵，组合动画的各层挂在它下面。
 #[derive(Component, Reflect)]
@@ -14,13 +13,9 @@ pub struct MapSprite;
 pub(super) fn sprite(source: Source, world: &World) -> Result<Sprite> {
     match source {
         Source::Atlas(frame) => frame.sprite(world),
-        Source::Image(info) => {
-            let image = world
-                .resource::<LoadedImages>()
-                .image(info)
-                .ok_or_else(|| format!("图片未加载：{}", info.image.path))?;
-            Ok(Sprite::from_image(image.clone()))
-        }
+        Source::Image(info) => Ok(Sprite::from_image(
+            info.load(world.resource::<AssetServer>()),
+        )),
     }
 }
 
@@ -70,7 +65,7 @@ fn prepare(
     Ok(PreparedMap { root, prepared })
 }
 
-/// 所有素材解析成功后才可以替换旧画面。
+/// 所有精灵和动画构造成功后才可以替换旧画面。
 pub struct PreparedMap {
     root: Entity,
     prepared: Vec<(Entity, Sprite, Option<MapAnimation>)>,

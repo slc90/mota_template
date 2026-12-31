@@ -1,23 +1,40 @@
 use mota_group::Group;
+use std::time::Duration;
 
-/// 以调用方 crate 为基准嵌入指定根目录下的音频。
-#[macro_export]
-macro_rules! embed_audio {
-    (root = $root:literal, $path:literal $(,)?) => {
-        $crate::EmbeddedAudio {
-            path: $path,
-            bytes: include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $root, "/", $path)),
-        }
-    };
+/// 单句语音或短音效，文件路径相对 assets 目录。
+#[derive(Clone, Copy)]
+pub struct AudioClip {
+    /// 文件路径或合成音效名。
+    pub path: &'static str,
+    pub(crate) synthesis: Option<Synthesis>,
 }
 
-/// 可重复打开的音频文件。
 #[derive(Clone, Copy)]
-pub struct EmbeddedAudio {
-    /// 所属类别根目录内的相对路径。
-    pub path: &'static str,
-    /// 编译时嵌入的文件内容。
-    pub bytes: &'static [u8],
+pub(crate) struct Synthesis {
+    pub duration: Duration,
+    pub generate: fn(Duration) -> Vec<u8>,
+}
+
+impl AudioClip {
+    /// 使用磁盘上的录音。
+    pub const fn file(path: &'static str) -> Self {
+        Self {
+            path,
+            synthesis: None,
+        }
+    }
+
+    /// 由工程内的合成函数生成 WAV 音效。
+    pub const fn synthesized(
+        path: &'static str,
+        duration: Duration,
+        generate: fn(Duration) -> Vec<u8>,
+    ) -> Self {
+        Self {
+            path,
+            synthesis: Some(Synthesis { duration, generate }),
+        }
+    }
 }
 
 /// 音乐定义。
@@ -25,8 +42,8 @@ pub struct EmbeddedAudio {
 pub struct MusicInfo {
     /// 工程内的曲名。
     pub name: &'static str,
-    /// 音乐文件。
-    pub audio: EmbeddedAudio,
+    /// 相对于 assets 的音乐文件路径。
+    pub path: &'static str,
 }
 
 /// 单次播放的音效或语音。
@@ -35,7 +52,7 @@ pub struct SoundInfo {
     /// 音效名称或台词。
     pub name: &'static str,
     /// 音效或语音文件。
-    pub audio: EmbeddedAudio,
+    pub audio: AudioClip,
 }
 
 /// 工程的音乐目录。

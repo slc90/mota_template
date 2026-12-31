@@ -83,7 +83,7 @@ pub(super) fn show(
     mut commands: Commands,
     screen: Res<Screen>,
     canvas: Res<GameCanvas>,
-    images: Res<mota_image::LoadedImages>,
+    images: Res<AssetServer>,
     roster: Roster,
     windows: Query<Entity, With<CharacterWindow>>,
 ) -> Result {
@@ -130,10 +130,7 @@ pub(super) fn show(
         .id();
     for (index, (_, definition, _)) in entries(&roster).into_iter().enumerate() {
         let selected = index == selected;
-        let image = images
-            .image(definition.image)
-            .ok_or("角色正面图未加载")?
-            .clone();
+        let image = definition.image.load(&images);
         let row = commands
             .spawn((
                 ChildOf(panel),

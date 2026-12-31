@@ -104,7 +104,7 @@ pub(super) fn refresh(
 }
 
 #[derive(Component)]
-struct Clip(mota_audio::EmbeddedAudio);
+struct Clip(mota_audio::AudioClip);
 
 #[derive(Component)]
 pub(super) struct Audition;
@@ -129,7 +129,7 @@ fn audition(
                 Name::new(clip.path),
                 ChildOf(click.entity),
                 Audition,
-                AudioPlayer::new(loaded.source),
+                AudioPlayer::new(loaded),
                 PlaybackSettings::DESPAWN,
             ));
         }

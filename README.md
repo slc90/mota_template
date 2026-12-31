@@ -4,7 +4,7 @@
 mota_template/
 ├── Cargo.toml      # Rust 工作区成员、依赖和构建配置
 ├── Cargo.lock      # 工作区依赖版本
-├── assets/         # 本地素材，需在编译前准备
+├── assets/         # Player 与 Viewer 共用的外部素材
 │   ├── images/     # 图片
 │   ├── music/      # 音乐
 │   ├── sounds/     # 音效
@@ -40,7 +40,11 @@ mota_template/
 
 ## 运行
 
-本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
+本地素材不随 Git 提交。构建 Player 前需准备窗口图标。运行前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。
+
+开发构建直接读取工作区的 `assets/`，发布构建读取可执行文件旁的同名目录。替换已有文件后重启程序即可，修改 Rust 中的登记路径或更换 Windows 程序图标需要重新构建。
+
+在工作区运行 `cargo run --bin Viewer -- --check-assets` 可检查图片、音乐、音效和语音目录，列出缺失或无法识别的文件。该命令只检查文件头和音频格式，不打开窗口。
 
 开发和验证 Player 时，使用 BRP 的 [`brp_launch`](rules/common-commands.md#通过-brp-启动-player) 启动游戏。
 

@@ -16,7 +16,7 @@ use player_window::{GameCanvas, SIDEBAR_WIDTH};
 // 两种画面从各自世界的勇士读取同一组显示值。
 #[derive(Clone, PartialEq)]
 pub(super) struct Values {
-    portrait: Handle<Image>,
+    portrait: mota_image::ImageInfo,
     level: u32,
     health: u32,
     attack: u32,
@@ -33,13 +33,11 @@ pub(super) struct Values {
 }
 
 impl Values {
-    fn read(hero: EntityRef, images: &mota_image::LoadedImages) -> Option<Self> {
+    fn read(hero: EntityRef) -> Option<Self> {
         let equipped = hero.get::<Equipped>()?;
         let stats = equipped.stats(hero);
         Some(Self {
-            portrait: images
-                .image(hero.get::<mota_characters::CharacterDefinition>()?.image)?
-                .clone(),
+            portrait: hero.get::<mota_characters::CharacterDefinition>()?.image,
             equipment: Slot::ALL.map(|slot| equipped.get(slot)),
             level: hero.get::<Level>()?.0,
             health: hero.get::<Health>()?.0,
@@ -67,11 +65,11 @@ pub struct PreviewStatus {
 
 impl PreviewStatus {
     /// 从独立世界读取楼层名和勇士的显示值。
-    pub fn new(floor: &Name, hero: EntityRef, images: &mota_image::LoadedImages) -> Result<Self> {
+    pub fn new(floor: &Name, hero: EntityRef) -> Result<Self> {
         Ok(Self {
             floor: floor.clone(),
             skills: hero.components::<&BattleSkills>().clone(),
-            values: Values::read(hero, images).ok_or("存档中勇士的属性不完整")?,
+            values: Values::read(hero).ok_or("存档中勇士的属性不完整")?,
         })
     }
 }
@@ -82,7 +80,7 @@ pub(super) struct LiveBar;
 pub(super) fn sync(
     mut commands: Commands,
     canvas: Res<GameCanvas>,
-    images: Res<mota_image::LoadedImages>,
+    images: Res<AssetServer>,
     screen: Res<player_lifecycle::Screen>,
     current: Option<Res<CurrentMap>>,
     floors: Query<&Name, With<MapSize>>,
@@ -96,7 +94,7 @@ pub(super) fn sync(
         Some((&preview.floor, &preview.values, &preview.skills))
     } else if let Some(current) = current {
         let hero = hero.single()?;
-        live = Values::read(hero, &images).ok_or("勇士的属性不完整")?;
+        live = Values::read(hero).ok_or("勇士的属性不完整")?;
         Some((
             floors.get(current.0)?,
             &live,
@@ -143,7 +141,7 @@ pub(super) fn sync(
 fn draw(
     commands: &mut Commands,
     parent: Entity,
-    images: &mota_image::LoadedImages,
+    images: &AssetServer,
     floor: &str,
     values: &Values,
     energy: (u32, u32),
@@ -188,7 +186,7 @@ fn draw(
     commands.spawn((
         ChildOf(header),
         Pickable::IGNORE,
-        ImageNode::new(values.portrait.clone()),
+        ImageNode::new(values.portrait.load(images)),
         Node {
             width: px(64),
             flex_shrink: 0.,

@@ -1,5 +1,4 @@
 use bevy::{prelude::*, text::FontSize, ui::UiSystems};
-use mota_image::LoadedImages;
 use mota_image::items::TELEPORTER;
 use mota_travel::Destinations;
 use player_lifecycle::Screen;
@@ -25,7 +24,7 @@ fn show(
     mut commands: Commands,
     screen: Res<Screen>,
     canvas: Res<GameCanvas>,
-    images: Res<LoadedImages>,
+    images: Res<AssetServer>,
     choices: Destinations,
     roots: Query<Entity, With<Sidebar>>,
 ) -> Result {
@@ -80,12 +79,7 @@ fn show(
         .id();
     commands.spawn((
         ChildOf(header),
-        ImageNode::new(
-            images
-                .image(TELEPORTER)
-                .ok_or("楼层传送器图片未加载")?
-                .clone(),
-        ),
+        ImageNode::new(TELEPORTER.load(&images)),
         Node {
             width: px(56),
             height: px(56),

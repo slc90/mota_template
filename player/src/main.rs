@@ -238,8 +238,6 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
     mota_map_render::prepare_sprite_shader(app.world())?;
     app.add_plugins((
         player_audio::PlaybackPlugin,
-        mota_image::ImagePlugin,
-        mota_image::ProjectImagePlugin,
         mota_atlas::ProjectAtlasPlugin,
         mota_map_render::MapRenderPlugin,
         player_title_screen::TitleScreenPlugin,
@@ -253,7 +251,8 @@ fn install_graphics(app: &mut App, scale: f32) -> Result {
         player_game_over::GameOverPlugin,
         player_status_bar::StatusBarPlugin,
     ));
-    app.add_plugins(player_cutscene::CutscenePlugin);
+    app.add_plugins(player_cutscene::CutscenePlugin)
+        .add_systems(Startup, mota_image::preload_icons);
     app.configure_sets(
         Update,
         mota_map_render::AnimateMap.in_set(player_lifecycle::MapActivity),

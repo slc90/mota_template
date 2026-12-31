@@ -14,5 +14,4 @@ player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }
 bevy.workspace = true
-mota_image = { path = "../../../crates/assets/image" }
 player_audio = { path = "../audio" }

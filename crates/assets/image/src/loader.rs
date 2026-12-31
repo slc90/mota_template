@@ -1,63 +1,38 @@
-use crate::{ImageGroup, ImageInfo};
+use crate::ImageInfo;
 use bevy::{
-    image::{CompressedImageFormats, ImageSampler, ImageType},
+    image::{ImageLoaderSettings, ImageSampler},
     prelude::*,
 };
-use std::{collections::HashMap, path::Path};
+use std::{io, path::PathBuf};
 
-/// 从工程注册的图片树加载嵌入素材，依赖 Bevy 的图片资源。
-pub struct ImagePlugin;
-
-impl Plugin for ImagePlugin {
-    fn build(&self, app: &mut App) {
-        app.init_resource::<ImageGroup>()
-            .init_resource::<LoadedImages>()
-            .add_systems(Startup, load_images.in_set(LoadImages));
-    }
+/// 使 Bevy 和读取图片信息的工具共用同一素材目录。
+pub fn asset_plugin() -> io::Result<AssetPlugin> {
+    Ok(AssetPlugin {
+        file_path: mota_asset_files::root()?.to_string_lossy().into_owned(),
+        meta_check: bevy::asset::AssetMetaCheck::Never,
+        ..default()
+    })
 }
 
-/// 在 Startup 中需要使用图片的系统应排在这个集合之后。
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct LoadImages;
-
-/// 素材预览和对象场景共用的原图句柄。
-#[derive(Resource, Default)]
-pub struct LoadedImages(HashMap<&'static str, Handle<Image>>);
-
-impl LoadedImages {
-    /// 从工程图片定义取出原图，未登记或解码失败时返回 `None`。
-    pub fn image(&self, info: ImageInfo) -> Option<&Handle<Image>> {
-        self.0.get(info.image.path)
+impl ImageInfo {
+    /// 请求原图，同一路径由 Bevy 共享，最后一个使用者释放句柄后可卸载。
+    pub fn load(self, server: &AssetServer) -> Handle<Image> {
+        server
+            .load_builder()
+            .with_settings(|settings: &mut ImageLoaderSettings| {
+                settings.sampler = ImageSampler::nearest();
+            })
+            .load(format!("images/{}", self.path))
     }
-}
 
-fn load_images(
-    root: Res<ImageGroup>,
-    mut loaded: ResMut<LoadedImages>,
-    mut images: ResMut<Assets<Image>>,
-) {
-    for info in root.items() {
-        let source = info.image;
-        let path = source.path;
-        if loaded.0.contains_key(path) {
-            continue;
-        }
-        let extension = Path::new(path)
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .unwrap_or_default();
-        match Image::from_buffer(
-            source.bytes,
-            ImageType::Extension(extension),
-            CompressedImageFormats::NONE,
-            true,
-            ImageSampler::nearest(),
-            default(),
-        ) {
-            Ok(image) => {
-                loaded.0.insert(path, images.add(image));
-            }
-            Err(error) => tracing::error!(asset_id = path, %error, "无法加载图片"),
-        }
+    /// 原图文件，用于检查目录和读取文件信息。
+    pub fn file(self) -> io::Result<PathBuf> {
+        Ok(mota_asset_files::root()?.join("images").join(self.path))
+    }
+
+    /// 读取文件头，图集布局和预览排版无需等待纹理解码。
+    pub fn dimensions(self) -> Result<UVec2> {
+        let (w, h) = image::image_dimensions(self.file()?)?;
+        Ok(UVec2::new(w, h))
     }
 }

@@ -21,7 +21,7 @@ pub struct Step {
     /// 条件较复杂时，在节点详情中补充完整说明。
     pub explanation: Option<String>,
     /// 当前台词可试听的语音。
-    pub voice: Option<mota_audio::EmbeddedAudio>,
+    pub voice: Option<mota_audio::AudioClip>,
     /// 步骤语义。
     pub operation: Operation,
     /// 直接前置步骤在流程中的下标。
