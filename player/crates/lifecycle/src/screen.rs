@@ -28,6 +28,8 @@ pub enum Setting {
     Music,
     /// 音效音量。
     Sound,
+    /// 语音音量。
+    Voice,
     /// 画面缩放。
     Scale,
     /// 显示地图伤害。

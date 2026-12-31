@@ -4,7 +4,7 @@ use mota_audio::EmbeddedAudio;
 use mota_game_audio::{BackgroundMusic, PlaySound, Track};
 use std::collections::HashMap;
 
-/// 在有音频输出的 Player 中播放音乐和音效，并同步本机音量。
+/// 在有音频输出的 Player 中播放音乐、音效和语音，并同步本机音量。
 pub struct PlaybackPlugin;
 
 impl Plugin for PlaybackPlugin {
@@ -13,6 +13,7 @@ impl Plugin for PlaybackPlugin {
         app.register_type::<AudioChannel>()
             .register_type::<PlaybackSettings>()
             .add_observer(play_sound)
+            .add_observer(voice)
             .add_systems(
                 PostUpdate,
                 (sync_music, apply_volume)
@@ -112,5 +113,41 @@ fn discard_unplayed(
     for (entity, path) in &pending {
         tracing::warn!(asset_id = path.as_str(), "音频输出不可用，跳过播放");
         commands.entity(entity).despawn();
+    }
+}
+
+/// 从头播放指定台词，传入空值时停止当前语音。
+#[derive(Event)]
+pub struct VoicePlayback(pub Option<mota_voices::Voice>);
+
+/// 播完即移除的语音实体，自动阅读据此推进。
+#[derive(Component)]
+pub struct PlayingVoice;
+
+fn voice(
+    request: On<VoicePlayback>,
+    mut last: Local<Option<Entity>>,
+    mut sources: Local<Sources>,
+    mut assets: ResMut<Assets<AudioSource>>,
+    mut commands: Commands,
+) {
+    if let Some(entity) = last.take() {
+        commands.entity(entity).try_despawn();
+    }
+    if let Some(clip) = request.0 {
+        let audio = clip.clip().audio;
+        if let Some(player) = sources.load(audio, &mut assets) {
+            *last = Some(
+                commands
+                    .spawn((
+                        Name::new(audio.path),
+                        PlayingVoice,
+                        AudioChannel::Voice,
+                        player,
+                        PlaybackSettings::DESPAWN,
+                    ))
+                    .id(),
+            );
+        }
     }
 }

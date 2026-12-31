@@ -26,6 +26,7 @@ pub(super) fn playing(
             channel: match channel {
                 AudioChannel::Music => "music",
                 AudioChannel::Sound => "sound",
+                AudioChannel::Voice => "voice",
             },
             path: name.to_string(),
             seconds: sink.position().as_secs_f32(),

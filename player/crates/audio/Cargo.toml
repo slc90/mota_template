@@ -14,3 +14,4 @@ tracing = "0.1"
 player_lifecycle = { path = "../lifecycle" }
 player_config = { path = "../config" }
 bevy.workspace = true
+mota_voices = { path = "../../../crates/assets/voices" }

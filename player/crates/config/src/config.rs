@@ -4,7 +4,7 @@ use std::{io, path::Path};
 
 const DIRECTORY: &str = "player_config";
 
-/// 音乐和音效每次调节的百分点数。
+/// 音乐、音效和语音每次调节的百分点数。
 pub const VOLUME_STEP: u8 = 10;
 
 /// Player 独立保存的本机设置。
@@ -18,6 +18,8 @@ pub struct PlayerConfig {
     pub music_volume: u8,
     /// 音效音量百分比，零表示静音。
     pub sound_volume: u8,
+    /// 对话和手册回听的音量百分比。
+    pub voice_volume: u8,
     /// 在地图上显示预计战斗损失。
     pub show_map_damage: bool,
     /// 在地图上显示攻击临界。
@@ -38,6 +40,7 @@ impl Default for PlayerConfig {
             scale_factor: 1.25,
             music_volume: 100,
             sound_volume: 100,
+            voice_volume: 100,
             show_map_damage: true,
             show_attack_critical: true,
             show_walk_damage: true,
@@ -64,6 +67,7 @@ impl PlayerConfig {
         for (name, volume) in [
             ("music_volume", self.music_volume),
             ("sound_volume", self.sound_volume),
+            ("voice_volume", self.voice_volume),
         ] {
             if volume > 100 || !volume.is_multiple_of(VOLUME_STEP) {
                 return Err(io::Error::new(

@@ -36,7 +36,7 @@ pub fn draw(
                 Pickable::IGNORE,
                 Node {
                     width: percent(100),
-                    height: px(68),
+                    height: px(58),
                     padding: UiRect::horizontal(px(18)),
                     align_items: AlignItems::Center,
                     ..default()
@@ -47,6 +47,7 @@ pub fn draw(
         let name = match item {
             Setting::Music => "音乐音量",
             Setting::Sound => "音效音量",
+            Setting::Voice => "语音音量",
             Setting::Scale => "画面缩放",
             Setting::MapDamage => "显示地图伤害",
             Setting::AttackCritical => "显示攻击临界",
@@ -63,6 +64,7 @@ pub fn draw(
         match item {
             Setting::Music => volume(commands, row, config.music_volume, accent),
             Setting::Sound => volume(commands, row, config.sound_volume, accent),
+            Setting::Voice => volume(commands, row, config.voice_volume, accent),
             Setting::Scale => {
                 for factor in SCALE_FACTORS {
                     choice(

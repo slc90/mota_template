@@ -3,9 +3,10 @@ use player_config::{PlayerConfig, SCALE_FACTORS, VOLUME_STEP};
 use player_keyboard::{HandleInput, KeyChange};
 use player_lifecycle::{GameMenuChoice, Screen, Setting, TitleChoice};
 
-pub(super) const ITEMS: [Setting; 6] = [
+pub(super) const ITEMS: [Setting; 7] = [
     Setting::Music,
     Setting::Sound,
+    Setting::Voice,
     Setting::Scale,
     Setting::MapDamage,
     Setting::AttackCritical,
@@ -61,6 +62,7 @@ fn adjust(mut config: Mut<PlayerConfig>, selected: Setting, increase: bool) -> b
     let mut volume = match selected {
         Setting::Music => config.map_unchanged(|values| &mut values.music_volume),
         Setting::Sound => config.map_unchanged(|values| &mut values.sound_volume),
+        Setting::Voice => config.map_unchanged(|values| &mut values.voice_volume),
         Setting::MapDamage => {
             return config
                 .map_unchanged(|values| &mut values.show_map_damage)

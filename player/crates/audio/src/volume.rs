@@ -10,6 +10,8 @@ pub enum AudioChannel {
     Music,
     /// 操作和事件音效。
     Sound,
+    /// 剧情和对话手册共用的语音。
+    Voice,
 }
 
 pub(super) fn apply_volume(
@@ -27,6 +29,7 @@ pub(super) fn apply_volume(
         let percent = match *channel {
             AudioChannel::Music => config.music_volume,
             AudioChannel::Sound => config.sound_volume,
+            AudioChannel::Voice => config.voice_volume,
         };
         let volume = Volume::Linear(f32::from(percent) / 100.);
         settings.volume = volume;
