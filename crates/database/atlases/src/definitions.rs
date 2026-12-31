@@ -83,10 +83,15 @@ pub const ATTACK_ATLAS: AtlasInfo = AtlasInfo {
     },
 };
 
-/// 领域伤害使用的紫色漩涡与辅助特效。
+/// 领域伤害使用原图左上角的两个完整漩涡帧。
 pub const SUPPORT_ATLAS: AtlasInfo = AtlasInfo {
     image: mota_image::effects::SUPPORT,
-    layout: ATTACK_ATLAS.layout,
+    layout: AtlasLayout {
+        frame_width: 192,
+        frame_height: 192,
+        columns: 2,
+        rows: 1,
+    },
 };
 
 /// 供布局加载和数据库浏览共用的图集目录。

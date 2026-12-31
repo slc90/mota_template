@@ -47,20 +47,25 @@ fn prepare(
             tracing::error!(asset_id = path, ?grid, "图集原图未加载");
             continue;
         };
-        if grid.frame_width.checked_mul(grid.columns) != Some(image.width())
-            || grid.frame_height.checked_mul(grid.rows) != Some(image.height())
+        let fits = |size: u32, count: u32, limit: u32| {
+            size.checked_mul(count).is_some_and(|n| n > 0 && n <= limit)
+        };
+        if !fits(grid.frame_width, grid.columns, image.width())
+            || !fits(grid.frame_height, grid.rows, image.height())
         {
-            tracing::error!(asset_id = path, ?grid, size = ?image.size(), "图集切分未能覆盖原图");
+            tracing::error!(asset_id = path, ?grid, size = ?image.size(), "图集切分为空或超出原图");
             continue;
         }
         layouts.0.entry((path, grid)).or_insert_with(|| {
-            assets.add(TextureAtlasLayout::from_grid(
+            let mut layout = TextureAtlasLayout::from_grid(
                 UVec2::new(grid.frame_width, grid.frame_height),
                 grid.columns,
                 grid.rows,
                 None,
                 None,
-            ))
+            );
+            layout.size = image.size();
+            assets.add(layout)
         });
     }
 }
