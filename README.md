@@ -1,5 +1,7 @@
 # 魔塔工程
 
+[Codex 制塔手册](guide/README.md)按任务提供源码入口、修改示例与验证方法。
+
 ```text
 mota_template/
 ├── Cargo.toml      # Rust 工作区成员、依赖和构建配置
@@ -13,6 +15,7 @@ mota_template/
 ├── player/         # 用键盘游玩、买卖和使用物品，按 U 切换勇士，用鼠标控制录像回放
 ├── viewer/         # 只读查看地图、事件、数据库和素材
 ├── tools/          # 游戏发布工具
+├── guide/          # 随工程提供的 Codex 制塔手册
 ├── docs/           # 工程文档
 │   ├── features/   # 功能需求
 │   └── design/     # 架构和功能设计

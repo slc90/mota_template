@@ -16,4 +16,4 @@ crates/
 └── runtime/         # Viewer 动态链接
 ```
 
-目录职责见[项目架构](../docs/design/项目架构.md)。开发运行时在工作区根目录的 `assets/` 下准备 `images/`、`music/`、`sounds/`、`voices/`，这些本地文件不随 Git 提交。
+从[本塔内容](game/README.md)进入具体定义，按[制塔任务](../guide/README.md)查找关联规则。开发运行时在工作区根目录的 `assets/` 下准备 `images/`、`music/`、`sounds/`、`voices/`，这些本地文件不随 Git 提交。

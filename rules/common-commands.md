@@ -152,4 +152,4 @@ git config --local core.hooksPath .githooks
 
 Windows 下的开发构建使用 Rust 动态库。若启动时报 `0xc0000135`，在启动 `bevy_brp_mcp` 的环境中将 `rustc --print target-libdir` 输出的目录加入 `PATH`。
 
-当前 `brp_launch` 需要两个端口都能响应。使用正常窗口模式，不传 `--headless`。通过主世界端口调用 `player/press_key`、`player/state` 和 `world.query` 操作游戏和检查状态，用 `brp_extras_screenshot` 核对画面，完成后用 `brp_shutdown` 关闭 Player。
+当前 `brp_launch` 需要两个端口都能响应。使用正常窗口模式，不传 `--headless`。通过主世界端口调用 `player/press_key`、`player/state`、`player/hero` 和 `world.query` 操作游戏和检查状态，用 `brp_extras_screenshot` 核对画面，完成后用 `brp_shutdown` 关闭 Player。
