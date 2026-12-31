@@ -4,12 +4,15 @@
 src/
 ├── lib.rs         # 导出怪物类型与共用组件
 ├── definition.rs  # 组合属性、奖励和外观，校验占地范围与战斗触发格
+├── roster.rs      # 按族汇总类型声明产生的数据库条目
 ├── special.rs     # 声明 SpecialAttribute 并导出各属性类型
 ├── special/       # 每种属性一个文件，另有战斗、落脚和战后共用的数据
 ├── bats.rs        # 定义蝙蝠
 ├── dragons.rs     # 标记首领，为红龙和封印红龙的各阶段设置魔龙属性
 └── slimes.rs      # 定义绿头怪及其特殊属性组合
 ```
+
+在各族的 `monsters!` 中按显示顺序声明怪物。新增一族时，在 lib.rs 导出该模块的类型，在 roster.rs 接入该族的 definitions()。
 
 ## 多阶段怪物
 

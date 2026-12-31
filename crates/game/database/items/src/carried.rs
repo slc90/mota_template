@@ -13,6 +13,11 @@ macro_rules! carried_items {
         }
 
         impl $category {
+            /// 按声明顺序提供同类道具的数据库条目。
+            pub fn definitions() -> impl Iterator<Item = ItemDefinition> {
+                [$($kind::DEFINITION,)+].into_iter()
+            }
+
             /// 地图和物品栏共用的名称与图标。
             pub const fn image(self) -> ImageInfo {
                 match self { $(Self::$kind => $image,)+ }

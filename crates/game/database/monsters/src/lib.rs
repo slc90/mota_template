@@ -5,6 +5,9 @@ pub mod special;
 mod definition;
 pub use definition::*;
 
+mod roster;
+pub use roster::monster_definitions;
+
 mod slimes;
 pub use slimes::*;
 

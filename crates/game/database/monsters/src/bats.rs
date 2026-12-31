@@ -1,16 +1,10 @@
 use crate::definition::*;
-use bevy::prelude::*;
 use mota_atlas::BAT_ATLAS;
 use mota_attributes::{Attack, Defense, Health};
-use mota_object::DatabaseObject;
 
-/// 小蝙蝠。
-#[derive(Component, Default, Clone, Copy)]
-pub struct Bat;
-
-impl DatabaseObject for Bat {
-    type Definition = MonsterDefinition;
-    const DEFINITION: MonsterDefinition = MonsterDefinition {
+crate::roster::monsters! {
+    /// 小蝙蝠。
+    Bat => MonsterDefinition {
         name: BAT_ATLAS.image.name,
         following: &[],
         first: MonsterPhase {
@@ -26,5 +20,5 @@ impl DatabaseObject for Bat {
             experience: 2,
         },
         footprint: Footprint::SINGLE,
-    };
+    },
 }

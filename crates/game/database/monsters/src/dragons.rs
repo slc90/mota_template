@@ -3,45 +3,10 @@ use crate::special::{Combo, DemonDragon, FirstStrike, SpecialAttribute};
 use bevy::prelude::*;
 use mota_atlas::DRAGON_ATLAS;
 use mota_attributes::{Attack, Defense, Health};
-use mota_object::DatabaseObject;
 
 /// 首领不受炸弹、圣锤和神者之剑影响。
 #[derive(Component, Default, Clone, Copy)]
 pub struct Boss;
-
-/// 红龙，占据九格。
-#[derive(Component, Default, Clone, Copy)]
-#[require(Boss)]
-pub struct Dragon;
-
-impl DatabaseObject for Dragon {
-    type Definition = MonsterDefinition;
-    const DEFINITION: MonsterDefinition = MonsterDefinition {
-        name: DRAGON_ATLAS.image.name,
-        following: &[],
-        first: MonsterPhase {
-            info: Some(MonsterInfo {
-                description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
-                specials: &[&DemonDragon],
-            }),
-            idle: None,
-            appearance: DRAGON_ATLAS.frame(0),
-            health: Health(1200),
-            attack: Attack(150),
-            defense: Defense(80),
-        },
-        reward: Reward {
-            gold: 100,
-            experience: 80,
-        },
-        footprint: Footprint::new(3, 3, UVec2::new(1, 0)),
-    };
-}
-
-/// 主塔一楼守卫封印的五阶段红龙。
-#[derive(Component, Default, Clone, Copy)]
-#[require(Boss)]
-pub struct SealDragon;
 
 const fn phase(
     frame: usize,
@@ -63,9 +28,32 @@ const fn phase(
     }
 }
 
-impl DatabaseObject for SealDragon {
-    type Definition = MonsterDefinition;
-    const DEFINITION: MonsterDefinition = MonsterDefinition {
+crate::roster::monsters! {
+    /// 红龙，占据九格。
+    #[require(Boss)]
+    Dragon => MonsterDefinition {
+        name: DRAGON_ATLAS.image.name,
+        following: &[],
+        first: MonsterPhase {
+            info: Some(MonsterInfo {
+                description: Some("红龙的身躯占据九格。只有触碰指定方格才会触发战斗。"),
+                specials: &[&DemonDragon],
+            }),
+            idle: None,
+            appearance: DRAGON_ATLAS.frame(0),
+            health: Health(1200),
+            attack: Attack(150),
+            defense: Defense(80),
+        },
+        reward: Reward {
+            gold: 100,
+            experience: 80,
+        },
+        footprint: Footprint::new(3, 3, UVec2::new(1, 0)),
+    },
+    /// 主塔一楼守卫封印的五阶段红龙。
+    #[require(Boss)]
+    SealDragon => MonsterDefinition {
         name: "封印红龙",
         first: phase(0, 12, 4, 1, &[&DemonDragon]),
         following: &[
@@ -75,5 +63,5 @@ impl DatabaseObject for SealDragon {
             phase(0, 21, 8, 3, &[&DemonDragon, &Combo(2)]),
         ],
         ..Dragon::DEFINITION
-    };
+    },
 }

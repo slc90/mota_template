@@ -74,6 +74,11 @@ macro_rules! equipment {
             $(#[doc = $name] $item,)+
         }
         impl Gear {
+            /// 按声明顺序提供同类道具的数据库条目。
+            pub fn definitions() -> impl Iterator<Item = ItemDefinition> {
+                [$($item::DEFINITION,)+].into_iter()
+            }
+
             /// 地图、背包和装备栏共用的名称及图标。
             pub const fn image(self) -> ImageInfo {
                 match self { $(Self::$item => $image,)+ }

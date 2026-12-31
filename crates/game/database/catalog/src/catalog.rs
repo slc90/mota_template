@@ -83,57 +83,23 @@ pub fn database() -> Database {
                 .object::<YellowDoor>()
                 .object::<StoryTrigger>(),
         ),
-        Section::Monster(
-            Category::new("怪物", [])
-                .object::<GreenSlime>()
-                .object::<SturdyGreenSlime>()
-                .object::<MaskedSlime>()
-                .object::<ToxicSlime>()
-                .object::<WatcherSlime>()
-                .object::<WardSlime>()
-                .object::<TwinSlime>()
-                .object::<PhoenixSlime>()
-                .object::<ShiftingSlime>()
-                .object::<RockSlime>()
-                .object::<MirrorSlime>()
-                .object::<BloodSlime>()
-                .object::<HexSlime>()
-                .object::<BlastSlime>()
-                .object::<FlameSlime>()
-                .object::<Bat>()
-                .object::<Dragon>()
-                .object::<SealDragon>(),
-        ),
-        Section::Item(
-            Category::new("道具", [])
-                .object::<YellowKey>()
-                .object::<RedPotion>()
-                .object::<IronSword>()
-                .object::<FrostSword>()
-                .object::<IronShield>()
-                .object::<Pickaxe>()
-                .object::<IcePick>()
-                .object::<FrostBadge>()
-                .object::<Earthquake>()
-                .object::<DoorWand>()
-                .object::<MasterKey>()
-                .object::<Bomb>()
-                .object::<HolyHammer>()
-                .object::<DivineSword>()
-                .object::<SymmetryFlyer>()
-                .object::<Ascender>()
-                .object::<Descender>()
-                .object::<Antidote>()
-                .object::<WeaknessCure>()
-                .object::<SlownessCure>()
-                .object::<CurseCure>()
-                .object::<BlueGem>()
-                .object::<Detector>()
-                .object::<HolyCross>()
-                .object::<LuckyCoin>()
-                .object::<DragonDagger>()
-                .object::<Teleporter>(),
-        ),
+        Section::Monster(Category::new("怪物", monster_definitions())),
+        Section::Item(Category::new(
+            "道具",
+            [YellowKey::DEFINITION, RedPotion::DEFINITION]
+                .into_iter()
+                .chain(Gear::definitions())
+                .chain(Tool::definitions())
+                .chain([
+                    Antidote::DEFINITION,
+                    WeaknessCure::DEFINITION,
+                    SlownessCure::DEFINITION,
+                    CurseCure::DEFINITION,
+                    BlueGem::DEFINITION,
+                ])
+                .chain(Treasure::definitions())
+                .chain([Teleporter::DEFINITION]),
+        )),
         Section::Character(
             Category::new("角色", [])
                 .object::<Warrior>()
