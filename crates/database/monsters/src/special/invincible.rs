@@ -13,7 +13,11 @@ impl SpecialAttribute for Invincible {
         "持有圣十字架才能击败。".into()
     }
 
+    fn requires_cross(&self) -> bool {
+        true
+    }
+
     fn combat(&self, hero: &Opponent, combat: &mut Combat) {
-        combat.blocked |= !hero.holy_cross;
+        combat.blocked |= self.requires_cross() && !hero.holy_cross;
     }
 }

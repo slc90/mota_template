@@ -12,7 +12,23 @@ impl Plugin for ProjectImagePlugin {
             entries: vec![
                 ImageGroup {
                     name: "地形",
-                    entries: vec![FLOOR.into(), WALL.into(), STAIRS.into(), YELLOW_DOOR.into()],
+                    entries: vec![
+                        FLOOR.into(),
+                        WALL.into(),
+                        DARK_WALL.into(),
+                        ICE_WALL.into(),
+                        DARK_ICE.into(),
+                        LAVA.into(),
+                        DARK_LAVA.into(),
+                        PORTAL_WALL.into(),
+                        NET.into(),
+                        BLUE_DOOR.into(),
+                        RED_DOOR.into(),
+                        GREEN_DOOR.into(),
+                        IRON_DOOR.into(),
+                        STAIRS.into(),
+                        YELLOW_DOOR.into(),
+                    ],
                 }
                 .into(),
                 ImageGroup {

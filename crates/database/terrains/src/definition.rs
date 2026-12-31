@@ -63,16 +63,6 @@ impl DatabaseObject for Floor {
         TerrainDefinition::Static(FLOOR, RenderOrder::Background(0));
 }
 
-/// 石墙。
-#[derive(Component, Default, Clone, Copy)]
-#[require(mota_object::Passage = mota_object::Passage::Blocked)]
-pub struct Wall;
-
-impl DatabaseObject for Wall {
-    type Definition = TerrainDefinition;
-    const DEFINITION: TerrainDefinition = TerrainDefinition::Static(WALL, RenderOrder::Normal(0));
-}
-
 /// 上楼梯。
 #[derive(Component, Default, Clone, Copy)]
 #[require(mota_object::Passage = mota_object::Passage::OnEnter)]
@@ -103,4 +93,18 @@ pub struct StoryTrigger;
 impl DatabaseObject for StoryTrigger {
     type Definition = TerrainDefinition;
     const DEFINITION: TerrainDefinition = TerrainDefinition::Trigger;
+}
+
+impl YellowDoor {
+    /// 保留原对象的位置和机关标记，将障碍改为可用黄钥匙开启的门。
+    pub fn convert(mut entity: EntityWorldMut) {
+        entity.remove::<(crate::Obstacle, StaticLayer, mota_object::Passage)>();
+        mota_object::DatabaseType::replace::<Self>(&mut entity);
+        entity.insert((
+            Name::new(YELLOW_DOOR.name),
+            InteractiveLayer,
+            RenderOrder::Normal(10),
+            Appearance(Source::Image(YELLOW_DOOR)),
+        ));
+    }
 }

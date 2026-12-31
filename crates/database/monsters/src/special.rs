@@ -90,6 +90,11 @@ pub trait SpecialAttribute: Send + Sync {
     /// 供手册和 Viewer 共用的说明，可以引用同一怪物的其他属性。
     fn effect(&self, info: &MonsterInfo) -> String;
 
+    /// 是否需要持有圣十字架才能对付该怪物。
+    fn requires_cross(&self) -> bool {
+        false
+    }
+
     /// 根据本次交战的勇士属性修正战斗参数。
     fn combat(&self, _hero: &Opponent, _combat: &mut Combat) {}
 

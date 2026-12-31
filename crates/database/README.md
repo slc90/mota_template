@@ -12,5 +12,5 @@ database/
 ├── monsters/    # 怪物定义与战斗阶段
 ├── object/      # 对象初始定义、查看图层与通行规则
 ├── shops/       # 商店定义
-└── terrains/    # 地形定义
+└── terrains/    # 地形与障碍分类
 ```

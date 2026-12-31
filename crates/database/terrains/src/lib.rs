@@ -2,3 +2,6 @@
 
 mod definition;
 pub use definition::*;
+
+mod obstacle;
+pub use obstacle::*;

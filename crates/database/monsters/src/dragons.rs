@@ -5,8 +5,13 @@ use mota_atlas::DRAGON_ATLAS;
 use mota_attributes::{Attack, Defense, Health};
 use mota_object::DatabaseObject;
 
+/// 首领不受炸弹、圣锤和神者之剑影响。
+#[derive(Component, Default, Clone, Copy)]
+pub struct Boss;
+
 /// 红龙，占据九格。
 #[derive(Component, Default, Clone, Copy)]
+#[require(Boss)]
 pub struct Dragon;
 
 impl DatabaseObject for Dragon {
@@ -35,6 +40,7 @@ impl DatabaseObject for Dragon {
 
 /// 主塔一楼守卫封印的五阶段红龙。
 #[derive(Component, Default, Clone, Copy)]
+#[require(Boss)]
 pub struct SealDragon;
 
 const fn phase(

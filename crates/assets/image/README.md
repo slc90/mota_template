@@ -11,6 +11,6 @@ src/
 ├── items.rs       # 钥匙、药水、宝石、解药、主动道具、装备和宝物的图片
 ├── skills.rs      # 主动和被动技能的图标
 ├── monsters.rs    # 怪物图片
-├── terrains.rs    # 地面、墙壁、楼梯、门的静态图片和场景图块
+├── terrains.rs    # 地面、障碍、楼梯、门的静态图片和场景图块
 └── plugin.rs      # 按展示顺序组织各类素材，注册 ImageGroup
 ```
