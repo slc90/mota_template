@@ -3,5 +3,5 @@
 mod playback;
 mod volume;
 
-pub use playback::{PlaybackPlugin, PlayingVoice, VoicePlayback};
+pub use playback::{PlaybackPlugin, PlayingVoice, PrepareAudio, VoicePlayback};
 pub use volume::AudioChannel;

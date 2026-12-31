@@ -11,6 +11,8 @@ src/
 └── animation.rs  # 读取动画序列位置和实际显示的图集帧
 ```
 
+对话可以发送 `KeyA`、`ControlLeft` 或 `ControlRight`，翻页可用 `PageUp` 和 `PageDown`。
+
 ## 定位勇士
 
 用 `player/maps` 查询地图编号。地图左下角为 (0, 0)。调用 `player/place_hero` 后，起点和落点的踏板按实际站位更新，联动机关随之改变。定位会跳过行走伤害和拾取。核对落脚效果时，先定位到相邻方格，再用 `player/press_key` 走入目标格。

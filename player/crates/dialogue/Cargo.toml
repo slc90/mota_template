@@ -8,10 +8,11 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
-mota_control = { path = "../../../crates/gameplay/control" }
 mota_dialogue = { path = "../../../crates/gameplay/dialogue" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }
 bevy.workspace = true
+mota_image = { path = "../../../crates/assets/image" }
+player_audio = { path = "../audio" }

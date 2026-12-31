@@ -1,57 +1,147 @@
+use crate::input::Reading;
 use bevy::{prelude::*, text::FontSize};
-use mota_dialogue::DialogueQueue;
+use mota_dialogue::{DialogueQueue, Journal, Side};
+use mota_image::LoadedImages;
+use player_lifecycle::Screen;
 use player_window::{GameCanvas, SIDEBAR_WIDTH};
 
 #[derive(Component)]
 pub(super) struct DialogueBox;
 
-// 只在队列变化时替换地图上的对话框。
+fn label(value: impl Into<String>, size: f32, color: Color) -> impl Bundle {
+    (
+        Pickable::IGNORE,
+        Text::new(value),
+        TextFont {
+            font_size: FontSize::Px(size),
+            ..default()
+        },
+        TextColor(color),
+    )
+}
+
 pub(super) fn sync(
     queue: Res<DialogueQueue>,
-    journal: Res<mota_dialogue::Journal>,
+    book: Res<Journal>,
+    reading: Res<Reading>,
+    screen: Res<Screen>,
+    images: Res<LoadedImages>,
     canvas: Res<GameCanvas>,
     panels: Query<Entity, With<DialogueBox>>,
     mut commands: Commands,
+    mut previous: Local<bool>,
 ) {
-    if !queue.is_changed() {
+    if !queue.is_changed() && *previous == reading.automatic {
         return;
     }
+    *previous = reading.automatic;
     for panel in &panels {
         commands.entity(panel).despawn();
     }
-    let Some(line) = queue.pending.front() else {
+    let Some(prompt) = queue.pending.front() else {
         return;
     };
+    let line = prompt.line(&book);
     let gold = Color::srgb_u8(255, 214, 129);
+    let ink = Color::srgb_u8(245, 246, 255);
     let panel = commands
         .spawn((
             DialogueBox,
             Name::new("Dialogue"),
             ChildOf(canvas.root),
-            ZIndex(1),
+            ZIndex(3),
             Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,
                 left: px(SIDEBAR_WIDTH + 24.),
                 right: px(SIDEBAR_WIDTH + 24.),
-                bottom: px(24.),
+                bottom: px(if *screen == Screen::Replay { 110. } else { 24. }),
                 flex_direction: FlexDirection::Column,
-                padding: UiRect::axes(px(28.), px(20.)),
-                border: UiRect::all(px(2.)),
+                padding: UiRect::axes(px(30), px(20)),
+                row_gap: px(12),
+                border: UiRect::all(px(2)),
                 ..default()
             },
-            BackgroundColor(Color::srgba_u8(15, 20, 36, 248)),
-            BorderColor::all(gold.with_alpha(0.75)),
+            BackgroundColor(Color::srgba_u8(13, 19, 35, 249)),
+            BorderColor::all(gold.with_alpha(0.86)),
         ))
         .id();
-    commands.spawn((
-        ChildOf(panel),
-        Pickable::IGNORE,
-        Text::new(line.line(&journal).text.clone()),
-        TextFont {
-            font_size: FontSize::Px(28.),
-            ..default()
-        },
-        TextColor(Color::srgb_u8(247, 247, 255)),
-    ));
+    if let Some(speaker) = line.speaker {
+        let profile = speaker.profile();
+        let [r, g, b] = profile.ink;
+        commands.spawn((
+            ChildOf(panel),
+            label(profile.name, 26., Color::srgb_u8(r, g, b)),
+        ));
+        if let Some((portrait, side)) = profile.portrait
+            && let Some(image) = images.image(portrait)
+        {
+            let mut node = Node {
+                position_type: PositionType::Absolute,
+                width: px(304),
+                height: px(456),
+                bottom: percent(100.),
+                ..default()
+            };
+            match side {
+                Side::Left => node.left = px(0),
+                Side::Right => node.right = px(0),
+            }
+            commands.spawn((
+                ChildOf(panel),
+                Name::new(portrait.name),
+                Pickable::IGNORE,
+                node,
+                ImageNode::new(image.clone()),
+            ));
+        }
+    }
+    commands.spawn((ChildOf(panel), label(line.text.as_str(), 28., ink)));
+    for (i, answer) in prompt.answers.iter().enumerate() {
+        let active = i == prompt.selected;
+        commands.spawn((
+            ChildOf(panel),
+            Pickable::IGNORE,
+            Node {
+                padding: UiRect::axes(px(16), px(7)),
+                ..default()
+            },
+            BackgroundColor(if active {
+                gold
+            } else {
+                Color::srgb_u8(33, 42, 65)
+            }),
+            children![label(
+                answer.text(),
+                24.,
+                if active {
+                    Color::srgb_u8(16, 22, 36)
+                } else {
+                    ink
+                }
+            )],
+        ));
+    }
+    if *screen != Screen::Replay {
+        let hint = if !prompt.answers.is_empty() {
+            "↑ ↓ 选择    Enter 确认"
+        } else if reading.automatic {
+            "A 关闭自动播放    Ctrl 跳过    Enter 继续"
+        } else {
+            "A 自动播放    Ctrl 跳过    Enter 继续"
+        };
+        commands.spawn((
+            ChildOf(panel),
+            label(
+                hint,
+                18.,
+                if reading.automatic {
+                    gold
+                } else {
+                    Color::srgb_u8(171, 185, 212)
+                },
+            ),
+            TextLayout::justify(Justify::Right),
+        ));
+    }
 }

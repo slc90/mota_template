@@ -7,6 +7,10 @@ use std::collections::HashMap;
 /// 在有音频输出的 Player 中播放音乐、音效和语音，并同步本机音量。
 pub struct PlaybackPlugin;
 
+/// 在此集合之前发起语音请求，让新实体在首帧就使用设定音量。
+#[derive(SystemSet, Clone, Debug, Hash, PartialEq, Eq)]
+pub struct PrepareAudio;
+
 impl Plugin for PlaybackPlugin {
     fn build(&self, app: &mut App) {
         // Bevy 在变换传播之后创建 AudioSink，先让新实体取得当前音量。
@@ -18,6 +22,7 @@ impl Plugin for PlaybackPlugin {
                 PostUpdate,
                 (sync_music, apply_volume)
                     .chain()
+                    .in_set(PrepareAudio)
                     .before(TransformSystems::Propagate),
             )
             .add_systems(Last, discard_unplayed);

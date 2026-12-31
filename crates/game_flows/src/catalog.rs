@@ -72,7 +72,7 @@ pub fn events() -> Result<EventRegistry> {
     // 未分组的事件从一楼中央门进入。
     registry.define::<GateWarning>(&[], |f| {
         f.act(BackgroundMusic::Playing(Track::Gale));
-        f.act(Say::narrate("前方是红龙的领地。"));
+        f.act(mota_dialogue::Speaker::Guard.say("前方是红龙的领地。"));
         f.wait("对话结束", DialogueClosed);
         f.act(EndStory);
     })?;
