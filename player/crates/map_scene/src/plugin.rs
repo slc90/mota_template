@@ -6,6 +6,11 @@ pub struct MapScenePlugin;
 impl Plugin for MapScenePlugin {
     fn build(&self, app: &mut App) {
         app.add_observer(prepare)
+            .add_observer(crate::impact::on_hit)
+            .add_systems(
+                Update,
+                crate::impact::animate.after(player_lifecycle::MapActivity),
+            )
             .add_systems(Startup, crate::camera::spawn)
             .add_systems(
                 Update,

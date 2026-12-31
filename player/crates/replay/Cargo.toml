@@ -21,6 +21,7 @@ mota_shop_rules = { path = "../../../crates/gameplay/shops" }
 mota_travel = { path = "../../../crates/gameplay/travel" }
 player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
+player_map_scene = { path = "../map_scene" }
 player_movement = { path = "../movement" }
 player_title_screen = { path = "../title_screen" }
 player_window = { path = "../window" }

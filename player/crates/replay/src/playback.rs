@@ -92,6 +92,7 @@ impl Playback {
                 }
                 self.advance(world, Duration::from_secs(1), true)?;
             }
+            player_map_scene::clear_impacts(world);
         } else if !self.paused && !self.dragging {
             let mut budget = world.resource::<Time>().delta();
             while !budget.is_zero() && !self.paused {

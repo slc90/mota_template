@@ -8,12 +8,16 @@ edition.workspace = true
 workspace = true
 
 [dependencies]
+mota_animation = { path = "../../../crates/database/animations" }
 mota_appearance = { path = "../../../crates/database/appearance" }
+mota_battle = { path = "../../../crates/gameplay/battle" }
 mota_characters = { path = "../../../crates/database/characters" }
+mota_game_audio = { path = "../../../crates/gameplay/audio" }
 mota_grid = { path = "../../../crates/grid" }
 mota_map_index = { path = "../../../crates/map_system/index" }
 mota_map_render = { path = "../../../crates/map_system/render" }
 mota_maps = { path = "../../../crates/maps" }
+mota_sounds = { path = "../../../crates/assets/sounds" }
 mota_travel = { path = "../../../crates/gameplay/travel" }
 player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }

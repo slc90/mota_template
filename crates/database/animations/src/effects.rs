@@ -66,9 +66,9 @@ pub const SPIKE_HIT: Animation = Animation {
     name: "地刺突刺",
     repeat: Repeat::Once,
     frames: Frames::Composite(&[
-        Frame::new(&[thrust(68, 180)], 25),
-        Frame::new(&[thrust(88, 255)], 35),
-        Frame::new(&[thrust(80, 220)], 40),
-        Frame::new(&[thrust(68, 120)], 40),
+        Frame::new(&[thrust(64, 110)], 25),
+        Frame::new(&[thrust(78, 155)], 35),
+        Frame::new(&[thrust(74, 135)], 40),
+        Frame::new(&[thrust(68, 90)], 40),
     ]),
 };

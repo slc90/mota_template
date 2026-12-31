@@ -160,6 +160,7 @@ fn save(world: &mut World, slot: u16) -> std::result::Result<(), Failure> {
 
 pub(super) fn show_current_map(world: &mut World) -> Result {
     if !world.contains_resource::<Headless>() {
+        player_map_scene::clear_impacts(world);
         let root = world.resource::<CurrentMap>().0;
         mota_map_render::show_map(world, root)?;
     }

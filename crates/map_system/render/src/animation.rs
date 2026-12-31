@@ -65,6 +65,24 @@ impl MapAnimation {
         self.playback.index()
     }
 
+    /// 为新精灵绘制首帧，之后按时间推进。单次播放结束时返回 false。
+    pub fn tick(
+        &mut self,
+        entity: Entity,
+        sprite: &mut Sprite,
+        commands: &mut Commands,
+        delta: Option<std::time::Duration>,
+    ) -> bool {
+        let index = self.index();
+        if let Some(delta) = delta {
+            self.playback.advance(delta);
+        }
+        if delta.is_none() || index != self.index() {
+            self.draw(entity, sprite, commands);
+        }
+        self.playback.is_playing()
+    }
+
     pub(super) fn draw(&mut self, entity: Entity, sprite: &mut Sprite, commands: &mut Commands) {
         match &self.frames {
             Visuals::Atlas(base) => {
@@ -100,7 +118,7 @@ impl MapAnimation {
                     };
                     commands.entity(layer).insert((
                         image.clone(),
-                        Transform::from_translation(offset.extend(0.)),
+                        Transform::from_translation(offset.extend(i as f32 * 0.001)),
                         Visibility::Inherited,
                     ));
                 }
@@ -118,17 +136,8 @@ pub(super) fn advance(
     mut animations: Query<(Entity, &mut MapAnimation, &mut Sprite)>,
 ) {
     for (entity, mut animation, mut sprite) in &mut animations {
-        let index = animation.index();
-        if !animation.is_added() {
-            if !animation.playback.is_playing() {
-                continue;
-            }
-            animation.playback.advance(time.delta());
-            if index == animation.index() {
-                continue;
-            }
-        }
-        animation.draw(entity, &mut sprite, &mut commands);
+        let delta = (!animation.is_added()).then_some(time.delta());
+        animation.tick(entity, &mut sprite, &mut commands, delta);
     }
 }
 
