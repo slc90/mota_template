@@ -1,7 +1,7 @@
 use crate::actions::{EndStory, emit, story};
 use bevy::prelude::*;
 use mota_battle::{HealthAbove, InPhase, MonsterDefeated, PhaseCleared};
-use mota_dialogue::{DialogueClosed, Say};
+use mota_dialogue::{DialogueClosed, Say, Speak};
 use mota_doors::{DoorOpened, OpenDoor};
 use mota_event::{All, Any, Condition, ConditionText, EventRegistry, Flow};
 use mota_game_audio::{BackgroundMusic, Track};

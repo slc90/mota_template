@@ -156,15 +156,32 @@ impl<M: Sourced> Condition<M> for Answered {
     }
 }
 
+impl Journal {
+    fn answers(&self) -> impl Iterator<Item = Answer> + '_ {
+        self.talks
+            .iter()
+            .rev()
+            .flat_map(|talk| talk.lines.iter().filter_map(|line| line.answer))
+    }
+}
+
 /// 玩家在本局选过的回答。
 pub struct Chose(pub Answer);
 impl<M: Sourced> Condition<M> for Chose {
     fn check(&self, _: &M, w: &World) -> bool {
         w.resource::<Journal>()
-            .talks
-            .iter()
-            .rev()
-            .any(|talk| talk.lines.iter().any(|line| line.answer == Some(self.0)))
+            .answers()
+            .any(|answer| answer == self.0)
+    }
+}
+
+/// 本局已经回答过指定问题，新增选项时无需修改条件。
+pub struct HasAnswered(pub crate::Question);
+impl<M: Sourced> Condition<M> for HasAnswered {
+    fn check(&self, _: &M, w: &World) -> bool {
+        w.resource::<Journal>()
+            .answers()
+            .any(|answer| self.0.answers().contains(&answer))
     }
 }
 
