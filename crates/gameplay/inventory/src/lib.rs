@@ -6,5 +6,5 @@ mod inventory;
 mod remedy;
 pub use equipment::*;
 pub use inventory::*;
-pub use mota_items::{Gear, Slot, Treasure};
+pub use mota_items::{Gear, Slot, StoryItem, Treasure};
 pub use remedy::Treatment;

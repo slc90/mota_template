@@ -5,7 +5,7 @@ use mota_dialogue::{
 };
 use mota_event::{All, EventRegistry, Flow, Not};
 use mota_interaction::{Interact, Source, message};
-use mota_inventory::{GiveSword, HasSword};
+use mota_inventory::{GiveStory, HasStory, ReturnStory, StoryItem::Sword};
 use mota_maps::roles::{GateWarden, SwordAltar};
 
 message!(SwordFound, "勇士踏入西侧祭坛。", "祭坛上的宝剑");
@@ -15,10 +15,10 @@ message!(Departure, "勇士带着宝剑回到守卫面前。", "塔门前的抉�
 
 pub(super) fn meet(f: &mut Flow<Interact>) {
     f.when("勇士遇到一楼守卫", Source(GateWarden), |f| {
-        f.when("勇士带着宝剑回来", HasSword, |f| {
+        f.when("勇士带着宝剑回来", HasStory(Sword), |f| {
             f.act(story::<Departure>())
         });
-        f.when("勇士还没有宝剑", Not(HasSword), |f| {
+        f.when("勇士还没有宝剑", Not(HasStory(Sword)), |f| {
             f.when(
                 "守卫还没有问过寻剑的事",
                 Not(HasAnswered(Question::SwordQuest)),
@@ -49,7 +49,7 @@ pub(super) fn register(events: &mut EventRegistry) -> bevy::prelude::Result {
     })?;
     events.define::<Departure>(&["主塔剧情"], departure)?;
     events.define::<SwordFound>(&["主塔剧情"], |f| {
-        f.when("勇士还没有宝剑", Not(HasSword), |f| {
+        f.when("勇士还没有宝剑", Not(HasStory(Sword)), |f| {
             f.act(mota_cutscene::Play(&crate::scenes::ALTAR));
             f.act(mota_cutscene::Direct::hero(&[mota_cutscene::Cue::Turn(
                 mota_characters::Facing::Up,
@@ -60,7 +60,7 @@ pub(super) fn register(events: &mut EventRegistry) -> bevy::prelude::Result {
             f.act(mota_cutscene::Play(&crate::scenes::RISE));
             f.wait("金光落到勇士身上", mota_cutscene::Finished);
             f.act(mota_cutscene::Finish);
-            f.act(GiveSword);
+            f.act(GiveStory(Sword));
         });
         f.act(EndStory);
     })?;
@@ -124,7 +124,10 @@ fn departure(f: &mut Flow<Departure>) {
                         f.act(Hero.say("说好了要带它回来。现在，物归原主。"));
                         f.act(Say::narrate("宝剑归鞘，塔门外响起了久违的晨钟。"));
                         f.wait("勇士把剑交还守卫", DialogueClosed);
-                        f.act(mota_inventory::ReturnSword);
+                        f.act(ReturnStory {
+                            item: Sword,
+                            recipient: Guard.profile().name,
+                        });
                         finale(f, &crate::scenes::BELL, "守诺之人");
                     },
                 )
@@ -150,7 +153,7 @@ fn departure(f: &mut Flow<Departure>) {
 pub(super) fn altar(f: &mut Flow<Interact>) {
     f.when(
         "勇士来到一楼西侧的祭坛，还没有宝剑",
-        All((Source(SwordAltar), Not(HasSword))),
+        All((Source(SwordAltar), Not(HasStory(Sword)))),
         |f| f.act(story::<SwordFound>()),
     );
 }

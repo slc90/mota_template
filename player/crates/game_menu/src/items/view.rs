@@ -57,12 +57,15 @@ impl Item {
                 count,
                 description: "每打开一扇黄门，消耗一把黄钥匙。",
             },
-            Possession::Sword => Self {
-                name: "宝剑",
-                image: None,
-                count: 1,
-                description: "带着宝剑击败红龙，可以解除封印。",
-            },
+            Possession::Story(item) => {
+                let info = item.info();
+                Self {
+                    name: info.name,
+                    image: info.image,
+                    count: 1,
+                    description: info.description,
+                }
+            }
         }
     }
 }

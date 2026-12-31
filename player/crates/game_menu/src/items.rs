@@ -36,7 +36,7 @@ impl Category {
                     Possession::Treasure(..) | Possession::Teleporter(_) => Self::Treasure,
                     Possession::Tool(..) => Self::Tools,
                     Possession::YellowKeys(_) => Self::Keys,
-                    Possession::Sword => Self::Story,
+                    Possession::Story(_) => Self::Story,
                     Possession::Gear(..) => Self::Equipment,
                     Possession::Remedy(..) => Self::Remedies,
                 }

@@ -6,7 +6,7 @@ use mota_doors::{DoorOpened, OpenDoor};
 use mota_event::{All, Any, Condition, ConditionText, EventRegistry, Flow};
 use mota_game_audio::{BackgroundMusic, Track};
 use mota_interaction::{Source, message};
-use mota_inventory::{HasKey, HasSword};
+use mota_inventory::{HasKey, HasStory, StoryItem::Sword};
 use mota_maps::roles::{CentralGate, DragonSealDoor, SealGuardian, VaultDoor};
 
 message!(
@@ -39,7 +39,7 @@ pub(super) fn phase(f: &mut Flow<PhaseCleared>) {
 pub(super) fn victory(f: &mut Flow<MonsterDefeated>) {
     f.when(
         "勇士击败红龙时持有宝剑",
-        All((Source(SealGuardian), HasSword)),
+        All((Source(SealGuardian), HasStory(Sword))),
         |f| f.act(story::<DragonSealReleased>()),
     );
 }
@@ -105,7 +105,7 @@ pub(super) fn register(registry: &mut EventRegistry) -> Result {
                 "能否开启宝库",
                 format!("勇士必须持有宝剑。如果生命值不超过 {threshold}，还需要一把黄钥匙。"),
             ),
-            All((HasSword, Any((HealthAbove(threshold), HasKey)))),
+            All((HasStory(Sword), Any((HealthAbove(threshold), HasKey)))),
             |f| f.act(emit::<VaultReleased>()),
         );
         f.act(EndStory);
