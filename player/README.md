@@ -1,5 +1,7 @@
 # mota_player · Player 程序入口
 
+在 [title_bar.rs](crates/window/src/title_bar.rs) 中调整标题栏。要更换 Player.exe 和任务栏图标，修改 [build.rs](build.rs) 中的 `ICON`，指向相对 `player/` 的透明方形 PNG，再重新构建。构建时自动生成多尺寸 ICO，发布时无需附带图标文件。
+
 在地图上停稳后按 U，使用方向键选择勇士，按 Enter 切换，按 Esc 或 X 取消。
 
 对话中按 Enter 推进，A 开关自动播放，Ctrl 跳到问题或本段末尾。用 ↑ ↓ 选择回答，按 Enter 确认。
@@ -10,8 +12,9 @@
 
 ```text
 player/
+├── build.rs               # 将 PNG 制成多尺寸图标并嵌入 Player.exe
 ├── src/                   # 程序入口
-│   └── main.rs            # 装配窗口或无窗口模式，启动游戏并处理运行错误
+│   └── main.rs            # 装配窗口和任务栏图标或无窗口模式，启动游戏并处理运行错误
 └── crates/                # Player 专用功能
     ├── config/            # Player 本机配置
     ├── audio/             # 播放背景音乐、音效和语音，分别控制音量

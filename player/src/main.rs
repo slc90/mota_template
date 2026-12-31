@@ -224,6 +224,15 @@ fn headless() -> bool {
 }
 fn install_graphics(app: &mut App, scale: f32) -> Result {
     player_window::install(app, scale)?;
+    const ICON: &[u8] = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/",
+        env!("PLAYER_ICON")
+    ));
+    app.add_plugins(
+        bevy_widgetry_window::native_icon_plugin(ICON, env!("PLAYER_ICON"))
+            .map_err(bevy_widgetry_window::WindowFailure::into_bevy_error)?,
+    );
     mota_map_render::prepare_sprite_shader(app.world())?;
     app.add_plugins((
         player_audio::PlaybackPlugin,

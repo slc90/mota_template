@@ -26,6 +26,10 @@ mota_template/
 
 [Player](player/README.md) · [Viewer](viewer/README.md) · [游戏定义与规则](crates/README.md)
 
+## 自定义游戏窗口
+
+在 [Player 标题栏](player/crates/window/src/title_bar.rs)中编排左侧内容。在 [Player 构建脚本](player/build.rs)中选择一张 PNG，供 Player.exe 和 Windows 任务栏共用。样板三处都使用黄钥匙。
+
 ## 一楼剧情
 
 在一楼 (9, 2) 找守卫，选择是否接下寻剑委托。在西侧踏板东边一格 (3, 5) 取得宝剑后再找守卫，选择继续探索或离开魔塔。离塔时，最初的回答决定宝剑的归属和结局。
