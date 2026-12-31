@@ -1,4 +1,9 @@
-use bevy::{prelude::*, sprite::Anchor, text::FontSize};
+use bevy::{
+    image::ImageSampler,
+    prelude::*,
+    render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+    text::FontSize,
+};
 use mota_attributes::{Attack, Defense, Health};
 use mota_battle::{HeroStats, Loss, walking_damage};
 use mota_characters::Hero;
@@ -7,6 +12,41 @@ use mota_map_index::{CurrentMap, InstanceHandle};
 use mota_map_render::CellSize;
 use player_config::PlayerConfig;
 use player_lifecycle::Screen;
+
+// 共用一张透明角标图，每个危险格只需一个精灵。相邻两格各自向内留边。
+#[derive(Resource, Clone)]
+pub(super) struct Corners(Handle<Image>);
+
+impl FromWorld for Corners {
+    fn from_world(world: &mut World) -> Self {
+        const SIDE: u32 = 64;
+        let mut pixels = Vec::with_capacity((SIDE * SIDE * 4) as usize);
+        for y in 0..SIDE {
+            for x in 0..SIDE {
+                let dx = x.min(SIDE - 1 - x);
+                let dy = y.min(SIDE - 1 - y);
+                pixels.extend(match (dx.min(dy), dx.max(dy)) {
+                    (2..=4, 2..=13) => [245, 245, 245, 160],
+                    (1..=5, 1..=14) => [16, 16, 20, 115],
+                    _ => [0; 4],
+                });
+            }
+        }
+        let mut image = Image::new(
+            Extent3d {
+                width: SIDE,
+                height: SIDE,
+                ..default()
+            },
+            TextureDimension::D2,
+            pixels,
+            TextureFormat::Rgba8UnormSrgb,
+            default(),
+        );
+        image.sampler = ImageSampler::nearest();
+        Self(world.resource_mut::<Assets<Image>>().add(image))
+    }
+}
 
 #[derive(Default)]
 pub(super) struct Display {
@@ -77,8 +117,9 @@ pub(super) fn sync(
         }
     };
     previous.layer = Some(layer);
-    show_walk_preview(
+    draw(
         &mut commands,
+        world.resource::<Corners>(),
         world,
         root,
         *hero,
@@ -87,9 +128,32 @@ pub(super) fn sync(
     );
 }
 
-/// 游玩、楼层预览与存档预览共用一格底部的伤害标注。
+/// 用存档中的勇士和地图状态绘制危险格，沿用当前的预览设置。
 pub fn show_walk_preview(
+    world: &mut World,
+    source: &World,
+    map: Entity,
+    hero: EntityRef,
+    parent: Entity,
+    cell: &CellSize,
+) {
+    if world.resource::<PlayerConfig>().show_walk_damage {
+        let corners = world.resource::<Corners>().clone();
+        draw(
+            &mut world.commands(),
+            &corners,
+            source,
+            map,
+            hero,
+            parent,
+            cell,
+        );
+    }
+}
+
+fn draw(
     commands: &mut Commands,
+    corners: &Corners,
     source: &World,
     map: Entity,
     hero: EntityRef,
@@ -100,7 +164,16 @@ pub fn show_walk_preview(
     for (pos, damage) in walking_damage(source, hero, map) {
         let (value, color, size) = crate::damage::label(Loss::Finite(damage), health);
         let size = size.min((cell.0 - 6.) / (value.chars().count() as f32 * 0.62));
-        let origin = cell.bottom_center(&pos, &default()) + Vec2::Y * 2.;
+        let origin = cell.bottom_center(&pos, &default()) + Vec2::Y * (cell.0 * 0.5);
+        commands.spawn((
+            ChildOf(parent),
+            Sprite {
+                image: corners.0.clone(),
+                custom_size: Some(Vec2::splat(cell.0)),
+                ..default()
+            },
+            Transform::from_translation(origin.extend(1.)),
+        ));
         for (x, y) in [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.), (0., 0.)] {
             let outline = x != 0.;
             commands.spawn((
@@ -111,7 +184,6 @@ pub fn show_walk_preview(
                     ..TextFont::from_font_weight(FontWeight::BOLD)
                 },
                 TextColor(if outline { Color::BLACK } else { color }),
-                Anchor::BOTTOM_CENTER,
                 Transform::from_translation((origin + Vec2::new(x, y)).extend(if outline {
                     1.
                 } else {

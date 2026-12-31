@@ -72,19 +72,7 @@ fn show(world: &mut World, slot: u16) -> Result<Preview> {
 
     let (root, sprites) = mota_map_render::show_still(world, &source, map)?;
     let cell = CellSize(world.resource::<CellSize>().0);
-    if world
-        .resource::<player_config::PlayerConfig>()
-        .show_walk_damage
-    {
-        player_map_overlay::show_walk_preview(
-            &mut world.commands(),
-            &source,
-            map,
-            hero,
-            root,
-            &cell,
-        );
-    }
+    player_map_overlay::show_walk_preview(world, &source, map, hero, root, &cell);
     for (original, sprite) in sprites {
         let object = source.entity(original);
         if let Some(definition) = object.get::<CharacterDefinition>() {
