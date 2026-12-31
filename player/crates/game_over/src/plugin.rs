@@ -6,7 +6,14 @@ impl Plugin for GameOverPlugin {
         app.add_systems(
             PostUpdate,
             crate::game_over::show
-                .run_if(resource_changed::<player_lifecycle::Screen>)
+                .run_if(
+                    |screen: Res<player_lifecycle::Screen>,
+                     book: Option<Res<mota_dialogue::Journal>>| {
+                        screen.is_changed()
+                            || (*screen == player_lifecycle::Screen::Replay
+                                && book.is_some_and(|b| b.is_changed()))
+                    },
+                )
                 .before(bevy::ui::UiSystems::Prepare),
         );
     }

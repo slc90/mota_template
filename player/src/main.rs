@@ -183,6 +183,7 @@ fn run() -> Result<AppExit> {
 }
 
 fn finish_game(
+    book: Res<mota_dialogue::Journal>,
     hero: Single<
         (
             &mota_control::HeroControl,
@@ -196,7 +197,7 @@ fn finish_game(
     let (control, auto_undo) = *hero;
     if auto_undo {
         commands.queue(player_saves::undo);
-    } else if *control == mota_control::HeroControl::Defeated {
+    } else if *control == mota_control::HeroControl::Defeated || book.ending.is_some() {
         *screen = Screen::GameOver;
     }
 }

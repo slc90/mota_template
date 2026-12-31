@@ -13,6 +13,7 @@ pub(super) fn browse() -> Database {
             Section::Monster(c) => section(c, |d| d.name.into(), objects::monster),
             Section::Item(c) => section(c, |d| d.image.name.into(), objects::item),
             Section::Character(c) => section(c, |d| d.name.into(), objects::character),
+            Section::Npc(c) => section(c, |d| d.name.into(), |d| pictures::frame(d.appearance)),
             Section::Shop(c) => section(c, |d| d.name.into(), objects::shop),
             Section::Merchant(c) => section(c, |d| d.name.into(), objects::merchant),
             Section::Atlas(c) => section(c, pictures::atlas_name, pictures::atlas),

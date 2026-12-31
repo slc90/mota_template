@@ -49,7 +49,8 @@ pub(crate) static MAP: MapDefinition = MapDefinition {
             YellowDoor at (7,9) { CentralGate EventLayer };
             SealDragon at (6, 10) { SealGuardian EventLayer PhaseBar(7, 14) drops(BlueGem) };
             Stairs at (7, 13) { TowerExit StairLanding::FromAbove };
-            StoryTrigger at (7, 5) { SwordAltar };
+            StoryTrigger at (3, 5) { SwordAltar };
+            Guard at (9, 2) { GateWarden EventLayer };
             Pickaxe at [(6,2), (8,2)];
             IcePick at (5,3);
             FrostBadge at (9,3);

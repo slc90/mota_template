@@ -60,6 +60,7 @@ pub fn events() -> Result<EventRegistry> {
     registry.define::<PhaseCleared>(&[], phase_cleared)?;
     registry.define::<MonsterDefeated>(&[], victory)?;
     registry.define::<DoorOpened>(&[], door)?;
+    crate::quest::register(&mut registry)?;
     registry.define::<SwordFound>(&["主塔剧情"], |f| {
         f.when("勇士还没有宝剑", Not(HasSword), |f| {
             f.act(Say::narrate("祭坛上放着一柄宝剑。"));
@@ -171,6 +172,7 @@ fn interact_here(f: &mut Flow<Interact>) {
     f.when("勇士拨动一楼东侧开关", Source(SpikeSwitch), |f| {
         f.act(ToggleSwitch)
     });
+    crate::quest::meet(f);
     f.act(Collect);
     f.act(Unlock);
     f.when(
@@ -187,7 +189,7 @@ fn interact_here(f: &mut Flow<Interact>) {
         f.act(ResolveBattle)
     });
     f.when(
-        "勇士来到走廊的祭坛，还没有宝剑",
+        "勇士来到一楼西侧的祭坛，还没有宝剑",
         All((Source(SwordAltar), Not(HasSword))),
         |f| f.act(story::<SwordFound>()),
     );

@@ -18,6 +18,8 @@ pub enum Section {
     Item(Category<ItemDefinition>),
     /// 角色。
     Character(Category<CharacterDefinition>),
+    /// 剧情人物。
+    Npc(Category<mota_characters::Npc>),
     /// 商店。
     Shop(Category<ShopDefinition>),
     /// 物品商店。
@@ -137,6 +139,7 @@ pub fn database() -> Database {
                 .object::<Warrior>()
                 .object::<Maiden>(),
         ),
+        Section::Npc(Category::new("剧情人物", []).object::<mota_characters::Guard>()),
         Section::Shop(Category::new("商店", []).object::<GoldShop>()),
         Section::Merchant(Category::new("物品商店", []).object::<RedMerchant>()),
         Section::Atlas(Category::new("图集", ATLASES.iter().copied())),

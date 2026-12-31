@@ -30,7 +30,7 @@ player/
     ├── game_menu/         # 游戏内菜单、物品分类与使用、装备穿脱
     ├── monster_handbook/  # 本层怪物列表与同步更新的详情
     ├── floor_travel/      # 楼层传送界面
-    └── game_over/         # 游戏结束界面
+    └── game_over/         # 战败和剧情结局界面
 ```
 
 开发和验证时[通过 BRP 启动 Player](../rules/common-commands.md#通过-brp-启动-player)。

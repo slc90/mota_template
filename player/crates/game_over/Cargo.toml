@@ -12,3 +12,4 @@ player_keyboard = { path = "../keyboard" }
 player_lifecycle = { path = "../lifecycle" }
 player_window = { path = "../window" }
 bevy.workspace = true
+mota_dialogue = { path = "../../../crates/gameplay/dialogue" }

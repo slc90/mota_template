@@ -26,6 +26,10 @@ mota_template/
 
 [Player](player/README.md) · [Viewer](viewer/README.md) · [游戏定义与规则](crates/README.md)
 
+## 一楼剧情
+
+在一楼 (9, 2) 找守卫，选择是否接下寻剑委托。在西侧踏板东边一格 (3, 5) 取得宝剑后再找守卫，选择继续探索或离开魔塔。离塔时，最初的回答决定宝剑的归属和结局。
+
 ## 运行
 
 本地素材不随 Git 提交。编译前按[图片](crates/assets/image/src/)、[音乐](crates/assets/music/src/catalog.rs)、[音效](crates/assets/sounds/src/catalog.rs)和[语音](crates/assets/voices/src/catalog.rs)中声明的相对路径准备文件。Windows MSVC 构建还需将 mold 3.1 或更高版本的 `mold-link.exe` 加入 PATH。

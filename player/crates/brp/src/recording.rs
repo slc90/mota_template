@@ -40,8 +40,10 @@ fn execute(request: Request, world: &mut World) -> Result<Value> {
     };
     let mut path = None;
     let mut steps = count(world);
-    if matches!(request, Request::Start | Request::Save { .. })
-        && *world.resource::<Screen>() != Screen::Playing
+    let screen = *world.resource::<Screen>();
+    if (matches!(request, Request::Start) && screen != Screen::Playing)
+        || (matches!(request, Request::Save { .. })
+            && !matches!(screen, Screen::Playing | Screen::GameOver))
     {
         return Err("请在游玩画面开始或保存录像".into());
     }

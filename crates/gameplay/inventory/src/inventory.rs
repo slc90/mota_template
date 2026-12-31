@@ -108,3 +108,15 @@ impl<M: Sourced> Condition<M> for HasKey {
         hero_component::<Inventory>(w).is_some_and(|bag| bag.yellow_keys > 0)
     }
 }
+
+/// 把祭坛的宝剑交给守卫。
+#[derive(Action)]
+#[viewer("将宝剑交还守卫")]
+pub struct ReturnSword;
+impl<M: Sourced> Action<M> for ReturnSword {
+    type Params = Single<'static, 'static, &'static mut Inventory, With<Hero>>;
+    fn execute(&self, _: &M, mut inventory: Single<&mut Inventory, With<Hero>>) -> Result {
+        inventory.sword = false;
+        Ok(())
+    }
+}

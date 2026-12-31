@@ -5316,6 +5316,7 @@ name = "player_game_over"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "mota_dialogue",
  "player_keyboard",
  "player_lifecycle",
  "player_window",

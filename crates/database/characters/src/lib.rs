@@ -8,3 +8,6 @@ pub use definition::*;
 
 mod party;
 pub use party::*;
+
+mod npc;
+pub use npc::*;

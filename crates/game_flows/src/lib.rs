@@ -8,3 +8,5 @@ mod music;
 pub use actions::Join;
 pub use catalog::{events, install_events};
 pub use messages::*;
+
+mod quest;
